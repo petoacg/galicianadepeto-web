@@ -160,8 +160,8 @@ export function InstallGate({onContinue}:{onContinue:()=>void}){
  const primary=installed?null:already?null:canPrompt||(p==='android-chrome'||p==='desktop-chromium')&&!waited?{label:tr('Instalar a app','Instalar la app'),busy:!canPrompt&&!waited}:unsupported?null:{label:tr('Como instalala','Cómo instalarla'),busy:false};
  return <div className="install-gate" role="main" aria-labelledby="install-gate-title">
   {/* The language comes first, so everyone can follow the steps that follow. */}
-  <div className="install-gate-language" role="radiogroup" aria-label={tr('Idioma','Idioma')}>
-   {([['gl','Galego'],['es','Español']] as const).map(([code,label])=><button key={code} type="button" role="radio" aria-checked={lang()===code} className={'select-chip'+(lang()===code?' selected':'')} onClick={()=>chooseLang(code)}>{lang()===code&&<MaterialIcon name="check" size={18}/>}{label}</button>)}
+  <div className="install-gate-language" role="group" aria-label={tr('Idioma','Idioma')}>
+   {([['gl','Galego'],['es','Español']] as const).map(([code,label])=><button key={code} type="button" aria-pressed={lang()===code} className={'select-chip'+(lang()===code?' selected':'')} onClick={()=>chooseLang(code)}>{lang()===code&&<MaterialIcon name="check" size={18}/>}{label}</button>)}
   </div>
   <div className="install-gate-body">
    <div className="install-gate-mark"><ShellIcon size={96}/></div>
