@@ -68,8 +68,11 @@ export default function Home({onOpen, onSearch, navigate}: Props) {
             <span>{tr('A túa busca','Tu búsqueda')}</span>
             <input aria-label={tr('A túa busca','Tu búsqueda')} value={query} onFocus={warmUp} placeholder={tr('Un nome, un lugar, unha frase…','Un nombre, un lugar, una frase…')} enterKeyHint="search"
               onChange={e => setQuery(e.target.value)}/>
-            {query && <button type="button" className="icon-button" aria-label={tr('Borrar a túa busca','Borrar tu búsqueda')} onClick={() => setQuery('')}>
+            {/* One fixed slot at the end of the field: how to search while it is empty, clear once there is text. */}
+            {query ? <button type="button" className="icon-button" aria-label={tr('Borrar a túa busca','Borrar tu búsqueda')} onClick={() => setQuery('')}>
               <MaterialIcon name="close"/>
+            </button> : <button type="button" className="icon-button" aria-label={tr('Como buscar','Cómo buscar')} title={tr('Como buscar','Cómo buscar')} onClick={() => navigate({screen: 'searchhelp'})}>
+              <MaterialIcon name="help_outline"/>
             </button>}
           </label>
           {/* Always there: appearing on the first letter pushed all of Inicio down; one way to search, not two. */}
