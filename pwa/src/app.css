@@ -1326,3 +1326,5 @@ html body .native-continue small{display:-webkit-box;-webkit-line-clamp:2;-webki
 /* El fondo de la página sigue al tema elegido en Axustes, no sólo al modo del teléfono: Explorar y
  * Gardados no pintan fondo propio y dejaban ver el oscuro del primer pintado. */
 html body{background:var(--canvas);color:var(--ink)}
+/* Ao cambiar o tema en Axustes, toda a pantalla cambia nun só fotograma (theme.ts). */
+html[data-theme-switching] *,html[data-theme-switching] *::before,html[data-theme-switching] *::after{transition:none!important}

@@ -17,7 +17,10 @@ export function isLight(): boolean {
 
 function apply(t: Theme) {
   const root = document.documentElement;
+  // The whole screen changes palette in one frame: no chip or switch fading from the old colours (Emil).
+  root.dataset.themeSwitching = '';
   if (t === 'system') delete root.dataset.theme; else root.dataset.theme = t;
+  requestAnimationFrame(() => requestAnimationFrame(() => delete root.dataset.themeSwitching));
   window.dispatchEvent(new Event('gdpeto-theme'));
 }
 
