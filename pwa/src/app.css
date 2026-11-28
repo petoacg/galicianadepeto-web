@@ -1346,5 +1346,10 @@ html body .search-help-query{display:inline-flex;align-items:center;gap:8px;max-
 html body .search-help-query span{overflow-wrap:anywhere;text-align:left}
 html body .search-help-query .material-icon{flex:none;color:var(--primary)}
 html body .search-help-query:active{transform:scale(.97)}
-html body .search-help-example p{margin:6px 0 0 4px;color:var(--muted);font-size:14px;line-height:20px}
+html body .search-help-example p{margin:6px 0 0;color:var(--muted);font-size:14px;line-height:20px}
 @media (prefers-reduced-motion:reduce){html body .search-help-section>summary .material-icon,html body .search-help-section>summary svg,html body .search-help-query{transition:none}}
+/* Teclado: el campo de busca enseña dónde está el foco, como el resto de controles. Con el dedo no: ya sube el teclado. */
+html[data-input=keyboard] body .native-search-field:focus-within{outline:2px solid var(--primary);outline-offset:2px}
+/* Los ejemplos de «Como buscar» miden 40 a la vista y 48 al dedo, como los botones Material. */
+html body .search-help-query{position:relative}
+html body .search-help-query::before{content:"";position:absolute;inset:-4px 0}
