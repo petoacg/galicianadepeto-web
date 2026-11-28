@@ -1323,3 +1323,6 @@ html body .search-screen .result-controls>.result-details{min-width:calc(var(--s
 html body .native-continue small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 /* Teléfonos de 320 px: co botón de pantalla completa, o nome da app non debe cortarse. */
 @media (max-width:359px){html body .tab-root-bar h1{font-size:19px}}
+/* El fondo de la página sigue al tema elegido en Axustes, no sólo al modo del teléfono: Explorar y
+ * Gardados no pintan fondo propio y dejaban ver el oscuro del primer pintado. */
+html body{background:var(--canvas);color:var(--ink)}
