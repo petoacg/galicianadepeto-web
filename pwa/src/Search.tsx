@@ -142,7 +142,7 @@ onSubmit({...draft,advanced:filtered},form)};
  <div className="result-controls"><span className="result-controls-group"><button className="text-button" onClick={()=>{setDraft({...draft,advanced:true});onFilters?onFilters():setForm(true)}}><MaterialIcon name="tune" size={18}/>{tr('Filtros','Filtros')}</button>
  <SortMenu disabled={loading} label={tr(`Orde: ${sortLabel(sort,asc)}`,`Orden: ${sortLabel(sort,asc)}`)} items={sortItems(sort,asc,(k,a)=>{void run({newSort:k,newAsc:a});window.scrollTo(0,0)})}/></span>
  <span className="result-controls-group"><button className="text-button result-details" onClick={()=>setDetails(!details)}>{details?'Menos':'Detalles'}</button>
- {!!hits.length&&<button className="text-button" onClick={()=>{setBulkNotice('');picking?endPicking():setPicking(true)}} aria-pressed={picking}>{picking?tr('Cancelar','Cancelar'):tr('Seleccionar','Seleccionar')}</button>}</span></div>
+ {!!hits.length&&<button className="text-button result-pick" onClick={()=>{setBulkNotice('');picking?endPicking():setPicking(true)}} aria-pressed={picking}>{picking?tr('Cancelar','Cancelar'):tr('Seleccionar','Seleccionar')}</button>}</span></div>
  {loading&&<div className="m3-linear-progress" role="progressbar" aria-label={tr('Buscando','Buscando')}/>}
  {loading&&slow&&<p className="result-note" role="status" style={{paddingTop:4}}>{tr('Galiciana está preparando esta consulta. A primeira vez pode tardar medio minuto ou máis.','Galiciana está preparando esta consulta. La primera vez puede tardar medio minuto o más.')}</p>}
  {loading&&!hits.length&&<ListSkeleton rows={3} thumbs/>}
