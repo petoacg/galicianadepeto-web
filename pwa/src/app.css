@@ -1543,3 +1543,11 @@ html.receded body :is(.nav-capsule,.nav-search){-webkit-backdrop-filter:none;bac
 html.receded body .bottom-nav{border-radius:0}
 /* While the keyboard is up the tab bar steps aside, as in a phone's own apps; it comes back with the keyboard gone. */
 @media (max-width:599px){html.keyboard body .bottom-nav{display:none}}
+/* «Gardar busca» answers where it was pressed: the bookmark fills with a tick and the label says so.
+   The new icon settles in from .85, quickly; nothing moves from the keyboard or with reduced motion. */
+html body .search-form .save-search.done{cursor:default}
+html body .search-form .save-search.done .svg-icon{animation:save-search-done .22s var(--ease-out)}
+@keyframes save-search-done{from{opacity:0;transform:scale(.85)}}
+@media (prefers-reduced-motion:reduce){html body .search-form .save-search.done .svg-icon{animation-name:fade-in-plain}}
+@keyframes fade-in-plain{from{opacity:0}}
+html[data-input=keyboard] body .search-form .save-search.done .svg-icon{animation:none}

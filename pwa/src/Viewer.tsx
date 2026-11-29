@@ -10,6 +10,8 @@ import {store,type ArchiveSnapshot} from './storage';
 import {NoteEditor} from './Archive';
 import {FolderSheet,Snackbar,BottomSheet,AlertDialog} from './FolderSheet';
 import {jpegDownload,pdfDownload} from './downloads';
+import {showUnderneath} from './screenMotion';
+import {tick} from './haptics';
 import {anchoredScroll, imageAnchor, clampZoom} from './viewerGeometry';
 import {hintedPages,scanOrder,adjacentMatchPage} from './pageHints';
 import {pageKey,cachedPage,forgetPage,loadPage,readingDirection,setReadingDirection,type PageImage} from './pageImages';
@@ -195,30 +197,33 @@ export default function Viewer({hit,onBack,onChange,onHome=onBack,quiet=false,on
   element.animate(values.map(v=>{const q=v/1000;return{transformOrigin:'0 0',transform:`translate(${(before.left-after.left)*q}px,${(before.top-after.top)*q}px) scale(${1+(k-1)*q})`}}),{duration,easing:'linear'});
  }
  function startGesture(area:HTMLDivElement){
+  if(closing.current)return;
   const values=[...pointers.current.values()],first=values[0];if(!first)return;
   const previous=gesture.current,element=area.querySelector<HTMLElement>('.facsimile');element?.getAnimations().forEach(a=>a.cancel());
   if(values.length>=2&&(swiping.current||turn)){swiping.current=false;catchPage();setTurn(null);setDragX(0)}
   const midpoint=values.length>=2?{x:(values[0].x+values[1].x)/2,y:(values[0].y+values[1].y)/2}:first;
   gesture.current={x:first.x,y:first.y,left:area.scrollLeft,top:area.scrollTop,zoom:clampZoom(element&&fitWidth?element.offsetWidth/fitWidth:zoom),distance:values.length>=2?Math.hypot(values[0].x-values[1].x,values[0].y-values[1].y):undefined,anchor:element?imageAnchor(midpoint,element.getBoundingClientRect()):undefined,moved:values.length>=2||previous.moved,multi:values.length>=2||previous.multi};
  }
- const closing=useRef<{samples:{y:number;t:number}[]}|null>(null);
+ const closing=useRef<{samples:{y:number;t:number}[];id:number}|null>(null);
  const closeParts=(area:HTMLElement)=>({stage:area.querySelector<HTMLElement>('.facsimile-stage'),chrome:[...(area.parentElement?.querySelectorAll<HTMLElement>('.viewer-top,.viewer-bottom')??[])]});
- function followClose(area:HTMLElement,dx:number,dy:number){
-  if(!closing.current){closing.current={samples:[]};clearTimeout(tapTimer.current)}
+ function followClose(area:HTMLElement,dx:number,dy:number,id:number){
+  if(!closing.current){closing.current={samples:[],id};clearTimeout(tapTimer.current)}
   const t=performance.now(),c=closing.current;c.samples=[...c.samples.filter(p=>t-p.t<100),{y:dy,t}];
   const down=Math.max(0,dy),up=dy<0?-rubberband(-dy,area.clientHeight):0,shrink=1-Math.min(down/area.clientHeight,1)*.3,{stage,chrome}=closeParts(area);
   if(stage)stage.style.transform=`translate(${dx*.5}px,${down+up}px) scale(${shrink})`;
   chrome.forEach(el=>el.style.opacity=String(Math.max(0,1-down/120)));
+  if(!reduceMotion)showUnderneath(down/(area.clientHeight*.35));
  }
  function releaseClose(area:HTMLElement,dy:number,cancelled:boolean){
   const c=closing.current;closing.current=null;if(!c)return;
-  const a=c.samples[0],b=c.samples[c.samples.length-1],vy=a&&b&&b.t>a.t?(b.y-a.y)/(b.t-a.t):0,{stage,chrome}=closeParts(area);
+  // A finger that stopped before lifting throws nothing (as when turning pages).
+  const now=performance.now(),recent=c.samples.filter(p=>now-p.t<100),a=recent[0],b=recent[recent.length-1],vy=a&&b&&b.t>a.t?(b.y-a.y)/(b.t-a.t):0,{stage,chrome}=closeParts(area);
   if(!cancelled&&dy+project(vy)>area.clientHeight*.22&&vy>-.05){onBack();return}
   // Not far enough: the page goes back into place at the finger's speed.
   const reset=()=>{if(stage)stage.style.transform='';chrome.forEach(el=>el.style.opacity='')};
-  if(reduceMotion||!stage){reset();return}
+  if(reduceMotion||!stage){reset();showUnderneath(-1);return}
   const from=stage.style.transform,{duration}=springFrames(Math.max(dy,1),0,vy);
-  stage.animate([{transform:from},{transform:'none'}],{duration,easing:'cubic-bezier(.23,1,.32,1)'});chrome.forEach(el=>el.animate([{opacity:el.style.opacity||'1'},{opacity:1}],{duration:150,easing:'linear'}));reset();
+  stage.animate([{transform:from},{transform:'none'}],{duration,easing:'cubic-bezier(.23,1,.32,1)'});const ground=document.querySelector<HTMLElement>('.screen-panel:not(.screen-top)');if(ground){ground.animate([{opacity:ground.style.opacity||'0'},{opacity:0}],{duration,easing:'cubic-bezier(.23,1,.32,1)',fill:'forwards'}).finished.then(()=>showUnderneath(-1),()=>{})}else showUnderneath(-1);chrome.forEach(el=>el.animate([{opacity:el.style.opacity||'1'},{opacity:1}],{duration:150,easing:'linear'}));reset();
  }
  function settlePage(velocity:number){
   if(reduceMotion){setDragX(0);return}
@@ -235,7 +240,7 @@ export default function Viewer({hit,onBack,onChange,onHome=onBack,quiet=false,on
   // A quick flick turns too: what counts is where its momentum would carry the page (Apple).
   const dx=point.x-g.x,dy=point.y-g.y,now=performance.now(),samples=track.current.filter(p=>now-p.t<100)/* a finger that stopped before lifting throws nothing */,a=samples[0],b=samples[samples.length-1],vx=a&&b&&b.t>a.t?(b.x-a.x)/(b.t-a.t):0,thrown=dx+project(vx);track.current=[];
   const side=dx<0?1:-1,turns=!cancelled&&Math.abs(dx)>Math.abs(dy)*1.5&&canTurn(side)&&(Math.abs(dx)>area.clientWidth*.22||(Math.sign(thrown)===Math.sign(dx)&&Math.abs(thrown)>area.clientWidth/2));
-  if(closing.current&&pointers.current.size===1){pointers.current.delete(id);gesture.current={x:0,y:0,left:0,top:0,zoom:1};releaseClose(area,dy,cancelled);return}
+  if(closing.current){pointers.current.delete(id);if(id!==closing.current.id)return;pointers.current.clear();gesture.current={x:0,y:0,left:0,top:0,zoom:1};releaseClose(area,dy,cancelled);return}
   if(swiping.current&&pointers.current.size===1){swiping.current=false;pointers.current.delete(id);gesture.current={x:0,y:0,left:0,top:0,zoom:1};
    if(turns)turnTo(pages[index+side]?.position,dragRef.current,vx);else settlePage(vx);return}
   // Zoomed in but already at that side's edge: the drag turns the page, as in Android.
@@ -253,6 +258,7 @@ export default function Viewer({hit,onBack,onChange,onHome=onBack,quiet=false,on
  async function toggleSaved(fromSheet=false){
   if(saving)return;setSaving(true);setSaveError('');
   try{const added=await store.toggleSaved(fullHit);
+   tick();
    if(added){if(fromSheet)setActions(false);notify(tr('Páxina gardada','Página guardada'),{organize:true})}else notify(tr('Páxina quitada de Gardados','Página quitada de Guardados'),{undo:true})
   }catch(e){if(fromSheet)setSaveError(errorText(e));else setError(errorText(e))}finally{setSaving(false)}}
  function notify(text:string,options:{undo?:boolean;organize?:boolean}={}){setMessage(text);setUndo(!!options.undo);setOffer(!!options.organize);setSnackId(n=>n+1)}
@@ -270,10 +276,11 @@ export default function Viewer({hit,onBack,onChange,onHome=onBack,quiet=false,on
   if(values.length>=2&&g.distance&&g.anchor){
    const rect=area.getBoundingClientRect(),distance=Math.hypot(values[0].x-values[1].x,values[0].y-values[1].y);
    applyZoom(g.zoom*distance/g.distance,g.anchor,{x:(values[0].x+values[1].x)/2-rect.left,y:(values[0].y+values[1].y)/2-rect.top},false);
+  }else if(closing.current){/* The pull to close belongs to the finger that started it: another finger brushing the glass neither pinches nor turns the page. */if(e.pointerId===closing.current.id)followClose(area,e.clientX-g.x,e.clientY-g.y,e.pointerId);return
   }else if(values.length===1){const dx=e.clientX-g.x,dy=e.clientY-g.y;if(Math.hypot(dx,dy)>=6)g.moved=true;
    // Pulled down from the top of a page that is not zoomed in: the page comes away with the finger, as a
    // photo does on an iPhone, and let go far enough (or thrown) it goes back into where it came from.
-   if(zoomLive.current<=1.02&&!swiping.current&&!g.multi&&(closing.current||(g.top<=0&&dy>12&&dy>Math.abs(dx)*1.3))){followClose(area,dx,dy);return}
+   if(zoomLive.current<=1.02&&!swiping.current&&!g.multi&&g.top<=0&&dy>12&&dy>Math.abs(dx)*1.3){followClose(area,dx,dy,e.pointerId);return}
    if(zoomLive.current<=1.02&&(swiping.current||(Math.abs(dx)>8&&Math.abs(dx)>Math.abs(dy)))){if(!swiping.current){swipeBase.current=catchPage();setTurn(null)}swiping.current=true;const now=performance.now();track.current=[...track.current.filter(p=>now-p.t<100),{x:e.clientX,t:now}];const side=dx<0?1:-1,x=swipeBase.current+(canTurn(side)?dx:Math.sign(dx)*rubberband(Math.abs(dx),area.clientWidth));
    // The finger produces this motion, so it follows even with reduced motion; only the release is instant.
    setDragX(x);return}
