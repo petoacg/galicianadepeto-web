@@ -1484,3 +1484,8 @@ html body .search-screen .result-controls .result-pick{margin-left:auto;min-widt
 html body .search-screen .result-controls .text-button{padding:0 10px}
 html body .search-screen .actions-hint p{flex:1;padding:8px 0 8px 12px}
 html body .hit-note{display:inline-flex;align-items:center;gap:4px;min-height:48px;padding:0 10px;font-size:var(--sp-14,.875rem);font-weight:500}
+/* Onboard 29 nov (noche): primeiro uso con buscas de exemplo en Inicio; resultado baleiro que explica o OCR */
+html body .home-examples{display:flex;flex-wrap:nowrap;overflow:hidden;align-items:center;column-gap:8px;margin:0 0 8px}
+html body .home-examples>span{color:var(--muted);font-size:var(--sp-14,.875rem);margin-inline-end:4px}
+html body .search-screen .result-empty{max-width:60ch;line-height:1.5;color:var(--muted)}
+html body .search-screen .result-empty strong{display:inline-block;margin-bottom:4px;color:var(--ink);font-weight:600}
