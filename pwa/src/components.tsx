@@ -114,10 +114,12 @@ export function DropdownMenu({anchor,label,items,radio=false,align='start',onClo
  useLayoutEffect(()=>{
   const place=()=>{const a=anchor.current?.getBoundingClientRect(),el=box.current;if(!a||!el)return;
    const w=el.offsetWidth,h=el.offsetHeight,vw=document.documentElement.clientWidth,vh=innerHeight,edge=8;
-   el.style.left=`${Math.max(edge,Math.min(align==='end'?a.right-w:a.left,vw-w-edge))}px`;
+   const side=align==='end'?a.right:a.left,left=Math.max(edge,Math.min(align==='end'?a.right-w:a.left,vw-w-edge));
+   el.style.left=`${left}px`;
    const below=a.bottom+h<=vh-edge;el.style.top=`${below?a.bottom:Math.max(edge,a.top-h)}px`;
-   // It grows out of its button: from the button's side and from the edge that touches it.
-   el.style.transformOrigin=`${align==='end'?'right':'left'} ${below?'top':'bottom'}`};
+   // It grows out of its button: from the button's side (even when the screen edge pushes the menu over)
+   // and from the edge that touches it.
+   el.style.transformOrigin=`${Math.round(Math.max(0,Math.min(w,side-left)))}px ${below?'top':'bottom'}`};
   place();addEventListener('resize',place);addEventListener('scroll',place,true);
   return()=>{removeEventListener('resize',place);removeEventListener('scroll',place,true)};
  },[]);
