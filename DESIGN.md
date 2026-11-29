@@ -55,7 +55,7 @@ components:
 
 # Design System: Galiciana de Peto
 
-Desde el 25 de noviembre de 2026 la **versión web instalable (PWA)** es la app principal y la norma de este documento. Mejora por su cuenta y puede ser distinta de Android. La APK 0.4.5 queda descrita en `verification/android-ref/` y lo que sólo vale para ella está en «Sólo la APK», al final. Las ideas de la web que funcionen se llevan después a la APK.
+**La PWA dirige el criterio; la APK se adapta a ella en lo posible.** Desde el 25 de noviembre de 2026 la **versión web instalable (PWA)** es la app principal y la norma de este documento. Cualquier decisión de diseño, texto o comportamiento se toma en la PWA; la APK la copia después, salvo donde Android no lo permita o lo resuelva de otra manera (eso, y sólo eso, va en «Sólo la APK»). Nunca al revés: la APK no fija criterio para la PWA. Mejora por su cuenta y puede ser distinta de Android. La APK 0.4.5 queda descrita en `verification/android-ref/` y lo que sólo vale para ella está en «Sólo la APK», al final. Las ideas de la web que funcionen se llevan después a la APK.
 
 Las medidas van en px de CSS. En la APK, 1 dp equivale a 1 px y los sp siguen el tamaño de letra raíz.
 

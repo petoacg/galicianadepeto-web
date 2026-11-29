@@ -10,7 +10,7 @@ web
 
 App principal (desde el 25 nov 2026): web instalable (PWA) en `pwa/`, con React 19, TypeScript y esbuild. Se publica en GitHub Pages (`petoacg/galicianadepeto-web`) y llega a Galiciana a través de Google Apps Script (`docs/apps-script/Code.gs`).
 
-Segunda versión: APK de Android en Kotlin / Jetpack Compose, Material 3, Navigation Compose, OkHttp, Coil y Jsoup (0.4.5). Lo que funcione en la web se lleva después a la APK.
+Segunda versión: APK de Android en Kotlin / Jetpack Compose, Material 3, Navigation Compose, OkHttp, Coil y Jsoup (0.4.5). **La PWA dirige el criterio y la APK se adapta a ella en lo posible:** lo que se decide y funciona en la web se lleva después a la APK, no al revés (ver DESIGN.md, «Al retomar la APK»).
 
 ## Product Purpose
 
@@ -30,7 +30,7 @@ Los documentos, metadatos e índices proceden del servicio de Galiciana. El text
 
 Nombre confirmado: «Galiciana de Peto». Autor y contacto del aviso legal se dejan vacíos hasta la fase final por instrucción del usuario. El aviso remite a los derechos indicados en cada documento, sin presumir dominio público de todos los fondos.
 
-La web sigue el modo claro u oscuro del teléfono (desde el 25 nov 2026); el oscuro es el de las capturas aportadas. El visor es siempre oscuro, para que la página escaneada sea lo más luminoso de la pantalla. La APK sigue siendo sólo oscura.
+La web sigue el modo claro u oscuro del teléfono (desde el 25 nov 2026); el oscuro es el de las capturas aportadas. El visor es siempre oscuro, para que la página escaneada sea lo más luminoso de la pantalla. La APK sigue siendo sólo oscura; debe ganar los mismos tres temas que la web.
 
 El usuario mantiene los colores principales de identidad gallega y aprueba un diseño moderno, rápido e intuitivo. Se conserva la vieira. El término exacto «Nota de referencia» es una decisión explícita del usuario y un guiño al mundo archivístico e investigador.
 
