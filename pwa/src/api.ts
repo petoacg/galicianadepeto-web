@@ -31,7 +31,9 @@ export const original=(hit:Hit)=>`${BASE}/es/catalogo_imagenes/grupo.do?path=${h
 export async function api<T=any>(path:string,body?:unknown,signal?:AbortSignal):Promise<T>{const response=await fetch('/api/'+path,{method:body===undefined?'GET':'POST',headers:body===undefined?undefined:{'Content-Type':'application/json'},body:body===undefined?undefined:JSON.stringify(body),signal,credentials:'same-origin'});const data=await response.json().catch(()=>({error:tr('Non se recibiu unha resposta válida. Comproba a conexión e téntao de novo.','No se ha recibido una respuesta válida. Comprueba la conexión y reintenta.')}));if(!response.ok||data.error)throw new Error(data.error?friendlyError(String(data.error)):tr('Galiciana non responde agora. Téntao de novo nuns minutos.','Galiciana no responde ahora. Vuelve a intentarlo en unos minutos.'));return data;}
 export type SearchHit = Omit<Hit,'position'> & {position:number|null;unknownId?:string};
 export interface Group {title:string;parentTitle?:string;pages:SearchHit[];occurrenceCount?:number}
-export interface SearchResult {hits:SearchHit[];groups:Group[];nextUrls:string[];sortUrls:Record<string,string>;totalWorks?:number;incomplete:boolean;globalSortAvailable:boolean;unverifiedQuoted?:SearchHit[]}
+/** A work Galiciana has only as a catalogue record: no pages to open, only its record. */
+export interface CatalogueRecord {title:string;detail?:string;recordUrl:string;thumbnailUrl?:string}
+export interface SearchResult {records?:CatalogueRecord[];hits:SearchHit[];groups:Group[];nextUrls:string[];sortUrls:Record<string,string>;totalWorks?:number;incomplete:boolean;globalSortAvailable:boolean;unverifiedQuoted?:SearchHit[]}
 export const emptyPreset:SearchPreset={query:'',title:'',author:'',place:'',yearFrom:'',yearTo:'',section:'',advanced:false,fullText:true};
 export const keyOf=(h:SearchHit)=>`${h.path}|${h.position===null?(h.imageId?'image:'+h.imageId:'unknown:'+h.unknownId):h.position}`;
 export const hitAliases=(h:SearchHit)=>[keyOf(h),...(h.imageId?[`${h.path}|image:${h.imageId}`]:[])];
