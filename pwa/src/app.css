@@ -1469,3 +1469,5 @@ html body :is(.native-featured-item,.on-this-day-card) .thumbnail.no-image{displ
 html body .about-group>.text-button{margin-left:-8px}
 
 html body .archive-sort-row .archive-count{margin-block:0}
+html body .m3-sheet-scrim.leaving,html body .m3-sheet-scrim.leaving>*{pointer-events:none}
+html body :is(.page-title,.archive-section-bar,.tab-root-bar)::after{opacity:0}

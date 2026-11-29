@@ -4,7 +4,7 @@ import {createPortal} from 'react-dom';
 import type React from 'react';
 import {ArrowLeft,ExternalLink,ImageOff,LoaderCircle,X} from 'lucide-react';
 import {proxy} from './api';
-import {focusables,useFadeOut,useLayer,useScrollLock} from './layers';
+import {focusables,useFadeOut,useLayer,useScrollLock,keyboardInput} from './layers';
 export function ShellIcon({size=28,selected=true}:{size?:number;selected?:boolean}){
  const cx=14,cy=28*.46,r=28*.42,dpr=globalThis.devicePixelRatio||1;
  const points=Array.from({length:8},(_,i)=>{const a=Math.PI+i*Math.PI/7;return `${i?'L':'M'}${cx+r*Math.cos(a)},${cy+r*.92*Math.sin(a)}`}).join(' ');
@@ -12,7 +12,7 @@ export function ShellIcon({size=28,selected=true}:{size?:number;selected?:boolea
  const ink=selected?'#12384F':'var(--muted)';
  // Saving (not removing, not drawing a saved list) gives the shell a small grow as confirmation (Emil).
  const svg=useRef<SVGSVGElement>(null),was=useRef(selected);
- useEffect(()=>{if(selected&&!was.current&&svg.current?.animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches)svg.current.animate([{transform:'scale(.85)'},{transform:'scale(1)'}],{duration:150,easing:'cubic-bezier(.23,1,.32,1)'});was.current=selected},[selected]);
+ useEffect(()=>{if(selected&&!was.current&&svg.current?.animate&&!keyboardInput()&&!matchMedia('(prefers-reduced-motion: reduce)').matches)svg.current.animate([{transform:'scale(.85)'},{transform:'scale(1)'}],{duration:150,easing:'cubic-bezier(.23,1,.32,1)'});was.current=selected},[selected]);
  return <svg ref={svg} className="shell-icon" width={size} height={size} viewBox="0 0 28 28" aria-hidden="true"><path d={outline} fill={selected?'#7EC8E3':'none'} style={{stroke:ink}} strokeWidth={1.6/dpr} strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke"/>{Array.from({length:7},(_,i)=>{const a=Math.PI+i*Math.PI/6.2;return <path key={i} d={`M${cx},${28*.78} L${cx+r*.78*Math.cos(a)},${cy+r*.72*Math.sin(a)}`} style={{stroke:ink}} strokeWidth={1.15/dpr} strokeLinecap="round" vectorEffect="non-scaling-stroke"/>})}</svg>
 }
 /** Material Symbols paths for the few icons the bundled icon font subset lacks. */
