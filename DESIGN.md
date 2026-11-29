@@ -292,6 +292,8 @@ Una sola hoja de estilo, `pwa/src/app.css`. Empieza con los tokens: nacieron cop
 - **Pie fundido de la barra inferior.** En la app instalada y en tema oscuro, la barra inferior funde sus últimos 14 px con el color de la franja de gestos (`--system-strip`: #13212D en Chrome, #000 en Firefox, detectado con `@supports`). En claro termina en una línea fina (`--native-outline-variant`). En `pwa/src/app.css`, bloque `@media (display-mode:standalone)`.
   Por qué: «queda bien en oscuro». Las franjas las pinta el sistema con un color fijo (Chrome, la de abajo, con el `theme_color` del manifiesto; Firefox, la de arriba con el manifiesto y la de abajo negra) y la página no puede dibujar debajo.
   <!-- 2026-11-29: «Pero deja el degradado de la barra que queda bien en oscuro» -->
+- **El manifiesto lleva siempre `theme_color: #13212D`.** Sin color, Chrome pinta la franja de gestos casi negra y el pie fundido de la barra (que va a #13212D) se ve cortado. Lo vigila `pwa/tests/manifest.test.ts`.
+  <!-- 2026-11-29: «Has quitado el degradado y se ve todavía peor» (prueba sin theme_color) -->
 - **Nunca `user_preferences` en el manifiesto.** Chrome 158 lo ignora y pinta la franja de gestos con el color claro aunque la app esté en oscuro.
   Por qué: se vio en el Pixel el 29 nov 2026.
   <!-- 2026-11-29: «Ahora estoy viendo el modo oscuro con la barra de abajo blanca, cuidado» -->
