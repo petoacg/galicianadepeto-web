@@ -64,7 +64,7 @@ export default function App(){const [nav]=useState(()=>new RootHistoryNavigator<
  // The status bar takes the colour at the top of the screen, light or dark as the phone is; the reader is always dark.
  const [light,setLight]=useState(isLight);
   useEffect(()=>{const q=matchMedia('(prefers-color-scheme: light)'),change=()=>setLight(isLight());q.addEventListener('change',change);window.addEventListener('gdpeto-theme',change);return()=>{q.removeEventListener('change',change);window.removeEventListener('gdpeto-theme',change)}},[]);
- useEffect(()=>{const top=route.screen==='viewer'?(route.quiet?'#1C1A17':'#162029'):getComputedStyle(document.documentElement).getPropertyValue('--md-surface').trim();document.querySelector('meta[name="theme-color"]')?.setAttribute('content',top)},[route.screen,route.screen==='viewer'&&route.quiet,light]);
+ useEffect(()=>{const top=route.screen==='viewer'?(route.quiet?'#1C1A17':'#162029'):getComputedStyle(document.documentElement).getPropertyValue(route.screen==='explore'?'--md-background':'--md-surface').trim();document.querySelector('meta[name="theme-color"]')?.setAttribute('content',top)},[route.screen,route.screen==='viewer'&&route.quiet,light]);
  const historyIndex=()=>Number((history.state as {gdpetoIndex?:number}|null)?.gdpetoIndex??0);
  const origins=useRef(new Map<number,ReturnType<typeof describeOrigin>>()),shown=useRef({key:screenKey(route),screen:route.screen,index:historyIndex(),gate});
  function navigate(next:Route,replace=false){whenSettled(()=>{
