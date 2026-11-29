@@ -57,7 +57,12 @@ export function SvgIcon({name,size=24}:{name:string;size?:number}){return <svg c
 /** The one header of the three tab roots (Android TabRootBar): the vieira as the app's mark,
  * then the destination's name, then its actions. Same height, margin and type everywhere. */
 /** heading=false on Inicio, where the page's own «Busca en Galiciana» is the one h1. */
-export function TabRootBar({title,children,heading=true}:{title:string;children?:ReactNode;heading?:boolean}){return <header className="tab-root-bar"><span className="tab-root-mark" aria-hidden="true"><ShellIcon size={24}/></span>{heading?<h1>{title}</h1>:<p className="tab-root-title">{title}</p>}{children}</header>}
+/**
+ * The bar at the top of a tab. On a phone the tab's name stands large under it, as on an iPhone, and
+ * as the page scrolls it folds into the bar (app.css: a scroll-driven animation, so it is exactly where
+ * the finger has the page). The name in the bar stays the heading; the large one is only its picture.
+ */
+export function TabRootBar({title,children,heading=true}:{title:string;children?:ReactNode;heading?:boolean}){return <><header className="tab-root-bar"><span className="tab-root-mark" aria-hidden="true"><ShellIcon size={24}/></span>{heading?<h1 className="tab-root-small">{title}</h1>:<p className="tab-root-title tab-root-small">{title}</p>}{children}</header><p className="tab-root-large" aria-hidden="true">{title}</p></>}
 export function PageTitle({title,onBack,children}:{title:string;onBack?:()=>void;children?:ReactNode}){return <header className="page-title">{onBack&&<button className="icon-button" onClick={onBack} aria-label={tr('Atrás','Atrás')}><MaterialIcon name="arrow_back" filled/></button>}<h1>{title}</h1>{children}</header>}
 export function Status({loading,error,retry}:{loading?:boolean;error?:string;retry?:()=>void}){return <>{loading&&<ListSkeleton/>}{error&&<div className="error" role="alert"><p>{error}</p>{retry&&<button className="button secondary" onClick={retry}>{tr('Reintentar','Reintentar')}</button>}</div>}</>}
 export function Thumbnail({src,fallback,title='',className=''}:{src?:string|null;fallback?:string|null;title?:string;className?:string}){const [failed,setFailed]=useState(0);useEffect(()=>setFailed(0),[src]);const shown=failed===0?src:failed===1?fallback:null;return shown?<img className={'thumbnail '+className} src={shown.startsWith('http')?proxy(shown):shown} alt={title} loading="lazy" decoding="async" onError={()=>setFailed(n=>n===0&&fallback?1:2)}/>:<span className={'thumbnail no-image '+className} role="img" aria-label={tr('Sen miniatura','Sin miniatura')}><ImageOff size={24}/></span>}

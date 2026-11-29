@@ -189,6 +189,25 @@ export default function Viewer({hit,onBack,onChange,onHome=onBack,quiet=false,on
   const midpoint=values.length>=2?{x:(values[0].x+values[1].x)/2,y:(values[0].y+values[1].y)/2}:first;
   gesture.current={x:first.x,y:first.y,left:area.scrollLeft,top:area.scrollTop,zoom:clampZoom(element&&fitWidth?element.offsetWidth/fitWidth:zoom),distance:values.length>=2?Math.hypot(values[0].x-values[1].x,values[0].y-values[1].y):undefined,anchor:element?imageAnchor(midpoint,element.getBoundingClientRect()):undefined,moved:values.length>=2||previous.moved,multi:values.length>=2||previous.multi};
  }
+ const closing=useRef<{samples:{y:number;t:number}[]}|null>(null);
+ const closeParts=(area:HTMLElement)=>({stage:area.querySelector<HTMLElement>('.facsimile-stage'),chrome:[...(area.parentElement?.querySelectorAll<HTMLElement>('.viewer-top,.viewer-bottom')??[])]});
+ function followClose(area:HTMLElement,dx:number,dy:number){
+  if(!closing.current){closing.current={samples:[]};clearTimeout(tapTimer.current)}
+  const t=performance.now(),c=closing.current;c.samples=[...c.samples.filter(p=>t-p.t<100),{y:dy,t}];
+  const down=Math.max(0,dy),up=dy<0?-rubberband(-dy,area.clientHeight):0,shrink=1-Math.min(down/area.clientHeight,1)*.3,{stage,chrome}=closeParts(area);
+  if(stage)stage.style.transform=`translate(${dx*.5}px,${down+up}px) scale(${shrink})`;
+  chrome.forEach(el=>el.style.opacity=String(Math.max(0,1-down/120)));
+ }
+ function releaseClose(area:HTMLElement,dy:number,cancelled:boolean){
+  const c=closing.current;closing.current=null;if(!c)return;
+  const a=c.samples[0],b=c.samples[c.samples.length-1],vy=a&&b&&b.t>a.t?(b.y-a.y)/(b.t-a.t):0,{stage,chrome}=closeParts(area);
+  if(!cancelled&&dy+project(vy)>area.clientHeight*.22&&vy>-.05){onBack();return}
+  // Not far enough: the page goes back into place at the finger's speed.
+  const reset=()=>{if(stage)stage.style.transform='';chrome.forEach(el=>el.style.opacity='')};
+  if(reduceMotion||!stage){reset();return}
+  const from=stage.style.transform,{duration}=springFrames(Math.max(dy,1),0,vy);
+  stage.animate([{transform:from},{transform:'none'}],{duration,easing:'cubic-bezier(.23,1,.32,1)'});chrome.forEach(el=>el.animate([{opacity:el.style.opacity||'1'},{opacity:1}],{duration:150,easing:'linear'}));reset();
+ }
  function settlePage(velocity:number){
   if(reduceMotion){setDragX(0);return}
   const el=viewport.current,from=dragRef.current,other=peek.current,offset=dragSideRef.current*viewportSize[0];
@@ -204,6 +223,7 @@ export default function Viewer({hit,onBack,onChange,onHome=onBack,quiet=false,on
   // A quick flick turns too: what counts is where its momentum would carry the page (Apple).
   const dx=point.x-g.x,dy=point.y-g.y,now=performance.now(),samples=track.current.filter(p=>now-p.t<100)/* a finger that stopped before lifting throws nothing */,a=samples[0],b=samples[samples.length-1],vx=a&&b&&b.t>a.t?(b.x-a.x)/(b.t-a.t):0,thrown=dx+project(vx);track.current=[];
   const side=dx<0?1:-1,turns=!cancelled&&Math.abs(dx)>Math.abs(dy)*1.5&&canTurn(side)&&(Math.abs(dx)>area.clientWidth*.22||(Math.sign(thrown)===Math.sign(dx)&&Math.abs(thrown)>area.clientWidth/2));
+  if(closing.current&&pointers.current.size===1){pointers.current.delete(id);gesture.current={x:0,y:0,left:0,top:0,zoom:1};releaseClose(area,dy,cancelled);return}
   if(swiping.current&&pointers.current.size===1){swiping.current=false;pointers.current.delete(id);gesture.current={x:0,y:0,left:0,top:0,zoom:1};
    if(turns)turnTo(pages[index+side]?.position,dragRef.current,vx);else settlePage(vx);return}
   // Zoomed in but already at that side's edge: the drag turns the page, as in Android.
@@ -239,6 +259,9 @@ export default function Viewer({hit,onBack,onChange,onHome=onBack,quiet=false,on
    const rect=area.getBoundingClientRect(),distance=Math.hypot(values[0].x-values[1].x,values[0].y-values[1].y);
    applyZoom(g.zoom*distance/g.distance,g.anchor,{x:(values[0].x+values[1].x)/2-rect.left,y:(values[0].y+values[1].y)/2-rect.top},false);
   }else if(values.length===1){const dx=e.clientX-g.x,dy=e.clientY-g.y;if(Math.hypot(dx,dy)>=6)g.moved=true;
+   // Pulled down from the top of a page that is not zoomed in: the page comes away with the finger, as a
+   // photo does on an iPhone, and let go far enough (or thrown) it goes back into where it came from.
+   if(zoomLive.current<=1.02&&!swiping.current&&!g.multi&&(closing.current||(g.top<=0&&dy>12&&dy>Math.abs(dx)*1.3))){followClose(area,dx,dy);return}
    if(zoomLive.current<=1.02&&(swiping.current||(Math.abs(dx)>8&&Math.abs(dx)>Math.abs(dy)))){if(!swiping.current){swipeBase.current=catchPage();setTurn(null)}swiping.current=true;const now=performance.now();track.current=[...track.current.filter(p=>now-p.t<100),{x:e.clientX,t:now}];const side=dx<0?1:-1,x=swipeBase.current+(canTurn(side)?dx:Math.sign(dx)*rubberband(Math.abs(dx),area.clientWidth));
    // The finger produces this motion, so it follows even with reduced motion; only the release is instant.
    setDragX(x);return}

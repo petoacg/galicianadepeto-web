@@ -66,3 +66,16 @@ test('A legacy deep-link root beneath Saved is repaired before completing a tab 
  nav.back();h.flush(nav);assert.equal(nav.route.screen,'home');assert.equal(h.state()?.gdpetoIndex,0);
  nav.selectTab('saved');assert.equal(nav.route.screen,'saved');assert.deepEqual(h.screens(),['home','saved']);
 });
+
+test('Each tab keeps its own stack; the tab shown, chosen again, goes to its first screen and then to the top',()=>{
+ const {history:h,nav}=setup();nav.selectTab('saved');h.y=200;nav.navigate({screen:'search',q:'Vigo'});h.y=640;nav.navigate({screen:'viewer',path:'7'});
+ nav.selectTab('explore');h.flush(nav);assert.deepEqual(h.screens(),['home','explore']);
+ nav.navigate({screen:'hemeroteca'});
+ nav.selectTab('saved');h.flush(nav);assert.deepEqual(h.screens(),['home','saved','search','viewer']);assert.equal(nav.route.screen,'viewer');
+ nav.back();h.flush(nav);assert.equal(nav.route.screen,'search');assert.equal(h.state()?.gdpetoScroll,640);
+ nav.selectTab('explore');h.flush(nav);assert.deepEqual(h.screens(),['home','explore','hemeroteca']);
+ nav.selectTab('explore');h.flush(nav);assert.deepEqual(h.screens(),['home','explore']);
+ assert.equal(nav.selectTab('explore'),'top');assert.equal(nav.selectTab('home'),undefined);h.flush(nav);assert.equal(nav.selectTab('home'),'top');
+ nav.selectTab('saved');assert.deepEqual(h.screens(),['home','saved','search']);
+ nav.goHome();h.flush(nav);nav.selectTab('saved');assert.deepEqual(h.screens(),['home','saved']);
+});

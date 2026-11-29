@@ -90,3 +90,34 @@ export function trackInputModality(){const root=document.documentElement;
  document.addEventListener('keydown',e=>{if(['Shift','Control','Alt','Meta','CapsLock'].includes(e.key))return;const t=e.target as Element|null;if(e.key!=='Escape'&&t?.closest?.('input,textarea,select,[contenteditable="true"]'))return;root.dataset.input='keyboard'},true);
  document.addEventListener('pointerdown',e=>{delete root.dataset.input;pressed=(e.target as Element|null)?.closest?.<HTMLElement>('button,a[href],[tabindex]')??null;pressedAt=performance.now()},true)}
 export const keyboardInput=()=>typeof document!=='undefined'&&document.documentElement.dataset.input==='keyboard';
+
+/**
+ * While a sheet is up on a phone, the screen behind it draws back, as on an iPhone: it shrinks a little
+ * about the middle of the window onto a black ground, in step with the sheet (same curve, same time),
+ * and comes forward again as the sheet goes. Not with reduced motion, not from the keyboard, not on a
+ * wide window. The glass of the bars is plain while it is back: blur under a moving scale is costly.
+ */
+let receding=0,recedeTimer=0;
+const recedeParts=()=>[document.getElementById('main'),document.querySelector<HTMLElement>('.bottom-nav')].filter((el):el is HTMLElement=>!!el);
+export function useRecede(){useEffect(()=>{
+ if(keyboardInput()||matchMedia('(prefers-reduced-motion: reduce), (min-width: 600px)').matches)return;
+ const root=document.documentElement;
+ if(!receding++){
+  clearTimeout(recedeTimer);root.classList.remove('unreceding');
+  const ground=[document.body,root].map(el=>getComputedStyle(el).backgroundColor).find(c=>c&&c!=='transparent'&&c!=='rgba(0, 0, 0, 0)')??'';
+  root.style.setProperty('--recede-ground',ground);
+  for(const el of recedeParts()){const r=el.getBoundingClientRect();el.style.transformOrigin=`${innerWidth/2-r.left}px ${innerHeight/2-r.top}px`}
+  root.classList.add('receded');
+ }
+ return()=>{if(--receding)return;
+  root.classList.remove('receded');root.classList.add('unreceding');recedeParts().forEach(el=>{el.style.transform='';el.style.transition=''});
+  recedeTimer=window.setTimeout(()=>{root.classList.remove('unreceding');recedeParts().forEach(el=>el.style.transformOrigin='')},220)};
+},[])}
+/** The screen behind follows a sheet being dragged: `open` is 1 with the sheet up, 0 with it gone. */
+export function recedeFollow(open:number|null){
+ if(!document.documentElement.classList.contains('receded'))return;
+ for(const el of recedeParts()){
+  if(open===null){el.style.transform='';el.style.transition='';continue}
+  el.style.transition='none';el.style.transform=`scale(${1-.06*Math.max(0,Math.min(1,open))})`;
+ }
+}
