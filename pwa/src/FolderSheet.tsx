@@ -122,9 +122,9 @@ export function FolderSheet({hit,onClose,onConfirmed}:{hit:Hit;onClose:()=>void;
    <label><input type="checkbox" className="m3-checkbox" checked={on(name)} onChange={()=>toggle(name)}/><span>{folderLabel(name)}</span></label>
    {!same(name,ARCHIVADOR)&&<button type="button" className="folder-sheet-delete" aria-label={tr(`Eliminar cartafol ${name}`,`Eliminar carpeta ${name}`)} onClick={()=>setPendingDelete(name)}><MaterialIcon name="delete" size={18}/></button>}
   </div>)}</div>
-  <p className="folder-sheet-new"><SvgIcon name="create_new_folder" size={20}/>{tr('Novo cartafol','Nueva carpeta')}</p>
+  <label className="folder-sheet-new" htmlFor="folder-sheet-name"><SvgIcon name="create_new_folder" size={20}/>{tr('Novo cartafol','Nueva carpeta')}</label>
   <form className="folder-sheet-add" onSubmit={e=>{e.preventDefault();(document.activeElement as HTMLElement|null)?.blur()}}>
-   <label className={'m3-filled-field'+(draft?' filled':'')}><input value={draft} onChange={e=>setDraft(e.target.value)} enterKeyHint="done" autoComplete="off"/><span>{tr('Nome do cartafol','Nombre de la carpeta')}</span></label>
+   <label className={'m3-filled-field'+(draft?' filled':'')}><input id="folder-sheet-name" value={draft} onChange={e=>setDraft(e.target.value)} enterKeyHint="done" autoComplete="off"/><span>{tr('Nome do cartafol','Nombre de la carpeta')}</span></label>
    <button type="button" className="m3-text-button" disabled={!draft.trim()} onClick={()=>void add()}>{tr('Engadir','Añadir')}</button>
   </form>
   {error&&<p className="folder-sheet-error" role="alert">{error}</p>}
