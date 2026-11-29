@@ -777,8 +777,10 @@
     if (id) {
       const url = base + 'publicaciones/numeros_por_mes.do?' + new URLSearchParams({idPublicacion:id, ...(year && year !== 'all' ? {anyo:year} : {})});
       const doc = await catalogueDoc(signal, url);
-      if (!year) return { years: [...new Set(Array.from(doc.querySelectorAll('a[href*="anyo="]'), a =>
-        new URL(a.getAttribute('href'), url).searchParams.get('anyo')).filter(y => /^\d{4}$/.test(y || '')))].sort() };
+      // The year on show has no link, only «<strong>Año 1910</strong>»: without it the first year is lost.
+      if (!year) return { years: [...new Set([...Array.from(doc.querySelectorAll('a[href*="anyo="]'), a =>
+        new URL(a.getAttribute('href'), url).searchParams.get('anyo')),
+        ...Array.from(doc.querySelectorAll('.caja_serie_anio strong'), b => b.textContent.match(/\b\d{4}\b/)?.[0])].filter(y => /^\d{4}$/.test(y || '')))].sort() };
       return {issues:issuesOf(doc, url)};
     }
     const index = base + 'publicaciones/listar_cabeceras.do';
