@@ -10,7 +10,7 @@ web
 
 App principal (desde el 25 nov 2026): web instalable (PWA) en `pwa/`, con React 19, TypeScript y esbuild. Se publica en GitHub Pages (`petoacg/galicianadepeto-web`) y llega a Galiciana a través de Google Apps Script (`docs/apps-script/Code.gs`).
 
-Segunda versión: APK de Android en Kotlin / Jetpack Compose, Material 3, Navigation Compose, OkHttp, Coil y Jsoup (0.4.5). **La PWA dirige el criterio y la APK se adapta a ella en lo posible:** lo que se decide y funciona en la web se lleva después a la APK, no al revés (ver DESIGN.md, «Al retomar la APK»).
+Segunda versión: APK de Android en Kotlin / Jetpack Compose, Material 3, Navigation Compose, OkHttp, Coil y Jsoup (0.4.5). **La PWA dirige el criterio y la APK se adapta a ella en lo posible:** lo que se decide y funciona en la web se lleva después a la APK, no al revés (ver DESIGN.md, sección 1, «Principios y reglas»).
 
 ## Product Purpose
 
@@ -20,30 +20,32 @@ Consultar los documentos de Galiciana, investigar en su hemeroteca, leer página
 
 El usuario investiga nombres, publicaciones y noticias históricas. La búsqueda y la lectura deben conservar el contexto entre pantallas. Se prueba en un Pixel 10 y en los Mac del usuario; no hay iPhone para pruebas. La app tiene que sentirse instalada y ágil en cualquier teléfono: lo lento es el camino hasta los datos (GitHub Pages, Apps Script y Galiciana), no el aparato.
 
-Uso real: teléfono en vertical y con el tamaño de letra normal. La orientación horizontal y la letra ampliada al 200 % quedan fuera de las revisiones de diseño por decisión del usuario (lista en `.impeccable/critique/ignore.md`); la app no se bloquea en vertical.
+Uso real: teléfono en vertical, con la letra al 100 % o al 115 % (el ajuste del teléfono de pruebas); las dos se revisan. La orientación horizontal y la letra ampliada al 200 % quedan fuera de las revisiones de diseño por decisión del usuario (lista en `.impeccable/critique/ignore.md`); la app no se bloquea en vertical.
 
 ## Capabilities and Constraints
 
-Los documentos, metadatos e índices proceden del servicio de Galiciana. El texto OCR y las coordenadas ALTO pueden diferir; los fallos de conexión no deben presentarse como cero resultados. Favoritos, carpetas y notas existentes deben conservarse. Los documentos se muestran con sus colores originales.
+Los documentos, metadatos e índices proceden del servicio de Galiciana. El texto OCR y las coordenadas ALTO pueden diferir; los fallos de conexión no deben presentarse como cero resultados. Las páginas gardadas, los cartafoles y las notas existentes deben conservarse. Los documentos se muestran con sus colores originales.
 
 ## Brand Commitments
 
-Nombre confirmado: «Galiciana de Peto». Autor y contacto del aviso legal se dejan vacíos hasta la fase final por instrucción del usuario. El aviso remite a los derechos indicados en cada documento, sin presumir dominio público de todos los fondos.
+Nombre confirmado: «Galiciana de Peto». Autor y contacto del aviso legal se dejan vacíos hasta la fase final por instrucción del usuario (pendiente de decidir; DESIGN.md, sección 1). El aviso remite a los derechos indicados en cada documento, sin presumir dominio público de todos los fondos.
 
-La web sigue el modo claro u oscuro del teléfono (desde el 25 nov 2026); el oscuro es el de las capturas aportadas. El visor es siempre oscuro, para que la página escaneada sea lo más luminoso de la pantalla. La APK sigue siendo sólo oscura; debe ganar los mismos tres temas que la web.
+El tema se elige en Axustes: «Como o teléfono» (lo predeterminado, desde el 25 nov 2026), «Claro» o «Escuro»; la elección manda desde el primer pintado. El oscuro es el de las capturas aportadas. El visor es siempre oscuro, para que la página escaneada sea lo más luminoso de la pantalla. La APK sigue siendo sólo oscura; debe ganar los mismos tres temas que la web.
 
 El usuario mantiene los colores principales de identidad gallega y aprueba un diseño moderno, rápido e intuitivo. Se conserva la vieira. El término exacto «Nota de referencia» es una decisión explícita del usuario y un guiño al mundo archivístico e investigador.
 
 ## Product Principles
 
+- Agilidad: todo responde al instante y nada hace esperar; lo lento es la red, y se diseña la espera.
 - Buscar, leer y guardar con pocos pasos y controles reconocibles.
 - Dar protagonismo a los documentos y a los hallazgos.
 - Mostrar los límites del OCR y del servicio sin perder el contexto.
 - Proteger las anotaciones y los cambios sin guardar.
+- Cada control dice lo que hace, y el texto que cambia nunca empuja a las acciones fijas.
 
 ## Evidence on Hand
 
-Página real aportada: El Pueblo Gallego, 01/07/1975, página 15, grupo 1264535. Siete consultas comprobadas en servicio, texto y coordenadas; evidencia en verification/REFERENCE_PAGE.md. La aplicación contiene favoritos y notas reales del usuario; las pruebas de almacenamiento de esta revisión usan preferencias aisladas.
+Página real aportada: El Pueblo Gallego, 01/07/1975, página 15, grupo 1264535. Siete consultas comprobadas en servicio, texto y coordenadas; evidencia en verification/REFERENCE_PAGE.md. La aplicación contiene páginas gardadas y notas reales del usuario; las pruebas de almacenamiento de esta revisión usan preferencias aisladas.
 
 ## Navigation and scope
 
@@ -53,13 +55,13 @@ Hemeroteca ofrece el índice alfabético de periódicos y revistas y sus años/n
 
 La app se utiliza online para consultar Galiciana. No incorpora un archivo offline de imágenes, documentos ni OCR. Se mantienen las descargas existentes de JPEG y PDF. Sin cuentas ni inicio de sesión.
 
-Los datos personales de investigación se almacenan en el teléfono: páginas marcadas, carpetas y asociaciones, Notas de referencia (incluidas las de páginas ya desmarcadas), consultas recientes, búsquedas guardadas, borrador con filtros, contexto de lectura y preferencias. Una copia ZIP ligera y versionada permite exportarlos/importarlos sin incluir documentos descargados. La importación se previsualiza; Combinar conserva diferencias por defecto y Reemplazar exige confirmación explícita.
+Los datos personales de investigación se almacenan en el teléfono: páginas gardadas, cartafoles y asociaciones, Notas de referencia (incluidas las de páginas ya quitadas de Gardados), consultas recientes, búsquedas guardadas, borrador con filtros, contexto de lectura y preferencias. Una copia ZIP ligera y versionada permite exportarlos/importarlos sin incluir documentos descargados. La importación se previsualiza; «Combinar cos meus datos» es lo predeterminado y conserva las diferencias, y «Substituír os teus datos actuais» («Reemplazar…» en español) exige confirmación explícita.
 
 La etiqueta abreviada del icono es «GdPeto», por indicación del usuario. No sustituye el nombre «Galiciana de Peto» dentro de la app o en su aviso legal.
 
 ## La PWA, app principal
 
-Desde el 25 de noviembre de 2026 la web instalable es la app principal y la referencia de diseño (DESIGN.md); la APK ya no es su modelo. Conserva el nombre «Galiciana de Peto», la abreviatura «GdPeto», la vieira, los destinos Buscar / Explorar / Gardados y el término «Nota de referencia». Se usa sin instalar, pero invita a instalarla: una tarjeta en Inicio y un aviso tras la primera búsqueda de cada visita, hasta que se instale (se pueden apagar en Acerca de). Instalada, aparece en el menú de compartir de Android, tiene accesos directos y comparte páginas con un enlace que abre GdPeto.
+Desde el 25 de noviembre de 2026 la web instalable es la app principal y la referencia de diseño (DESIGN.md); la APK ya no es su modelo. Conserva el nombre «Galiciana de Peto», la abreviatura «GdPeto», la vieira, los destinos Buscar / Explorar / Gardados y el término «Nota de referencia». Se usa sin instalar, pero invita a instalarla: una tarjeta en Inicio («Instalar» / «Agora non») y un aviso tras la primera búsqueda de cada visita, hasta que se instale; un interruptor de Axustes los apaga. Instalada, aparece en el menú de compartir de Android, tiene accesos directos y comparte páginas con un enlace que abre GdPeto.
 
 La investigación personal reside en IndexedDB, separada por navegador, perfil y origen. No hay cuentas ni sincronización automática; la copia ZIP compatible con Android permite trasladarla. La interfaz puede abrir los datos locales sin conexión; imágenes, documentos, metadatos y OCR se consultan online. La pasarela mantiene sesiones de consulta temporales y aisladas, sin almacenar la investigación personal.
 
@@ -67,6 +69,6 @@ Publicada en https://petoacg.github.io/galicianadepeto-web/ (GitHub Pages), con 
 
 ## Idioma
 
-La interfaz está en gallego por defecto y en español a elección del usuario, desde Acerca de, por indicación del usuario. El contenido de los documentos se muestra como lo ofrece Galiciana.
+La interfaz está en gallego por defecto y en español a elección del usuario en Axustes, por indicación del usuario. El contenido de los documentos se muestra como lo ofrece Galiciana.
 
 Axustes reúne lo que se elige una vez (idioma, tema, historial de lectura, instalar) y, debajo, Acerca de con el aviso legal y las fuentes. El historial de lectura está apagado por defecto: es un rastro personal y no viaja en la copia.

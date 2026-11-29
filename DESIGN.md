@@ -39,8 +39,10 @@ rounded:
   medium: "12px"
   large: "16px"
 spacing:
-  compact: "8px"
-  group: "16px"
+  scale: "4 · 8 · 16 · 24 · 32"
+  label-to-content: "8px"
+  row-to-row: "16px"
+  group-to-group: "24px"
   margin: "20px"
 components:
   primary-action:
@@ -55,15 +57,17 @@ components:
 
 # Design System: Galiciana de Peto
 
-**La PWA dirige el criterio; la APK se adapta a ella en lo posible.** Desde el 25 de noviembre de 2026 la **versión web instalable (PWA)** es la app principal y la norma de este documento. Cualquier decisión de diseño, texto o comportamiento se toma en la PWA; la APK la copia después, salvo donde Android no lo permita o lo resuelva de otra manera (eso, y sólo eso, va en «Sólo la APK»). Nunca al revés: la APK no fija criterio para la PWA. Mejora por su cuenta y puede ser distinta de Android. La APK 0.4.5 queda descrita en `verification/android-ref/` y lo que sólo vale para ella está en «Sólo la APK», al final. Las ideas de la web que funcionen se llevan después a la APK.
+**La PWA dirige el criterio; la APK se adapta a ella en lo posible.** Desde el 25 de noviembre de 2026 la **versión web instalable (PWA)** es la app principal y la norma de este documento. Cualquier decisión de diseño, texto o comportamiento se toma en la PWA; la APK la copia después, salvo donde Android no lo permita o lo resuelva de otra manera (eso, y sólo eso, va en «Sólo la APK»). Nunca al revés: la APK no fija criterio para la PWA. La PWA mejora por su cuenta y puede ser distinta de Android; la APK 0.4.5 queda descrita en `verification/android-ref/`, y las ideas de la web que funcionen se llevan después a ella.
+
+**Cómo está ordenado este documento.** 1) Principios y reglas: lo que decide cualquier pantalla. 2) Sistema visual. 3) Movimiento, velocidad y tacto. 4) Pantallas: cómo es cada una hoy. 5) Sólo la APK. 6) Registro de decisiones, con fecha: es historia y explica el porqué; si algo del registro choca con las secciones 1–4, mandan éstas.
 
 Las medidas van en px de CSS. En la APK, 1 dp equivale a 1 px y los sp siguen el tamaño de letra raíz.
 
-## Al retomar la APK: los criterios de la PWA
+## 1. Principios y reglas (PWA y APK)
 
-**La APK se guía por este documento entero, no sólo por «Sólo la APK».** Lo que aquí se dice de la web vale también para Android, salvo lo que la plataforma resuelve a su manera y está en «Sólo la APK». Si dos entradas se contradicen, manda la de fecha más reciente. Si una pantalla de la APK es distinta de la de la PWA y este documento no explica por qué, la referencia es la PWA (`pwa/src/`), y se copia su comportamiento, sus textos y sus medidas. Guía de traslado pieza a pieza: `.impeccable/audit/2026-11-25-guia-pwa-a-apk.md` (en la carpeta del proyecto en Drive).
+**La APK se guía por este documento entero, no sólo por «Sólo la APK».** Lo que aquí se dice de la web vale también para Android, salvo lo que la plataforma resuelve a su manera y está en «Sólo la APK». Si dos entradas se contradicen, mandan las secciones 1–4 sobre el registro, y dentro del registro, la de fecha más reciente. Si una pantalla de la APK es distinta de la de la PWA y este documento no explica por qué, la referencia es la PWA (`pwa/src/`), y se copia su comportamiento, sus textos y sus medidas. Guía de traslado pieza a pieza: `.impeccable/audit/2026-11-25-guia-pwa-a-apk.md` (en la carpeta del proyecto en Drive).
 
-Criterios que deciden cualquier pantalla nueva o rehecha, en las dos:
+Criterios que deciden cualquier pantalla nueva o rehecha, en las dos (se llaman igual al retomar la APK):
 
 1. **Agilidad ante todo.** Nada hace esperar: ninguna animación retrasa contenido ni bloquea un toque, y todo se puede interrumpir («Movimiento», «Velocidad»).
 2. **Texto que cambia y acciones fijas, cada uno en su sitio.** El texto dinámico ocupa el hueco que sobra y se corta con «…»; las acciones tienen sitio y ancho fijos (el de su texto más largo, en los dos idiomas) y nunca encogen ni saltan al cambiar el texto de al lado.
@@ -71,21 +75,44 @@ Criterios que deciden cualquier pantalla nueva o rehecha, en las dos:
 4. **Un control dice lo que hace.** Nada de opciones que cambian de sentido al tocarlas otra vez: cada elección es su propia fila (p. ej. «Máis recentes» / «Máis antigos»), y la marca ✓ sólo indica cuál está puesta. Un texto en azul de acción es siempre algo que se toca.
 5. **Agrupar por cercanía.** Lo que va junto, cerca (8 px entre un título y su campo); grupos distintos, separados (24 px); la acción final («Feito», «Gardar»), aparte del formulario (24 px).
 6. **Toque mínimo de 48 × 48**, también en iconos y en botones de texto.
-7. **Movimiento:** una sola curva para llegar, cambiar o irse; nada animado con el teclado; con «reducir movimiento», fundidos cortos y lo que mueve el dedo sigue al dedo. El movimiento de la PWA hecho en Copilot (toques, gestos del visor, cargas) es la referencia y no se cambia.
+7. **Movimiento:** una sola curva para llegar, cambiar o irse; nada animado con el teclado; con «reducir movimiento», fundidos cortos y lo que mueve el dedo sigue al dedo; tiempos máximos y frecuencia en «Movimiento». El movimiento de la PWA hecho en Copilot (toques, gestos del visor, cargas) es la referencia y no se cambia.
 8. **Galego por defecto y español completo**: todo texto nuevo en los dos, con el vocabulario de «Idiomas».
 9. **Datos honrados:** un error o una espera nunca se muestra como cero resultados; si Galiciana sólo tiene la ficha de una obra, se dice («Só con ficha no catálogo»).
 10. **Ejemplos y pruebas con nombres inventados**, nunca de personas reales.
 11. **El visor, siempre oscuro.** El resto sigue el tema elegido en Axustes (Como o teléfono / Claro / Escuro); la APK aún sólo tiene oscuro y debe ganar los tres.
+12. **Bordes invisibles.** Lo que nadie nota y hace que la app se sienta sólida: el temporizador de los avisos se para con la pestaña oculta; un doble toque no dispara dos veces la misma acción; un gesto interrumpido sigue desde donde está; cada texto que cambia se prueba con el peor caso realista (nombre largo, título de varias líneas, cero, uno, mil).
 
-## Overview
+### Cuándo está terminado un cambio
+
+Antes de publicar, cada cambio de interfaz pasa por esta lista; lo que no se pudo comprobar se dice:
+
+- Pruebas de `probas/` en Chrome y en Safari, y `npm test`.
+- Anchos de 320, 360 y 412 px, y la pantalla ancha si la pantalla la tiene.
+- Gallego y español, con los textos más largos de cada uno.
+- Tema claro y oscuro (el visor, siempre oscuro).
+- Letra al 100 % y al 115 % (el ajuste real del teléfono de pruebas); las barras fijas, hasta el 130 %. La letra al 200 % y la horizontal quedan fuera por decisión de Pedro (`.impeccable/critique/ignore.md`).
+- Repaso de Emil (emil-design-eng) del cambio y de cómo encaja con el resto.
+- Gestos, pantalla completa y cargas, en el teléfono de pruebas: las pruebas automáticas no los sienten.
+- Publicar, sólo con permiso de Pedro, pedido por la app.
+
+### Pendiente de decidir
+
+- **Para la APK** (guía del 25 nov, sección 9): modo claro, resalte al pulsar (estilo Apple o la onda de Android), barras translúcidas y física de la hoja inferior. Por defecto, como en la PWA; lo confirma Pedro.
+- **Aviso legal:** autor y contacto siguen vacíos hasta la fase final (PRODUCT.md).
+- **Menús desde su botón:** hoy los menús entran con una escala de .95 desde su centro; deben crecer desde el botón que los abre (ver «Movimiento»). Sin aplicar.
+
+
+## 2. Sistema visual
+
+### Visión general
 
 Archivo gallego contemporáneo. La identidad se apoya en el azul y la vieira. La interfaz da protagonismo al documento y al contexto de investigación. El usuario aprobó la navegación Buscar / Explorar / Gardados y el rediseño del lector y de las notas. El nombre exacto «Nota de referencia» es vinculante.
 
 Lo que más importa en esta app es la **agilidad**: todo responde al instante y nada hace esperar (ver «Velocidad» y «Movimiento»). Tiene que sentirse como una app instalada en cualquier teléfono.
 
-## Colors
+### Color
 
-**La app sigue el modo claro u oscuro del teléfono, salvo que en Axustes se elija «Claro» o «Escuro»** (`pwa/src/theme.ts`, atributo `data-theme` en `<html>`). Los colores viven como roles en `pwa/src/app.css` (`--md-*`): el oscuro es el de siempre, que salió de las capturas del Pixel, y el claro, su pareja con el mismo azul. Ningún rol queda en la paleta violácea por defecto de Material. Ningún color de interfaz se escribe a mano fuera de los roles: así cambiar de modo es cambiar un solo bloque.
+**El tema se elige en Axustes: «Como o teléfono» (lo predeterminado), «Claro» o «Escuro»** (`pwa/src/theme.ts`, atributo `data-theme` en `<html>`). Los colores viven como roles en `pwa/src/app.css` (`--md-*`): el oscuro es el de siempre, que salió de las capturas del Pixel, y el claro, su pareja con el mismo azul. Ningún rol queda en la paleta violácea por defecto de Material. Ningún color de interfaz se escribe a mano fuera de los roles: así cambiar de modo es cambiar un solo bloque.
 <!-- 2026-11-25: antes era siempre oscura; Pedro aceptó seguir al sistema tras la revisión con ask-emil -->
 
 **El visor es siempre oscuro.** Las páginas escaneadas son papel amarillento con márgenes grises: sobre blanco se ven sucias y el blanco de alrededor deslumbra más que la propia página. Sobre un fondo oscuro neutro la página es lo más luminoso de la pantalla, como en Fotos o Libros a pantalla completa. Al entrar en el visor desde una pantalla clara, la sala se oscurece en un fundido (ver «Movimiento»), nunca de golpe. Las hojas y menús que se abren desde el visor sí siguen el modo del teléfono.
@@ -101,7 +128,7 @@ Colores fijos fuera de los roles, intencionados:
 - Carpetas: icono ámbar (`--folder-amber`: #E6C27A en oscuro, #A06E00 en claro), el color de una carpeta de archivo, distinto del azul de acción.
 - Vieira: celeste #7EC8E3 con nervaduras #12384F cuando la página está guardada; sin guardar, sólo el contorno en el gris de los textos secundarios.
 
-## Typography
+### Letra
 
 **Roboto en Android y en Windows; la letra del sistema de Apple en Mac, iPhone y iPad.** Roboto va en la web como un archivo recortado de 60 KB (`fonts/Roboto-Android.woff2`), que se guarda la primera vez y no se vuelve a descargar. En los aparatos de Apple, `html.apple` (`pwa/src/main.tsx`) cambia `--app-font` a la letra del sistema, que trae sus tamaños ópticos.
 Por qué: Apple recomienda la letra del sistema, que ya viene afinada para cada tamaño, y con Roboto la web se veía «de otro sitio» en el Mac. En el Pixel no cambia nada.
@@ -114,14 +141,26 @@ Las únicas tipografías descargadas son ésa, los iconos Material Symbols recor
 
 Titulares para destinos; títulos de publicación con jerarquía contenida; cuerpo legible para extractos y notas. Los controles respetan el tamaño de letra del sistema. Los textos extensos se desplazan o se amplían con una acción explícita; no desaparecen recortados sin acceso al contenido.
 
-## Layout
+### Espacios
+
+Escala única: **4 · 8 · 16 · 24 · 32 px**, cada paso con su papel:
+
+- **8:** entre un título o etiqueta y lo suyo (un campo, una lista).
+- **16:** entre filas o tarjetas de una misma lista.
+- **24:** entre grupos distintos de una pantalla o una hoja, y antes de la acción final («Feito», «Gardar»).
+- **20:** el margen lateral de todas las pantallas (`--md-margin`), fuera de la escala a propósito.
+- **4:** sólo para ajustes ópticos dentro de un control.
+
+No se escriben medidas sueltas: si algo pide 12 entre dos elementos, es que la agrupación no está clara.
+
+### Estructura
 
 Tres destinos estables en la barra inferior (riel lateral desde 600 px de ancho). El visor tiene navegación propia y puede ocultar sus controles para leer la imagen. Un único margen lateral de 20 px en todas las pantallas (`--md-margin`). El contenido y las cabeceras de Gardados comparten una lista desplazable. Los filtros y las carpetas son progresivos.
 
 **Todo control táctil mide al menos 48 × 48 px**, también los botones de icono.
 <!-- 2026-11-25: los botones de icono medían 44 (la medida de Apple) frente a la regla de 48; se eligió una -->
 
-## Elevation & Depth
+### Profundidad
 
 **Las barras son un material, no una franja opaca.** La cabecera fija de cada pantalla y la barra inferior son algo translúcidas (82 %), con lo que pasa por debajo difuminado (16 px). La cabecera muestra una línea finísima sólo cuando hay contenido por debajo; la barra inferior lleva siempre la suya encima, como en Apple. Con «reducir transparencia» o «más contraste» vuelven a ser opacas.
 
@@ -129,39 +168,13 @@ Tres destinos estables en la barra inferior (riel lateral desde 600 px de ancho)
 
 Hojas y diálogos: superficie del escalón correspondiente, con velo oscuro detrás.
 
-## Shapes
+### Formas
 
 Radios 4/8/12/16/28 (`--md-shape-*`). Un vocabulario común de campos, botones y chips. La vieira conserva su silueta y su celeste, con una etiqueta accesible que explica la acción.
 
-## Components
+## 3. Movimiento, velocidad y tacto
 
-- Buscar: consulta directa, filtros desplegables y continuar leyendo.
-- Resultados: cantidad y orden compactos; extractos breves ampliables; acciones de página separadas del texto.
-- Gardados: páginas / notas de referencia, búsqueda que incluye las anotaciones, carpetas plegables, orden y selección.
-- Visor: cabecera compacta, búsqueda plegable, navegación por coincidencias y hoja de acciones.
-- Nota de referencia: editor protegido a pantalla completa, contexto de publicación y página, copia de referencia, hasta 4.000 caracteres y confirmación antes de descartar o eliminar. Al guardar, la nota se actualiza en todos sus sitios a la vez.
-
-## Do's and Don'ts
-
-Conservar los datos existentes, los controles nativos y la distinción entre resultados precisos y aproximados. No presentar la falta de metadatos o un error de red como cero resultados. No añadir tipografías descargadas, fondos ornamentales ni movimiento que retrase la tarea. No cambiar «Nota de referencia» por un nombre genérico. No escribir colores de interfaz fuera de los roles.
-
-Las listas de publicaciones identifican el contexto: título, año, número y página de índice no son equivalentes. La paginación del índice usa Anterior / Siguiente con estado explícito. Los años se eligen en un selector con búsqueda. Las fichas no abren el visor solas al cargarse. El contexto bibliográfico disponible acompaña al lector y a la Nota de referencia.
-
-## La web: tokens y tacto
-
-Una sola hoja de estilo, `pwa/src/app.css`. Empieza con los tokens: nacieron copiados de `ui/theme/Theme.kt` y desde el 25 nov 2026 evolucionan por su cuenta.
-
-- **Colores:** roles `--md-*` en oscuro y en claro (ver «Colors»); el visor vuelve a declarar los oscuros.
-- **Formas:** 4, 8, 12, 16 y 28.
-- **Tipografía:** la escala M3 con los pesos de archivo; `--app-font` decide la letra.
-- **Marco:** cabecera de 64; barra o riel de 80 (el riel, desde 600 de ancho); toque mínimo de 48; márgenes de 20.
-- **Movimiento:** tres curvas con nombre (`--ease-out`, `--ease-drawer`, `--ease-loop`); los tiempos están en «Movimiento».
-
-**Estados:** al pulsar, un resalte de todo el control con el azul de acción al 16 % (ver «Movimiento»; no hay onda); en el ordenador, al pasar el ratón, al 8 %. En la barra y el riel el resalte va en la píldora.
-
-**Tacto:** sin destello gris del navegador, sin espera de doble toque, sin seleccionar texto ni menú de pulsación larga en controles e imágenes, y sin rebote ni «tirar para recargar». El texto de las notas y los campos sí se puede seleccionar. Los campos miden al menos 16 px de letra en pantallas táctiles, para que el iPhone no amplíe la página.
-
-## Movimiento
+### Movimiento
 
 **Tiempos de hoy:**
 
@@ -171,6 +184,23 @@ Una sola hoja de estilo, `pwa/src/app.css`. Empieza con los tokens: nacieron cop
 - Hojas: entran en 300 ms y salen en 200 con la curva de cajón; si las lanza el dedo, salen a su velocidad.
 - Paso de página: de 120 a 300 ms según la velocidad del lanzamiento; 300 con los botones.
 - Pulsar: escala .97 y resalte al instante; el resalte se apaga en 150 ms.
+
+**Tiempos máximos** (cualquier cosa nueva entra aquí o justifica su excepción):
+
+- Respuesta al pulsar: al instante, y el resalte se apaga en ≤160 ms.
+- Menús y desplegables: ≤200 ms (hoy, 120 ms).
+- Hojas: 300 ms al entrar y 200 al salir; diálogos, igual o menos.
+- Nada más de la interfaz pasa de 300 ms. Excepción escrita: el halo de la coincidencia, 700 ms tres veces, porque tiene que encontrarse en una página llena de letra.
+- Salir siempre es más rápido que entrar.
+
+**La frecuencia decide si algo se anima:**
+
+- Lo que se usa decenas de veces al día (menú de orden, Seleccionar, chips, pestañas, filtros) se anima lo mínimo: una respuesta al pulsar y, como mucho, una entrada de 120 ms. Nunca escalonados ni recorridos largos.
+- Lo ocasional (hojas, diálogos, cambio de pantalla) se anima con normalidad.
+- Lo raro (la primera vez, instalar) puede tener un detalle más.
+- Con el teclado, nada.
+
+**Origen:** un menú o desplegable crece desde el botón que lo abre (`transform-origin` hacia ese botón); un diálogo, desde el centro de la pantalla; una hoja, desde abajo. Nunca algo aparece desde la nada (`scale(0)`): como mínimo desde .95 y con fundido.
 
 **Reglas:**
 
@@ -206,7 +236,7 @@ Una sola hoja de estilo, `pwa/src/app.css`. Empieza con los tokens: nacieron cop
 - **Lo que sale de la pantalla empieza rápido y frena, nunca arranca despacio.** Si lo lanza el dedo, sale a la velocidad del dedo.
   <!-- 2026-11-25: misma revisión -->
 
-## Velocidad
+### Velocidad
 
 Lo lento de esta app no es el teléfono sino el camino hasta los datos: GitHub Pages, Apps Script y Galiciana (la primera búsqueda puede tardar de 4 a 37 s por Galiciana). Por eso:
 
@@ -219,11 +249,28 @@ Lo lento de esta app no es el teléfono sino el camino hasta los datos: GitHub P
 - **El JavaScript de arranque no se trocea más.** Lo grande (las herramientas de PDF) ya llega sólo al crear un PDF. Separar Gardados o la copia de datos ahorraría unos 30 KB comprimidos, pero dejaría la copia sin funcionar sin conexión la primera vez; no compensa.
 <!-- 2026-11-25: «hoy en día nadie tiene móviles modestos para mover algo así, lo modesto son los medios de la web» -->
 
-## Como una app instalada
+### Tokens y tacto (web)
+
+Una sola hoja de estilo, `pwa/src/app.css`. Empieza con los tokens: nacieron copiados de `ui/theme/Theme.kt` y desde el 25 nov 2026 evolucionan por su cuenta.
+
+- **Colores:** roles `--md-*` en oscuro y en claro (ver «Color»); el visor vuelve a declarar los oscuros.
+- **Formas:** 4, 8, 12, 16 y 28.
+- **Tipografía:** la escala M3 con los pesos de archivo; `--app-font` decide la letra.
+- **Marco:** cabecera de 64; barra o riel de 80 (el riel, desde 600 de ancho); toque mínimo de 48; márgenes de 20.
+- **Movimiento:** tres curvas con nombre (`--ease-out`, `--ease-drawer`, `--ease-loop`); los tiempos están en «Movimiento».
+
+**Estados:** al pulsar, un resalte de todo el control con el azul de acción al 16 % (ver «Movimiento»; no hay onda); en el ordenador, al pasar el ratón, al 8 %. En la barra y el riel el resalte va en la píldora.
+
+**Ratón:** todo `:hover` va dentro de `@media (hover:hover) and (pointer:fine)`; en el teléfono, un hover suelto se queda pegado después de tocar.
+
+**Tacto:** sin destello gris del navegador, sin espera de doble toque, sin seleccionar texto ni menú de pulsación larga en controles e imágenes, y sin rebote ni «tirar para recargar». El texto de las notas y los campos sí se puede seleccionar. Los campos miden al menos 16 px de letra en pantallas táctiles, para que el iPhone no amplíe la página.
+
+### Como una app instalada
 
 - **La web se usa sin instalar desde el primer momento.** Instalar se ofrece, no se exige: no hay pantalla previa que tape la app.
+  - En Inicio, una tarjeta «Instala GdPeto» con «Instalar» y «Agora non» (vuelve el 28 nov por la noche).
   - Tras la primera búsqueda con resultados de cada visita, un aviso con el mismo texto y «Instalar».
-  - El aviso se repite en cada visita hasta que se instala. Axustes tiene una fila «Instalar GdPeto» y un interruptor para apagar el aviso del todo. Desde el rediseño del 28 nov 2026 ya no hay tarjeta en Inicio. Mientras se ofrece instalar, no se ofrece además la pantalla completa.
+  - Los dos se repiten en cada visita hasta que se instala; «Agora non» los guarda hasta la siguiente. Axustes tiene una fila «Instalar GdPeto» y un interruptor para apagarlos del todo. Mientras se ofrece instalar, no se ofrece además la pantalla completa.
   - «Instalar» abre la pantalla con los pasos de cada navegador (`?instalar`, `InstallGate.tsx`).
 
   Por qué: la meta es que la gente acabe instalándola, pero un muro delante de la app espanta a quien sólo quiere probar. La invitación llega cuando la app ya ha demostrado que sirve.
@@ -234,94 +281,29 @@ Lo lento de esta app no es el teléfono sino el camino hasta los datos: GitHub P
 - **Barra de estado:** toma el color de lo que hay arriba en cada modo; en el visor, el de su barra, y leyendo sin controles, el del escenario (`#1C1A17`).
 - **Teclado:** los campos de búsqueda llevan la tecla «Buscar» (`enterKeyHint`), el de ir a una página, «Ir», y ninguno autocompleta.
 
-## Rediseño del 28 de noviembre de 2026
-<!-- Maqueta aprobada: https://claude.ai/artifact/4vACKKzrXYEuULineTbKMF · «Sí, impleméntala» -->
-- **Inicio**: título «Galiciana de Peto», engranaje a Axustes, el campo de busca, «Buscar con filtros», «Tal día como hoxe», «Continuar lendo» y «Gardado hai pouco» (seis, con «Ver todos»). Sin obras destacadas, sin tarjeta de instalar y sin pantalla completa: cada cosa vive en un solo sitio. *Superado esa misma noche: ver «Inicio vuelve a tenerlo todo» y «Pantalla completa a la vista».*
+## 4. Pantallas
+
+### Piezas
+
+- Buscar: consulta directa, filtros desplegables y continuar leyendo.
+- Resultados: cantidad y orden compactos; extractos breves ampliables; acciones de página separadas del texto.
+- Gardados: páginas / notas de referencia, búsqueda que incluye las anotaciones, carpetas plegables, orden y selección.
+- Visor: cabecera compacta, búsqueda plegable, navegación por coincidencias y hoja de acciones.
+- Nota de referencia: editor protegido a pantalla completa, contexto de publicación y página, copia de referencia, hasta 4.000 caracteres y confirmación antes de descartar o eliminar. Al guardar, la nota se actualiza en todos sus sitios a la vez.
+
+### Cada pantalla hoy
+<!-- Base: rediseño del 28 nov 2026 (maqueta aprobada: https://claude.ai/artifact/4vACKKzrXYEuULineTbKMF), con los cambios posteriores -->
+- **Inicio**: título «Galiciana de Peto» (19 px bajo 360 px de ancho), engranaje a Axustes y, en una pestaña del navegador sin instalar, un botón de pantalla completa. Debajo, por orden: el campo de busca con «?» de ayuda (o «×» si hay texto) y el botón «Buscar» siempre visible (apagado sin texto), «As túas buscas» y «Buscar con filtros»; «Tal día como hoxe»; la tarjeta de instalar mientras no se instale; «Continuar lendo»; «Gardado hai pouco» (seis, con «Ver todos»); y «Obras destacadas». Sin nada leído ni guardado, «Continuar lendo» y «Gardado hai pouco» enseñan su forma vacía, no botones.
 - **Tal día como hoxe**: la portada de un diario gallego de este mismo día hace 60, 80 y 100 años (Galiciana no tiene diarios de 1986, por eso no 40). Si ese día no salió (los lunes), el número de hasta tres días antes, y se dice. Se pide 300 ms después de pintar Inicio y se guarda ese día (`gdpeto-hoxe-<fecha>`). En Explorar, «Un día na hemeroteca» abre todo lo que la Hemeroteca de Galiciana tiene de un día, de 1800 a 2021 (789 de sus 841 publicaciones, unos 391.000 números con fecha: diarios, semanarios, revistas, boletines; las demás no tienen números fechados en la Hemeroteca): primero lo que salió ese día y debajo, «Aínda circulaban», el último número de antes de cada publicación según su ritmo (del diario, hasta tres días; del semanario, la semana; de la revista, su mes o trimestre). Las revistas que sólo dicen el mes nunca «salieron ese día»: aparecen en «Aínda circulaban» con el mes escrito. Cuentan también las ediciones («Primeira/Segunda edición»), que antes se perdían. Si Galiciana se equivoca en el año de un número (1097 por 1897), manda el año de la página donde está. Sale de un índice por año en `dias/`, hecho recorriendo la Hemeroteca entera con `pwa/scripts/hemeroteca/` (se repite cuando Galiciana añade números); las portadas se piden sólo al verse la tarjeta, tres a la vez, y se guardan. El calendario del teléfono deja elegir cualquier fecha: si queda fuera, una línea fija bajo el campo dice de qué año a qué año va la Hemeroteca.
-- **Gardados**: tres segmentos con su número (Páxinas, Notas, Buscas); la busca se abre con la lupa de la barra; cada página tiene un solo ⋮ con Nota, Cartafoles y Quitar. Las buscas guardadas viven aquí.
+- **Resultados**: campo de busca arriba, el recuento («4 obras · 45 páxinas por agora», o «N fichas do catálogo» si sólo hay fichas) y los botones Filtros, Orde, Detalles y Seleccionar en dos columnas alineadas (una fila desde 540 px). Tres niveles nombrados y, al final, «Só con ficha no catálogo».
+- **Gardados**: tres segmentos con su número (Páxinas, Notas, Buscas); la busca se abre con la lupa de la barra; el recuento cede y el orden y «Seleccionar» guardan su ancho; cada página tiene un solo ⋮ con Nota, Cartafoles y Quitar. Las buscas guardadas viven aquí.
 - **Axustes** (antes Acerca de), en dos partes. Arriba los ajustes: Idioma, Tema (Como o teléfono / Claro / Escuro; el visor sigue siempre oscuro), Historial de lectura (apagado por defecto; guarda por orden cada obra abierta, sólo en este navegador y fuera de la copia) y Esta app no teléfono. Abajo, Acerca de: identidad, aviso legal y fuentes.
 - **Visor**: abajo, una cápsula flotante en lugar de tres bandas. Arriba la busca («Castelao», «1 / 1», ↑ ↓ entre coincidencias; tocar la busca la edita, sin lápiz) y abajo ‹ páginas con coincidencias · «11 / 85» ›. Sin busca, sólo ‹ 11 / 85 ›. La lupa de la barra superior sólo está mientras no hay busca. La palabra encontrada se marca como un rotulador ámbar, sin el recuadro azul. En las acciones, Gardar, Nota, Cartafol y Descargar son mosaicos. La barra superior conserva su color porque de él sale el de la barra de estado.
-- El movimiento hecho con Copilot (toques, visor, cargas) no se tocó.
+- **Gardar en**: lista de cartafoles; a 24 px, «Novo cartafol» como título de su campo; «Feito», aparte. Nada se guarda hasta «Feito».
+- **Como buscar**: guía propia en secciones desplegables (la primera abierta), desde el «?» del campo de Inicio y desde «Como buscar mellor» del formulario.
+- El movimiento hecho con Copilot (toques, visor, cargas) no se tocó en ningún rediseño.
 
-## Decisiones de producto (web y APK)
-
-### Investigación y copias · 0.4.0
-
-Inicio identifica ejemplares con cabecera breve, fecha y número cuando la fuente los ofrece; conserva el título original. El formulario de búsqueda agrupa publicación/persona/lugar y periodo, mantiene Buscar accesible fuera del desplazamiento y permite guardar y reutilizar consultas.
-
-Las fichas muestran etiqueta y valor, derechos y enlace al registro original; los campos largos y el texto íntegro se despliegan sin eliminar contenido. Las galerías reservan una superficie consistente para miniaturas ausentes.
-
-Copia de tus datos está en el ⋮ de Gardados. Exportar y abrir una copia son acciones distintas; la vista previa muestra cantidades y diferencias antes de importar. Combinar es la opción predeterminada. La interfaz no usa jerga de checksum, preferencias tipadas o manifiestos para explicar la tarea.
-
-### Icono
-
-Vieira celeste #7EC8E3 sobre azul noche #15222D, con siete nervaduras #12384F y silueta suavizada. Etiqueta del icono: GdPeto. Nombre de la app: Galiciana de Peto. Fuente vectorial en design/launcher-icon.svg.
-
-### Crítica del 13 de noviembre de 2026
-
-Vocabulario único: el lugar se llama «Gardados» y su contenido «páxinas gardadas»; no se usa «favoritos» ni «páginas marcadas». «Quitar» retira una página de Gardados; «Eliminar» destruye una carpeta o una Nota de referencia; «Borrar» queda para vaciar texto o el historial. Todo diálogo de retirada dice qué ocurre con la Nota de referencia.
-
-Visor: la vieira con estado vive en la barra superior, y la línea de página añade «Gardada» o «Gardada con nota». Quitar una página desde el visor es inmediato y reversible con «Desfacer». Abrir «Organizar en cartafoles» no guarda nada hasta pulsar «Listo». La hoja de acciones no invade la barra de estado.
-
-Gardados: sin carpeta elegida se muestran y se buscan todas las páginas. «Arquivador xeral» es una carpeta más.
-
-Resultados: mientras Galiciana no responde se muestra «Buscando en Galiciana…», nunca un recuento a cero. Un fallo ofrece «Reintentar» y conserva consulta y filtros. La primera vez que hay resultados, una pista explica la vieira y el icono de nota.
-
-Barras de altura fija (etiquetas de navegación, títulos del visor y del editor de notas): el texto sigue el tamaño del sistema hasta el 130 %. El contenido escala sin límite. La cabecera de Inicio queda fija y el contenido no se desliza bajo la barra de estado. Axustes, Aviso legal, Historial de lectura y Copia de tus datos cuelgan de Buscar (se llega desde el engranaje de Inicio); las fichas siguen el destino desde el que se llegó.
-
-### Idiomas · galego por defecto
-
-A interface ofrécese en galego (por defecto) e en español, elixible en Axustes. Cambiar o idioma recarga a páxina na web (`pwa/src/i18n.ts`) e recrea a pantalla na APK, sen reiniciar a app. Os textos viven no código como pares `tr("galego", "español")`; todo texto novo engádese nos dous idiomas. Vocabulario galego: Gardados, páxina gardada, cartafol, busca, Nota de referencia (sen cambios), Arquivador xeral, Quitar / Eliminar / Borrar co mesmo reparto que en español. Os termos seguen a versión galega de Galiciana.
-
-Non se traducen: os títulos, extractos e campos que chegan de Galiciana; os temas orientativos da busca (son palabras que se engaden á consulta sobre prensa en español); o nome almacenado do cartafol «Archivador general», do que só se traduce a etiqueta, para non alterar datos gardados nin copias. O aviso legal ten versión galega propia.
-
-Termos galegos confirmados polo usuario: «Gardados» (pestana), «cartafol» (carpeta) e o lema «Galiciana, de peto.». As cadeas galegas revísanse en docs/GALEGO_REVISION.md.
-
-### Detalles finales · 13 de noviembre de 2026
-
-Visor: deslizar horizontalmente con un dedo sobre la página entera pasa de página; con la página ampliada el gesto desplaza la imagen, y pasa de página cuando ya está en el borde de ese lado, como en cualquier lector. Las fuentes externas se abren desde una fila de acciones más, con icono. Cerrar la Nota de referencia devuelve al visor. Tras fallar la búsqueda ampliada, «Reintentar» repite esa búsqueda, no la normal.
-
-Pasar página: la página anterior sale hacia el lado del gesto mientras la nueva entra por el contrario, sin esperar a que se descargue su imagen: si aún no ha llegado, entra con la misma silueta y la carga, y permite reintentar si falla. Para la salida se guarda una copia ajustada a la pantalla, nunca la imagen completa, y se libera al terminar. Con «reducir movimiento» la nueva aparece sin movimiento al soltar, pero mientras se arrastra la página sigue al dedo.
-
-Navegación: una búsqueda escrita en Inicio abre directamente los resultados y Atrás vuelve a Inicio; el formulario sólo es un paso cuando se ha abierto. Explorar y Gardados comparten barra sin flecha; Inicio lleva «Galiciana de Peto» como título y un único engranaje que abre Axustes; Explorar ya no repite Acerca de.
-
-Inicio: el campo es la búsqueda. Se lanza con la tecla del teclado o con el botón de buscar dentro del campo, que aparece al escribir; el botón ancho «Buscar» sólo se muestra cuando hay texto. *Superado el 28 nov: «Buscar» está siempre (apagado sin texto) y sin lupa dentro del campo; ver «Textos que cambian y acciones fijas».*
-
-Formulario de búsqueda: un solo nombre, «Buscar con filtros», en Inicio y en el formulario, con un interruptor.
-
-Resultados: las notas de alcance viven en Detalles; sólo se avisa arriba cuando el orden por fecha se aplica a resultados parciales. Los tres niveles se nombran y se explican en una línea («Coincidencias exactas», variantes de OCR, coincidencias más amplias); el primero sólo lleva encabezado cuando hay otros niveles. En Gardados la Nota de referencia se lee completa bajo demanda y precede a un único extracto en tono secundario. Copia de datos y Exportar referencias están en el menú de la barra de Gardados.
-
-Coleccións: los tipos de fondo se muestran como mosaicos iguales con un símbolo propio, no con portadas de muestra. Una obra sin portada muestra el icono de su tipo de fondo y su año en el espacio de la portada. Los títulos recortados por la fuente se muestran con una sola elipsis.
-
-Carpetas: el icono de cartafol es siempre ámbar, en resultados, Gardados y la hoja de cartafoles. Crear cartafol usa el icono de carpeta nueva en el azul de acción.
-
-Copias: los tipos de diferencia son valores fijos dentro de las copias; sólo su etiqueta se traduce.
-
-Letra grande: las etiquetas de chips y botones de cabecera no se parten; se acortan («Notas», con el nombre completo para el lector de pantalla) o pasan a otra línea. Los botones de texto de cabeceras y filas de acciones miden al menos 48 px.
-
-## Sólo la APK
-
-- Tema en `ui/theme/Theme.kt`: un único esquema oscuro (`DarkColors`), sin modo claro; carpetas en `FolderAmber`.
-- Tipografía nativa de Android mediante Material 3; medidas en dp y sp.
-- Pasar página dura 200 ms; con «Quitar animaciones» la nueva aparece sin movimiento.
-- Al pulsar, la onda de Android (*ripple*), con primary al 16 %.
-- Cambiar de idioma hace `recreate()` (`i18n/Lang.kt`).
-- Icono adaptativo en capas, compatible con máscara circular y capa monocroma, con variantes rasterizadas para densidades heredadas. Comprobado en el lanzador del Pixel.
-- Lector de pantalla: TalkBack. Aviso legal gallego en `legal_notice_gl.json`.
-- Antes de tocar la APK: leer «Al retomar la APK», al principio, y `.impeccable/audit/2026-11-22-pendiente-para-la-apk.md`. El fallo «Orde: Data» roto en gallego desaparece al llevar a la APK el menú de orden de la PWA (ver «Orden y filas de botones», 29 nov).
-
-### «Tal día como hoxe» precalculado y revisión Emil (28 nov 2026, tarde)
-
-- **«Tal día» no espera a Galiciana.** `pwa/scripts/hoxe-precalcular.mjs` calcula día a día las portadas de hace 60, 80 y 100 años y escribe `pwa/public/hoxe/AAAA-MM.json`. El mes en curso va dentro de la app (`src/hoxe-mes.json`, lo genera el build); los demás son ficheros pequeños en `hoxe/` que el móvil baja solo, 300 ms después de pintar Inicio, y desde el día 20 baja ya el mes siguiente. Si falta un día, se pregunta a Galiciana como antes. Volver a lanzar el script una vez al año (`node scripts/hoxe-precalcular.mjs AAAA-MM-DD AAAA-MM-DD`, reanudable) y publicar.
-- **Campo de fecha de «Un día na hemeroteca».** En Android un `input type=date` vacío se pinta como una flecha suelta. El campo es ahora una etiqueta que llena la fila, con «Escoller data» y una icona de calendario; el input nativo va encima, transparente, y abre el selector del sistema. «Ver» tiene su propio ancho (el `.m3-filled-button` es de ancho completo por defecto).
-- **Revisión Emil de toda la PWA.** Sin `transition: all`, sin `ease-in`, sin `scale(0)`, todo `:hover` dentro de `(hover:hover) and (pointer:fine)`. Todos los botones tienen respuesta al pulsar (la capa de `ripple.ts` y `scale(.97)`), las cifras usan `tabular-nums`, y el foco por teclado se ve en todo. El movimiento de Copilot no se ha tocado.
-- **Inicio vuelve a tenerlo todo (28 nov, noche).** Orden: busca (con «As túas buscas» y «Buscar con filtros»), «Tal día como hoxe» sin cambios, tarjeta de instalar (también en Axustes), «Continuar lendo», «Gardado hai pouco» y, al final, Obras destacadas. Sin nada leído ni guardado, «Continuar lendo» y «Gardado hai pouco» muestran su forma real (misma caja y tamaño, borde fino e icono como en Coleccións, más dos marcos discontinuos en la fila). No son botones. Obras destacadas usa la misma banda y el mismo papel que «Tal día», con tarjetas algo más pequeñas.
-- **Textos que cambian y acciones fijas (28 nov, noche).** Regla: el texto dinámico ocupa el hueco que sobra y se corta con «…»; las acciones tienen su sitio fijo y no encogen. En el visor, el aviso de la página («Non está nesta páxina», «Sen marcas…») y lo revisado van en una línea propia sobre el pie, con «Revisar todo» a la derecha; la píldora de busca sólo lleva la busca y «n / N». En el pie sólo van flechas, páginas y contador. En Resultados, «Orde: …» y «Detalles/Menos» guardan el ancho de su texto más largo para que la fila no salte. En Inicio el botón «Buscar» está siempre (apagado si no hay texto) y sin lupa repetida dentro del campo; la barra de busca mide lo mismo en Inicio y en Resultados con cualquier tamaño de letra; lo que sigue a «Tal día» queda a 24 px.
-- **Pantalla completa a la vista (28 nov, noche).** En una pestaña del navegador sin instalar, Inicio lleva junto a la rueda un botón de pantalla completa (y «Saír da pantalla completa» cuando está activa). Sigue también en Axustes. En teléfonos de menos de 360 px el título de Inicio baja a 19 px para no cortarse. Comprobado en pestaña y en pantalla completa: mismo orden y alturas; en pantalla completa sólo aparece la franja de 24 px arriba para la hora.
-- **Como buscar (28 nov 2026).** Guía propia (`SearchHelp.tsx`, pantalla `searchhelp`) en seccións despregables; a primeira vén aberta. Entradas: o «?» ao final do campo de busca de Inicio, que comparte oco fixo co «×» de borrar (baleiro: axuda; con texto: borrar), e «Como buscar mellor» no formulario de busca, que substitúe o parágrafo curto de antes. As regras comprobáronse contra Galiciana: sen comiñas todas as palabras en calquera orde; comiñas = seguidas e en orde; maiúsculas e acentos dan igual; `?` unha letra, `*` un final; non hai O/OR nin exclusión. Os exemplos lanzan a busca; os nomes de persoa son inventados.
-- **Tema.** O tema escollido en Axustes manda desde o primeiro pintado (pantalla de carga, fondo, barra de estado) e o cambio faise nun só fotograma. O visor segue sempre escuro: probouse claro e o bordo negro dos escaneos e a barra inferior sobre a páxina saen peor.
-
-### Decisiones vigentes que estaban en otros documentos (recogidas el 29 nov 2026)
+### Comportamiento acordado (recogido el 29 nov 2026)
 
 Salen de `docs/RESUMEN-DECISIONES.md` (13–21 nov), de los cuatro cambios hechos con Copilot (PR 1–4, 26–27 nov), de la auditoría técnica del 28 nov y de las reglas de trabajo de Pedro. Valen para la PWA y para la APK.
 
@@ -358,14 +340,93 @@ Salen de `docs/RESUMEN-DECISIONES.md` (13–21 nov), de los cuatro cambios hecho
 - Todo lo que se toca mide 48 px al dedo aunque su dibujo sea menor (capa invisible `::before`); también los ejemplos de «Como buscar».
 - La letra de 11 px de las tarjetas de «Gardado hai pouco» se queda: es texto secundario y coincide con la APK.
 
-**Reglas de trabajo**
-- Lo publicado (web, README, releases) siempre con permiso de Pedro, pedido por la app.
-- Pruebas y ejemplos con nombres inventados; nunca datos personales reales (Copilot lo tiene también en `.github/copilot-instructions.md`, que manda leer este documento).
-- Cada cambio de interfaz lo revisa Emil (emil-design-eng), mirando también cómo encaja con el resto.
-- El movimiento hecho con Copilot y emil-design-eng (toques, gestos del visor, cargas de página, transiciones) no se toca.
-- En el teléfono de pruebas: avisar antes de usarlo, probar en `.debug`, dejar los ajustes exactamente como estaban y borrar las capturas personales.
+**Reglas de trabajo:** las de la sección 1 («Cuándo está terminado un cambio») y, además: pruebas y ejemplos con nombres inventados, nunca datos personales reales; el movimiento hecho con Copilot y emil-design-eng no se toca; en el teléfono de pruebas, avisar antes de usarlo, probar en `.debug`, dejar los ajustes como estaban y borrar las capturas personales.
 
-**Pendiente de decidir para la APK** (guía del 25 nov, sección 9). Por defecto se hace como en la PWA, pero Pedro tiene que confirmarlo: el modo claro, el resalte al pulsar (estilo Apple o la onda de Android), las barras translúcidas y la física de la hoja inferior.
+### Qué sí y qué no
+
+Conservar los datos existentes, los controles nativos y la distinción entre resultados precisos y aproximados. No presentar la falta de metadatos o un error de red como cero resultados. No añadir tipografías descargadas, fondos ornamentales ni movimiento que retrase la tarea. No cambiar «Nota de referencia» por un nombre genérico. No escribir colores de interfaz fuera de los roles.
+
+Las listas de publicaciones identifican el contexto: título, año, número y página de índice no son equivalentes. La paginación del índice usa Anterior / Siguiente con estado explícito. Los años se eligen en un selector con búsqueda. Las fichas no abren el visor solas al cargarse. El contexto bibliográfico disponible acompaña al lector y a la Nota de referencia.
+
+## 5. Sólo la APK
+
+- Tema en `ui/theme/Theme.kt`: un único esquema oscuro (`DarkColors`), sin modo claro; carpetas en `FolderAmber`.
+- Tipografía nativa de Android mediante Material 3; medidas en dp y sp.
+- Pasar página dura 200 ms; con «Quitar animaciones» la nueva aparece sin movimiento.
+- Al pulsar, la onda de Android (*ripple*), con primary al 16 %.
+- Cambiar de idioma hace `recreate()` (`i18n/Lang.kt`).
+- Icono adaptativo en capas, compatible con máscara circular y capa monocroma, con variantes rasterizadas para densidades heredadas. Comprobado en el lanzador del Pixel.
+- Lector de pantalla: TalkBack. Aviso legal gallego en `legal_notice_gl.json`.
+- Antes de tocar la APK: leer la sección 1, y `.impeccable/audit/2026-11-22-pendiente-para-la-apk.md`. El fallo «Orde: Data» roto en gallego desaparece al llevar a la APK el menú de orden de la PWA (ver «Registro», 29 nov).
+
+## 6. Registro de decisiones
+
+Historia de lo decidido, con fecha y motivo. Si algo de aquí choca con las secciones 1–4, mandan ellas.
+
+### Investigación y copias · 0.4.0
+
+Inicio identifica ejemplares con cabecera breve, fecha y número cuando la fuente los ofrece; conserva el título original. El formulario de búsqueda agrupa publicación/persona/lugar y periodo, mantiene Buscar accesible fuera del desplazamiento y permite guardar y reutilizar consultas.
+
+Las fichas muestran etiqueta y valor, derechos y enlace al registro original; los campos largos y el texto íntegro se despliegan sin eliminar contenido. Las galerías reservan una superficie consistente para miniaturas ausentes.
+
+Copia de tus datos está en el ⋮ de Gardados. Exportar y abrir una copia son acciones distintas; la vista previa muestra cantidades y diferencias antes de importar. «Combinar cos meus datos» es la opción predeterminada; «Substituír…» («Reemplazar…» en español) pide confirmación. La interfaz no usa jerga de checksum, preferencias tipadas o manifiestos para explicar la tarea.
+
+### Icono
+
+Vieira celeste #7EC8E3 sobre azul noche #15222D, con siete nervaduras #12384F y silueta suavizada. Etiqueta del icono: GdPeto. Nombre de la app: Galiciana de Peto. Fuente vectorial en design/launcher-icon.svg.
+
+### Crítica del 13 de noviembre de 2026
+
+Vocabulario único: el lugar se llama «Gardados» y su contenido «páxinas gardadas»; no se usa «favoritos» ni «páginas marcadas». «Quitar» retira una página de Gardados; «Eliminar» destruye una carpeta o una Nota de referencia; «Borrar» queda para vaciar texto o el historial. Todo diálogo de retirada dice qué ocurre con la Nota de referencia.
+
+Visor: la vieira con estado vive en la barra superior, y la línea de página añade «Gardada» o «Gardada con nota». Quitar una página desde el visor es inmediato y reversible con «Desfacer». Abrir «Organizar en cartafoles» no guarda nada hasta pulsar «Listo». La hoja de acciones no invade la barra de estado.
+
+Gardados: sin carpeta elegida se muestran y se buscan todas las páginas. «Arquivador xeral» es una carpeta más.
+
+Resultados: mientras Galiciana no responde se muestra «Buscando en Galiciana…», nunca un recuento a cero. Un fallo ofrece «Reintentar» y conserva consulta y filtros. La primera vez que hay resultados, una pista explica la vieira y el icono de nota.
+
+Barras de altura fija (etiquetas de navegación, títulos del visor y del editor de notas): el texto sigue el tamaño del sistema hasta el 130 %. El contenido escala sin límite. La cabecera de Inicio queda fija y el contenido no se desliza bajo la barra de estado. Axustes, Aviso legal, Historial de lectura y Copia de tus datos cuelgan de Buscar (se llega desde el engranaje de Inicio); las fichas siguen el destino desde el que se llegó.
+
+### Idiomas · gallego por defecto
+
+La interfaz se ofrece en gallego (por defecto) y en español, a elegir en Axustes. Cambiar el idioma recarga la página en la web (`pwa/src/i18n.ts`) y recrea la pantalla en la APK, sin reiniciar la app. Los textos viven en el código como pares `tr("galego", "español")`; todo texto nuevo va en los dos idiomas. Vocabulario gallego: «Gardados», «páxina gardada», «cartafol», «busca», «Nota de referencia» (sin cambios), «Arquivador xeral», y «Quitar» / «Eliminar» / «Borrar» con el mismo reparto que en español. Los términos siguen la versión gallega de Galiciana.
+
+No se traducen: los títulos, extractos y campos que llegan de Galiciana; los temas orientativos de la busca (son palabras que se añaden a la consulta sobre prensa en español); el nombre guardado del cartafol «Archivador general», del que sólo se traduce la etiqueta, para no alterar datos guardados ni copias. El aviso legal tiene versión gallega propia.
+
+Términos gallegos confirmados por Pedro: «Gardados» (pestaña), «cartafol» (carpeta) y el lema «Galiciana, de peto.». Las cadenas gallegas se revisan en docs/GALEGO_REVISION.md.
+
+### Detalles finales · 13 de noviembre de 2026
+
+Visor: deslizar horizontalmente con un dedo sobre la página entera pasa de página; con la página ampliada el gesto desplaza la imagen, y pasa de página cuando ya está en el borde de ese lado, como en cualquier lector. Las fuentes externas se abren desde una fila de acciones más, con icono. Cerrar la Nota de referencia devuelve al visor. Tras fallar la búsqueda ampliada, «Reintentar» repite esa búsqueda, no la normal.
+
+Pasar página: la página anterior sale hacia el lado del gesto mientras la nueva entra por el contrario, sin esperar a que se descargue su imagen: si aún no ha llegado, entra con la misma silueta y la carga, y permite reintentar si falla. Para la salida se guarda una copia ajustada a la pantalla, nunca la imagen completa, y se libera al terminar. Con «reducir movimiento» la nueva aparece sin movimiento al soltar, pero mientras se arrastra la página sigue al dedo.
+
+Navegación: una búsqueda escrita en Inicio abre directamente los resultados y Atrás vuelve a Inicio; el formulario sólo es un paso cuando se ha abierto. Explorar y Gardados comparten barra sin flecha; Inicio lleva «Galiciana de Peto» como título y un único engranaje que abre Axustes; Explorar ya no repite Acerca de.
+
+Inicio: el campo es la búsqueda. Se lanza con la tecla del teclado o con el botón de buscar dentro del campo, que aparece al escribir; el botón ancho «Buscar» sólo se muestra cuando hay texto. *Superado el 28 nov: ver «Cada pantalla hoy».*
+
+Formulario de búsqueda: un solo nombre, «Buscar con filtros», en Inicio y en el formulario, con un interruptor.
+
+Resultados: las notas de alcance viven en Detalles; sólo se avisa arriba cuando el orden por fecha se aplica a resultados parciales. Los tres niveles se nombran y se explican en una línea («Coincidencias exactas», variantes de OCR, coincidencias más amplias); el primero sólo lleva encabezado cuando hay otros niveles. En Gardados la Nota de referencia se lee completa bajo demanda y precede a un único extracto en tono secundario. Copia de datos y Exportar referencias están en el menú de la barra de Gardados.
+
+Coleccións: los tipos de fondo se muestran como mosaicos iguales con un símbolo propio, no con portadas de muestra. Una obra sin portada muestra el icono de su tipo de fondo y su año en el espacio de la portada. Los títulos recortados por la fuente se muestran con una sola elipsis.
+
+Carpetas: el icono de cartafol es siempre ámbar, en resultados, Gardados y la hoja de cartafoles. Crear cartafol usa el icono de carpeta nueva en el azul de acción.
+
+Copias: los tipos de diferencia son valores fijos dentro de las copias; sólo su etiqueta se traduce.
+
+Letra grande: las etiquetas de chips y botones de cabecera no se parten; se acortan («Notas», con el nombre completo para el lector de pantalla) o pasan a otra línea. Los botones de texto de cabeceras y filas de acciones miden al menos 48 px.
+
+### 28 nov 2026, tarde y noche: «Tal día» precalculado, revisión Emil, Inicio completo, textos y acciones fijas, Como buscar y tema
+
+- **«Tal día» no espera a Galiciana.** `pwa/scripts/hoxe-precalcular.mjs` calcula día a día las portadas de hace 60, 80 y 100 años y escribe `pwa/public/hoxe/AAAA-MM.json`. El mes en curso va dentro de la app (`src/hoxe-mes.json`, lo genera el build); los demás son ficheros pequeños en `hoxe/` que el móvil baja solo, 300 ms después de pintar Inicio, y desde el día 20 baja ya el mes siguiente. Si falta un día, se pregunta a Galiciana como antes. Volver a lanzar el script una vez al año (`node scripts/hoxe-precalcular.mjs AAAA-MM-DD AAAA-MM-DD`, reanudable) y publicar.
+- **Campo de fecha de «Un día na hemeroteca».** En Android un `input type=date` vacío se pinta como una flecha suelta. El campo es ahora una etiqueta que llena la fila, con «Escoller data» y una icona de calendario; el input nativo va encima, transparente, y abre el selector del sistema. «Ver» tiene su propio ancho (el `.m3-filled-button` es de ancho completo por defecto).
+- **Revisión Emil de toda la PWA.** Sin `transition: all`, sin `ease-in`, sin `scale(0)`, todo `:hover` dentro de `(hover:hover) and (pointer:fine)`. Todos los botones tienen respuesta al pulsar (la capa de `ripple.ts` y `scale(.97)`), las cifras usan `tabular-nums`, y el foco por teclado se ve en todo. El movimiento de Copilot no se ha tocado.
+- **Inicio vuelve a tenerlo todo (28 nov, noche).** Orden: busca (con «As túas buscas» y «Buscar con filtros»), «Tal día como hoxe» sin cambios, tarjeta de instalar (también en Axustes), «Continuar lendo», «Gardado hai pouco» y, al final, Obras destacadas. Sin nada leído ni guardado, «Continuar lendo» y «Gardado hai pouco» muestran su forma real (misma caja y tamaño, borde fino e icono como en Coleccións, más dos marcos discontinuos en la fila). No son botones. Obras destacadas usa la misma banda y el mismo papel que «Tal día», con tarjetas algo más pequeñas.
+- **Textos que cambian y acciones fijas (28 nov, noche).** Regla: el texto dinámico ocupa el hueco que sobra y se corta con «…»; las acciones tienen su sitio fijo y no encogen. En el visor, el aviso de la página («Non está nesta páxina», «Sen marcas…») y lo revisado van en una línea propia sobre el pie, con «Revisar todo» a la derecha; la píldora de busca sólo lleva la busca y «n / N». En el pie sólo van flechas, páginas y contador. En Resultados, «Orde: …» y «Detalles/Menos» guardan el ancho de su texto más largo para que la fila no salte. En Inicio el botón «Buscar» está siempre (apagado si no hay texto) y sin lupa repetida dentro del campo; la barra de busca mide lo mismo en Inicio y en Resultados con cualquier tamaño de letra; lo que sigue a «Tal día» queda a 24 px.
+- **Pantalla completa a la vista (28 nov, noche).** En una pestaña del navegador sin instalar, Inicio lleva junto a la rueda un botón de pantalla completa (y «Saír da pantalla completa» cuando está activa). Sigue también en Axustes. En teléfonos de menos de 360 px el título de Inicio baja a 19 px para no cortarse. Comprobado en pestaña y en pantalla completa: mismo orden y alturas; en pantalla completa sólo aparece la franja de 24 px arriba para la hora.
+- **Como buscar (28 nov 2026).** Guía propia (`SearchHelp.tsx`, pantalla `searchhelp`) en secciones desplegables; la primera viene abierta. Entradas: el «?» al final del campo de busca de Inicio, que comparte hueco fijo con el «×» de borrar (vacío: ayuda; con texto: borrar), y «Como buscar mellor» en el formulario, que sustituye el párrafo corto de antes. Las reglas se comprobaron contra Galiciana: sin comillas, todas las palabras en cualquier orden; con comillas, seguidas y en orden; mayúsculas y acentos dan igual; `?` es una letra y `*` un final; no hay O/OR ni exclusión. Los ejemplos lanzan la busca; los nombres de persona son inventados.
+- **Tema.** El tema elegido en Axustes manda desde el primer pintado (pantalla de carga, fondo, barra de estado) y el cambio se hace en un solo fotograma. El visor sigue siempre oscuro: se probó claro y el borde negro de los escaneos y la barra inferior sobre la página quedan peor.
 
 ### Orden, filas de botones y «Gardar en» (29 nov 2026)
 
@@ -376,4 +437,3 @@ Revisado con impeccable (audit y layout) y con Emil. Todo esto va también a la 
 - **Fila de orden de Gardados.** El recuento de páginas es el texto que cede («…»); el botón de orden y Seleccionar no se parten en dos líneas ni salen del margen.
 - **Cabecera de Resultados con sólo fichas.** Si una búsqueda (p. ej. ordenada por más antiguos) sólo trae obras con ficha en el catálogo, la cabecera dice «50 fichas do catálogo · 0 páxinas por agora», no «0 obras».
 - **Panel «Gardar en».** Dos grupos: la lista de cartafoles y, a 24 px, «Novo cartafol» con su campo a 8 px; «Feito» a 24 px del campo. «Novo cartafol» es el título del campo, en color de texto (no azul de acción) y al tocarlo pone el cursor en el campo.
-
