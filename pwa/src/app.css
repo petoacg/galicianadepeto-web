@@ -1554,3 +1554,10 @@ html body .screen-panel :is(.search-form-footer,.pick-bar){position:static}
 /* With the keyboard up its own search key sends the search: the form's button goes back into the flow
    instead of sticking over «Buscar en» (it covered the chips). */
 html.keyboard body .search-form .search-form-footer{position:static}
+/* iOS selection marks (29 nov, Apple review of Pedro's video). Selecting rows is a round mark, filled when chosen, as in Mail or Photos; in «Gardar en», a list where several rows can be ticked, the chosen row carries only a check on the right, as in iOS settings lists. The input stays a real checkbox for the screen reader and the keyboard. */
+html body .m3-checkbox{width:22px;height:22px;border-radius:50%;border-width:1.5px;transition:background-color .12s var(--ease-out),border-color .12s var(--ease-out)}
+html body .m3-checkbox:checked::after{width:9px;height:5px;border-width:0 0 2px 2px}
+html body .folder-sheet-row>.m3-checkbox{border:0;border-radius:0;background:none;width:24px;height:24px}
+html body .folder-sheet-row>.m3-checkbox:checked{background:none}
+html body .folder-sheet-row>.m3-checkbox:checked::after{width:13px;height:7px;border-color:var(--primary);border-width:0 0 2.5px 2.5px;transform:translateY(-2px) rotate(-45deg)}
+html body .folder-sheet-row>.m3-checkbox:focus-visible{outline:2px solid var(--primary);outline-offset:2px;border-radius:4px}
