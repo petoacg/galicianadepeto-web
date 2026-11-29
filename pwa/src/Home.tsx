@@ -69,7 +69,7 @@ export default function Home({onOpen, onSearch, navigate}: Props) {
         <form onSubmit={e => {e.preventDefault(); search();}}>
           <label className={'native-search-field ' + (query ? 'has-value' : '')}>
             <span>{tr('A túa busca','Tu búsqueda')}</span>
-            <input ref={field} aria-label={tr('A túa busca','Tu búsqueda')} value={query} onFocus={warmUp} placeholder={tr('Un nome, un lugar, unha frase…','Un nombre, un lugar, una frase…')} enterKeyHint="search" autoComplete="off" name="gdp-busca"
+            <input ref={field} aria-label={tr('A túa busca','Tu búsqueda')} value={query} onFocus={warmUp} placeholder={tr('Un nome, un lugar, unha frase…','Un nombre, un lugar, una frase…')} enterKeyHint="search"
               onChange={e => setQuery(e.target.value)}/>
             {/* One fixed slot at the end of the field: how to search while it is empty, clear once there is text. */}
             {query ? <button type="button" className="icon-button" aria-label={tr('Borrar a túa busca','Borrar tu búsqueda')} onClick={() => setQuery('')}>

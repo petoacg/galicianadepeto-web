@@ -38,7 +38,7 @@ test('abre en gallego y con un solo título', async ({app}) => {
 test('los tres destinos abren', async ({app}) => {
   await app.page.goto(app.site.url); await app.ready();
   const bar = app.page.getByRole('navigation', {name: 'Navegación principal'});
-  for (const name of ['Explorar', 'Gardados', 'Inicio']) {
+  for (const name of ['Explorar', 'Gardados', 'Buscar']) {
     await bar.getByRole('button', {name, exact: true}).click();
     await expect(bar.getByRole('button', {name, exact: true})).toHaveAttribute('aria-current', 'page');
   }
