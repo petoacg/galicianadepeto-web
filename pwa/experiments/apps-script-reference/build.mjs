@@ -168,6 +168,10 @@ if (endpoint) {
   await rm(new URL('hoxe/',site),{recursive:true,force:true});
   await mkdir(new URL('hoxe/',site),{recursive:true});
   for (const name of hoxeFiles.filter(n => /^\d{4}-\d{2}\.json$/.test(n))) await copyFile(new URL('public/hoxe/'+name,project),new URL('hoxe/'+name,site));
+  // «Un día na hemeroteca»: one file per year of every number in the Hemeroteca (scripts/hemeroteca/).
+  await rm(new URL('dias/',site),{recursive:true,force:true});
+  await mkdir(new URL('dias/',site),{recursive:true});
+  for (const name of (await (await import('node:fs/promises')).readdir(new URL('public/dias/', project)).catch(() => [])).filter(n => /\.json$/.test(n))) await copyFile(new URL('public/dias/'+name,project),new URL('dias/'+name,site));
   await writeFile(new URL('.nojekyll',site),'');
   // The repository's description: what the app does and how to install it, step by step.
   await copyFile(new URL('pages-README.md',project),new URL('README.md',site));

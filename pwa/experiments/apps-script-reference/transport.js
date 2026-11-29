@@ -418,12 +418,19 @@
   // Every digitised issue on a year page of the Hemeroteca, with its date when the page gives one.
   const issuesOf = (doc, url) => {
     const issues = new Map();
+    // A number is its «Copia dixital» or, on days with two, each «Primeira/Segunda edición»; never the PDF.
+    const kind = link => (link.getAttribute('data-analytics-grouptitle') || link.textContent).trim();
+    const isIssue = link => /^(copia di[xg]ital|.*edici[oó]n)/i.test(kind(link)) && !/pdf/i.test(kind(link)) && !link.querySelector('[class*=__pdf]');
     for (const link of doc.querySelectorAll('a[href*="grupo.do"][href*="path="]')) {
-      if (!/^copia di[xg]ital/i.test(link.textContent.trim())) continue;
+      if (!isIssue(link)) continue;
       const path = new URL(link.getAttribute('href'), url).searchParams.get('path');
-      let context = '';
-      for (let node = link.parentElement, depth = 0; node && depth < 7; node = node.parentElement, depth++) {
-        if ([...node.querySelectorAll('a[href*="grupo.do"]')].filter(a => /copia/i.test(a.textContent)).length > 1) break;
+      const edition = /edici[oó]n/i.test(kind(link)) ? kind(link) : '';
+      // Each link names its own number and date («Título: Ano XXIX Número 8841 - 1945 xaneiro 2»).
+      const record = (link.getAttribute('data-analytics-recordtitle') || '').replace(/\s+/g, ' ').trim();
+      let context = record.includes(': ') ? record.slice(record.indexOf(': ') + 2) : '';
+      const fromRecord = !!context;
+      for (let node = link.parentElement, depth = 0; !fromRecord && node && depth < 7; node = node.parentElement, depth++) {
+        if ([...node.querySelectorAll('a[href*="grupo.do"]')].filter(isIssue).length > 1) break;
         const value = node.textContent.trim().replace(/\s+/g, ' ');
         if (value.length > context.length) context = value;
       }
@@ -441,7 +448,7 @@
       const date = numeric ? [numeric[3],numeric[2],numeric[1]] :
         namedMonth ? [written ? written[1] : reversed[3],namedMonth,written ? written[3] : reversed[1]] : null;
       const formatted = date ? [date[2],date[1],date[0]].map(v=>String(v).padStart(2,'0')).join('/') : '';
-      const label = [number,formatted].filter(Boolean).join(' · ') || 'Ejemplar sin fecha identificada';
+      const label = [number,formatted,edition].filter(Boolean).join(' · ') || 'Ejemplar sin fecha identificada';
       if (path) issues.set(path,{path,label,month:date ? Number(date[1]) : month || null,
         day:date ? [date[0],date[1],date[2]].map((v,i)=>String(v).padStart(i?2:4,'0')).join('-') : null});
 
