@@ -1209,7 +1209,7 @@ html body .native-saved-heading h2{margin:0}
 .day-page-issue small{font:var(--md-body-s);color:var(--muted)}
 
 /* Gardados: tres pestañas, la búsqueda tras la lupa, y en cada página un solo menú. */
-.archive-segments{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));height:44px;margin:4px 0 0;border:1px solid var(--md-outline-variant);border-radius:999px;overflow:hidden}
+.archive-segments{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));height:48px;margin:4px 0 0;border:1px solid var(--md-outline-variant);border-radius:999px;overflow:hidden}
 .archive-segment{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;border-left:1px solid var(--md-outline-variant);background:transparent;color:var(--muted);font:var(--md-label-l);cursor:pointer}
 .archive-segment:first-child{border-left:0}
 .archive-segment[aria-pressed="true"]{background:var(--container);color:var(--md-on-primary-container);font-weight:600}
@@ -1471,3 +1471,4 @@ html body .about-group>.text-button{margin-left:-8px}
 html body .archive-sort-row .archive-count{margin-block:0}
 html body .m3-sheet-scrim.leaving,html body .m3-sheet-scrim.leaving>*{pointer-events:none}
 html body :is(.page-title,.archive-section-bar,.tab-root-bar)::after{opacity:0}
+html body :is(h1,h2,h3){text-wrap:balance}
