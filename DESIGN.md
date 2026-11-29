@@ -99,7 +99,6 @@ Antes de publicar, cada cambio de interfaz pasa por esta lista; lo que no se pud
 
 - **Para la APK** (guía del 25 nov, sección 9): modo claro, resalte al pulsar (estilo Apple o la onda de Android), barras translúcidas y física de la hoja inferior. Por defecto, como en la PWA; lo confirma Pedro.
 - **Aviso legal:** autor y contacto siguen vacíos hasta la fase final (PRODUCT.md).
-- **Menús desde su botón:** hoy los menús entran con una escala de .95 desde su centro; deben crecer desde el botón que los abre (ver «Movimiento»). Sin aplicar.
 
 
 ## 2. Sistema visual
@@ -200,7 +199,7 @@ Radios 4/8/12/16/28 (`--md-shape-*`). Un vocabulario común de campos, botones y
 - Lo raro (la primera vez, instalar) puede tener un detalle más.
 - Con el teclado, nada.
 
-**Origen:** un menú o desplegable crece desde el botón que lo abre (`transform-origin` hacia ese botón); un diálogo, desde el centro de la pantalla; una hoja, desde abajo. Nunca algo aparece desde la nada (`scale(0)`): como mínimo desde .95 y con fundido.
+**Origen:** un menú o desplegable crece desde el botón que lo abre: desde el lado del botón y el borde que lo toca, también cuando el borde de la pantalla empuja el menú (`DropdownMenu`, `components.tsx`); un diálogo, desde el centro de la pantalla; una hoja, desde abajo. Nunca algo aparece desde la nada (`scale(0)`): como mínimo desde .95 y con fundido.
 
 **Reglas:**
 
@@ -436,4 +435,5 @@ Revisado con impeccable (audit y layout) y con Emil. Todo esto va también a la 
 - **Fila de botones de Resultados.** Filtros, Orde, Detalles y Seleccionar en una rejilla: en el teléfono, dos columnas alineadas (Filtros sobre Detalles, Orde sobre Seleccionar); desde 540 px, los cuatro en una línea. «Orde» guarda el ancho de su texto más largo en los dos idiomas (161 px), y Seleccionar/Cancelar y Detalles/Menos, el suyo, para que nada se mueva al cambiar. Antes la fila se partía por donde podía y dejaba «Cancelar» solo en otra línea.
 - **Fila de orden de Gardados.** El recuento de páginas es el texto que cede («…»); el botón de orden y Seleccionar no se parten en dos líneas ni salen del margen.
 - **Cabecera de Resultados con sólo fichas.** Si una búsqueda (p. ej. ordenada por más antiguos) sólo trae obras con ficha en el catálogo, la cabecera dice «50 fichas do catálogo · 0 páxinas por agora», no «0 obras».
+- **Menús desde su botón.** El origen del crecimiento se calcula con la posición real del botón; antes, si el borde de la pantalla desplazaba el menú, crecía desde su propia esquina y no desde el botón.
 - **Panel «Gardar en».** Dos grupos: la lista de cartafoles y, a 24 px, «Novo cartafol» con su campo a 8 px; «Feito» a 24 px del campo. «Novo cartafol» es el título del campo, en color de texto (no azul de acción) y al tocarlo pone el cursor en el campo.
