@@ -56,7 +56,7 @@ export function Archive({route,navigate,view,onOpen,onSearch,onBack,onBackup,onH
  // A folder holds the pages filed in it; those in its subfolders are one level further in.
  const holds=(h:Hit,name:string)=>{const names=data.folderMap[hitKey(h)]??[];return isArchivador(name)?!names.length||names.some(isArchivador):names.some(n=>same(n,name))}
  const inFolder=(h:Hit)=>!folder||holds(h,folder)
- const folderCount=(name:string)=>{const pages=data.hits.filter(h=>holds(h,name)).length,subs=isArchivador(name)?0:childrenOf(data.folders,name).length;return [`${pages} ${pages===1?tr('páxina','página'):tr('páxinas','páginas')}`,subs?`${subs} ${subs===1?tr('cartafol','carpeta'):tr('cartafoles','carpetas')}`:''].filter(Boolean).join(' · ')}
+ const folderCount=(name:string)=>{const pages=data.hits.filter(h=>isArchivador(name)?holds(h,name):(data.folderMap[hitKey(h)]??[]).some(n=>within(n,name))).length,subs=isArchivador(name)?0:childrenOf(data.folders,name).length;return [`${pages} ${pages===1?tr('páxina','página'):tr('páxinas','páginas')}`,subs?`${subs} ${subs===1?tr('cartafol','carpeta'):tr('cartafoles','carpetas')}`:''].filter(Boolean).join(' · ')}
  const folderPath=(name:string)=>name.split(SEP).map(folderLabel).join(SEP)
  const candidates=(notesOnly?data.annotated:data.hits).filter(inFolder).sort((a,b)=>sort==='page'?a.position-b.position:(sort==='title-desc'?-1:1)*a.title.localeCompare(b.title,'es',{numeric:true}))
  const filterSignature=JSON.stringify([query,candidates.map(h=>[hitKey(h),h.title,h.parentTitle,h.snippets,h.note])])

@@ -1221,7 +1221,7 @@ html body .archive-saved .archive-history{margin-top:16px}
 .about-group{margin-top:28px}
 .about-group h2{margin:0 0 4px;font:var(--md-title-s);color:var(--primary)}
 .about-row{display:flex;align-items:center;gap:16px;min-height:64px;padding:8px 0;border-bottom:1px solid var(--md-outline-variant)}
-.about-row>span{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}
+.about-row>span:not(.material-icon){flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}
 .about-row strong{font:var(--md-body-l);font-weight:500;color:var(--ink)}
 .about-row small{font:var(--md-body-m);color:var(--muted)}
 .about-link{width:100%;background:none;border:0;border-bottom:1px solid var(--md-outline-variant);justify-content:space-between;text-align:left;cursor:pointer;color:var(--ink)}
@@ -1410,7 +1410,7 @@ html body .archive-saved .archive-all-title{margin:24px 0 0;font-size:var(--sp-1
 html body .archive-folder-trail{display:flex;align-items:center;gap:4px;margin:0 0 8px;font-size:var(--sp-12,.75rem);color:var(--muted);overflow-wrap:anywhere}
 html body .archive-folder-trail>.material-icon{color:var(--folder-amber)}
 html body .archive-found-with{display:inline-flex;align-items:center;gap:8px;max-width:100%;min-height:40px;margin:0 0 4px;padding:0;border:0;background:none;color:var(--primary);font:inherit;font-size:var(--sp-14,.875rem);text-align:left;cursor:pointer}
-html body .archive-found-with>span{min-width:0;overflow-wrap:anywhere}
+html body .archive-found-with{align-self:flex-start}html body .archive-found-with>span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 html body .archive-found-with q{font-weight:600}
 html body .archive-found-with>.material-icon,html body .archive-found-with>.svg-icon{flex:none}
 html body :is(.archive-folder-row,.archive-found-with,.history-open){transition:transform .16s var(--ease-out),background .15s}
@@ -1442,3 +1442,9 @@ html body .app.reading .m3-snackbar button{color:#9CCBFB}
  * grey field under the real one; recent titles break between words, not inside them. */
 html body .native-home .home-submit:disabled{background:var(--primary);color:var(--on-primary);opacity:.38}
 html body .native-saved-item strong{overflow-wrap:break-word;hyphens:auto}
+
+/* Pantalla completa (Emil, 29 nov): a franxa da cámara leva a mesma cor que a cabeceira e as
+   cabeceiras fixas páranse debaixo dela; antes, ao baixar, o título quedaba baixo a cámara. */
+html:fullscreen .app:not(.reading)::after{content:'';position:fixed;top:0;left:0;right:0;height:var(--fullscreen-top);z-index:21;background:var(--surface);pointer-events:none}
+@supports (backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px)){html:fullscreen .app:not(.reading)::after{background:color-mix(in srgb,var(--surface) 82%,transparent);-webkit-backdrop-filter:blur(16px) saturate(160%);backdrop-filter:blur(16px) saturate(160%)}}
+html:fullscreen body :is(.page-title,.tab-root-bar,.archive.archive-saved>.toolbar.archive-section-bar,.archive:not(.archive-saved)>.archive-section-bar,.catalogue-shell .catalogue-page>.page-title){top:var(--fullscreen-top)}

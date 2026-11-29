@@ -1,5 +1,5 @@
 import {tr} from './i18n';
-import {useState} from 'react';
+import {useEffect,useState} from 'react';
 import {MaterialIcon, PageTitle} from './components';
 import {chooseTheme,theme,type Theme} from './theme';
 import {historyOn,setHistoryOn} from './readingHistory';
@@ -7,12 +7,14 @@ import legalEs from './legal.json';
 import legalGl from './legal_gl.json';
 import {chooseLang,lang} from './i18n';
 import {openInstall,installOfferSupported,installOfferOn,setInstallOfferOn} from './InstallGate';
-import {fullscreenSupported,fullscreenOfferOn,setFullscreenOffer,installedApp,enterFullscreen} from './Fullscreen';
+import {fullscreenSupported,fullscreenOfferOn,setFullscreenOffer,installedApp,enterFullscreen,exitFullscreen} from './Fullscreen';
 
 function Source({title,url}:{title:string;url:string}) {
   return <a className="native-source" href={url} target="_blank" rel="noopener noreferrer"><span>{title}</span><MaterialIcon name="open_in_new" size={20}/></a>;
 }
 export function About({onBack,onLegal,onHistory}:{onBack:()=>void;onLegal:()=>void;onHistory:()=>void}) {
+  const [isFull,setIsFull]=useState(()=>!!document.fullscreenElement);
+  useEffect(()=>{const on=()=>setIsFull(!!document.fullscreenElement);document.addEventListener('fullscreenchange',on);return()=>document.removeEventListener('fullscreenchange',on)},[]);
   const [other,setOther]=useState(false),[fullscreenError,setFullscreenError]=useState(''),[offerOn,setOfferOn]=useState(fullscreenOfferOn),[installOn,setInstallOn]=useState(installOfferOn),[current,setCurrent]=useState<Theme>(theme),[keepHistory,setKeepHistory]=useState(historyOn);
   const blocked=()=>setFullscreenError(tr('O navegador non permitiu activala.','El navegador no permitió activarla.'));
   return <><PageTitle title={tr('Axustes','Ajustes')} onBack={onBack}/><div className="native-about">
@@ -30,7 +32,7 @@ export function About({onBack,onLegal,onHistory}:{onBack:()=>void;onLegal:()=>vo
     {(!installedApp()||installOfferSupported()||fullscreenSupported())&&<section className="about-group"><h2>{tr('Esta app no teléfono','Esta app en el teléfono')}</h2>
       {!installedApp()&&<div className="about-row"><span><strong>{tr('Instalar GdPeto','Instalar GdPeto')}</strong><small>{tr('Como unha app, coa súa icona.','Como una app, con su icono.')}</small></span><button className="m3-outlined-button" onClick={openInstall}>{tr('Instalar','Instalar')}</button></div>}
       {installOfferSupported()&&<label className="m3-switch-row about-row"><span><strong>{tr('Lembrarme instalala','Recordarme instalarla')}</strong><small>{tr('Un aviso tras a primeira busca de cada visita.','Un aviso tras la primera búsqueda de cada visita.')}</small></span><input type="checkbox" role="switch" className="m3-switch" checked={installOn} onChange={e=>{setInstallOfferOn(e.target.checked);setInstallOn(e.target.checked)}}/></label>}
-      {fullscreenSupported()&&!installedApp()&&<div className="about-row"><span><strong>{tr('Pantalla completa','Pantalla completa')}</strong><small>{fullscreenError||tr('Agocha as barras do navegador.','Oculta las barras del navegador.')}</small></span><button className="m3-outlined-button" onClick={()=>{setFullscreenError('');void enterFullscreen().then(ok=>{if(!ok)blocked()}).catch(blocked)}}>{tr('Activar','Activar')}</button></div>}
+      {fullscreenSupported()&&!installedApp()&&<div className="about-row"><span><strong>{tr('Pantalla completa','Pantalla completa')}</strong><small>{fullscreenError||(isFull?tr('Agora as barras do navegador están agochadas.','Ahora las barras del navegador están ocultas.'):tr('Agocha as barras do navegador.','Oculta las barras del navegador.'))}</small></span><button className="m3-outlined-button" onClick={()=>{setFullscreenError('');if(isFull){void exitFullscreen();return}void enterFullscreen().then(ok=>{if(!ok)blocked()}).catch(blocked)}}>{isFull?tr('Saír','Salir'):tr('Activar','Activar')}</button></div>}
       {fullscreenSupported()&&<label className="m3-switch-row about-row"><span><strong>{tr('Ofrecer pantalla completa ao abrir','Ofrecer pantalla completa al abrir')}</strong><small>{tr('Android sae dela ao cambiar de app; o aviso permite recuperala cun toque.','Android sale de ella al cambiar de app; el aviso permite recuperarla con un toque.')}</small></span><input type="checkbox" role="switch" className="m3-switch" checked={offerOn} onChange={e=>{setFullscreenOffer(e.target.checked);setOfferOn(e.target.checked)}}/></label>}
     </section>}
     <h2 className="about-part">{tr('Acerca de','Acerca de')}</h2>
