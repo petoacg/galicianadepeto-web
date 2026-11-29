@@ -92,7 +92,9 @@ Antes de publicar, cada cambio de interfaz pasa por esta lista; lo que no se pud
 - Tema claro y oscuro (el visor, siempre oscuro).
 - Letra al 100 % y al 115 % (el ajuste real del teléfono de pruebas); las barras fijas, hasta el 130 %. La letra al 200 % y la horizontal quedan fuera por decisión de Pedro (`.impeccable/critique/ignore.md`).
 - Repaso de Emil (emil-design-eng) del cambio y de cómo encaja con el resto.
-- Gestos, pantalla completa y cargas, en el teléfono de pruebas: las pruebas automáticas no los sienten.
+- **El teléfono lo prueba Pedro.** Claude no usa el teléfono de pruebas (adb, reinstalar, capturas) salvo que sea imprescindible: comprueba con el código y el navegador del Mac, publica y le da a Pedro una lista corta de qué mirar y en qué modo (gestos, pantalla completa, cargas, app instalada).
+  Por qué: así «vas muy lento».
+  <!-- 2026-11-29: «y ahora sólo yo prueba los resultados en el móvil hasta que sea imprescindible, tú vas muy lento» -->
 - Publicar, sólo con permiso de Pedro, pedido por la app.
 
 ### Pendiente de decidir
@@ -160,6 +162,10 @@ Tres destinos estables en la barra inferior (riel lateral desde 600 px de ancho)
 <!-- 2026-11-25: los botones de icono medían 44 (la medida de Apple) frente a la regla de 48; se eligió una -->
 
 ### Profundidad
+
+**Las barras son siempre de cristal, nunca opacas, en todos los modos (pestaña, pantalla completa y app instalada).** Nunca se vuelven opacas para igualarlas con las franjas que pinta el sistema en la app instalada: ese encaje se resuelve en «Como una app instalada».
+Por qué: el cristal «funcionaba bien» y Pedro quiere «que funcione como antes el translúcido».
+<!-- 2026-11-29: «quiero que la barra de abajo vuelva al transparente cristal tipo apple porque funcionaba bien» · «No quiero que se vea opaca» -->
 
 **Las barras son un material, no una franja opaca.** La cabecera fija de cada pantalla y la barra inferior son algo translúcidas (82 %), con lo que pasa por debajo difuminado (16 px). La cabecera muestra una línea finísima sólo cuando hay contenido por debajo; la barra inferior lleva siempre la suya encima, como en Apple. Con «reducir transparencia» o «más contraste» vuelven a ser opacas.
 
@@ -278,6 +284,15 @@ Una sola hoja de estilo, `pwa/src/app.css`. Empieza con los tokens: nacieron cop
 - **Accesos directos:** al mantener pulsado el icono salen Buscar y Gardados (`shortcuts`). Con la app abierta, llegan por `launchQueue` como un paso más del historial.
 - **Compartir una página:** «Compartir páxina» en las acciones del visor abre el menú del sistema con un enlace que abre **GdPeto** en esa misma página, y el enlace a Galiciana en el texto. Sólo aparece si el navegador tiene `navigator.share`.
 - **Barra de estado:** toma el color de lo que hay arriba en cada modo; en el visor, el de su barra, y leyendo sin controles, el del escenario (`#1C1A17`).
+- **Siempre `display: standalone`, nunca `fullscreen`.** La app instalada no se abre a pantalla completa, ni para quitar las franjas del sistema.
+  Por qué (supuesto, sin confirmar): en la app instalada se quiere ver la hora y la batería como en cualquier app.
+  <!-- 2026-11-29: «No, no quiero lo de la pantalla completa para la PWA instalada, quiero otra solución» -->
+- **Pie fundido de la barra inferior.** En la app instalada y en tema oscuro, la barra inferior funde sus últimos 14 px con el color de la franja de gestos (`--system-strip`: #13212D en Chrome, #000 en Firefox, detectado con `@supports`). En claro termina en una línea fina (`--native-outline-variant`). En `pwa/src/app.css`, bloque `@media (display-mode:standalone)`.
+  Por qué: «queda bien en oscuro». Las franjas las pinta el sistema con un color fijo (Chrome, la de abajo, con el `theme_color` del manifiesto; Firefox, la de arriba con el manifiesto y la de abajo negra) y la página no puede dibujar debajo.
+  <!-- 2026-11-29: «Pero deja el degradado de la barra que queda bien en oscuro» -->
+- **Nunca `user_preferences` en el manifiesto.** Chrome 158 lo ignora y pinta la franja de gestos con el color claro aunque la app esté en oscuro.
+  Por qué: se vio en el Pixel el 29 nov 2026.
+  <!-- 2026-11-29: «Ahora estoy viendo el modo oscuro con la barra de abajo blanca, cuidado» -->
 - **Teclado:** los campos de búsqueda llevan la tecla «Buscar» (`enterKeyHint`), el de ir a una página, «Ir», y ninguno autocompleta.
 
 ## 4. Pantallas
@@ -310,7 +325,7 @@ Salen de `docs/RESUMEN-DECISIONES.md` (13–21 nov), de los cuatro cambios hecho
 **Navegación**
 - Tres destinos: Buscar · Explorar · Gardados; las raíces, sin flecha.
 - **Atrás es estrictamente secuencial (Pedro, 29 nov):** devuelve el paso anterior exacto y deja la lista donde estaba. Orden: hoja o diálogo → selección → formulario → cartafol → pantalla. Lo elegido dentro de una pantalla que cambia lo que se ve (segmento de Gardados, filtro de Historial) se guarda en su paso del historial (`useStepState`), así que Atrás desde una busca guardada vuelve a Gardados › Buscas. Un paso abierto desde una pestaña la mantiene encendida abajo (`route.tab`). En el teléfono, el Atrás del sistema hace lo mismo.
-- **Los tres modos de uso (Pedro, 29 nov):** toda pantalla y cambio se piensa y se prueba instalada, en pestaña del navegador y en pestaña a pantalla completa. A pantalla completa, el Atrás de Android sólo quita la pantalla completa; la app lo toma también como un paso atrás (salvo si lo quitó la propia app o se cambió de app) y vuelve a ofrecer la pantalla completa.
+- **Los tres modos de uso (Pedro, 29 nov):** toda pantalla y cambio se piensa y se prueba instalada, en pestaña del navegador y en pestaña a pantalla completa. «Instalada» quiere decir instalada **desde Chrome y desde Firefox**, cada una en tema claro y oscuro: Firefox también instala la app (sin barra del navegador), aunque no lo llame así, y pinta las franjas del sistema de otra manera (por qué, supuesto: Pedro la usa instalada desde los dos). <!-- 2026-11-29: «Te equivocas con que Firefox no instala la app. Si lo hace» · capturas «en Chrome y Firefox y en ambos modos» --> A pantalla completa, el Atrás de Android sólo quita la pantalla completa; la app lo toma también como un paso atrás (salvo si lo quitó la propia app o se cambió de app) y vuelve a ofrecer la pantalla completa.
 - Diálogos, hojas y menús siempre con el estilo de la app, nunca ventanas del navegador o del sistema.
 
 **Esperas (las tripas no se ven nunca)**

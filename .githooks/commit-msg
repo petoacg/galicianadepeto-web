@@ -1,0 +1,6 @@
+#!/bin/sh
+# Os commits deste repositorio non levan coautoría de Claude.
+if grep -qi '^co-authored-by:.*claude' "$1"; then
+  echo "commit-msg: quita a liña Co-Authored-By de Claude." >&2
+  exit 1
+fi
