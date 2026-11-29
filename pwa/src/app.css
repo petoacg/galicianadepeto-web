@@ -942,7 +942,18 @@ html:not(:fullscreen) body .app{--bottom-inset:env(safe-area-inset-bottom,0px)}
 @media (display-mode:standalone){
  html:not(:fullscreen) body .app{padding-top:env(safe-area-inset-top,0px)}
  html:not(:fullscreen) body .app.reading .viewer{height:calc(var(--visible-height,100dvh) - env(safe-area-inset-top,0px))}
+ /* Installed app: Android paints the gesture strip itself, in one fixed colour (the manifest's theme_color in Chrome, black in Firefox).
+    In dark, the glass keeps its blur and its last 14px melt into that colour, so the bar runs on into the strip instead of stopping against it. */
+ html:not(:fullscreen){--system-strip:#13212D}
+ html:not(:fullscreen) body .bottom-nav{background:linear-gradient(to bottom,transparent calc(100% - 14px),var(--system-strip)),color-mix(in srgb,var(--surface) 82%,transparent)}
+ /* In light the strip stays dark: a fade from light to dark reads as a smudge, so the bar ends on a clean hairline instead. */
+ html:not(:fullscreen)[data-theme="light"] body .bottom-nav{background:color-mix(in srgb,var(--surface) 82%,transparent);box-shadow:0 -1px 0 var(--native-outline-variant,var(--outline)),inset 0 -1px 0 var(--native-outline-variant,var(--outline))}
 }
+@supports (-moz-appearance:none){@media (display-mode:standalone){html:not(:fullscreen){--system-strip:#000}}}
+@media (display-mode:standalone) and (prefers-color-scheme:light){
+ html:not(:fullscreen):not([data-theme="dark"]) body .bottom-nav{background:color-mix(in srgb,var(--surface) 82%,transparent);box-shadow:0 -1px 0 var(--native-outline-variant,var(--outline)),inset 0 -1px 0 var(--native-outline-variant,var(--outline))}
+}
+@media (display-mode:standalone) and ((prefers-reduced-transparency:reduce) or (prefers-contrast:more)){html:not(:fullscreen) body .bottom-nav{background:var(--surface)}}
 html body .native-viewer .viewer-header,html body .native-viewer .viewer-footer{padding-left:max(4px,env(safe-area-inset-left,0px));padding-right:max(4px,env(safe-area-inset-right,0px))}
 html body .m3-sheet-body{padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px))}
 
