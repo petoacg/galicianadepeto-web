@@ -108,7 +108,8 @@ export function AlertDialog({title,text,confirm,danger,onConfirm,onCancel,childr
  * «Gardar en» (rebuilt, Emil 29 nov): the general folder first and set apart, as the main drawer
  * everything goes to; below it the folders as a tree, indented by level, ✓ on the right; last a
  * «Novo cartafol» row that turns into its own field. A new folder can go inside the one chosen in
- * «Dentro de». Deleting folders is Gardados' job, so no trash cans here.
+ * «Dentro de». Deleting folders is Gardados' job, so no trash cans here. Feito also creates a
+ * folder whose name is still in the field: tapping it must never lose what was typed.
  */
 export function FolderSheet({hit,onClose,onConfirmed}:{hit:Hit;onClose:()=>void;onConfirmed?:()=>void|Promise<void>}){
  const [folders,setFolders]=useState<string[]>([]),[selected,setSelected]=useState<string[]>([ARCHIVADOR]),[draft,setDraft]=useState(''),[adding,setAdding]=useState(false),[parent,setParent]=useState(''),[error,setError]=useState(''),[busy,setBusy]=useState(false),[fresh,setFresh]=useState('');
@@ -139,7 +140,10 @@ export function FolderSheet({hit,onClose,onConfirmed}:{hit:Hit;onClose:()=>void;
    <div className="folder-sheet-add-actions"><button type="button" className="m3-text-button" onClick={()=>{setAdding(false);setDraft('');setParent('')}}>{tr('Cancelar','Cancelar')}</button><button type="submit" className="m3-text-button" disabled={!draft.trim()||clash}>{tr('Crear','Crear')}</button></div>
   </form>:<button type="button" ref={newButton} className="folder-sheet-new" onClick={()=>setAdding(true)}><MaterialIcon name="create_new_folder" size={20}/>{tr('Novo cartafol','Nueva carpeta')}</button>}
   {error&&<p className="folder-sheet-error" role="alert">{error}</p>}
-  <button type="button" className="m3-filled-button folder-sheet-done" disabled={busy} onClick={()=>void(async()=>{setBusy(true);try{await store.setFolders(hit,selected.length?selected:[ARCHIVADOR]);await onConfirmed?.();close()}catch(e){setError(errorText(e));setBusy(false)}})()}>{tr('Feito','Listo')}</button>
+  <button type="button" className="m3-filled-button folder-sheet-done" disabled={busy} onClick={()=>void(async()=>{setBusy(true);try{let chosen=selected;
+   // A name still in the field is what the person meant: Feito creates it (or picks the one that already has that name) and saves the page there too, never drops it.
+   if(adding&&draft.trim()){if(!clash)await store.createFolder(target);if(!chosen.some(n=>same(n,target)))chosen=[...chosen.filter(n=>!same(n,ARCHIVADOR)||chosen.length>1),target]}
+   await store.setFolders(hit,chosen.length?chosen:[ARCHIVADOR]);await onConfirmed?.();close()}catch(e){setError(errorText(e));setBusy(false)}})()}>{tr('Feito','Listo')}</button>
  </>}</BottomSheet>
 }
 
