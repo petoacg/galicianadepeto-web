@@ -4,14 +4,16 @@
  * Buscar under the finger. Otherwise, as GalicianaApp.kt: history, backup and Axustes (opened from
  * Inicio's gear) fall through to Buscar.
  */
-export function activeTab(screen:string,tab?:unknown):'home'|'explore'|'saved' {
+export function activeTab(screen:string,tab?:unknown):RootTab {
   if(screen==='saved')return 'saved';
+  if(screen==='find')return 'find';
+  if(tab==='find')return 'find';
   if(screen==='home'||screen==='explore')return screen;
   if(tab==='home'||tab==='explore'||tab==='saved')return tab;
   return ['explore','hemeroteca','day','collections','data','record'].includes(screen)?'explore':'home';
 }
 
-export type RootTab='home'|'explore'|'saved';
+export type RootTab='home'|'explore'|'saved'|'find';
 export interface NavigationRoute {screen:string;[key:string]:unknown}
 export interface NavigationState<R extends NavigationRoute>{route:R;gdpetoIndex:number;gdpetoScroll:number;[key:string]:unknown}
 export interface NavigationAdapter<R extends NavigationRoute>{
@@ -55,7 +57,7 @@ export class RootHistoryNavigator<R extends NavigationRoute>{
  private tabShown():RootTab{
   const index=this.current.gdpetoIndex;if(index===0)return 'home';
   const root=this.entries[1]?.route??(index===1?this.current.route:undefined);
-  if(root?.screen==='explore'||root?.screen==='saved')return root.screen;
+  if(root?.screen==='explore'||root?.screen==='saved'||root?.screen==='find')return root.screen;
   if(root)return 'home';
   return activeTab(this.current.route.screen,this.current.route.tab);
  }
@@ -77,7 +79,7 @@ export class RootHistoryNavigator<R extends NavigationRoute>{
   const state=this.readState()??this.current;
   const scroll=this.adapter.scroll();this.current={...state,gdpetoScroll:scroll};
   this.adapter.replace(this.current,this.current.route);this.note(this.current);
-  if(['home','explore','saved'].includes(this.current.route.screen))this.tabScroll.set(this.current.route.screen as RootTab,scroll);
+  if(['home','explore','saved','find'].includes(this.current.route.screen))this.tabScroll.set(this.current.route.screen as RootTab,scroll);
  }
  navigate(next:R,replace=false):void{
   // A root transition is atomic; do not insert a child into a branch being removed.
