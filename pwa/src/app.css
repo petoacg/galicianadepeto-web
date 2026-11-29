@@ -1317,11 +1317,11 @@ html body .native-search-field{height:calc(16px + var(--sp-12,.75rem) * 1.333333
 html body .on-this-day+.install-card,html body .on-this-day~.native-reading{margin-top:24px}
 /* Resultados: os botóns que cambian de texto («Orde: Relevancia» → «Orde: Data», «Detalles» → «Menos»)
  * gardan o ancho do seu texto máis longo, para que a fila non salte de liña ao tocalos. */
-html body .search-screen .result-controls .m3-menu-anchor>.text-button{min-width:calc(var(--sp-14,.875rem) * 10);justify-content:flex-start}
+html body .search-screen .result-controls .m3-menu-anchor>.text-button{min-width:calc(var(--sp-14,.875rem) * 11.5);justify-content:flex-start}
 html body .search-screen .result-controls .result-details{min-width:calc(var(--sp-14,.875rem) * 5.5)}
 /* Two fixed pairs: when the row runs out of room it breaks between them, never leaving one button alone. */
 html body .search-screen .result-controls-group{display:flex;flex-wrap:nowrap;column-gap:8px;min-width:0}
-html body .search-screen .result-controls-group:last-child>.text-button:last-child{min-width:calc(var(--sp-14,.875rem) * 7.5)}
+html body .search-screen .result-controls .result-pick{min-width:calc(var(--sp-14,.875rem) * 7.5)}
 /* «Continuar lendo»: os datos do número caben en dúas liñas como moito; a tarxeta non medra co título. */
 html body .native-continue small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 /* Teléfonos de 320 px: co botón de pantalla completa, o nome da app non debe cortarse. */
