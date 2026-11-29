@@ -198,19 +198,22 @@ Radios 4/8/12/16/28 (`--md-shape-*`). Un vocabulario común de campos, botones y
 
 **Tiempos de hoy:**
 
-- Cambio de pantalla: la nueva entra con un fundido de 220 ms y un desplazamiento de 260 ms (200 y 240 al volver); la anterior desaparece sin animarse (`App.tsx`, `withTransition`).
+- Cambio de pantalla: las dos pantallas son paneles uno al lado del otro y se mueven juntas con un muelle sin rebote (respuesta 0,3 s: a los 220 ms ya casi ha llegado) (`screenMotion.ts`, `slideScreens`).
 - Entrar en el visor o salir de él: la sala se oscurece o se aclara en 240 ms, al mismo tiempo que llega la pantalla.
+- Volver arrastrando: la pantalla va 1:1 con el dedo; al soltar, sigue con el muelle a la velocidad del dedo.
+- Resultados que llegan tras una espera: suben 12 px y aparecen en 260 ms, uno tras otro (0, 40, 70, 90… ms), como mucho 8.
 - Halo de la coincidencia: 700 ms, tres veces.
 - Hojas: entran en 300 ms y salen en 200 con la curva de cajón; si las lanza el dedo, salen a su velocidad.
 - Paso de página: de 120 a 300 ms según la velocidad del lanzamiento; 300 con los botones.
+- Menús: se despliegan desde su botón, de .9 a 1, con un muelle de 0,22 s (240 ms, casi todo en los primeros 150); diálogos, de .94, 260 ms. El fundido va más rápido (90–120 ms).
 - Pulsar: escala .97 y resalte al instante; el resalte se apaga en 150 ms.
 
 **Tiempos máximos** (cualquier cosa nueva entra aquí o justifica su excepción):
 
 - Respuesta al pulsar: al instante, y el resalte se apaga en ≤160 ms.
-- Menús y desplegables: ≤200 ms (hoy, 120 ms).
+- Menús y desplegables: ≤250 ms, con el movimiento visible en los primeros 150.
 - Hojas: 300 ms al entrar y 200 al salir; diálogos, igual o menos.
-- Nada más de la interfaz pasa de 300 ms. Excepción escrita: el halo de la coincidencia, 700 ms tres veces, porque tiene que encontrarse en una página llena de letra.
+- Nada más de la interfaz pasa de 300 ms. Excepciones escritas: el halo de la coincidencia, 700 ms tres veces, porque tiene que encontrarse en una página llena de letra; y los muelles (pantallas, menús), cuya cola de menos de un píxel dura más pero no se ve ni bloquea nada.
 - Salir siempre es más rápido que entrar.
 
 **La frecuencia decide si algo se anima:**
@@ -220,11 +223,13 @@ Radios 4/8/12/16/28 (`--md-shape-*`). Un vocabulario común de campos, botones y
 - Lo raro (la primera vez, instalar) puede tener un detalle más.
 - Con el teclado, nada.
 
+**Espacio:** la app es una tira de paneles. Ir hacia dentro (un periódico, una página, un cartafol) trae el panel nuevo desde la derecha y empuja el anterior a la izquierda; volver lo hace al revés; entre pestañas, el panel llega del lado de la pestaña elegida (Buscar, Explorar, Gardados, de izquierda a derecha). Lo que se va y lo que llega van pegados, sin fundido ni escala, como en el vídeo de referencia de Pedro (29 nov 2026). La barra de abajo se queda quieta entre pestañas; al entrar en el visor se va con su pantalla, y al salir llega con ella.
+
 **Origen:** un menú o desplegable crece desde el botón que lo abre: desde el lado del botón y el borde que lo toca, también cuando el borde de la pantalla empuja el menú (`DropdownMenu`, `components.tsx`); un diálogo, desde el centro de la pantalla; una hoja, desde abajo. Nunca algo aparece desde la nada (`scale(0)`): como mínimo desde .95 y con fundido.
 
 **Reglas:**
 
-- **Una curva para todo lo que llega, cambia o se va: `--ease-out`, `cubic-bezier(.23,1,.32,1)`, que arranca rápido y frena.** Las hojas usan la curva de cajón `--ease-drawer`, `cubic-bezier(.32,.72,0,1)`. Sólo las barras de carga, que se repiten, usan la simétrica `--ease-loop`. No se escriben curvas sueltas.
+- **Una curva para todo lo que llega, cambia o se va: `--ease-out`, `cubic-bezier(.23,1,.32,1)`, que arranca rápido y frena.** Las hojas usan la curva de cajón `--ease-drawer`, `cubic-bezier(.32,.72,0,1)`. Menús y diálogos usan `--ease-spring`, un muelle sin rebote muestreado con `linear()` (si el navegador no lo entiende, vale `--ease-out`); las pantallas y los gestos, el mismo muelle calculado en `spring.ts`. Sólo las barras de carga, que se repiten, usan la simétrica `--ease-loop`. No se escriben curvas sueltas.
   Por qué: con tres curvas de Material y dos de Apple mezcladas, la app parecía hecha a trozos; con una sola, todo se mueve con el mismo carácter.
   <!-- 2026-11-25: «que no parezca que la web se ha construido con trozos recortados de distintas versiones» -->
 - **Entrar en el visor oscurece la sala; nunca un corte de claro a oscuro.** Es un velo del color del escenario bajo la pantalla (`.app::before`), que sólo cambia de opacidad.
@@ -250,7 +255,10 @@ Radios 4/8/12/16/28 (`--md-shape-*`). Un vocabulario común de campos, botones y
 - **Con «reducir movimiento» nada se desliza, pero no todo se queda quieto.** Hojas, menús, diálogos, avisos, cambios de pantalla y la sala del visor aparecen con un fundido corto (100–150 ms), y las barras de carga siguen vivas sin desplazarse: llenan su ancho y respiran (sólo opacidad, 2 s), igual que la página que se está cargando. Nunca una regla que pare todas las animaciones a la vez.
   Por qué: así lo hace Apple, y con todo parado la barra de «Buscando…» se quedaba congelada y parecía que la app se había colgado.
   <!-- 2026-11-25: revisión con improve-animations y apple-design, aprobada por Pedro -->
-- **Al cambiar de pantalla, la nueva responde desde el primer momento.** Llega con un fundido y un pequeño desplazamiento sobre la página real, no con una transición de vista (`startViewTransition`), que convierte la página en una imagen y pierde los toques. Lo que llega de lado no puede ensanchar la página (`.app{overflow-x:clip}`).
+- **Al cambiar de pantalla, la nueva responde desde el primer momento.** La que llega es la página real; la que se va es una copia que no se puede tocar (`inert`). Nunca una transición de vista (`startViewTransition`), que convierte la página en una imagen y pierde los toques. Un cambio nuevo a medio camino arranca desde donde está. Lo que llega de lado no puede ensanchar la página (`.app{overflow-x:clip}`). Si el teléfono ya animó su propio Atrás (gesto de Chrome), la pantalla aparece sin moverse (`hasUAVisualTransition`).
+  <!-- 2026-11-29: «Quiero que todos movimientos se sientan físicos… que el dedo realmente está moviendo un panel físico»; vídeo de referencia -->
+- **Atrás se puede arrastrar en cualquier pantalla que tenga Atrás dentro de la app**, menos el visor (allí el dedo pasa páginas). Se decide a los 10 px: de lado y hacia la derecha es Atrás, en vertical es desplazarse. No empieza sobre campos de texto ni sobre lo que se desplaza de lado (carruseles, chips), ni con la página ampliada con dos dedos. Al soltar, va donde la llevaría el impulso (proyección de Apple): pasada la mitad vuelve, si no, se queda. Sólo funciona si la pantalla de debajo se vio al llegar (abriendo un enlace directo no hay nada debajo). En `#main`, `touch-action: pan-y pinch-zoom`.
+- **Lo que llega tras una espera se asienta; lo que ya estaba, está.** Al quitarse las filas de espera (`ListSkeleton`), las filas nuevas que se ven suben y aparecen en cascada (`watchArrivals`). Lo que sale de memoria (una búsqueda ya hecha, Gardados) aparece al momento, sin animar: se ve muchas veces al día.
   Por qué: «ninguna animación hace esperar».
   <!-- 2026-11-25: misma revisión; prueba en capas.spec.mjs -->
 - **Lo que sale de la pantalla empieza rápido y frena, nunca arranca despacio.** Si lo lanza el dedo, sale a la velocidad del dedo.
@@ -277,7 +285,7 @@ Una sola hoja de estilo, `pwa/src/app.css`. Empieza con los tokens: nacieron cop
 - **Formas:** 4, 8, 12, 16 y 28.
 - **Tipografía:** la escala M3 con los pesos de archivo; `--app-font` decide la letra.
 - **Marco:** cabecera de 64; barra o riel de 80 (el riel, desde 600 de ancho); toque mínimo de 48; márgenes de 20.
-- **Movimiento:** tres curvas con nombre (`--ease-out`, `--ease-drawer`, `--ease-loop`); los tiempos están en «Movimiento».
+- **Movimiento:** cuatro curvas con nombre (`--ease-out`, `--ease-drawer`, `--ease-spring`, `--ease-loop`) y el muelle de `spring.ts`; los tiempos están en «Movimiento».
 
 **Estados:** al pulsar, un resalte de todo el control con el azul de acción al 16 % (ver «Movimiento»; no hay onda); en el ordenador, al pasar el ratón, al 8 %. En la barra y el riel el resalte va en la píldora.
 

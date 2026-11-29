@@ -269,6 +269,36 @@ test('al cambiar de pantalla, un toque durante la llegada no se pierde', async (
   await expect(page).toHaveURL(/screen=home/);
 });
 
+// DESIGN.md › Movimiento (web): las pantallas son paneles que se empujan, y Atrás se arrastra con el dedo.
+test('las pantallas se empujan como paneles y Atrás se arrastra', async ({web: {page, open}}) => {
+  await page.emulateMedia({reducedMotion: 'no-preference'});
+  await open('#screen=explore');
+  await page.locator('#main button', {hasText: 'Hemeroteca'}).first().click();
+  await expect(page).toHaveURL(/screen=hemeroteca/);
+  // Mientras llega, la anterior se va al lado como copia que no se toca.
+  const flight = await page.evaluate(() => { const p = document.querySelector('.screen-panel'); return p ? {inert: p.inert, hidden: p.getAttribute('aria-hidden')} : null; });
+  if (flight) expect(flight).toEqual({inert: true, hidden: 'true'});
+  await expect(page.locator('.screen-panel')).toHaveCount(0);
+  const result = await page.evaluate(async () => {
+    const main = document.getElementById('main'), t = main.querySelector('h2,p') || main;
+    const fire = (type, x) => t.dispatchEvent(new PointerEvent(type, {pointerId: 9, pointerType: 'touch', isPrimary: true, clientX: x, clientY: 400, bubbles: true}));
+    const frame = () => new Promise(r => requestAnimationFrame(r)), at = el => new DOMMatrixReadOnly(getComputedStyle(el).transform).m41;
+    fire('pointerdown', 40);
+    for (let i = 1; i <= 8; i++) { fire('pointermove', 40 + i * 20); await frame(); }
+    const followed = at(main), under = document.querySelector('.screen-panel');
+    for (let i = 1; i <= 4; i++) { fire('pointermove', 200 + i * 30); await new Promise(r => setTimeout(r, 16)); }
+    fire('pointerup', 320);
+    return {followed, under: !!under, underAt: under ? at(under) : null};
+  });
+  // El dedo arrastra la pantalla 1:1 (menos los 10 px de decidir) con la de debajo a su lado.
+  expect(result.under).toBe(true);
+  expect(result.followed).toBeGreaterThan(120);
+  expect(result.underAt).toBeLessThan(0);
+  await expect(page).toHaveURL(/screen=explore/);
+  await expect(page.locator('.screen-panel')).toHaveCount(0);
+  await expect(page.locator('#main')).toBeVisible();
+});
+
 // Como una app instalada: lo que se comparte desde otra app abre como búsqueda (sin sus enlaces),
 // la página se comparte con el menú del sistema y, leyendo sin controles, la barra de estado es la página.
 test('compartir hacia la app busca; compartir una página usa el menú del sistema', async ({web: {page, open}}) => {

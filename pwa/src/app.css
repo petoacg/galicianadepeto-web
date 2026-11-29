@@ -231,7 +231,7 @@
  --md-top-bar:64px;--md-nav-bar:80px;--md-rail:80px;--md-touch:48px;--md-margin:20px;
  /* motion: one curve for everything that arrives, changes or leaves (strong ease-out), the
     drawer curve for sheets, and a symmetric one only for loaders that loop. */
- --ease-out:cubic-bezier(.23,1,.32,1);--ease-drawer:cubic-bezier(.32,.72,0,1);--ease-loop:cubic-bezier(.4,0,.2,1);
+ --ease-out:cubic-bezier(.23,1,.32,1);--ease-drawer:cubic-bezier(.32,.72,0,1);--ease-loop:cubic-bezier(.4,0,.2,1);--ease-spring:cubic-bezier(.23,1,.32,1);
 
  --md-enter:260ms;--md-enter-fade:220ms;--md-exit-fade:160ms;--md-back-fade:200ms;--md-back-slide:240ms;
  --md-turn:300ms;--md-halo:700ms;--md-sheet:200ms;
@@ -808,10 +808,18 @@ html body .backup-version{margin:4px 0 0!important;white-space:pre-wrap;display:
 html body .backup-version.open{display:block}
 html body .backup-report .m3-filled-button,html body .backup-preview>.m3-filled-button{margin-top:16px;min-height:48px}
 
-/* Screen transitions: App.tsx withTransition (the new screen arrives; nothing blocks taps). */
-/* The arriving screen travels a few pixels sideways: that must not widen the page, or a phone
-   rescales it under the finger. clip, not hidden, so the sticky bars keep working. */
+/* Screen transitions: screenMotion.ts. The two screens are panels side by side; the one leaving is
+   an inert copy in a box the size of the window, scrolled as it was, so its sticky bar stays put. */
+/* What arrives from the side must not widen the page, or a phone rescales it under the finger. clip,
+   not hidden, so the sticky bars keep working. */
 html body .app{overflow-x:clip}
+html body .screen-panel{position:fixed;top:0;bottom:0;z-index:12;overflow:hidden;pointer-events:none;contain:layout paint}
+html body .screen-panel-view{position:absolute;inset:0;overflow:hidden;box-sizing:border-box;padding-bottom:100vh}
+html body .screen-panel-view>main{min-height:100dvh}
+/* The bottom bar of a screen going into the viewer leaves with it. */
+html body .screen-panel:has(>.bottom-nav){z-index:21}html body .screen-panel>.bottom-nav{position:absolute}
+/* Sideways drags on a screen are Back (screenMotion.ts, installBackDrag); the page still scrolls and zooms. */
+html:not([data-zoomed]) body .app:not(.reading) #main{touch-action:pan-y pinch-zoom}
 @keyframes gdp-fade-in{from{opacity:0}}
 
 /* Pantalla completa: the Acerca de section and its M3 Switch (52 × 32 track, 16 → 24 dp thumb). */
@@ -1002,18 +1010,20 @@ html body .m3-snackbar button::before{content:"";position:absolute;inset:-6px 0}
 }
 /* Archive: marker that brings the next batch of works before the reader reaches it. */
 .archive-more{height:1px}
-/* Entrances as in Android: menus grow from their button (scale .8, 120 ms) and fade in 30 ms;
-   dialogs fade in and settle from .95. Exits are a fading copy (layers.ts useFadeOut). */
+/* Entrances on a spring (critically damped, response .22 s, sampled as linear()): menus unfold from
+   their button, from .9, and dialogs settle from .94 in the middle; both fade in quicker than they
+   grow, so they are there at once and only finish settling. Exits are a fading copy (layers.ts useFadeOut). */
+@supports (transition-timing-function:linear(0,1)){:root{--ease-spring:linear(0,.083,.247,.418,.567,.687,.778,.845,.893,.927,.951,.967,.978,.985,.99,1)}}
 @keyframes m3-fade-in{from{opacity:0}}
-@keyframes m3-menu-in{from{transform:scale(.95)}}
-@keyframes m3-dialog-in{from{transform:scale(.95)}}
+@keyframes m3-menu-in{from{transform:scale(.9)}}
+@keyframes m3-dialog-in{from{transform:scale(.94)}}
 @keyframes gdp-rise{from{opacity:0;transform:translateY(8px)}}
-html body .m3-menu{animation:m3-menu-in .12s var(--ease-out),m3-fade-in .08s linear}
-/* The catalogue's own dialogs (letter, year, image) arrive like the others: centred, from .95, never from nothing. */
+html body .m3-menu{animation:m3-menu-in .24s var(--ease-spring),m3-fade-in .09s linear}
+/* The catalogue's own dialogs (letter, year, image) arrive like the others: centred, from .94, never from nothing. */
 html body .modal-backdrop{animation:m3-fade-in .15s linear}
-html body .modal{animation:m3-dialog-in .15s var(--ease-out),m3-fade-in .1s linear}
+html body .modal{animation:m3-dialog-in .26s var(--ease-spring),m3-fade-in .12s linear}
 html body .m3-dialog-scrim{animation:m3-fade-in .15s linear}
-html body .m3-dialog{animation:m3-dialog-in .15s var(--ease-out),m3-fade-in .1s linear}
+html body .m3-dialog{animation:m3-dialog-in .26s var(--ease-spring),m3-fade-in .12s linear}
 @media (prefers-reduced-motion:reduce){html body .m3-menu{animation:m3-fade-in .1s linear}html body :is(.m3-dialog,.modal){animation:m3-fade-in .15s linear}}
 /* Press feedback and the first results arriving in a short cascade (Emil), only with motion on. */
 @media (prefers-reduced-motion:no-preference){
@@ -1023,11 +1033,6 @@ html body :is(.m3-filled-button,.m3-outlined-button,.m3-text-button,.text-button
    the width (results, lists, menus, the bottom bar) only light up: they are pressed many times in a row. */
 html body :is(.native-continue,.native-featured-item,.section-tile){transition:transform .16s var(--ease-out)}
 html body :is(.native-continue,.native-featured-item,.section-tile):active{transform:scale(.98)}
-html body .search-screen:not(.settled) article.work{animation:gdp-rise .2s var(--ease-out) both}
-/* Gaps that shrink (40, 30, 20 ms) read as one wave; equal gaps read as a metronome. Ends by 290 ms. */
-html body .search-screen article.work:nth-of-type(2){animation-delay:40ms}
-html body .search-screen article.work:nth-of-type(3){animation-delay:70ms}
-html body .search-screen article.work:nth-of-type(4){animation-delay:90ms}
 }
 @media (pointer:coarse){html body .search-screen :is(.text-button,.icon-button,.select-chip,.button,.load-more):active:not(:disabled){transform:none}}
 
