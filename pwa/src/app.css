@@ -1361,3 +1361,6 @@ html body .day-page-note{margin:-8px 0 16px;font:var(--md-body-s);color:var(--mu
 html body .day-picker-range{min-height:20px;margin-top:2px;font:var(--md-body-s);color:var(--muted)}
 html body .day-page-issue:focus-visible{outline:2px solid var(--primary);outline-offset:4px;border-radius:6px}
 html body .day-page-issue strong{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;overflow-wrap:anywhere}
+html body .search-screen .record-results{margin-top:24px}
+html body .search-screen .record-results .tier-heading+.result-note{margin-bottom:4px}
+html body .search-screen .record-results .catalogue-list-row{padding-left:0;padding-right:0;background:none}

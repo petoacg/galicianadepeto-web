@@ -273,18 +273,32 @@
     };
     const cards = [...doc.querySelectorAll('.nav_registros .nav_registro')];
     const units = (node, card) => [...node.querySelectorAll('.unidad_textual')].map(unit => readHit(unit, card, true)).filter(Boolean);
+    // Works Galiciana has only as a catalogue record (no pages online): kept apart, they open their record.
+    const records = [];
     const hits = cards.length ? cards.flatMap(card => {
       const pages = units(card, card);
-      return pages.length ? pages : [readHit(card, card, false)].filter(Boolean);
+      const found = pages.length ? pages : [readHit(card, card, false)].filter(Boolean);
+      const link = !found.length && card.querySelector('a[href*="registro.do"]');
+      if (link) {
+        const image = card.querySelector('img[src*="object-miniature.do"]');
+        const title = clean(card.querySelector('.titulo')?.textContent) || clean(link.textContent) || 'Ficha do catálogo';
+        // Second line: the author and the imprint (place : publisher, year), as Galiciana gives them.
+        const detail = [card.querySelector('.autor'), card.querySelector('.datos_publicacion')]
+          .map(node => clean(node?.textContent)).filter(Boolean).join(' · ').slice(0, 200);
+        records.push({title, detail:detail || undefined,
+          recordUrl:new URL(link.getAttribute('href'), 'https://biblioteca.galiciana.gal/es/consulta/').href,
+          thumbnailUrl:image ? new URL(image.getAttribute('src'), 'https://biblioteca.galiciana.gal/es/consulta/').href : undefined});
+      }
+      return found;
     }) : units(doc, null);
     const empty = /sin resultados|no hay resultados|no se (?:han? |ha )?(?:encontrado|encontraron|hallado|hallaron) (?:resultados|documentos|registros)|no (?:ha |han )?(?:producido|obtenido|devuelto) resultados|ning[uú]n (?:resultado|documento|registro)/i;
     const nav = doc.querySelector('.navegacion_resultados')?.textContent || '';
     const total = nav.match(/\b\d+\s+al\s+\d+\s+de\s+([\d.]+)\b/i)?.[1];
     const totalWorks = total === undefined ? null : Number(total.replaceAll('.', ''));
-    if (!hits.length && !empty.test(doc.body.textContent) && totalWorks !== 0) {
+    if (!hits.length && !records.length && !empty.test(doc.body.textContent) && totalWorks !== 0) {
       throw Error('Galiciana no ha devuelto una página de resultados reconocible. Vuelve a intentarlo.');
     }
-    return {hits, cursor:data.cursor, totalWorks, order:data.ordenAplicado};
+    return {hits, records, cursor:data.cursor, totalWorks, order:data.ordenAplicado};
   };
   const search = async ({preset, cursors = [], sort = 'Relevancia', asc = false, session}, signal) => {
     if (cursors.length > 2) throw Error('Cursores de búsqueda no válidos.');
@@ -301,7 +315,8 @@
     const verified = raw.filter(accepted);
     const unverified = raw.filter(hit => !accepted(hit));
     const nextUrls = [...new Set(pages.map(page => page.cursor).filter(Boolean))];
-    return {...orderedResults(verified, preset.fullText === false ? '' : query, sort),
+    const records = [...new Map(pages.flatMap(page => page.records).map(r => [r.recordUrl, r])).values()];
+    return {...orderedResults(verified, preset.fullText === false ? '' : query, sort), records,
       nextUrls, sortUrls:{}, totalWorks:pages.length === 1 ? pages[0].totalWorks : null,
       incomplete:Boolean(nextUrls.length), globalSortAvailable:pages.length === 1 &&
         Boolean(pages[0].order && pages[0].order === ({Fecha:'fechapublicacionorden',Titulo:'tituloorden',Autor:'autororden'})[sort]),
