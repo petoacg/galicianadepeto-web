@@ -420,7 +420,7 @@
 .native-search-field:focus-within{outline-offset:1px}
 .native-search-field>.icon-button{color:var(--muted);margin-right:-12px}
 .native-home .home-submit{display:flex;gap:8px;min-height:48px;width:100%;margin:12px 0 0;border:0;background:var(--primary);color:var(--on-primary);border-radius:12px;font-size:var(--sp-14, 0.875rem);line-height:calc(var(--native-lh-proportional, 0) * var(--sp-14, 0.875rem) * 1.428571428571429 + var(--native-lh-independent, 1) * var(--sp-20, 1.25rem));letter-spacing:var(--sp-0_1, 0.00625rem);font-weight:500;padding:10px 24px}
-.native-home .home-submit:disabled{opacity:1;background:color-mix(in srgb,var(--md-on-surface) 12%,transparent);color:color-mix(in srgb,var(--md-on-surface) 38%,transparent)}
+
 .native-search-links{display:flex;align-items:center;justify-content:space-between;min-height:48px}
 .native-home .text-button{font-size:var(--sp-14, 0.875rem);line-height:calc(var(--native-lh-proportional, 0) * var(--sp-14, 0.875rem) * 1.428571428571429 + var(--native-lh-independent, 1) * var(--sp-20, 1.25rem));letter-spacing:var(--sp-0_1, 0.00625rem);font-weight:500;padding:10px 12px;min-height:48px;color:var(--primary)}
 .native-reading{margin-top:12px}
@@ -1451,7 +1451,7 @@ html body .app.reading .m3-snackbar button{color:#9CCBFB}
 
 /* Inicio (29 nov): a disabled «Buscar» still reads as the button it will be, never as a second
  * grey field under the real one; recent titles break between words, not inside them. */
-html body .native-home .home-submit:disabled{background:var(--primary);color:var(--on-primary);opacity:.38}
+
 html body .native-saved-item strong{overflow-wrap:break-word;hyphens:auto}
 
 /* Pantalla completa (Emil, 29 nov): a franxa da cámara leva a mesma cor que a cabeceira e as

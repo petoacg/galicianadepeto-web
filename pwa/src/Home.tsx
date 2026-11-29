@@ -1,5 +1,5 @@
 import {tr} from './i18n';
-import {useEffect, useState} from 'react';
+import {useEffect, useRef, useState} from 'react';
 import type {Hit, Route, SearchPreset} from './types';
 import {BASE, emptyPreset, errorText, thumb, warmUp} from './api';
 import {MaterialIcon, ShellIcon, Status, Thumbnail, TabRootBar} from './components';
@@ -50,8 +50,11 @@ export default function Home({onOpen, onSearch, navigate}: Props) {
     return store.subscribe(() => void refresh());
   }, []);
   useEffect(() => {try{sessionStorage.setItem('gdpeto-home-query', query);}catch{/* The query remains usable in this view. */}}, [query]);
+  const field = useRef<HTMLInputElement>(null);
+  // Never a dead button: with nothing written, Buscar takes you to the field and opens the keyboard.
   function search() {
     if (query.trim()) onSearch({...emptyPreset, query: query.trim()});
+    else field.current?.focus();
   }
   const reading = data?.reading;
   const saved = data?.hits || [];
@@ -66,7 +69,7 @@ export default function Home({onOpen, onSearch, navigate}: Props) {
         <form onSubmit={e => {e.preventDefault(); search();}}>
           <label className={'native-search-field ' + (query ? 'has-value' : '')}>
             <span>{tr('A túa busca','Tu búsqueda')}</span>
-            <input aria-label={tr('A túa busca','Tu búsqueda')} value={query} onFocus={warmUp} placeholder={tr('Un nome, un lugar, unha frase…','Un nombre, un lugar, una frase…')} enterKeyHint="search"
+            <input ref={field} aria-label={tr('A túa busca','Tu búsqueda')} value={query} onFocus={warmUp} placeholder={tr('Un nome, un lugar, unha frase…','Un nombre, un lugar, una frase…')} enterKeyHint="search"
               onChange={e => setQuery(e.target.value)}/>
             {/* One fixed slot at the end of the field: how to search while it is empty, clear once there is text. */}
             {query ? <button type="button" className="icon-button" aria-label={tr('Borrar a túa busca','Borrar tu búsqueda')} onClick={() => setQuery('')}>
@@ -76,7 +79,7 @@ export default function Home({onOpen, onSearch, navigate}: Props) {
             </button>}
           </label>
           {/* Always there: appearing on the first letter pushed all of Inicio down; one way to search, not two. */}
-          <button className="button home-submit" disabled={!query.trim()}><MaterialIcon name="search" size={18}/>{tr('Buscar','Buscar')}</button>
+          <button className="button home-submit"><MaterialIcon name="search" size={18}/>{tr('Buscar','Buscar')}</button>
         </form>
         <div className="native-search-links">
           <button className="text-button" onClick={() => navigate({screen: 'history'})}>{tr('Historial','Historial')}</button>
