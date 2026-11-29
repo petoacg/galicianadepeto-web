@@ -500,3 +500,9 @@ Sobre la versión 1df640c. Informe en `.impeccable/audit/2026-11-29-auditoria-1d
 - **Estados vacíos sin controles.**
 - **Lo que no se toca.** Los chips de 32 px ya tienen 48 px de zona táctil con `::before`. Los 11 px de las tarjetas guardadas son una decisión. El JS no se trocea más.
 
+
+### Primeiro uso (29 nov 2026, noite)
+
+- **Inicio:** mentres non se fixo ningunha busca, baixo o campo aparece «Proba con» con dúas buscas reais («Castelao», «Rosalía de Castro»), nunha soa fila. Desaparecen coa primeira busca propia.
+- **Busca sen resultados:** non mostra «0 obras · 0 páxinas» nin «Orde». Di «Nada con «…» nas páxinas de Galiciana» e explica que o OCR trabuca letras.
+- **Gardados:** «Notas» baleiro distingue entre non ter notas e que o filtro non atope ningunha. «Buscas» baleiro di onde se garda unha busca.
