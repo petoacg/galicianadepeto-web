@@ -363,7 +363,7 @@ Salen de `docs/RESUMEN-DECISIONES.md` (13–21 nov), de los cuatro cambios hecho
 - Pruebas y ejemplos con nombres inventados; nunca datos personales reales (Copilot lo tiene también en `.github/copilot-instructions.md`, que manda leer este documento).
 - Cada cambio de interfaz lo revisa Emil (emil-design-eng), mirando también cómo encaja con el resto.
 - El movimiento hecho con Copilot y emil-design-eng (toques, gestos del visor, cargas de página, transiciones) no se toca.
-- El Pixel es el teléfono diario de Pedro: avisar antes de usarlo, probar en `.debug`, dejar los ajustes exactamente como estaban y borrar las capturas personales.
+- En el teléfono de pruebas: avisar antes de usarlo, probar en `.debug`, dejar los ajustes exactamente como estaban y borrar las capturas personales.
 
 **Pendiente de decidir para la APK** (guía del 25 nov, sección 9). Por defecto se hace como en la PWA, pero Pedro tiene que confirmarlo: el modo claro, el resalte al pulsar (estilo Apple o la onda de Android), las barras translúcidas y la física de la hoja inferior.
 
