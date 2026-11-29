@@ -30,6 +30,8 @@ const TABS=['home','explore','saved'];
 function withTransition(next:Route,apply:()=>void){
  const index=Number((history.state as {gdpetoIndex?:number}|null)?.gdpetoIndex??0),before=lastRoute,from=lastIndex;
  lastIndex=index;lastRoute=next;
+ // Leaving a screen closes the keyboard first: it must not ride along over the next one.
+ const typing=document.activeElement;if(before&&next.screen!==before.screen&&typing instanceof HTMLElement&&typing.matches('input,textarea'))typing.blur();
  if(arriveDragged()){flushSync(apply);return}
  if(!before||index===from&&next.screen===before.screen){apply();return}
  const tabBefore=TABS.indexOf(activeTab(before.screen,before.tab)),tabNow=TABS.indexOf(activeTab(next.screen,next.tab));

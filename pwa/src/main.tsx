@@ -36,6 +36,22 @@ if (viewport) {
     scheduleVisibleHeight();
   });
   updateVisibleHeight();
+  // The on-screen keyboard is up when a field has focus and the visible height has dropped well
+  // below the tallest seen at this width. Then the tab bar steps aside, as on a phone's own apps.
+  const tallest = new Map<number, number>();
+  let keyboardQueued = 0;
+  const updateKeyboard = () => {
+    keyboardQueued = 0;
+    const width = Math.round(window.innerWidth), height = viewport.height, top = Math.max(tallest.get(width) || 0, height);
+    tallest.set(width, top);
+    const field = document.activeElement, typing = field instanceof HTMLElement && (field.matches('input:not([type=checkbox]):not([type=radio]):not([type=range]),textarea,select') || field.isContentEditable);
+    document.documentElement.classList.toggle('keyboard', typing && top - height > 120);
+  };
+  const scheduleKeyboard = () => { if (!keyboardQueued) keyboardQueued = requestAnimationFrame(updateKeyboard); };
+  viewport.addEventListener('resize', scheduleKeyboard);
+  document.addEventListener('focusin', scheduleKeyboard);
+  document.addEventListener('focusout', scheduleKeyboard);
+  updateKeyboard();
 }
 // Apple devices read in Apple's own letter (DESIGN.md › Typography); the rest keep Roboto.
 if(/Macintosh|iPhone|iPad|iPod/.test(navigator.userAgent))document.documentElement.classList.add('apple');

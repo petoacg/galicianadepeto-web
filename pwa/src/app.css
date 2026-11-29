@@ -1542,3 +1542,5 @@ html body .nav-search{display:none}
 @media (max-width:599px) and ((prefers-reduced-transparency:reduce) or (prefers-contrast:more)){html body :is(.nav-capsule,.nav-search){background:var(--surface);-webkit-backdrop-filter:none;backdrop-filter:none}}
 html.receded body :is(.nav-capsule,.nav-search){-webkit-backdrop-filter:none;backdrop-filter:none;background:var(--surface)}
 html.receded body .bottom-nav{border-radius:0}
+/* While the keyboard is up the tab bar steps aside, as in a phone's own apps; it comes back with the keyboard gone. */
+@media (max-width:599px){html.keyboard body .bottom-nav{display:none}}
