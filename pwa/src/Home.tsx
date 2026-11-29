@@ -78,8 +78,7 @@ export default function Home({onOpen, onSearch, navigate}: Props) {
               <MaterialIcon name="help_outline"/>
             </button>}
           </label>
-          {/* Always there: appearing on the first letter pushed all of Inicio down; one way to search, not two. */}
-          <button className="button home-submit"><MaterialIcon name="search" size={18}/>{tr('Buscar','Buscar')}</button>
+          {/* One way in: the field searches with the keyboard's search key (audit 29 nov, night). */}
         </form>
         <div className="native-search-links">
           <button className="text-button" onClick={() => navigate({screen: 'history'})}>{tr('Historial','Historial')}</button>
@@ -116,7 +115,6 @@ export default function Home({onOpen, onSearch, navigate}: Props) {
             <small>{tr('As páxinas que gardes','Las páginas que guardes')}</small>
             <small>{tr('aparecen aquí','aparecen aquí')}</small>
           </div>}
-          {!saved.length && [0,1].map(n => <span key={n} className="native-saved-item native-empty native-empty-ghost" aria-hidden="true"><span className="thumbnail native-empty-thumb"/></span>)}
           {saved.slice(0, 6).map(hit => {
             const identity = publicationIdentity(hit.title, hit.parentTitle);
             return <button className="native-saved-item" key={`${hit.path}|${hit.position}`} onClick={() => onOpen(hit)}>

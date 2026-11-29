@@ -1474,3 +1474,13 @@ html body :is(.page-title,.archive-section-bar,.tab-root-bar)::after{opacity:0}
 html body :is(h1,h2,h3){text-wrap:balance}
 html body .result-note-wait{padding-top:4px}
 html body .result-note.recovery-heading{padding:12px 0}
+
+/* Auditoría 29 nov (noche): Resultados en una fila, recuento que abre los detalles, «Nota» con nombre */
+html body .search-screen .query-row>.clearable-field{flex:1 1 auto;width:auto;max-width:none}
+html body .search-screen .result-status-toggle{display:inline-flex;align-items:center;gap:2px;min-height:44px;margin:4px 0 0;padding:0;background:none;border:0;color:var(--muted);font:inherit;font-size:var(--sp-14,.875rem);cursor:pointer}
+html body .search-screen .result-controls{display:flex;flex-wrap:nowrap;align-items:center;column-gap:4px}
+html body .search-screen .result-controls .m3-menu-anchor>.text-button{min-width:0}
+html body .search-screen .result-controls .result-pick{margin-left:auto;min-width:0}
+html body .search-screen .result-controls .text-button{padding:0 10px}
+html body .search-screen .actions-hint p{flex:1;padding:8px 0 8px 12px}
+html body .hit-note{display:inline-flex;align-items:center;gap:4px;min-height:48px;padding:0 10px;font-size:var(--sp-14,.875rem);font-weight:500}
