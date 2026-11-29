@@ -13,6 +13,16 @@ const reading = new Map<string, Promise<PageImage>>();
 // correcting the number after the page index arrives must not download or redraw it again.
 export const pageKey = (path: string, position: number, imageId?: string) => imageId ? `${path}|img:${imageId}` : `${path}|${position}|`;
 
+// Proportions known before the page itself arrives: from its thumbnail in the results, or
+// from the page of the same work seen last. The page is laid out at its final size from the
+// first frame instead of settling a few pixels when the image lands.
+const ratios = new Map<string, [number, number]>();
+export function rememberRatio(key: string, width: number, height: number) {
+  if (width > 1 && height > 1) ratios.set(key, [width, height]);
+}
+export const ratioHint = (path: string, imageId?: string) => (imageId && ratios.get('img:' + imageId)) || ratios.get('work:' + path);
+export const imageIdOf = (src: string) => /(?:[?&]|%3F|%26)(?:id|idImagen)(?:=|%3D)(\d+)/.exec(src)?.[1];
+
 export function cachedPage(key: string): PageImage | undefined {
   const image = images.get(key);
   if (image) { images.delete(key); images.set(key, image); }
