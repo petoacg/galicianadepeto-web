@@ -431,6 +431,10 @@
     return {latest:[...latest.values()]};
   };
   // Every digitised issue on a year page of the Hemeroteca, with its date when the page gives one.
+  const monthOfSection = (link, months) => {
+    const name = fold(link.closest('details.publication-issues')?.querySelector('.publication-issues__month')?.textContent || '').trim();
+    return name ? months.findIndex(names => names.split(' ').includes(name)) + 1 : 0;
+  };
   const issuesOf = (doc, url) => {
     const issues = new Map();
     // A number is its «Copia dixital» or, on days with two, each «Primeira/Segunda edición»; never the PDF.
@@ -463,8 +467,13 @@
       const date = numeric ? [numeric[3],numeric[2],numeric[1]] :
         namedMonth ? [written ? written[1] : reversed[3],namedMonth,written ? written[3] : reversed[1]] : null;
       const formatted = date ? [date[2],date[1],date[0]].map(v=>String(v).padStart(2,'0')).join('/') : '';
-      const label = [number,formatted,edition].filter(Boolean).join(' · ') || 'Ejemplar sin fecha identificada';
-      if (path) issues.set(path,{path,label,month:date ? Number(date[1]) : month || null,
+      // Galiciana files each number under its month («<summary>Enero (1)</summary>»), even when the number carries no date.
+      const sectionMonth = monthOfSection(link, months);
+      // Without number or date, Galiciana's own short description («Ano I - 1868») says more than a generic label.
+      const own = fromRecord ? record.slice(record.lastIndexOf(': ') + 2) : '';
+      const label = [number,formatted,edition].filter(Boolean).join(' · ') ||
+        (own.length <= 40 ? own : '') || 'Ejemplar sin fecha identificada';
+      if (path) issues.set(path,{path,label,month:date ? Number(date[1]) : sectionMonth || month || null,
         day:date ? [date[0],date[1],date[2]].map((v,i)=>String(v).padStart(i?2:4,'0')).join('-') : null});
 
     }
@@ -548,7 +557,9 @@
       const url = base + 'publicaciones/numeros_por_mes.do?' + new URLSearchParams({idPublicacion:id, ...(year && year !== 'all' ? {anyo:year} : {})});
       const doc = await catalogueDoc(signal, url);
       // The year on show has no link, only «<strong>Año 1910</strong>»: without it the first year is lost.
-      if (!year) return { years: [...new Set([...Array.from(doc.querySelectorAll('a[href*="anyo="]'), a =>
+      // The title too, for a direct link that arrives without it.
+      const title = doc.querySelector('p.publicacion .valor a, p.publicacion .valor')?.textContent.replace(/\s+/g, ' ').trim() || '';
+      if (!year) return { title, years: [...new Set([...Array.from(doc.querySelectorAll('a[href*="anyo="]'), a =>
         new URL(a.getAttribute('href'), url).searchParams.get('anyo')),
         ...Array.from(doc.querySelectorAll('.caja_serie_anio strong'), b => b.textContent.match(/\b\d{4}\b/)?.[0])].filter(y => /^\d{4}$/.test(y || '')))].sort() };
       return {issues:issuesOf(doc, url)};

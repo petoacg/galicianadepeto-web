@@ -27,7 +27,10 @@ export const issuesSrc = (doc, url) => {
     const namedMonth = named ? months.findIndex(names => names.split(' ').includes(named[2])) + 1 : 0;
     const date = numeric ? [numeric[3],numeric[2],numeric[1]] : namedMonth ? [written ? written[1] : reversed[3],namedMonth,written ? written[3] : reversed[1]] : null;
     const year = context.match(/\b(1[6-9]\d\d|20[0-2]\d)\b/)?.[1];
-    if (path) issues.set(path,{path,number:number||'',edition,day:date ? [date[0],date[1],date[2]].map((v,i)=>String(v).padStart(i?2:4,'0')).join('-') : null,month:date?Number(date[1]):month||null,context:context.slice(0,120)});
+    // Galiciana garda cada número baixo o seu mes («<summary>Enero (1)</summary>»), aínda que non leve data.
+    const section = fold(link.closest('details.publication-issues')?.querySelector('.publication-issues__month')?.textContent || '').trim();
+    const sectionMonth = section ? months.findIndex(names => names.split(' ').includes(section)) + 1 : 0;
+    if (path) issues.set(path,{path,number:number||'',edition,day:date ? [date[0],date[1],date[2]].map((v,i)=>String(v).padStart(i?2:4,'0')).join('-') : null,month:date?Number(date[1]):sectionMonth||month||null,context:context.slice(0,120)});
   }
   // O ano que se mostra non leva ligazón, só «<strong>Año 1910</strong>».
   const years=[...new Set([...Array.from(doc.querySelectorAll('a[href*="anyo="]'), a => new URL(a.getAttribute('href'), url).searchParams.get('anyo')),...Array.from(doc.querySelectorAll('.caja_serie_anio strong'), b => b.textContent.match(/\b\d{4}\b/)?.[0])].filter(y => /^\d{4}$/.test(y || '')))].sort();
