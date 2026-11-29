@@ -15,6 +15,8 @@ interface DayAnswer {date:string;items:DayIssue[];covered?:number}
 
 /** The years «Tal día como hoxe» looks back. Galiciana has no daily paper for 1986, so not 40. */
 export const YEARS_AGO=[60,80,100];
+/** Bump when scripts/hoxe-retoque.mjs changes the covers: the service worker keeps each one forever by its URL. */
+const MINI_VERSION=2;
 
 const isoToday=()=>{const d=new Date();return [d.getFullYear(),d.getMonth()+1,d.getDate()].map((v,i)=>String(v).padStart(i?2:4,'0')).join('-')};
 const dayName=(iso:string,withYear=false)=>dateText(new Date(iso+'T12:00:00Z'),{year:withYear,utc:true});
@@ -71,7 +73,7 @@ export function TodayInHistory({onOpen}:{onOpen:(hit:Hit)=>void}){
   <div className="on-this-day-head"><h2 id="on-this-day-title">{tr('Tal día como hoxe','Tal día como hoy')}</h2><span>{dayName(today)}</span></div>
   {error?<p className="on-this-day-error" role="alert">{error} <button className="text-button" onClick={()=>setRetry(n=>n+1)}>{tr('Reintentar','Reintentar')}</button></p>
   :<div className="on-this-day-row" aria-busy={!data}>{data?items.map(issue=><button key={issue.path} className="on-this-day-card" onClick={()=>void openIssue(issue,onOpen)}>
-    <Thumbnail src={issue.mini&&issue.imageId?`./hoxe/mini/${issue.imageId}.webp`:thumb(issue)} fallback={thumb(issue)} title={tr(`Portada de ${issue.paper} do ${dayName(issue.day,true)}`,`Portada de ${issue.paper} del ${dayName(issue.day,true)}`)}/>
+    <Thumbnail src={issue.mini&&issue.imageId?`./hoxe/mini/${issue.imageId}.webp?${MINI_VERSION}`:thumb(issue)} fallback={thumb(issue)} title={tr(`Portada de ${issue.paper} do ${dayName(issue.day,true)}`,`Portada de ${issue.paper} del ${dayName(issue.day,true)}`)}/>
     <span className="on-this-day-year"><strong>{issue.year}</strong><span>{tr(`hai ${issue.years} anos`,`hace ${issue.years} años`)}</span></span>
     <small>{issue.exact?issue.paper:tr(`${issue.paper} · ${dayName(issue.day)}; o ${dayName(today)} non saíu`,`${issue.paper} · ${dayName(issue.day)}; el ${dayName(today)} no salió`)}</small>
    </button>):YEARS_AGO.map(years=><span key={years} className="on-this-day-card on-this-day-placeholder" aria-hidden="true"><span className="thumbnail"/><span className="on-this-day-year"><strong>{new Date().getFullYear()-years}</strong><span>{tr(`hai ${years} anos`,`hace ${years} años`)}</span></span></span>)}</div>}
