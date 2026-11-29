@@ -1375,7 +1375,7 @@ html body .day-page-heading{margin:4px 0 14px;font:var(--md-title-m);color:var(-
 html body .day-page section+section{margin-top:36px}
 html body .day-page-note{margin:-8px 0 16px;font:var(--md-body-s);color:var(--muted)}
 /* El aviso de fechas tiene su sitio fijo: aparecer no mueve nada. */
-html body .day-picker-range{min-height:20px;margin-top:2px;font:var(--md-body-s);color:var(--muted)}
+html body .day-picker-desc.invalid{color:var(--md-error,#FFB4AB)}
 html body .day-page-issue:focus-visible{outline:2px solid var(--primary);outline-offset:4px;border-radius:6px}
 html body .day-page-issue strong{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;overflow-wrap:anywhere}
 html body .search-screen .record-results{margin-top:24px}
@@ -1467,3 +1467,5 @@ html body .native-saved-item .thumbnail{border-radius:12px;overflow:hidden}
 html body :is(.native-featured-item,.on-this-day-card) .thumbnail.no-image{display:flex;align-items:center;justify-content:center}
 /* «Outros recursos» lines up with the links above it: the button's padding hangs outside the text column. */
 html body .about-group>.text-button{margin-left:-8px}
+
+html body .archive-sort-row .archive-count{margin-block:0}
