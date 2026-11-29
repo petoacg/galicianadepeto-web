@@ -3,6 +3,8 @@ test('Selected tabs match Android activeTab on every route',()=>{
  for(const screen of ['explore','hemeroteca','day','collections','data','record'])assert.equal(activeTab(screen),'explore');
  for(const screen of ['home','search','history','backup','about','legal','reading'])assert.equal(activeTab(screen),'home');
  assert.equal(activeTab('saved'),'saved');
+ // A step opened from a tab keeps that tab lit: a saved search opened from Gardados stays in Gardados.
+ assert.equal(activeTab('search','saved'),'saved');assert.equal(activeTab('viewer','explore'),'explore');assert.equal(activeTab('saved','home'),'saved');
 });
 
 import {RootHistoryNavigator,type NavigationAdapter,type NavigationRoute,type NavigationState} from '../src/navigation';

@@ -160,6 +160,20 @@ let overlayEntry=false,pendingBack:number|undefined;
 // history meanwhile waits for it, or that back would undo it.
 let returning:number|undefined;const waiting:Array<()=>void>=[];
 function settled(){if(returning===undefined)return;clearTimeout(returning);returning=undefined;for(const fn of waiting.splice(0))whenSettled(fn)}
+/**
+ * State a person chooses inside a screen (a segment, a filter, a tab) belongs to that step of the
+ * history, like its scroll position: leaving and coming back with Atrás finds it exactly as it was.
+ * It is written into the step itself, so it survives the screen being rebuilt. While a sheet or a
+ * menu holds its own step on top, the screen's step is not touched.
+ */
+export function useStepState<T>(key:string,initial:T|(()=>T)):[T,(value:T)=>void]{
+ const [value,setValue]=useState<T>(()=>{const ui=(history.state as {gdpUi?:Record<string,unknown>}|null)?.gdpUi;return ui&&Object.hasOwn(ui,key)?ui[key] as T:typeof initial==='function'?(initial as ()=>T)():initial});
+ // The same screen can stay mounted across history entries (a folder inside Gardados): when
+ // Back or Forward lands on an entry that remembers this choice, take it again.
+ useEffect(()=>{const pop=()=>{const ui=(history.state as {gdpUi?:Record<string,unknown>}|null)?.gdpUi;if(ui&&Object.hasOwn(ui,key))setValue(ui[key] as T)};window.addEventListener('popstate',pop);return()=>window.removeEventListener('popstate',pop)},[key]);
+ const set=(next:T)=>{setValue(next);const state=history.state as {gdpUi?:Record<string,unknown>;gdpOverlay?:boolean}|null;if(!state||state.gdpOverlay)return;history.replaceState({...state,gdpUi:{...state.gdpUi,[key]:next}},'',location.href)};
+ return [value,set];
+}
 export function whenSettled(fn:()=>void){if(returning===undefined)fn();else waiting.push(fn)}
 function leaveEntry(){overlayEntry=false;returning=window.setTimeout(settled,500);history.back()}
 const isOverlayState=()=>!!(history.state as {gdpOverlay?:boolean}|null)?.gdpOverlay;

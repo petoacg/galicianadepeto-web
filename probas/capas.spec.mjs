@@ -81,24 +81,22 @@ test('el menú de orden: teclado, Escape, Atrás y toque fuera', async ({web: {p
 test('los menús de Gardados caben y se cierran; de ahí se abren sus diálogos', async ({web: {page, open}}) => {
   await open('#screen=saved');
   for (const name of ['Cartafol primeiro', 'Segundo cartafol', 'Terceiro']) {
-    await page.getByRole('button', {name: 'Novo', exact: true}).click();
+    await page.getByRole('button', {name: 'Novo cartafol', exact: true}).click();
     await page.getByRole('alertdialog').getByRole('textbox').fill(name);
-    await page.getByRole('alertdialog').getByRole('button').last().click();
-    await expect(page.locator('.archive-folder-chip', {hasText: name})).toBeVisible();
+    await page.getByRole('alertdialog').getByRole('button', {name: 'Crear'}).click();
+    await expect(page.locator('.archive-folder-row', {hasText: name})).toBeVisible();
   }
-  await expect(page).toHaveURL(/folder=Terceiro/);
   await seCierra(page, page.getByRole('button', {name: 'Máis accións de Gardados'}), 'Gardados');
-  for (const width of [360, 412]) {
-    await page.setViewportSize({width, height: 740});
-    const chip = page.locator('.archive-folder-chip', {hasText: 'Terceiro'}); await chip.scrollIntoViewIfNeeded();
-    if (await chip.getAttribute('aria-pressed') !== 'true') await chip.click();
-    await seCierra(page, chip, 'Gardados');
-  }
-  const chip = page.locator('.archive-folder-chip', {hasText: 'Terceiro'});
-  await chip.press('Enter'); await page.getByRole('menuitem', {name: 'Eliminar cartafol'}).click();
+  // A folder opens as its own step, with its own ⋮.
+  await page.locator('.archive-folder-row', {hasText: 'Terceiro'}).click();
+  await expect(page).toHaveURL(/folder=Terceiro/); await expect(page.locator('h1')).toHaveText('Terceiro');
+  const menu = page.getByRole('button', {name: 'Opcións do cartafol'});
+  for (const width of [360, 412]) { await page.setViewportSize({width, height: 740}); await seCierra(page, menu, 'Terceiro'); }
+  await menu.press('Enter'); await page.getByRole('menuitem', {name: 'Eliminar cartafol'}).click();
   await encerrado(page, '.m3-dialog', 10);
   await page.keyboard.press('Escape'); await expect(page.getByRole('alertdialog')).toHaveCount(0);
-  await expect(chip).toBeFocused(); await page.waitForTimeout(150);
+  await expect(menu).toBeFocused(); await page.waitForTimeout(150);
+  await page.goBack(); await expect(page.locator('h1')).toHaveText('Gardados');
   await page.getByRole('button', {name: 'Máis accións de Gardados'}).click();
   await page.getByRole('menuitem', {name: 'Copia dos teus datos'}).click();
   await expect(page.locator('h1')).toHaveText('Copia dos teus datos'); await expect(page.locator('h1')).toBeFocused();
@@ -125,16 +123,20 @@ test('las hojas y diálogos del visor retienen el foco y lo devuelven', async ({
     await page.waitForTimeout(100);
   }
 });
-test('con un diálogo sobre la hoja, Escape cierra sólo el diálogo', async ({web: {page, open}}) => {
+test('«Gardar en» crea un cartafol dentro doutro, retén o foco e Escape a pecha', async ({web: {page, open}}) => {
   await open(visor); await expect(page.locator('.facsimile img').first()).toBeVisible();
   await page.getByRole('button', {name: 'Accións desta páxina'}).click();
   await page.getByRole('button', {name: /^Organizar en cartafoles/}).click();
-  await page.getByRole('textbox', {name: 'Nome do cartafol'}).fill('Proba');
-  await page.getByRole('button', {name: 'Engadir', exact: true}).click();
-  const bin = page.getByRole('button', {name: 'Eliminar cartafol Proba'}); await bin.focus(); await page.keyboard.press('Enter');
-  await encerrado(page, '.m3-dialog', 10);
-  await page.keyboard.press('Escape');
-  await expect(page.getByRole('alertdialog')).toHaveCount(0); await expect(page.locator('.m3-sheet')).toBeVisible(); await expect(bin).toBeFocused();
+  await page.getByRole('button', {name: 'Novo cartafol'}).click();
+  await page.getByRole('textbox', {name: 'Nome do cartafol novo'}).fill('Prensa');
+  await page.getByRole('button', {name: 'Crear', exact: true}).click();
+  await page.getByRole('button', {name: 'Novo cartafol'}).click();
+  await page.getByRole('textbox', {name: 'Nome do cartafol novo'}).fill('Faro');
+  await page.locator('.folder-sheet-parent select').selectOption('Prensa');
+  await page.getByRole('button', {name: 'Crear', exact: true}).click();
+  // The child sits under its parent, indented, and comes already ticked.
+  const child = page.locator('.folder-sheet-row', {hasText: 'Faro'});
+  await expect(child).toHaveCSS('padding-left', '24px'); await expect(child.getByRole('checkbox')).toBeChecked();
   await encerrado(page, '.m3-sheet', 20);
   await page.keyboard.press('Escape'); await expect(page.locator('.m3-sheet')).toHaveCount(0);
 });

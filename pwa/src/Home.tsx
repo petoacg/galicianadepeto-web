@@ -4,7 +4,7 @@ import type {Hit, Route, SearchPreset} from './types';
 import {BASE, emptyPreset, errorText, thumb, warmUp} from './api';
 import {MaterialIcon, ShellIcon, Status, Thumbnail, TabRootBar} from './components';
 import {InstallCard} from './InstallGate';
-import {enterFullscreen, fullscreenSupported} from './Fullscreen';
+import {enterFullscreen, exitFullscreen, fullscreenSupported} from './Fullscreen';
 import {TodayInHistory} from './OnThisDay';
 import {store, type ArchiveSnapshot} from './storage';
 import {publicationIdentity, publicationDetails} from './publication';
@@ -40,7 +40,7 @@ export default function Home({onOpen, onSearch, navigate}: Props) {
   async function toggleFullscreen() {
     setError('');
     try {
-      if (document.fullscreenElement) await document.exitFullscreen();
+      if (document.fullscreenElement) await exitFullscreen();
       else if (!await enterFullscreen()) throw new Error('Fullscreen unavailable');
     } catch {setError(tr('O navegador non permitiu activar a pantalla completa.','El navegador no permitió activar la pantalla completa.'));}
   }
@@ -79,7 +79,7 @@ export default function Home({onOpen, onSearch, navigate}: Props) {
           <button className="button home-submit" disabled={!query.trim()}><MaterialIcon name="search" size={18}/>{tr('Buscar','Buscar')}</button>
         </form>
         <div className="native-search-links">
-          <button className="text-button" onClick={() => navigate({screen: 'history'})}>{tr('As túas buscas','Tus búsquedas')}</button>
+          <button className="text-button" onClick={() => navigate({screen: 'history'})}>{tr('Historial','Historial')}</button>
           <button className="text-button" onClick={() => navigate({screen: 'search', preset: {...emptyPreset, advanced: true}, form: true})}>{tr('Buscar con filtros','Buscar con filtros')}</button>
         </div>
       </section>

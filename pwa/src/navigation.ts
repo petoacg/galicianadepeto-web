@@ -1,6 +1,13 @@
-/** GalicianaApp.kt activeTab; history, backup and Axustes (opened from Inicio's gear) fall through to Buscar. */
-export function activeTab(screen:string):'home'|'explore'|'saved' {
+/**
+ * The tab a screen belongs to. A screen opened from inside a tab stays in that tab (`tab` on its
+ * route): a saved search opened from Gardados is a step of Gardados, so the bar does not jump to
+ * Buscar under the finger. Otherwise, as GalicianaApp.kt: history, backup and Axustes (opened from
+ * Inicio's gear) fall through to Buscar.
+ */
+export function activeTab(screen:string,tab?:unknown):'home'|'explore'|'saved' {
   if(screen==='saved')return 'saved';
+  if(screen==='home'||screen==='explore')return screen;
+  if(tab==='home'||tab==='explore'||tab==='saved')return tab;
   return ['explore','hemeroteca','day','collections','data','record'].includes(screen)?'explore':'home';
 }
 

@@ -1,0 +1,48 @@
+import {tr,dateText} from './i18n';
+import {useEffect,useState} from 'react';
+import {MaterialIcon,PageTitle,Thumbnail,useStepState} from './components';
+import {AlertDialog} from './FolderSheet';
+import type {Hit,SearchPreset} from './types';
+import {thumb} from './api';
+import {publicationIdentity} from './publication';
+import {store,type ArchiveSnapshot} from './storage';
+import {historyOn,readingHistory,clearReadingHistory,type ReadingVisit} from './readingHistory';
+
+/**
+ * Historial (Emil, 29 nov): one place for what you did, newest first and grouped by day: the
+ * searches you ran (always kept, the last 40, they travel in the backup) and, when it is on in
+ * Axustes, the works you opened. Saved searches are not here: they live in Gardados › Buscas.
+ */
+type Entry={kind:'search';at:number;search:SearchPreset}|{kind:'reading';at:number;visit:ReadingVisit};
+type Filter='all'|'searches'|'readings';
+const label=(s:SearchPreset)=>s.query||s.title||s.author||s.place||tr('Consulta do catálogo','Consulta del catálogo');
+const summary=(s:SearchPreset)=>[s.fullText===false?tr('Catálogo','Catálogo'):tr('Texto completo','Texto completo'),s.advanced&&s.title&&`${tr('Título','Título')}: ${s.title}`,s.advanced&&s.author&&`${tr('Autor','Autor')}: ${s.author}`,s.advanced&&(s.yearFrom||s.yearTo)&&`${s.yearFrom||'…'}–${s.yearTo||'…'}`].filter(Boolean).join(' · ');
+const criteria=(s:SearchPreset)=>JSON.stringify([s.query,s.title??'',s.author??'',s.place??'',s.yearFrom??'',s.yearTo??'',s.section??'',s.fullText??true]);
+const clock=(at:number)=>{const d=new Date(at);return `${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`};
+function dayOf(at:number){
+ const d=new Date(at),start=(x:Date)=>new Date(x.getFullYear(),x.getMonth(),x.getDate()).getTime(),today=start(new Date()),day=start(d);
+ return day===today?tr('Hoxe','Hoy'):day===today-864e5?tr('Onte','Ayer'):dateText(d,{short:true});
+}
+
+export function History({onBack,onOpen,onSearch,onSettings}:{onBack:()=>void;onOpen:(hit:Hit)=>void;onSearch:(preset:SearchPreset)=>void;onSettings:()=>void}){
+ const [data,setData]=useState<ArchiveSnapshot|null>(null),[visits,setVisits]=useState(readingHistory),[ask,setAsk]=useState(false),[notice,setNotice]=useState('');
+ const [filter,setFilter]=useStepState<Filter>('historyFilter','all');
+ useEffect(()=>{const load=()=>void store.snapshot().then(setData).catch(()=>setData(null));load();return store.subscribe(load)},[]);
+ const recent=data?.recent??[],saved=new Set((data?.searches??[]).map(criteria));
+ const entries:Entry[]=[...(filter!=='readings'?recent.map(search=>({kind:'search' as const,at:search.createdAt??0,search})):[]),...(filter!=='searches'?visits.map(visit=>({kind:'reading' as const,at:visit.at,visit})):[])].sort((a,b)=>b.at-a.at);
+ const days=entries.reduce((m,e)=>{const k=dayOf(e.at);(m.get(k)??m.set(k,[]).get(k)!).push(e);return m},new Map<string,Entry[]>());
+ const any=recent.length+visits.length>0;
+ return <><PageTitle title={tr('Historial','Historial')} onBack={onBack}/><div className="content history-screen">
+  <div className="history-filters" role="group" aria-label={tr('Que mostrar','Qué mostrar')}>{([['all',tr('Todo','Todo')],['searches',tr('Buscas','Búsquedas')],['readings',tr('Lecturas','Lecturas')]] as const).map(([code,name])=><button key={code} type="button" className={'select-chip'+(filter===code?' selected':'')} aria-pressed={filter===code} onClick={()=>{setFilter(code);window.scrollTo(0,0)}}>{filter===code&&<MaterialIcon name="check" size={18}/>}{name}</button>)}</div>
+  {!historyOn()&&filter!=='searches'&&<div className="history-off"><p className="small muted">{tr('O historial de lectura está apagado: as obras que abres non se anotan.','El historial de lectura está apagado: las obras que abres no se anotan.')}</p><button type="button" className="text-button" onClick={onSettings}>{tr('Acendelo en Axustes','Activarlo en Ajustes')}</button></div>}
+  {notice&&<p className="small" role="status">{notice}</p>}
+  {data&&!entries.length&&<p className="history-empty">{filter==='readings'?tr('Aínda non hai obras abertas no historial.','Todavía no hay obras abiertas en el historial.'):filter==='searches'?tr('Aquí aparecerán as túas últimas 40 buscas.','Aquí aparecerán tus últimas 40 búsquedas.'):tr('Aquí aparecerán as túas buscas e, se o acendes, as obras que abras.','Aquí aparecerán tus búsquedas y, si lo activas, las obras que abras.')}</p>}
+  {[...days].map(([day,list])=><section key={day} className="history-day"><h2>{day}</h2><ol className="history-list">{list.map(e=>e.kind==='search'?
+   <li key={'s'+e.search.id} className="history-row"><button type="button" className="history-open" onClick={()=>onSearch(e.search)}><span className="history-icon"><MaterialIcon name="search"/></span><span className="history-text"><strong>{label(e.search)}</strong><small>{[summary(e.search),clock(e.at)].filter(Boolean).join(' · ')}</small></span></button>
+    {saved.has(criteria(e.search))?<span className="history-saved" aria-label={tr('Busca gardada','Búsqueda guardada')}><MaterialIcon name="bookmarks" size={20}/></span>:<button type="button" className="icon-button" aria-label={tr(`Gardar a busca ${label(e.search)}`,`Guardar la búsqueda ${label(e.search)}`)} onClick={()=>void store.saveSearch(e.search).then(()=>setNotice(tr('Busca gardada en Gardados › Buscas.','Búsqueda guardada en Guardados › Búsquedas.')))}><MaterialIcon name="bookmark_add"/></button>}</li>
+   :(()=>{const v=e.visit,id=publicationIdentity(v.title,v.parentTitle);return <li key={'r'+v.path} className="history-row"><button type="button" className="history-open" onClick={()=>onOpen({path:v.path,position:v.position,imageId:v.imageId,title:v.title,parentTitle:v.parentTitle,snippets:[]})}><Thumbnail src={thumb({imageId:v.imageId})}/><span className="history-text"><strong>{id.shortTitle||v.title}</strong><small>{[id.date,tr(`páx. ${v.position}`,`pág. ${v.position}`),clock(e.at)].filter(Boolean).join(' · ')}</small></span></button></li>})())}</ol></section>)}
+  {any&&<button type="button" className="text-button history-clear" onClick={()=>setAsk(true)}>{tr('Borrar o historial','Borrar el historial')}</button>}
+  {ask&&<AlertDialog title={tr('Borrar o historial?','¿Borrar el historial?')} text={tr('Quítanse as buscas recentes e as obras abertas. As buscas gardadas, os gardados e as notas non se tocan.','Se quitan las búsquedas recientes y las obras abiertas. Las búsquedas guardadas, los guardados y las notas no se tocan.')} confirm={tr('Borrar','Borrar')} onConfirm={()=>{setAsk(false);clearReadingHistory();setVisits([]);void store.clearRecent()}} onCancel={()=>setAsk(false)}/>}
+ </div></>;
+}
+export default History;

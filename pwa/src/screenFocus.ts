@@ -17,7 +17,7 @@ export function screenTitle(route:Route):string{
   :route.screen==='search'?[route.form?tr('Buscar','Buscar'):tr('Resultados','Resultados'),query].filter(Boolean).join(': ')
   :route.screen==='explore'?tr('Explorar','Explorar')
   :route.screen==='saved'?tr('Gardados','Guardados')
-  :route.screen==='history'?tr('As túas buscas','Tus búsquedas')
+  :route.screen==='history'||route.screen==='reading'?tr('Historial','Historial')
   :route.screen==='searchhelp'?tr('Como buscar','Cómo buscar')
   :route.screen==='backup'?tr('Copia dos teus datos','Copia de tus datos')
   :route.screen==='hemeroteca'?text(route.title)||tr('Hemeroteca','Hemeroteca')
