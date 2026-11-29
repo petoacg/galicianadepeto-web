@@ -168,6 +168,9 @@ if (endpoint) {
   await rm(new URL('hoxe/',site),{recursive:true,force:true});
   await mkdir(new URL('hoxe/',site),{recursive:true});
   for (const name of hoxeFiles.filter(n => /^\d{4}-\d{2}\.json$/.test(n))) await copyFile(new URL('public/hoxe/'+name,project),new URL('hoxe/'+name,site));
+  // Own covers for the days whose Galiciana miniature is too small (scripts/hoxe-miniaturas.mjs).
+  await mkdir(new URL('hoxe/mini/',site),{recursive:true});
+  for (const name of (await (await import('node:fs/promises')).readdir(new URL('public/hoxe/mini/', project)).catch(() => [])).filter(n => /^\d+\.webp$/.test(n))) await copyFile(new URL('public/hoxe/mini/'+name,project),new URL('hoxe/mini/'+name,site));
   // «Un día na hemeroteca»: one file per year of every number in the Hemeroteca (scripts/hemeroteca/).
   await rm(new URL('dias/',site),{recursive:true,force:true});
   await mkdir(new URL('dias/',site),{recursive:true});

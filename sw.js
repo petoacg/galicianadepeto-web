@@ -1,11 +1,11 @@
 // Service worker de la web publicada. build.mjs pone los valores de GDP_*.
 const prefix = 'gdp-pages-';
-const key = prefix + "cace2224258b";
+const key = prefix + "a379664bfc72";
 // Lo que hace falta para abrir, y lo que además puede llegar después (PDF).
-const startup = ["./","./index.html","./manifest.webmanifest","./icon-192.png","./icon-512.png","./icon.svg","./apple-touch-icon.png","./assets/app-I5UECI3F.js","./assets/c-427Z5ASM.js","./assets/app-80608E83.css","./assets/transport-a9288a6a.js","./fonts/Roboto-Android-708951ba.woff2","./fonts/MaterialSymbols-AndroidUI-846aab11.ttf","./fonts/MaterialSymbols-AndroidFilled-9d2efe1e.ttf"];
+const startup = ["./","./index.html","./manifest.webmanifest","./icon-192.png","./icon-512.png","./icon.svg","./apple-touch-icon.png","./assets/app-GXZQ23YU.js","./assets/c-427Z5ASM.js","./assets/app-80608E83.css","./assets/transport-a9288a6a.js","./fonts/Roboto-Android-708951ba.woff2","./fonts/MaterialSymbols-AndroidUI-846aab11.ttf","./fonts/MaterialSymbols-AndroidFilled-9d2efe1e.ttf"];
 const kept = ["./assets/c-4ABTDGTZ.js","./assets/c-MSECQALX.js","./assets/c-UW2PRYP5.js","./fonts/NotoSans-Regular-b85c38ec.ttf"];
 // Sin cualquiera de estos la app no abre o abre sin diseño: la copia sólo vale si están todos.
-const essential = ["./assets/app-I5UECI3F.js","./assets/c-427Z5ASM.js","./assets/app-80608E83.css","./assets/transport-a9288a6a.js"];
+const essential = ["./assets/app-GXZQ23YU.js","./assets/c-427Z5ASM.js","./assets/app-80608E83.css","./assets/transport-a9288a6a.js"];
 const hashed = url => url.pathname.includes('/assets/') || url.pathname.includes('/fonts/');
 
 // Los archivos con huella no cambian nunca: si la versión anterior ya los tiene, no se vuelven a
@@ -54,6 +54,20 @@ async function asset(request) {
   if (response.ok) { const copy = response.clone(); cache.put(request, copy).catch(() => {}); }
   return response;
 }
+// «Tal día»: as portadas propias (hoxe/mini/) non cambian; unha vez vistas ábrense ao momento e sen rede.
+// Van á parte, para que unha versión nova non as borre; quedan as 30 últimas.
+async function cover(request) {
+  const cache = await caches.open('gdp-portadas');
+  const hit = await cache.match(request);
+  if (hit) return hit;
+  const response = await fetch(request);
+  if (response.ok) {
+    await cache.put(request, response.clone()).catch(() => {});
+    const keys = await cache.keys();
+    await Promise.all(keys.slice(0, Math.max(0, keys.length - 30)).map(old => cache.delete(old)));
+  }
+  return response;
+}
 const home = new URL('./', self.location.href).pathname;
 self.addEventListener('fetch', event => {
   const request = event.request;
@@ -62,4 +76,5 @@ self.addEventListener('fetch', event => {
   if (request.mode === 'navigate') {
     if (url.pathname === home || url.pathname === home + 'index.html') event.respondWith(open(request));
   } else if (hashed(url)) event.respondWith(asset(request));
+  else if (url.pathname.startsWith(home + 'hoxe/mini/')) event.respondWith(cover(request));
 });
