@@ -13,3 +13,7 @@ test('the installed app opens standalone, never fullscreen', () => {
 test('the manifest has no user_preferences (Chrome ignores it and paints the light colour in dark)', () => {
   assert.equal('user_preferences' in manifest, false);
 });
+
+test('the manifest keeps theme_color #13212D: Chrome paints the gesture strip with it, and the dark bar fades into exactly that colour', () => {
+  assert.equal(manifest.theme_color, '#13212D');
+});
