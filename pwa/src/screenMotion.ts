@@ -73,6 +73,7 @@ export function slideScreens(apply:()=>void,{direction,leaving,arriving,tab}:{di
  // Interrupted halfway: the screen being taken off starts from where it is now.
  const x0=quiet||calm?0:offsetOf(main);
  land();
+ if(underneath?.box.isConnected){underneath.box.remove();main.classList.remove('screen-lift');main.querySelector<HTMLElement>('.viewer-viewport')?.style.removeProperty('background');main.querySelector<HTMLElement>('.viewer')?.style.removeProperty('background')}underneath=undefined;
  const leftBehind=copyOf(main),barBefore=document.querySelector<HTMLElement>('.bottom-nav');
  if(direction>0)panels.set(keyOf(tab,leaving),leftBehind);
  apply();
@@ -122,6 +123,7 @@ export function slideScreens(apply:()=>void,{direction,leaving,arriving,tab}:{di
  * on the same page, shrinks it into its thumbnail again. Anywhere else the screens move as layers.
  */
 let pressed:{src:string;from:DOMRect;t:number}|undefined,opened:{src:string;path:string;position:number}|undefined,stand:HTMLElement|undefined;
+let underneath:Panel|undefined;
 addEventListener('click',e=>{
  const at=e.target instanceof Element?e.target:null,holder=at?.closest('[data-zoom-source]')??(at?.closest('img.thumbnail')?at.closest('img.thumbnail'):at?.closest('article,li,button,a'));
  const img=holder?.matches('img.thumbnail')?holder as HTMLImageElement:holder?.querySelector<HTMLImageElement>('img.thumbnail');
@@ -146,7 +148,7 @@ export function zoomIntoViewer(apply:()=>void,{hit,leaving,tab}:{hit:{path:strin
  // The thumbnail has left the list: its place in the copy stays empty while the page is out.
  under.box.querySelectorAll<HTMLImageElement>('img.thumbnail').forEach(t=>{if(t.getAttribute('src')===src&&Math.abs(rectOf(t).top-from.top)<1)t.style.visibility='hidden'});
  if(bar){const copy=bar.cloneNode(true) as HTMLElement;copy.classList.add('screen-panel-bar');under.box.append(copy)}
- panels.set(keyOf(tab,leaving),under);opened={src,path:String(hit.path),position:Number(hit.position)};
+ panels.set(keyOf(tab,leaving),under);underneath=under;opened={src,path:String(hit.path),position:Number(hit.position)};
  apply();
  place(under,main,0,12);main.classList.add('screen-lift');
  // Where the page will stand: the reader fits it to the width and centres it; before its size is known
@@ -190,7 +192,8 @@ export function zoomOutOfViewer(apply:()=>void,hit:{path:string;position:number;
  // Zoomed far in, the page is no longer a thing that can go back into a thumbnail.
  if(!visible(from)||from.width>innerWidth*1.2||from.height>innerHeight*1.6)return false;
  land();dropStandIn();opened=undefined;
- const top=copyOf(main);top.box.querySelectorAll<HTMLElement>('.facsimile,.turn-layer').forEach(el=>el.style.visibility='hidden');
+ const top=copyOf(main);underneath?.box.remove();underneath=undefined;main.classList.remove('screen-lift');
+ main.querySelector<HTMLElement>('.viewer-viewport')?.style.removeProperty('background');main.querySelector<HTMLElement>('.viewer')?.style.removeProperty('background');top.box.querySelectorAll<HTMLElement>('.facsimile,.turn-layer').forEach(el=>el.style.visibility='hidden');
  apply();
  const target=[...main.querySelectorAll<HTMLImageElement>('img.thumbnail')].find(t=>t.getAttribute('src')===was.src&&visible(rectOf(t)));
  place(top,main,0,22);
@@ -315,4 +318,20 @@ export function watchArrivals(main:HTMLElement){
  });
  observer.observe(main,{childList:true,subtree:true});
  return()=>observer.disconnect();
+}
+
+/**
+ * While the reader's page is pulled down to close, the screen it was opened from shows through under
+ * it, as a photo pulled down on an iPhone shows the album: the dark room fades as the page comes away
+ * (`q` from 0 to 1). Only when the reader was opened from a thumbnail, whose screen was kept.
+ * `q` below 0 puts everything back.
+ */
+export function showUnderneath(q:number){
+ const main=document.getElementById('main'),area=main?.querySelector<HTMLElement>('.viewer-viewport');
+ if(!main||!area||!underneath||!document.querySelector('.app.reading'))return;
+ const room=area.closest<HTMLElement>('.viewer');
+ if(q<0){underneath.box.getAnimations().forEach(a=>a.cancel());underneath.box.remove();area.style.removeProperty('background');room?.style.removeProperty('background');main.classList.remove('screen-lift');return}
+ if(!underneath.box.isConnected){underneath.box.getAnimations().forEach(a=>a.cancel());place(underneath,main,0,12);underneath.box.classList.remove('screen-top');main.classList.add('screen-lift')}
+ const p=Math.min(Math.max(q,0),1);
+ underneath.box.style.opacity=String(p);area.style.background=`rgba(28,26,23,${1-p})`;if(room)room.style.background='transparent';
 }
