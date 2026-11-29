@@ -2,7 +2,7 @@ import {tr} from './i18n';
 import {useEffect,useLayoutEffect,useRef,useState,type ReactNode,type RefObject} from 'react';
 import {createPortal} from 'react-dom';
 import type React from 'react';
-import {ArrowLeft,ArrowRight,ExternalLink,ImageOff,LoaderCircle,X} from 'lucide-react';
+import {ArrowLeft,ExternalLink,ImageOff,LoaderCircle,X} from 'lucide-react';
 import {proxy} from './api';
 import {focusables,useFadeOut,useLayer,useScrollLock} from './layers';
 export function ShellIcon({size=28,selected=true}:{size?:number;selected?:boolean}){
@@ -62,7 +62,7 @@ export function PageTitle({title,onBack,children}:{title:string;onBack?:()=>void
 export function Status({loading,error,retry}:{loading?:boolean;error?:string;retry?:()=>void}){return <>{loading&&<ListSkeleton/>}{error&&<div className="error" role="alert"><p>{error}</p>{retry&&<button className="button secondary" onClick={retry}>{tr('Reintentar','Reintentar')}</button>}</div>}</>}
 export function Thumbnail({src,title='',className=''}:{src?:string|null;title?:string;className?:string}){const [failed,setFailed]=useState(false);useEffect(()=>setFailed(false),[src]);return src&&!failed?<img className={'thumbnail '+className} src={src.startsWith('http')?proxy(src):src} alt={title} loading="lazy" decoding="async" onError={()=>setFailed(true)}/>:<span className={'thumbnail no-image '+className} role="img" aria-label={tr('Sen miniatura','Sin miniatura')}><ImageOff size={24}/></span>}
 export function External({href,children}:{href:string;children:ReactNode}){return <a href={href} target="_blank" rel="noopener noreferrer" className="external">{children}<ExternalLink size={16}/></a>}
-export function Destination({title,description,onClick,icon}:{title:string;description:string;onClick:()=>void;icon?:ReactNode}){return <button className="destination" onClick={onClick}>{icon}<span><strong>{title}</strong><small>{description}</small></span><ArrowRight size={22}/></button>}
+export function Destination({title,description,onClick,icon}:{title:string;description:string;onClick:()=>void;icon?:ReactNode}){return <button className="destination" onClick={onClick}>{icon}<span><strong>{title}</strong><small>{description}</small></span><MaterialIcon name="chevron_right"/></button>}
 export function Modal({title,onClose,children}:{title:string;onClose:()=>void;children:ReactNode}) {
  const dialog=useRef<HTMLElement>(null),backdrop=useRef<HTMLDivElement>(null),closeRef=useRef(onClose);closeRef.current=onClose;
  useFadeOut(backdrop,100);
