@@ -1472,3 +1472,5 @@ html body .archive-sort-row .archive-count{margin-block:0}
 html body .m3-sheet-scrim.leaving,html body .m3-sheet-scrim.leaving>*{pointer-events:none}
 html body :is(.page-title,.archive-section-bar,.tab-root-bar)::after{opacity:0}
 html body :is(h1,h2,h3){text-wrap:balance}
+html body .result-note-wait{padding-top:4px}
+html body .result-note.recovery-heading{padding:12px 0}
