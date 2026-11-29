@@ -152,7 +152,7 @@ if (endpoint) {
     .map(([name,value]) => '<meta property="og:' + name + '" content="' + value + '">').join('') + '<meta name="twitter:card" content="summary_large_image">';
   // The app's stylesheet goes after the splash's inline style, so the app's body rules win.
   const page = html.slice(0, loaderStart).replace('<title>', () =>
-    preview + '<meta name="robots" content="noindex, nofollow"><meta name="theme-color" content="#15222d"><script>try{var t=localStorage.getItem(\'ui_theme\');if(t===\'light\'||t!==\'dark\'&&matchMedia(\'(prefers-color-scheme: light)\').matches)document.querySelector(\'meta[name=theme-color]\').content=\'#f1f5f9\'}catch(e){}</script>' +
+    preview + '<meta name="robots" content="noindex, nofollow"><meta name="theme-color" content="#15222d"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><script>try{var t=localStorage.getItem(\'ui_theme\');if(t===\'light\'||t!==\'dark\'&&matchMedia(\'(prefers-color-scheme: light)\').matches){document.querySelector(\'meta[name=theme-color]\').content=\'#f1f5f9\';document.querySelector(\'meta[name=apple-mobile-web-app-status-bar-style]\').content=\'default\'}}catch(e){}</script>' +
     '<link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon.svg">' +
     '<link rel="apple-touch-icon" href="./apple-touch-icon.png">' +
     '<link rel="preconnect" href="https://biblioteca.galiciana.gal"><link rel="preconnect" href="https://script.google.com" crossorigin><link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>' +
