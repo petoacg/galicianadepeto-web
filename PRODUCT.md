@@ -14,7 +14,7 @@ Segunda versión: APK de Android en Kotlin / Jetpack Compose, Material 3, Naviga
 
 ## Product Purpose
 
-Consultar los documentos de Galiciana, investigar en su hemeroteca, leer páginas digitalizadas con búsqueda OCR y organizar hallazgos mediante páginas guardadas, carpetas y notas de referencia.
+Consultar los documentos de Galiciana, investigar en su hemeroteca, leer páginas digitalizadas con búsqueda OCR y organizar hallazgos mediante páginas guardadas, carpetas (anidadas, como los marcadores del navegador) y notas de referencia.
 
 ## Operating Context
 
@@ -71,4 +71,8 @@ Publicada en https://petoacg.github.io/galicianadepeto-web/ (GitHub Pages), con 
 
 La interfaz está en gallego por defecto y en español a elección del usuario en Axustes, por indicación del usuario. El contenido de los documentos se muestra como lo ofrece Galiciana.
 
-Axustes reúne lo que se elige una vez (idioma, tema, historial de lectura, instalar) y, debajo, Acerca de con el aviso legal y las fuentes. El historial de lectura está apagado por defecto: es un rastro personal y no viaja en la copia.
+Axustes reúne lo que se elige una vez (idioma, tema, historial, instalar) y, debajo, Acerca de con el aviso legal y las fuentes. El Historial junta las buscas hechas y las obras abiertas; anotar las obras está apagado por defecto: es un rastro personal y no viaja en la copia.
+
+## Modos de uso
+
+La PWA se usa de tres maneras en el móvil y todo se diseña y prueba para las tres: instalada, en una pestaña del navegador y en una pestaña a pantalla completa.

@@ -1,0 +1,33 @@
+import {tr} from './i18n';
+
+/**
+ * Cartafoles inside cartafoles, as bookmarks in a browser. A folder is still one name in the same
+ * list as ever (`fav_folders`), so the backup ZIP and the Android app keep working: a child is
+ * stored as «Pai › Fillo». The APK shows that as one folder with that name until it learns the tree.
+ */
+export const SEP=' › ';
+export const ARCHIVADOR='Archivador general';
+export const same=(a:string,b:string)=>a.toLocaleLowerCase()===b.toLocaleLowerCase();
+export const isArchivador=(name:string)=>same(name,ARCHIVADOR);
+/** Only the general folder's stored name is translated; a path shows each part as it is. */
+export const folderLabel=(name:string)=>isArchivador(name)?tr('Arquivador xeral','Archivador general'):name;
+export const parentOf=(name:string)=>{const at=name.lastIndexOf(SEP);return at<0?'':name.slice(0,at)};
+export const leafOf=(name:string)=>{const at=name.lastIndexOf(SEP);return folderLabel(at<0?name:name.slice(at+SEP.length))};
+export const depthOf=(name:string)=>name.split(SEP).length-1;
+export const childName=(parent:string,name:string)=>(parent?parent+SEP:'')+name.replaceAll(SEP.trim(),'›').trim();
+/** Whether `name` is `ancestor` or lies anywhere inside it. */
+export const within=(name:string,ancestor:string)=>same(name,ancestor)||name.toLocaleLowerCase().startsWith(ancestor.toLocaleLowerCase()+SEP);
+/** Every folder that should exist: each one and all the parents on its way (an older list may lack some). */
+export function withParents(names:string[]):string[]{
+ const out:string[]=[];
+ for(const name of names){const parts=name.split(SEP);for(let i=1;i<=parts.length;i++){const path=parts.slice(0,i).join(SEP);if(!out.some(n=>same(n,path)))out.push(path)}}
+ return out;
+}
+/** The folders directly inside `parent` ('' is the top), the general one never among them, A–Z. */
+export function childrenOf(names:string[],parent:string):string[]{
+ return withParents(names).filter(n=>!isArchivador(n)&&same(parentOf(n),parent)).sort((a,b)=>a.localeCompare(b,'es',{numeric:true,sensitivity:'base'}));
+}
+/** The whole tree in reading order, each folder followed by what it holds. */
+export function treeOrder(names:string[],parent=''):string[]{
+ return childrenOf(names,parent).flatMap(n=>[n,...treeOrder(names,n)]);
+}

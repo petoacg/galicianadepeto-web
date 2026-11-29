@@ -1,5 +1,6 @@
 import {forgetSearches} from './searches';
 import {tr} from './i18n';
+import {within,withParents} from './folders';
 import type { Hit, SearchPreset } from './types'
 import { canonical, fingerprint, jsonPref, prefJson, validatePreferences, type Preferences } from './backup'
 export type SavedSearch = SearchPreset & {id:string;createdAt:number}
@@ -59,16 +60,18 @@ export const store={
  async foldersFor(h:Hit){return(await this.snapshot()).folderMap[hitKey(h)]??[]},
  async setFolders(h:Hit,values:string[]){await update(p=>{const m=mapping(p,'fav_folder_map'),clean=[...new Set(values.map(v=>v.trim()).filter(Boolean))];if(clean.length)m[hitKey(h)]=clean;else delete m[hitKey(h)];p.fav_folder_map=jsonPref(m)})},
  async addToFolder(keys:string[],name:string){await update(p=>{const m=mapping(p,'fav_folder_map');for(const key of keys)m[key]=[...new Set([...names(m[key]),name])];p.fav_folder_map=jsonPref(m)})},
- async createFolder(name:string){const clean=name.trim();if(!clean)throw Error(tr('Escribe o nome do cartafol.','Escribe el nombre de la carpeta.'));await update(p=>{const f=names(prefJson(p,'fav_folders',[]));if(!f.some(n=>n.toLowerCase()===clean.toLowerCase()))f.push(clean);p.fav_folders=jsonPref(f)})},
+ async createFolder(name:string){const clean=name.trim();if(!clean)throw Error(tr('Escribe o nome do cartafol.','Escribe el nombre de la carpeta.'));await update(p=>{const f=names(prefJson(p,'fav_folders',[]));for(const n of withParents([clean]))if(!f.some(x=>x.toLowerCase()===n.toLowerCase()))f.push(n);p.fav_folders=jsonPref(f)})},
  /** Renames a folder everywhere it is used (Android LocalStore.renameFolder). */
  async renameFolder(from:string,to:string){const old=from.trim(),next=to.trim();
   if(!next)throw Error(tr('Escribe o nome do cartafol.','Escribe el nombre de la carpeta.'));
   if(old.toLowerCase()==='archivador general'||next.toLowerCase()==='archivador general')throw Error(tr('O arquivador xeral non se renomea.','El archivador general no se renombra.'));
   await update(p=>{const list=names(prefJson(p,'fav_folders',[]));
    if(old.toLowerCase()!==next.toLowerCase()&&list.some(n=>n.toLowerCase()===next.toLowerCase()))throw Error(tr('Xa existe un cartafol con ese nome.','Ya existe una carpeta con ese nombre.'));
-   p.fav_folders=jsonPref(list.map(n=>n.toLowerCase()===old.toLowerCase()?next:n));
-   const m=mapping(p,'fav_folder_map');for(const[k,v]of Object.entries(m))m[k]=names(v).map(n=>n.toLowerCase()===old.toLowerCase()?next:n);p.fav_folder_map=jsonPref(m)})},
- async deleteFolder(name:string){if(name.toLowerCase()==='archivador general')throw Error(tr('O arquivador xeral non se elimina.','El archivador general no se elimina.'));await update(p=>{p.fav_folders=jsonPref(names(prefJson(p,'fav_folders',[])).filter(n=>n.toLowerCase()!==name.toLowerCase()));const m=mapping(p,'fav_folder_map');for(const[k,v]of Object.entries(m)){const keep=names(v).filter(n=>n.toLowerCase()!==name.toLowerCase());if(keep.length)m[k]=keep;else delete m[k]}p.fav_folder_map=jsonPref(m)})},
+   // A folder takes everything inside it along: «Vello › Fillo» becomes «Novo › Fillo».
+   const moved=(n:string)=>within(n,old)?next+n.slice(old.length):n;
+   p.fav_folders=jsonPref(list.map(moved));
+   const m=mapping(p,'fav_folder_map');for(const[k,v]of Object.entries(m))m[k]=names(v).map(moved);p.fav_folder_map=jsonPref(m)})},
+ async deleteFolder(name:string){if(name.toLowerCase()==='archivador general')throw Error(tr('O arquivador xeral non se elimina.','El archivador general no se elimina.'));await update(p=>{p.fav_folders=jsonPref(names(prefJson(p,'fav_folders',[])).filter(n=>!within(n,name)));const m=mapping(p,'fav_folder_map');for(const[k,v]of Object.entries(m)){const keep=names(v).filter(n=>!within(n,name));if(keep.length)m[k]=keep;else delete m[k]}p.fav_folder_map=jsonPref(m)})},
  async saveSearch(s:SearchPreset){await update(p=>{p.search_saved_json=jsonPref([searchRecord(s),...records(p,'search_saved_json').filter(r=>criteria(r as SearchPreset)!==criteria(s))])})},
  async removeSearch(id:string,recent=false){if(recent)await forgetSearches();await update(p=>{const key=recent?'search_history_json':'search_saved_json';p[key]=jsonPref(records(p,key).filter(r=>r.id!==id))})},
  async clearRecent(){await forgetSearches();await update(p=>{p.search_history_json=jsonPref([])})},

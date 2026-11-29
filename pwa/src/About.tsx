@@ -1,12 +1,8 @@
-import {tr,dateText} from './i18n';
+import {tr} from './i18n';
 import {useState} from 'react';
-import {MaterialIcon, PageTitle, Thumbnail} from './components';
-import {AlertDialog} from './FolderSheet';
-import type {Hit} from './types';
-import {thumb} from './api';
-import {publicationIdentity} from './publication';
+import {MaterialIcon, PageTitle} from './components';
 import {chooseTheme,theme,type Theme} from './theme';
-import {historyOn,setHistoryOn,readingHistory,clearReadingHistory} from './readingHistory';
+import {historyOn,setHistoryOn} from './readingHistory';
 import legalEs from './legal.json';
 import legalGl from './legal_gl.json';
 import {chooseLang,lang} from './i18n';
@@ -27,9 +23,9 @@ export function About({onBack,onLegal,onHistory}:{onBack:()=>void;onLegal:()=>vo
     <section className="about-group"><h2>{tr('Tema','Tema')}</h2><div className="about-language-chips" role="group" aria-label={tr('Tema','Tema')}>
       {([['system',tr('Como o teléfono','Como el teléfono')],['light',tr('Claro','Claro')],['dark',tr('Escuro','Oscuro')]] as const).map(([code,label])=><button key={code} type="button" aria-pressed={current===code} className={'select-chip'+(current===code?' selected':'')} onClick={()=>{chooseTheme(code);setCurrent(code)}}>{current===code&&<MaterialIcon name="check" size={18}/>}{label}</button>)}
     </div><p className="about-note">{tr('O visor segue sempre en escuro, para que a páxina dixitalizada sexa o máis luminoso.','El visor sigue siempre en oscuro, para que la página digitalizada sea lo más luminoso.')}</p></section>
-    <section className="about-group"><h2>{tr('Historial de lectura','Historial de lectura')}</h2>
-      <label className="m3-switch-row about-row"><span><strong>{tr('Gardar as obras que abro','Guardar las obras que abro')}</strong><small>{tr('Por orde, só neste navegador. Non entra na copia dos teus datos.','Por orden, solo en este navegador. No entra en la copia de tus datos.')}</small></span><input type="checkbox" role="switch" className="m3-switch" checked={keepHistory} onChange={e=>{setHistoryOn(e.target.checked);setKeepHistory(e.target.checked)}}/></label>
-      {(keepHistory||readingHistory().length>0)&&<button className="about-row about-link" onClick={onHistory}><strong>{tr('Ver o historial','Ver el historial')}</strong><MaterialIcon name="chevron_right"/></button>}
+    <section className="about-group"><h2>{tr('Historial','Historial')}</h2>
+      <label className="m3-switch-row about-row"><span><strong>{tr('Anotar as obras que abro','Anotar las obras que abro')}</strong><small>{tr('Xunto ás túas buscas, só neste navegador. Non entra na copia dos teus datos.','Junto a tus búsquedas, solo en este navegador. No entra en la copia de tus datos.')}</small></span><input type="checkbox" role="switch" className="m3-switch" checked={keepHistory} onChange={e=>{setHistoryOn(e.target.checked);setKeepHistory(e.target.checked)}}/></label>
+      <button className="about-row about-link" onClick={onHistory}><span><strong>{tr('Ver o historial','Ver el historial')}</strong><small>{tr('As túas buscas e as obras que abriches.','Tus búsquedas y las obras que has abierto.')}</small></span><MaterialIcon name="chevron_right"/></button>
     </section>
     {(!installedApp()||installOfferSupported()||fullscreenSupported())&&<section className="about-group"><h2>{tr('Esta app no teléfono','Esta app en el teléfono')}</h2>
       {!installedApp()&&<div className="about-row"><span><strong>{tr('Instalar GdPeto','Instalar GdPeto')}</strong><small>{tr('Como unha app, coa súa icona.','Como una app, con su icono.')}</small></span><button className="m3-outlined-button" onClick={openInstall}>{tr('Instalar','Instalar')}</button></div>}
@@ -55,18 +51,6 @@ export function About({onBack,onLegal,onHistory}:{onBack:()=>void;onLegal:()=>vo
       <Source title="Europeana" url="https://www.europeana.eu"/>
       <Source title="Digital Public Library of America" url="https://dp.la"/>
     </>}</section>
-  </div></>;
-}
-/** Axustes › Historial de lectura: the works opened, newest first. */
-export function ReadingHistory({onBack,onOpen}:{onBack:()=>void;onOpen:(hit:Hit)=>void}){
-  const [list,setList]=useState(readingHistory),[ask,setAsk]=useState(false);
-  const when=(at:number)=>{const d=new Date(at);return `${dateText(d,{short:true})} · ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`};
-  return <><PageTitle title={tr('Historial de lectura','Historial de lectura')} onBack={onBack}/><div className="content reading-history">
-    {!historyOn()&&<p className="muted">{tr('O historial está apagado: non se engaden obras novas.','El historial está apagado: no se añaden obras nuevas.')}</p>}
-    {!list.length?<p>{tr('Aínda non abriches ningunha obra con el aceso.','Todavía no has abierto ninguna obra con él encendido.')}</p>:<>
-    <ol className="reading-history-list">{list.map(v=>{const id=publicationIdentity(v.title,v.parentTitle);return <li key={v.path}><button onClick={()=>onOpen({path:v.path,position:v.position,imageId:v.imageId,title:v.title,parentTitle:v.parentTitle,snippets:[]})}><Thumbnail src={thumb({imageId:v.imageId})}/><span><strong>{id.shortTitle||v.title}</strong><small>{[id.date,tr(`páx. ${v.position}`,`pág. ${v.position}`)].filter(Boolean).join(' · ')}</small><small>{when(v.at)}</small></span></button></li>})}</ol>
-    <button className="text-button" onClick={()=>setAsk(true)}>{tr('Borrar o historial','Borrar el historial')}</button></>}
-    {ask&&<AlertDialog title={tr('Borrar o historial?','¿Borrar el historial?')} text={tr('Quítanse todas as obras desta lista. Os teus gardados e notas non se tocan.','Se quitan todas las obras de esta lista. Tus guardados y notas no se tocan.')} confirm={tr('Borrar','Borrar')} onConfirm={()=>{clearReadingHistory();setList([]);setAsk(false)}} onCancel={()=>setAsk(false)}/>}
   </div></>;
 }
 export function Legal({onBack}:{onBack:()=>void}) {

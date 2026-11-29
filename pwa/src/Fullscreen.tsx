@@ -23,6 +23,26 @@ export async function enterFullscreen():Promise<boolean>{
  try{await document.documentElement.requestFullscreen({navigationUI:'hide'});return true}catch{return false}
 }
 
+/** Leaving full screen from the app's own control is not a step back. */
+let leavingOnPurpose=false;
+export async function exitFullscreen(){leavingOnPurpose=true;try{if(document.fullscreenElement)await document.exitFullscreen()}finally{setTimeout(()=>{leavingOnPurpose=false},400)}}
+/**
+ * In a browser tab at full screen, Android's Back only leaves full screen: the page stays where it
+ * was and Back has to be pressed again. The app's rule is that Back always returns to the previous
+ * step (Pedro, 29 nov), so a full-screen exit that is neither ours nor a switch to another app
+ * (the page stays visible) is also taken as that step back. The offer to return to full screen
+ * comes back with it, one tap away.
+ */
+if(typeof document!=='undefined')document.addEventListener('fullscreenchange',()=>{
+ if(document.fullscreenElement||leavingOnPurpose)return;
+ setTimeout(()=>{
+  if(document.visibilityState!=='visible'||document.fullscreenElement)return;
+  const index=(history.state as {gdpetoIndex?:number}|null)?.gdpetoIndex;
+  if((typeof index==='number'&&index>0)||(history.state as {gdpOverlay?:boolean}|null)?.gdpOverlay)history.back();
+  window.dispatchEvent(new Event('gdp-fullscreen-left'));
+ },250);
+});
+
 /** Something already speaks to the user: a sheet, a dialog, the note editor or another snackbar. */
 const busyScreen=()=>!!document.querySelector('dialog[open],.m3-menu-scrim,.m3-sheet-scrim,.m3-dialog-scrim,.modal-backdrop,.m3-snackbar');
 
@@ -33,8 +53,9 @@ export function FullscreenOffer({bottom}:{bottom:()=>number}){
   if(!fullscreenSupported())return;
   // A visit begins when the app opens and every time it comes back to the front.
   const back=()=>{if(document.visibilityState==='visible')setVisit(v=>v+1)};
-  document.addEventListener('visibilitychange',back);
-  return()=>document.removeEventListener('visibilitychange',back);
+  const left=()=>setVisit(v=>v+1);
+  document.addEventListener('visibilitychange',back);window.addEventListener('gdp-fullscreen-left',left);
+  return()=>{document.removeEventListener('visibilitychange',back);window.removeEventListener('gdp-fullscreen-left',left)};
  },[]);
  useEffect(()=>{
   if(!fullscreenSupported()||!fullscreenOfferOn()||shownFor.current===visit)return;

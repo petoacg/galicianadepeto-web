@@ -585,19 +585,9 @@ html body .m3-sheet-handle span{display:block;width:32px;height:4px;border-radiu
 html body .m3-sheet-body{overflow:auto;padding:0 20px 16px;overscroll-behavior:contain}
 html body .folder-sheet-title{margin:0;font-size:var(--sp-16,1rem);line-height:var(--sp-24,1.5rem);letter-spacing:var(--sp-0_15,.009375rem);font-weight:700;color:var(--ink)}
 html body .folder-sheet-hint{margin:4px 0 8px;font-size:var(--sp-12,.75rem);line-height:var(--sp-16,1rem);letter-spacing:var(--sp-0_4,.025rem);color:var(--muted)}
-html body .folder-sheet-list{max-height:280px;overflow:auto}
-html body .folder-sheet-row{display:flex;align-items:center;min-height:48px;padding:4px 0}
-html body .folder-sheet-row label{flex:1;min-width:0;display:flex;align-items:center;gap:8px;min-height:40px;margin:0;font-size:var(--sp-16,1rem);line-height:var(--sp-24,1.5rem);letter-spacing:var(--sp-0_5,.03125rem);cursor:pointer}
-html body .folder-sheet-row label span{overflow-wrap:anywhere}
-html body .folder-sheet-delete{width:48px;height:48px;flex:none;border:0;background:none;border-radius:50%;color:var(--muted);display:flex;align-items:center;justify-content:center}
 /* A heading for the field below, not a link: ink, not primary, and tapping it focuses the field.
    The list and the new-folder group are separated (24); the heading sits close to its field (8). */
-html body .folder-sheet-new{display:flex;align-items:center;gap:8px;margin:24px 0 8px;color:var(--ink);font-size:var(--sp-14,.875rem);line-height:var(--sp-20,1.25rem);letter-spacing:var(--sp-0_1,.00625rem);font-weight:500}
-html body .folder-sheet-add{display:flex;align-items:center;gap:8px}
-html body .folder-sheet-add .m3-filled-field{flex:1}
 html body .folder-sheet-error{color:var(--danger);font-size:var(--sp-14,.875rem);margin:8px 0 0}
-html body .folder-sheet-new svg{color:var(--muted)}
-html body .folder-sheet-add+.m3-filled-button,html body .folder-sheet-error+.m3-filled-button{margin-top:24px}
 /* Checkbox: an 18 dp box with 2 dp corners, outlined var(--muted), filled var(--primary) with the tick in var(--on-primary). */
 html body .m3-checkbox{appearance:none;-webkit-appearance:none;width:18px;height:18px;margin:3px;flex:none;border:2px solid var(--muted);border-radius:2px;background:transparent;display:grid;place-content:center;cursor:pointer}
 html body .m3-checkbox:checked{background:var(--primary);border-color:var(--primary)}
@@ -1380,3 +1370,75 @@ html body .day-page-issue strong{display:-webkit-box;-webkit-box-orient:vertical
 html body .search-screen .record-results{margin-top:24px}
 html body .search-screen .record-results .tier-heading+.result-note{margin-bottom:4px}
 html body .search-screen .record-results .catalogue-list-row{padding-left:0;padding-right:0;background:none}
+
+/* «Gardar en», rebuilt (Emil, 29 nov): one 8/16/24 rhythm, rows of 48, the general folder set apart. */
+html body .folder-sheet-hint{margin:4px 0 16px}
+html body .folder-sheet-row{display:flex;align-items:center;gap:16px;min-height:48px;padding:0 0 0 calc(var(--level,0) * 24px);margin:0;cursor:pointer;color:var(--ink);font-size:var(--sp-16,1rem);line-height:var(--sp-24,1.5rem)}
+html body .folder-sheet-row>.material-icon,html body .folder-sheet-row>.svg-icon{flex:none;color:var(--folder-amber)}
+html body .folder-sheet-row>.m3-checkbox{flex:none;margin-left:auto}
+html body .folder-sheet-name{flex:1;min-width:0;display:flex;flex-direction:column;overflow-wrap:anywhere}
+html body .folder-sheet-name small{font-size:var(--sp-12,.75rem);line-height:var(--sp-16,1rem);color:var(--muted)}
+html body .folder-sheet-row.main{min-height:64px;padding-bottom:8px;margin-bottom:8px;border-bottom:1px solid var(--md-outline-variant)}
+html body .folder-sheet-row.main>.svg-icon{color:var(--primary)}
+html body .folder-sheet-row.main .folder-sheet-name>span{font-weight:600}
+html body .folder-sheet-list{max-height:min(280px,40dvh);overflow:auto}
+html body .folder-sheet-new{display:flex;align-items:center;gap:16px;width:100%;min-height:48px;margin:0;padding:0;border:0;background:none;color:var(--primary);font-size:var(--sp-14,.875rem);font-weight:600;cursor:pointer;text-align:left}
+html body .folder-sheet-add{display:flex;flex-direction:column;gap:8px;margin:8px 0 0}
+html body .folder-sheet-field{width:100%;min-height:48px;padding:0 16px;border:1px solid var(--md-outline-variant);border-radius:12px;background:var(--surface-variant,transparent);color:var(--ink);font:inherit;font-size:var(--sp-16,1rem)}
+html body .folder-sheet-field:focus{outline:2px solid var(--primary);outline-offset:-1px;border-color:transparent}
+html body .folder-sheet-parent{display:flex;align-items:center;gap:8px;min-height:48px;font-size:var(--sp-14,.875rem);color:var(--muted)}
+html body .folder-sheet-parent select{flex:1;min-width:0;min-height:40px;border:1px solid var(--md-outline-variant);border-radius:8px;background:transparent;color:var(--ink);font:inherit;padding:0 8px}
+html body .folder-sheet-add-actions{display:flex;justify-content:flex-end;gap:8px}
+html body .folder-sheet-done{display:flex;width:100%;justify-content:center;margin-top:24px}
+
+/* Gardados, rebuilt (Emil, 29 nov): folders are rows like bookmarks, not chips. The general folder
+ * leads, set apart; each folder opens as its own step, so Back closes it. */
+html body .archive-saved .archive-folders{display:flex;flex-direction:column;margin:16px 0 0;border-top:1px solid var(--md-outline-variant);border-bottom:1px solid var(--md-outline-variant)}
+html body .archive-folder-row{display:flex;align-items:center;gap:16px;width:100%;min-height:56px;padding:8px 0;border:0;background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+html body .archive-folder-row>.material-icon,html body .archive-folder-row>.svg-icon{flex:none;color:var(--folder-amber)}
+html body .archive-folder-row>:last-child:not(.archive-folder-row-name){flex:none;color:var(--muted)}
+html body .archive-folder-row-name{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+html body .archive-folder-row-name>span{font-size:var(--sp-16,1rem);line-height:var(--sp-24,1.5rem);overflow-wrap:anywhere}
+html body .archive-folder-row-name small{font-size:var(--sp-12,.75rem);line-height:var(--sp-16,1rem);color:var(--muted);font-variant-numeric:tabular-nums}
+html body .archive-folder-row.main{min-height:64px;border-bottom:1px solid var(--md-outline-variant)}
+html body .archive-folder-row.main>.svg-icon:first-child{color:var(--primary)}
+html body .archive-folder-row.main .archive-folder-row-name>span{font-weight:600}
+html body .archive-folder-row.new{min-height:48px;color:var(--primary);font-weight:600}
+html body .archive-folder-row.new>.material-icon,html body .archive-folder-row.new>.svg-icon{color:var(--primary)}
+html body .archive-folder-row.new .archive-folder-row-name>span{font-size:var(--sp-14,.875rem)}
+html body .archive-saved .archive-all-title{margin:24px 0 0;font-size:var(--sp-14,.875rem);line-height:var(--sp-20,1.25rem);font-weight:600;color:var(--muted)}
+html body .archive-folder-trail{display:flex;align-items:center;gap:4px;margin:0 0 8px;font-size:var(--sp-12,.75rem);color:var(--muted);overflow-wrap:anywhere}
+html body .archive-folder-trail>.material-icon{color:var(--folder-amber)}
+html body .archive-found-with{display:inline-flex;align-items:center;gap:8px;max-width:100%;min-height:40px;margin:0 0 4px;padding:0;border:0;background:none;color:var(--primary);font:inherit;font-size:var(--sp-14,.875rem);text-align:left;cursor:pointer}
+html body .archive-found-with>span{min-width:0;overflow-wrap:anywhere}
+html body .archive-found-with q{font-weight:600}
+html body .archive-found-with>.material-icon,html body .archive-found-with>.svg-icon{flex:none}
+html body :is(.archive-folder-row,.archive-found-with,.history-open){transition:transform .16s var(--ease-out),background .15s}
+html body :is(.archive-folder-row,.archive-found-with,.history-open):active:not(:disabled){transform:scale(.98)}
+
+/* Historial: searches and readings together, by day. */
+html body .history-filters{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 16px}
+html body .history-off{display:flex;flex-wrap:wrap;align-items:center;gap:0 8px;margin:0 0 8px}
+html body .history-off p{margin:0}
+html body .history-empty{color:var(--muted);margin:24px 0}
+html body .history-day h2{margin:24px 0 8px;font-size:var(--sp-14,.875rem);line-height:var(--sp-20,1.25rem);font-weight:600;color:var(--muted)}
+html body .history-list{list-style:none;margin:0;padding:0}
+html body .history-row{display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--md-outline-variant)}
+html body .history-open{flex:1;min-width:0;display:flex;align-items:center;gap:16px;min-height:64px;padding:8px 0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+html body .history-open .thumbnail{flex:0 0 40px;width:40px;height:56px}
+html body .history-icon{flex:0 0 40px;display:flex;justify-content:center;color:var(--muted)}
+html body .history-text{min-width:0;display:flex;flex-direction:column;gap:2px}
+html body .history-text strong{font-weight:500;overflow-wrap:anywhere}
+html body .history-text small{color:var(--muted);font-variant-numeric:tabular-nums}
+html body .history-saved{flex:none;width:48px;display:flex;justify-content:center;color:var(--primary)}
+html body .history-clear{margin:24px 0}
+
+/* The viewer is always dark (29 nov): its snackbar is a dark raised surface, never a white slab
+ * over the page, and it sits 8 px above the floating capsule, not against it. */
+html body .app.reading .m3-snackbar{background:#22313D;color:#E5EDF3;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08),0 8px 24px rgba(0,0,0,.45)}
+html body .app.reading .m3-snackbar button{color:#9CCBFB}
+
+/* Inicio (29 nov): a disabled «Buscar» still reads as the button it will be, never as a second
+ * grey field under the real one; recent titles break between words, not inside them. */
+html body .native-home .home-submit:disabled{background:var(--primary);color:var(--on-primary);opacity:.38}
+html body .native-saved-item strong{overflow-wrap:break-word;hyphens:auto}

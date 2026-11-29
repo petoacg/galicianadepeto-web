@@ -2,17 +2,15 @@ import {tr} from './i18n';
 import {useEffect,useRef,useState,type ReactNode} from 'react';
 import {store} from './storage';
 import type {Hit} from './types';
-import {MaterialIcon,SvgIcon,useBackDismiss} from './components';
+import {MaterialIcon,useBackDismiss} from './components';
 import {errorText} from './api';
 import {project,rubberband,springFrames} from './spring';
 import {focusables,useFadeOut,useLayer,useScrollLock,keyboardInput} from './layers';
 
-const ARCHIVADOR='Archivador general';
-const same=(a:string,b:string)=>a.toLocaleLowerCase()===b.toLocaleLowerCase();
+import {ARCHIVADOR,same,folderLabel,leafOf,depthOf,treeOrder,childName} from './folders';
 /** The iOS drawer curve (Emil): fast from the first frame, long gentle finish. Matches app.css. */
 const DRAWER='cubic-bezier(.32,.72,0,1)';
-/** i18n folderLabel: only the stored name of the general folder is translated. */
-export const folderLabel=(name:string)=>same(name,ARCHIVADOR)?tr('Arquivador xeral','Archivador general'):name;
+export {folderLabel};
 const hitKey=(h:Hit)=>`${h.path}|${h.position}`;
 
 /**
@@ -106,30 +104,42 @@ export function AlertDialog({title,text,confirm,danger,onConfirm,onCancel,childr
  * ticked when the page has no folder), a bin beside the others, «Novo cartafol» with its own
  * field and «Engadir», and «Feito», which is the only moment anything is stored.
  */
+/**
+ * «Gardar en» (rebuilt, Emil 29 nov): the general folder first and set apart, as the main drawer
+ * everything goes to; below it the folders as a tree, indented by level, ✓ on the right; last a
+ * «Novo cartafol» row that turns into its own field. A new folder can go inside the one chosen in
+ * «Dentro de». Deleting folders is Gardados' job, so no trash cans here.
+ */
 export function FolderSheet({hit,onClose,onConfirmed}:{hit:Hit;onClose:()=>void;onConfirmed?:()=>void|Promise<void>}){
- const [folders,setFolders]=useState<string[]>([ARCHIVADOR]),[selected,setSelected]=useState<string[]>([ARCHIVADOR]),[draft,setDraft]=useState(''),[pendingDelete,setPendingDelete]=useState<string>(),[error,setError]=useState(''),[busy,setBusy]=useState(false);
- const list=(names:string[])=>[ARCHIVADOR,...names.filter(n=>!same(n,ARCHIVADOR))];
- useEffect(()=>{let alive=true;void store.snapshot().then(s=>{if(!alive)return;setFolders(list(s.folders));const have=s.folderMap[hitKey(hit)]??[];setSelected(have.length?have:[ARCHIVADOR])}).catch(e=>setError(errorText(e)));return()=>{alive=false}},[]);
+ const [folders,setFolders]=useState<string[]>([]),[selected,setSelected]=useState<string[]>([ARCHIVADOR]),[draft,setDraft]=useState(''),[adding,setAdding]=useState(false),[parent,setParent]=useState(''),[error,setError]=useState(''),[busy,setBusy]=useState(false),[fresh,setFresh]=useState('');
+ const field=useRef<HTMLInputElement>(null);
+ useEffect(()=>{let alive=true;void store.snapshot().then(s=>{if(!alive)return;setFolders(treeOrder(s.folders));const have=s.folderMap[hitKey(hit)]??[];setSelected(have.length?have:[ARCHIVADOR])}).catch(e=>setError(errorText(e)));return()=>{alive=false}},[]);
+ // The field opens with the cursor in it; closing it (Crear or Cancelar) gives focus back to
+ // «Novo cartafol», so the keyboard never falls out of the sheet.
+ const newButton=useRef<HTMLButtonElement>(null),wasAdding=useRef(false);
+ useEffect(()=>{if(adding)field.current?.focus();else if(wasAdding.current)newButton.current?.focus();wasAdding.current=adding},[adding]);
  const on=(name:string)=>selected.some(n=>same(n,name));
  const toggle=(name:string)=>setSelected(on(name)?selected.filter(n=>!same(n,name)):[...selected,name]);
- const [fresh,setFresh]=useState('');
- async function add(){const n=draft.trim();if(!n)return;try{await store.createFolder(n);const s=await store.snapshot();setFolders(list(s.folders));setFresh(n);if(!on(n))setSelected([...selected,n]);setDraft('')}catch(e){setError(errorText(e))}}
- async function remove(target:string){setPendingDelete(undefined);try{await store.deleteFolder(target);const s=await store.snapshot();setFolders(list(s.folders));const keep=selected.filter(n=>!same(n,target));setSelected(keep.length?keep:[ARCHIVADOR])}catch(e){setError(errorText(e))}}
+ const target=childName(parent,draft),clash=!!draft.trim()&&folders.some(n=>same(n,target));
+ async function add(){if(!draft.trim()||clash)return;try{await store.createFolder(target);const s=await store.snapshot();setFolders(treeOrder(s.folders));setFresh(target);if(!on(target))setSelected([...selected.filter(n=>!same(n,ARCHIVADOR)||selected.length>1),target]);setDraft('');setAdding(false);setParent('')}catch(e){setError(errorText(e))}}
+ const row=(name:string,main=false)=><label className={'folder-sheet-row'+(main?' main':'')+(fresh&&same(name,fresh)?' fresh':'')} key={name} style={main?undefined:{'--level':depthOf(name)} as React.CSSProperties}>
+  <MaterialIcon name={main?'inventory_2':'folder'} filled={!main}/>
+  <span className="folder-sheet-name"><span>{main?folderLabel(name):leafOf(name)}</span>{main&&<small>{tr('Principal · aquí vai todo o que gardas','Principal · aquí va todo lo que guardas')}</small>}</span>
+  <input type="checkbox" className="m3-checkbox" checked={on(name)} onChange={()=>toggle(name)}/>
+ </label>;
  return <BottomSheet label={tr('Gardar en','Guardar en')} onClose={onClose}>{close=><>
   <h2 className="folder-sheet-title">{tr('Gardar en','Guardar en')}</h2>
   <p className="folder-sheet-hint">{tr('Podes marcar varios á vez.','Puedes marcar varias a la vez.')}</p>
-  <div className="folder-sheet-list">{folders.map(name=><div className={'folder-sheet-row'+(fresh&&same(name,fresh)?' fresh':'')} key={name}>
-   <label><input type="checkbox" className="m3-checkbox" checked={on(name)} onChange={()=>toggle(name)}/><span>{folderLabel(name)}</span></label>
-   {!same(name,ARCHIVADOR)&&<button type="button" className="folder-sheet-delete" aria-label={tr(`Eliminar cartafol ${name}`,`Eliminar carpeta ${name}`)} onClick={()=>setPendingDelete(name)}><MaterialIcon name="delete" size={18}/></button>}
-  </div>)}</div>
-  <label className="folder-sheet-new" htmlFor="folder-sheet-name"><SvgIcon name="create_new_folder" size={20}/>{tr('Novo cartafol','Nueva carpeta')}</label>
-  <form className="folder-sheet-add" onSubmit={e=>{e.preventDefault();(document.activeElement as HTMLElement|null)?.blur()}}>
-   <label className={'m3-filled-field'+(draft?' filled':'')}><input id="folder-sheet-name" value={draft} onChange={e=>setDraft(e.target.value)} enterKeyHint="done" autoComplete="off"/><span>{tr('Nome do cartafol','Nombre de la carpeta')}</span></label>
-   <button type="button" className="m3-text-button" disabled={!draft.trim()} onClick={()=>void add()}>{tr('Engadir','Añadir')}</button>
-  </form>
+  {row(ARCHIVADOR,true)}
+  <div className="folder-sheet-list">{folders.map(n=>row(n))}</div>
+  {adding?<form className="folder-sheet-add" onSubmit={e=>{e.preventDefault();void add()}}>
+   <input ref={field} className="folder-sheet-field" value={draft} onChange={e=>setDraft(e.target.value)} enterKeyHint="done" autoComplete="off" maxLength={60} aria-label={tr('Nome do cartafol novo','Nombre de la carpeta nueva')} placeholder={tr('Nome do cartafol','Nombre de la carpeta')}/>
+   {folders.length>0&&<label className="folder-sheet-parent"><span>{tr('Dentro de','Dentro de')}</span><select value={parent} onChange={e=>setParent(e.target.value)}><option value="">{tr('Ningún (primeiro nivel)','Ninguna (primer nivel)')}</option>{folders.map(n=><option key={n} value={n}>{'\u2003'.repeat(depthOf(n))+leafOf(n)}</option>)}</select></label>}
+   {clash&&<p className="folder-sheet-error" role="alert">{tr('Xa existe un cartafol con ese nome aí.','Ya existe una carpeta con ese nombre ahí.')}</p>}
+   <div className="folder-sheet-add-actions"><button type="button" className="m3-text-button" onClick={()=>{setAdding(false);setDraft('');setParent('')}}>{tr('Cancelar','Cancelar')}</button><button type="submit" className="m3-text-button" disabled={!draft.trim()||clash}>{tr('Crear','Crear')}</button></div>
+  </form>:<button type="button" ref={newButton} className="folder-sheet-new" onClick={()=>setAdding(true)}><MaterialIcon name="create_new_folder" size={20}/>{tr('Novo cartafol','Nueva carpeta')}</button>}
   {error&&<p className="folder-sheet-error" role="alert">{error}</p>}
-  <button type="button" className="m3-filled-button" disabled={busy} onClick={()=>void(async()=>{setBusy(true);try{await store.setFolders(hit,selected.length?selected:[ARCHIVADOR]);await onConfirmed?.();close()}catch(e){setError(errorText(e));setBusy(false)}})()}>{tr('Feito','Listo')}</button>
-  {pendingDelete&&<AlertDialog title={tr('Eliminar cartafol','Eliminar carpeta')} text={tr(`Eliminar «${pendingDelete}»? As páxinas consérvanse nos seus outros cartafoles; as que non teñan ningún pasarán ao arquivador xeral.`,`¿Eliminar «${pendingDelete}»? Las páginas se conservan en sus otras carpetas; las que no tengan ninguna pasarán al archivador general.`)} confirm={tr('Eliminar','Eliminar')} danger onConfirm={()=>void remove(pendingDelete)} onCancel={()=>setPendingDelete(undefined)}/>}
+  <button type="button" className="m3-filled-button folder-sheet-done" disabled={busy} onClick={()=>void(async()=>{setBusy(true);try{await store.setFolders(hit,selected.length?selected:[ARCHIVADOR]);await onConfirmed?.();close()}catch(e){setError(errorText(e));setBusy(false)}})()}>{tr('Feito','Listo')}</button>
  </>}</BottomSheet>
 }
 

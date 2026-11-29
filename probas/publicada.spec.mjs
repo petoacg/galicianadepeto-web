@@ -167,9 +167,8 @@ test('una búsqueda hecha se abre al momento al volver, y se borra con las recie
   expect(await kept()).toBe(1);
   await page.goBack(); await app.ready();
   await page.goto(app.site.url + '#screen=history');
-  await page.getByText('Recentes', {exact: true}).first().click();
-  await page.getByText('Borrar recentes', {exact: true}).first().click();
-  await page.getByText('Borrar recentes', {exact: true}).last().click();
+  await page.getByRole('button', {name: 'Borrar o historial'}).click();
+  await page.getByRole('alertdialog').getByRole('button', {name: 'Borrar'}).click();
   await expect.poll(kept).toBe(0);
 });
 test('las variantes van de una en una y se paran al salir', async ({app, context}) => {
