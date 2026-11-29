@@ -1448,12 +1448,3 @@ html body .native-saved-item strong{overflow-wrap:break-word;hyphens:auto}
 html:fullscreen .app:not(.reading)::after{content:'';position:fixed;top:0;left:0;right:0;height:var(--fullscreen-top);z-index:21;background:var(--surface);pointer-events:none}
 @supports (backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px)){html:fullscreen .app:not(.reading)::after{background:color-mix(in srgb,var(--surface) 82%,transparent);-webkit-backdrop-filter:blur(16px) saturate(160%);backdrop-filter:blur(16px) saturate(160%)}}
 html:fullscreen body :is(.page-title,.tab-root-bar,.archive.archive-saved>.toolbar.archive-section-bar,.archive:not(.archive-saved)>.archive-section-bar,.catalogue-shell .catalogue-page>.page-title){top:var(--fullscreen-top)}
-
-/* App instalada (Emil, 29 nov): Android pinta as franxas da barra de estado e da raia de xestos
-   co theme-color, fóra da páxina, e a páxina non pode debuxar nelas. Unha barra translúcida
-   remataba de golpe contra esa franxa lisa (parecía cortada). Aquí as barras son opacas e da
-   mesma cor que a franxa, para que barra e franxa sexan unha soa peza. */
-@media (display-mode:standalone){
- html:not(:fullscreen) body :is(.page-title,.archive>.archive-section-bar,.bottom-nav,.tab-root-bar){background:var(--surface);-webkit-backdrop-filter:none;backdrop-filter:none}
- html:not(:fullscreen) body .bottom-nav{box-shadow:0 -1px 0 var(--native-outline-variant,var(--outline))}
-}
