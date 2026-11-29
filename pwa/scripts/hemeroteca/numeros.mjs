@@ -29,6 +29,7 @@ export const issuesSrc = (doc, url) => {
     const year = context.match(/\b(1[6-9]\d\d|20[0-2]\d)\b/)?.[1];
     if (path) issues.set(path,{path,number:number||'',edition,day:date ? [date[0],date[1],date[2]].map((v,i)=>String(v).padStart(i?2:4,'0')).join('-') : null,month:date?Number(date[1]):month||null,context:context.slice(0,120)});
   }
-  const years=[...new Set(Array.from(doc.querySelectorAll('a[href*="anyo="]'), a => new URL(a.getAttribute('href'), url).searchParams.get('anyo')).filter(y => /^\d{4}$/.test(y || '')))].sort();
+  // O ano que se mostra non leva ligazón, só «<strong>Año 1910</strong>».
+  const years=[...new Set([...Array.from(doc.querySelectorAll('a[href*="anyo="]'), a => new URL(a.getAttribute('href'), url).searchParams.get('anyo')),...Array.from(doc.querySelectorAll('.caja_serie_anio strong'), b => b.textContent.match(/\b\d{4}\b/)?.[0])].filter(y => /^\d{4}$/.test(y || '')))].sort();
   return {issues:[...issues.values()],years};
 };
