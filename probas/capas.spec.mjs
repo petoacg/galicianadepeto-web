@@ -68,10 +68,11 @@ test('el menú de orden: teclado, Escape, Atrás y toque fuera', async ({web: {p
   await open(resultados); await expect(page.locator('.hit')).toHaveCount(2);
   const button = page.getByRole('button', {name: /^Orde:/}); await seCierra(page, button, 'Resultados');
   await button.press('ArrowDown'); expect(await foco(page)).toContain('Relevancia');
-  await page.keyboard.press('ArrowDown'); expect(await foco(page)).toContain('Título');
-  await page.keyboard.press('End'); expect(await foco(page)).toContain('Data');
+  await page.keyboard.press('ArrowDown'); expect(await foco(page)).toContain('Máis recentes');
+  await page.keyboard.press('ArrowDown'); expect(await foco(page)).toContain('Máis antigos');
+  await page.keyboard.press('End'); expect(await foco(page)).toContain('Autor Z–A');
   await page.keyboard.press('ArrowDown'); expect(await foco(page)).toContain('Relevancia');
-  await page.keyboard.press('ArrowUp'); expect(await foco(page)).toContain('Data');
+  await page.keyboard.press('ArrowUp'); expect(await foco(page)).toContain('Autor Z–A');
   await page.keyboard.press('Home'); expect(await foco(page)).toContain('Relevancia');
   // Tocar fuera sólo cierra: no abre el resultado que hay debajo.
   await page.locator('.m3-menu-scrim').click({position: {x: 200, y: 600}});

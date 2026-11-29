@@ -3,7 +3,7 @@ import {rememberPages} from './pageHints';
 import {useEffect,useRef,useState} from 'react';
 import type {Hit,SearchPreset} from './types';
 import {api,emptyPreset,errorText,hitAliases,keyOf,thumb,type SearchHit,type SearchResult,type Group,type CatalogueRecord} from './api';
-import {PageTitle,Status,Thumbnail,Mark,ShellIcon,MaterialIcon,ClearableField,SortMenu,visitedPages,markVisited,ListSkeleton} from './components';
+import {PageTitle,Status,Thumbnail,Mark,ShellIcon,MaterialIcon,ClearableField,SortMenu,sortItems,sortLabel,visitedPages,markVisited,ListSkeleton} from './components';
 import {store} from './storage';
 import {firstResults,keptSearch} from './searches';
 import {NoteEditor} from './Archive';
@@ -134,16 +134,15 @@ onSubmit({...draft,advanced:filtered},form)};
   <button className="m3-filled-button search-submit" type="submit" disabled={!canSearch||loading}>{tr('Buscar','Buscar')}</button>
  </div>
 </form>:<>{(()=>{const hits=data?.hits||[],more=!!data?.nextUrls.length,failed=!!error,emptyAnswer=!loading&&!error&&!!data&&!hits.length&&!data.records?.length&&!variants?.hits.length&&!recovery?.hits.length;
- const sortName=(k:string)=>k==='Titulo'?'Título':k==='Autor'?'Autor':k==='Fecha'?tr('Data','Fecha'):'Relevancia';
- const status=!hits.length&&loading?tr('Buscando en Galiciana…','Buscando en Galiciana…'):!hits.length&&failed?null:data?`${data.groups.length} ${data.groups.length===1?'obra':'obras'} · ${hits.length} ${hits.length===1?tr('páxina','página'):tr('páxinas','páginas')}${more?tr(' por agora',' por ahora'):''}`:null;
+ const status=!hits.length&&loading?tr('Buscando en Galiciana…','Buscando en Galiciana…'):!hits.length&&failed?null:data?`${!hits.length&&data.records?.length?`${data.records.length} ${data.records.length===1?'ficha':'fichas'} ${tr('do catálogo','del catálogo')}`:`${data.groups.length} ${data.groups.length===1?'obra':'obras'}`} · ${hits.length} ${hits.length===1?tr('páxina','página'):tr('páxinas','páginas')}${more?tr(' por agora',' por ahora'):''}`:null;
  const tiers=!!hits.length&&(!!variants?.hits.length||!!recovery?.hits.length);
  return <><div className="row query-row"><ClearableField value={draft.query} onChange={v=>setDraft({...draft,query:v})} placeholder={tr('Modificar busca','Modificar búsqueda')} onSearch={()=>onSubmit({...draft},false)}/><button type="button" className="icon-button" aria-label={tr('Buscar con esta consulta','Buscar con esta consulta')} disabled={loading||!draft.query.trim()} onClick={()=>onSubmit({...draft},false)}><MaterialIcon name="search"/></button></div>
  {status&&<p className="result-status" aria-live="polite">{status}</p>}
  {!!preset.query&&draft.query!==preset.query&&<p className="result-note">{tr('Consulta aplicada','Consulta aplicada')}: {preset.query}</p>}
- <div className="result-controls"><button className="text-button" onClick={()=>{setDraft({...draft,advanced:true});onFilters?onFilters():setForm(true)}}><MaterialIcon name="tune" size={18}/>{tr('Filtros','Filtros')}</button>
- <SortMenu disabled={loading} label={tr(`Orde: ${sortName(sort)}`,`Orden: ${sortName(sort)}`)} items={(['Relevancia','Titulo','Autor','Fecha'] as const).map(k=>({label:sortName(k),active:sort===k,detail:k==='Relevancia'?undefined:asc?'ascendente':'descendente',onClick:()=>{void run(sort===k&&k!=='Relevancia'?{newSort:k,newAsc:!asc}:{newSort:k,newAsc:k==='Titulo'||k==='Autor'});window.scrollTo(0,0)}}))}/>
- <button className="text-button result-details" onClick={()=>setDetails(!details)}>{details?'Menos':'Detalles'}</button>
- {!!hits.length&&<button className="text-button" onClick={()=>{setBulkNotice('');picking?endPicking():setPicking(true)}} aria-pressed={picking}>{picking?tr('Cancelar','Cancelar'):tr('Seleccionar','Seleccionar')}</button>}</div>
+ <div className="result-controls"><span className="result-controls-group"><button className="text-button" onClick={()=>{setDraft({...draft,advanced:true});onFilters?onFilters():setForm(true)}}><MaterialIcon name="tune" size={18}/>{tr('Filtros','Filtros')}</button>
+ <SortMenu disabled={loading} label={tr(`Orde: ${sortLabel(sort,asc)}`,`Orden: ${sortLabel(sort,asc)}`)} items={sortItems(sort,asc,(k,a)=>{void run({newSort:k,newAsc:a});window.scrollTo(0,0)})}/></span>
+ <span className="result-controls-group"><button className="text-button result-details" onClick={()=>setDetails(!details)}>{details?'Menos':'Detalles'}</button>
+ {!!hits.length&&<button className="text-button" onClick={()=>{setBulkNotice('');picking?endPicking():setPicking(true)}} aria-pressed={picking}>{picking?tr('Cancelar','Cancelar'):tr('Seleccionar','Seleccionar')}</button>}</span></div>
  {loading&&<div className="m3-linear-progress" role="progressbar" aria-label={tr('Buscando','Buscando')}/>}
  {loading&&slow&&<p className="result-note" role="status" style={{paddingTop:4}}>{tr('Galiciana está preparando esta consulta. A primeira vez pode tardar medio minuto ou máis.','Galiciana está preparando esta consulta. La primera vez puede tardar medio minuto o más.')}</p>}
  {loading&&!hits.length&&<ListSkeleton rows={3} thumbs/>}
