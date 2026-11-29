@@ -1485,7 +1485,7 @@ html body .screen-ground{position:fixed;top:0;bottom:0;z-index:13;pointer-events
 html body .screen-panel.screen-top{box-shadow:-1px 0 0 rgb(0 0 0/.06),-12px 0 32px rgb(0 0 0/.14)}
 html body .screen-dim{position:absolute;inset:0;background:rgb(0 0 0/.2);pointer-events:none;opacity:0}
 html body .screen-dim.screen-dim-fixed{position:fixed;inset:0 auto 0 auto}
-html body .zoom-stand-in{position:fixed;z-index:30;object-fit:cover;transform-origin:0 0;pointer-events:none;background:var(--canvas)}
+html body .zoom-stand-in{position:fixed;z-index:30;object-fit:cover;transform-origin:0 0;pointer-events:none}
 /* Large titles (components.tsx › TabRootBar): on a phone the tab's name stands large under the bar and
    folds into it as the page scrolls, tied to the scroll itself. Without scroll-driven animations the bar
    keeps its own title, as before. */
@@ -1521,25 +1521,21 @@ html body .peek-menu button:active{background:var(--md-state-pressed,rgb(127 127
 /* The bar on a phone (App.tsx): a floating capsule of glass with the three tabs, and search as a round
    button of the same glass beside it, as on an iPhone. The glass never animates; content fades out
    under it at the bottom edge. Wide windows keep the rail. */
-html body .nav-search{display:none}
 @media (min-width:600px){html body .nav-capsule{display:contents}}
 @media (max-width:599px){
  html body .bottom-nav{background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;height:auto;min-height:0;display:flex;align-items:center;justify-content:center;gap:10px;padding:0 max(14px,env(safe-area-inset-right,0px)) calc(10px + var(--bottom-inset,0px)) max(14px,env(safe-area-inset-left,0px));pointer-events:none}
  html body .bottom-nav::before{content:'';position:absolute;left:0;right:0;bottom:0;top:-28px;z-index:-1;pointer-events:none;background:linear-gradient(to bottom,transparent,color-mix(in srgb,var(--system-strip,var(--surface)) 88%,transparent) 70%)}
  html body .bottom-nav>*{pointer-events:auto}
- html body :is(.nav-capsule,.nav-search){background:color-mix(in srgb,var(--surface) 74%,transparent);-webkit-backdrop-filter:blur(18px) saturate(170%);backdrop-filter:blur(18px) saturate(170%);box-shadow:inset 0 0 0 .5px color-mix(in srgb,var(--ink) 14%,transparent),0 8px 24px rgb(0 0 0/.16)}
+ html body .nav-capsule{background:color-mix(in srgb,var(--surface) 74%,transparent);-webkit-backdrop-filter:blur(18px) saturate(170%);backdrop-filter:blur(18px) saturate(170%);box-shadow:inset 0 0 0 .5px color-mix(in srgb,var(--ink) 14%,transparent),0 8px 24px rgb(0 0 0/.16)}
  html body .nav-capsule{flex:1;max-width:420px;height:60px;display:flex;align-items:stretch;border-radius:30px;padding:4px}
  html body .nav-capsule button{flex:1;min-width:0;min-height:0;height:auto;border-radius:26px;gap:1px;font-size:var(--sp-10,.625rem);line-height:1.2;letter-spacing:.01em;justify-content:center;transition:background-color .15s var(--ease-out)}
  html body .nav-capsule button>span{width:auto;height:auto;padding:0;background:none;border-radius:0}
  html body .nav-capsule button.active{background:color-mix(in srgb,var(--ink) 10%,transparent);color:var(--ink)}
  html body .nav-capsule button.active>span{background:none;color:inherit}
  html body .nav-capsule button:active{transform:scale(.96)}
- html body .nav-search{display:flex;flex:none;align-items:center;justify-content:center;width:60px;height:60px;border:0;border-radius:50%;color:var(--ink);padding:0}
- html body .nav-search:active{transform:scale(.94)}
- html body .nav-capsule button,html body .nav-search{transition:transform .12s var(--ease-out),background-color .15s var(--ease-out)}
 }
-@media (max-width:599px) and ((prefers-reduced-transparency:reduce) or (prefers-contrast:more)){html body :is(.nav-capsule,.nav-search){background:var(--surface);-webkit-backdrop-filter:none;backdrop-filter:none}}
-html.receded body :is(.nav-capsule,.nav-search){-webkit-backdrop-filter:none;backdrop-filter:none;background:var(--surface)}
+@media (max-width:599px) and ((prefers-reduced-transparency:reduce) or (prefers-contrast:more)){html body .nav-capsule{background:var(--surface);-webkit-backdrop-filter:none;backdrop-filter:none}}
+html.receded body .nav-capsule{-webkit-backdrop-filter:none;backdrop-filter:none;background:var(--surface)}
 html.receded body .bottom-nav{border-radius:0}
 /* While the keyboard is up the tab bar steps aside, as in a phone's own apps; it comes back with the keyboard gone. */
 @media (max-width:599px){html.keyboard body .bottom-nav{display:none}}
@@ -1551,3 +1547,10 @@ html body .search-form .save-search.done .svg-icon{animation:save-search-done .2
 @media (prefers-reduced-motion:reduce){html body .search-form .save-search.done .svg-icon{animation-name:fade-in-plain}}
 @keyframes fade-in-plain{from{opacity:0}}
 html[data-input=keyboard] body .search-form .save-search.done .svg-icon{animation:none}
+
+/* A screen left behind is a still picture: bars that stick to the bottom stay where they were drawn,
+   not where the copy's box would push them (the Buscar button rode up over the field on a pop). */
+html body .screen-panel :is(.search-form-footer,.pick-bar){position:static}
+/* With the keyboard up its own search key sends the search: the form's button goes back into the flow
+   instead of sticking over «Buscar en» (it covered the chips). */
+html.keyboard body .search-form .search-form-footer{position:static}

@@ -27,6 +27,8 @@ function groundColour(){return [document.body,document.documentElement].map(el=>
 function copyOf(main:HTMLElement):Panel{
  const box=document.createElement('div'),view=document.createElement('div'),copy=main.cloneNode(true) as HTMLElement,top=main.getBoundingClientRect().top+scrollY;
  copy.removeAttribute('id');copy.querySelectorAll('[id]').forEach(el=>el.removeAttribute('id'));
+ // Its pictures are the ones already on screen: drawn in the first frame, not lazily (they flashed empty).
+ copy.querySelectorAll('img').forEach(img=>{img.loading='eager';img.decoding='sync'});
  copy.classList.remove('screen-lift');copy.style.transform='';copy.style.opacity='';copy.style.visibility='';
  box.className='screen-panel';box.setAttribute('aria-hidden','true');box.inert=true;
  view.className='screen-panel-view';view.style.paddingTop=`${top}px`;view.append(copy);box.append(view);
@@ -122,18 +124,20 @@ export function slideScreens(apply:()=>void,{direction,leaving,arriving,tab}:{di
  * The thumbnail stands in for the page until the real scan has loaded, and then gives way to it. Back,
  * on the same page, shrinks it into its thumbnail again. Anywhere else the screens move as layers.
  */
-let pressed:{src:string;from:DOMRect;t:number}|undefined,opened:{src:string;path:string;position:number}|undefined,stand:HTMLElement|undefined;
+let pressed:{src:string;from:DOMRect;t:number;aspect:number}|undefined,opened:{src:string;path:string;position:number}|undefined,stand:HTMLElement|undefined;
 let underneath:Panel|undefined;
 addEventListener('click',e=>{
  const at=e.target instanceof Element?e.target:null,holder=at?.closest('[data-zoom-source]')??(at?.closest('img.thumbnail')?at.closest('img.thumbnail'):at?.closest('article,li,button,a'));
  const img=holder?.matches('img.thumbnail')?holder as HTMLImageElement:holder?.querySelector<HTMLImageElement>('img.thumbnail');
- pressed=img&&img.complete&&img.naturalWidth?{src:img.getAttribute('src')??img.src,from:img.getBoundingClientRect(),t:performance.now()}:undefined;
+ pressed=img&&img.complete&&img.naturalWidth?{src:img.getAttribute('src')??img.src,from:img.getBoundingClientRect(),t:performance.now(),aspect:img.naturalHeight/img.naturalWidth}:undefined;
 },true);
 const rectOf=(el:Element)=>el.getBoundingClientRect();
 const visible=(r:DOMRect)=>r.width>8&&r.height>8&&r.bottom>0&&r.top<innerHeight&&r.right>0&&r.left<innerWidth;
 /** A copy of a picture over everything, standing at `to`; the transform says where it is drawn. */
 function standIn(src:string,to:DOMRect){
- const img=document.createElement('img');img.src=src;img.alt='';img.className='zoom-stand-in';img.setAttribute('aria-hidden','true');
+ // Decoded at once: the picture is already in the browser, and an async one left a dark box
+ // for the first frame of the move.
+ const img=document.createElement('img');img.decoding='sync';img.src=src;img.alt='';img.className='zoom-stand-in';img.setAttribute('aria-hidden','true');
  Object.assign(img.style,{left:`${to.left}px`,top:`${to.top}px`,width:`${to.width}px`,height:`${to.height}px`});
  document.body.append(img);return img;
 }
@@ -152,10 +156,11 @@ export function zoomIntoViewer(apply:()=>void,{hit,leaving,tab}:{hit:{path:strin
  apply();
  place(under,main,0,12);main.classList.add('screen-lift');
  // Where the page will stand: the reader fits it to the width and centres it; before its size is known
- // the thumbnail's own shape says how tall it will be.
+ // the picture's own shape says how tall it will be (not the card's: a card crops it, and the page
+ // landed taller than the copy and jumped when the scan took over).
  const face=main.querySelector('.facsimile'),area=main.querySelector('.viewer-viewport'),room=area?rectOf(area):new DOMRect(0,0,innerWidth,innerHeight);
  let to=face?rectOf(face):undefined;
- if(!to||!visible(to)||to.width>room.width+1||to.height>room.height*1.5){const w=Math.min(room.width,room.height*from.width/from.height),h=w*from.height/from.width;to=new DOMRect(room.left+(room.width-w)/2,room.top+Math.max(0,(room.height-h)/2),w,h)}
+ if(!to||!visible(to)||to.width>room.width+1||to.height>room.height*1.5){const k=press.aspect||from.height/from.width,w=Math.min(room.width,room.height/k),h=w*k;to=new DOMRect(room.left+(room.width-w)/2,room.top+Math.max(0,(room.height-h)/2),w,h)}
  const piece=standIn(src,to);stand=piece;
  const {values,duration}=springFrames(1000,0,0,SPRING),q=values.map(v=>v/1000);
  flight={main,parts:[under.box],animations:[
@@ -199,6 +204,9 @@ export function zoomOutOfViewer(apply:()=>void,hit:{path:string;position:number;
  place(top,main,0,22);
  const {values,duration}=springFrames(1000,0,0,SPRING),q=values.map(v=>v/1000),opts={duration,easing:'linear',fill:'both' as FillMode};
  const animations=[top.box.animate([{opacity:1},{opacity:0}],{duration:Math.round(duration*.6),easing:'cubic-bezier(.23,1,.32,1)',fill:'forwards'})];
+ // The reader's bars leave first and fast, so they are never seen through the list's own bars
+ // (two headers, two bottom bars at once); then the dark ground thins out while the page shrinks.
+ top.box.querySelectorAll<HTMLElement>('.viewer-top,.viewer-bottom').forEach(bar=>animations.push(bar.animate([{opacity:1},{opacity:0}],{duration:90,easing:'cubic-bezier(.23,1,.32,1)',fill:'forwards'})));
  const parts:HTMLElement[]=[top.box];
  if(target){
   const to=rectOf(target),piece=standIn(scan?.currentSrc||was.src,to);piece.style.zIndex='23';parts.push(piece);
