@@ -4,3 +4,5 @@ test-results/
 playwright-report/
 experiments/apps-script-reference/build/
 *.tsbuildinfo
+.hemeroteca/
+.hemeroteca-log.txt

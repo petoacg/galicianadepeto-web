@@ -1353,3 +1353,11 @@ html[data-input=keyboard] body .native-search-field:focus-within{outline:2px sol
 /* Los ejemplos de «Como buscar» miden 40 a la vista y 48 al dedo, como los botones Material. */
 html body .search-help-query{position:relative}
 html body .search-help-query::before{content:"";position:absolute;inset:-4px 0}
+/* Un día na hemeroteca: o que saíu ese día e, debaixo, o que aínda circulaba. */
+html body .day-page-heading{margin:4px 0 14px;font:var(--md-title-m);color:var(--ink)}
+html body .day-page section+section{margin-top:36px}
+html body .day-page-note{margin:-8px 0 16px;font:var(--md-body-s);color:var(--muted)}
+/* El aviso de fechas tiene su sitio fijo: aparecer no mueve nada. */
+html body .day-picker-range{min-height:20px;margin-top:2px;font:var(--md-body-s);color:var(--muted)}
+html body .day-page-issue:focus-visible{outline:2px solid var(--primary);outline-offset:4px;border-radius:6px}
+html body .day-page-issue strong{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;overflow-wrap:anywhere}
