@@ -728,7 +728,12 @@ html body .viewer-text-status{margin:12px 0 0}
 /* Gardados (FavScreen): count + sort «Título ↑» + Seleccionar; selection row; progress; dialogs. */
 html body .archive-sort-row{justify-content:space-between;flex-wrap:wrap}
 html body .archive-sort-row .archive-count{font-size:var(--sp-12,.75rem);color:var(--ink)}
-html body .archive-sort-row .text-button{gap:4px;font-size:var(--sp-14,.875rem);font-weight:500}
+html body .archive-sort-row .text-button{gap:4px;font-size:var(--sp-14,.875rem);font-weight:500;white-space:nowrap}
+/* The count gives way (it is the dynamic text); the order and Seleccionar keep the room of their longest label. */
+html body .archive-saved .archive-sort-row>.archive-count{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html body .archive-saved .archive-sort-row>span.row{flex:none;flex-wrap:nowrap}
+html body .archive-sort-row .m3-menu-anchor>.text-button{min-width:calc(var(--sp-14,.875rem) * 7.5);justify-content:flex-end}
+html body .archive-sort-row .m3-menu-anchor+.text-button{min-width:calc(var(--sp-14,.875rem) * 6.5)}
 html body .archive-empty{margin:12px 0 0;color:var(--muted);font-size:var(--sp-14,.875rem);line-height:var(--sp-20,1.25rem)}
 html body .archive-select-all{padding:0 12px}
 html body .archive-bulk{gap:8px;padding:4px 0}
@@ -1320,7 +1325,12 @@ html body .on-this-day+.install-card,html body .on-this-day~.native-reading{marg
 html body .search-screen .result-controls .m3-menu-anchor>.text-button{min-width:calc(var(--sp-14,.875rem) * 11.5);justify-content:flex-start}
 html body .search-screen .result-controls .result-details{min-width:calc(var(--sp-14,.875rem) * 5.5)}
 /* Two fixed pairs: when the row runs out of room it breaks between them, never leaving one button alone. */
-html body .search-screen .result-controls-group{display:flex;flex-wrap:nowrap;column-gap:8px;min-width:0}
+/* Two columns on a phone, so Seleccionar sits under Orde and Detalles under Filtros; one row of four once it fits.
+   The pairs are kept in the markup for meaning and order; the grid draws the columns. */
+html body .search-screen .result-controls{display:grid;grid-template-columns:repeat(2,max-content);column-gap:8px}
+html body .search-screen .result-controls-group{display:contents}
+html body .search-screen .result-controls .text-button{justify-content:flex-start;white-space:nowrap}
+@media (min-width:540px){html body .search-screen .result-controls{grid-template-columns:repeat(4,max-content)}}
 html body .search-screen .result-controls .result-pick{min-width:calc(var(--sp-14,.875rem) * 7.5)}
 /* «Continuar lendo»: os datos do número caben en dúas liñas como moito; a tarxeta non medra co título. */
 html body .native-continue small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
