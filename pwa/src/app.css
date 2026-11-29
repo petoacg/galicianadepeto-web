@@ -1522,22 +1522,18 @@ html body .peek-menu button:active{background:var(--md-state-pressed,rgb(127 127
    button of the same glass beside it, as on an iPhone. The glass never animates; content fades out
    under it at the bottom edge. Wide windows keep the rail. */
 @media (min-width:600px){html body .nav-capsule{display:contents}}
+/* Phone tab bar (29 nov, night, Pedro: the floating capsule's buttons were too small). The classic iPhone tab bar: edge to edge, glass with a hairline on top, three equal thirds you can't miss, a 28 px icon over an 11 px label. The chosen tab is told by its tint and a filled icon, not by a grey pill. Pressing shrinks the icon a little. */
 @media (max-width:599px){
- html body .bottom-nav{background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;height:auto;min-height:0;display:flex;align-items:center;justify-content:center;gap:10px;padding:0 max(14px,env(safe-area-inset-right,0px)) calc(10px + var(--bottom-inset,0px)) max(14px,env(safe-area-inset-left,0px));pointer-events:none}
- html body .bottom-nav::before{content:'';position:absolute;left:0;right:0;bottom:0;top:-28px;z-index:-1;pointer-events:none;background:linear-gradient(to bottom,transparent,color-mix(in srgb,var(--system-strip,var(--surface)) 88%,transparent) 70%)}
- html body .bottom-nav>*{pointer-events:auto}
- html body .nav-capsule{background:color-mix(in srgb,var(--surface) 74%,transparent);-webkit-backdrop-filter:blur(18px) saturate(170%);backdrop-filter:blur(18px) saturate(170%);box-shadow:inset 0 0 0 .5px color-mix(in srgb,var(--ink) 14%,transparent),0 8px 24px rgb(0 0 0/.16)}
- html body .nav-capsule{flex:1;max-width:420px;height:60px;display:flex;align-items:stretch;border-radius:30px;padding:4px}
- html body .nav-capsule button{flex:1;min-width:0;min-height:0;height:auto;border-radius:26px;gap:1px;font-size:var(--sp-10,.625rem);line-height:1.2;letter-spacing:.01em;justify-content:center;transition:background-color .15s var(--ease-out)}
- html body .nav-capsule button>span{width:auto;height:auto;padding:0;background:none;border-radius:0}
- html body .nav-capsule button.active{background:color-mix(in srgb,var(--ink) 10%,transparent);color:var(--ink)}
+ html body .bottom-nav{height:auto;min-height:0;display:flex;align-items:stretch;gap:0;padding:0 env(safe-area-inset-right,0px) calc(var(--bottom-inset,0px)) env(safe-area-inset-left,0px);background:color-mix(in srgb,var(--surface) 80%,transparent);-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);box-shadow:0 -.5px 0 color-mix(in srgb,var(--ink) 18%,transparent)}
+ html body .nav-capsule{display:flex;flex:1;align-items:stretch}
+ html body .nav-capsule button{flex:1;min-width:0;height:58px;min-height:58px;padding:6px 0 4px;gap:2px;border-radius:0;background:none;justify-content:center;font-size:var(--sp-11,.6875rem);line-height:1.15;letter-spacing:.01em;font-weight:600;color:var(--muted)}
+ html body .nav-capsule button>span{width:auto;height:28px;padding:0;background:none;border-radius:0;display:grid;place-items:center;transition:transform .12s var(--ease-out)}
+ html body .nav-capsule button.active{color:var(--primary);background:none}
  html body .nav-capsule button.active>span{background:none;color:inherit}
- html body .nav-capsule button:active{transform:scale(.96)}
+ html body .nav-capsule button:active>span{transform:scale(.88)}
 }
-@media (max-width:599px) and ((prefers-reduced-transparency:reduce) or (prefers-contrast:more)){html body .nav-capsule{background:var(--surface);-webkit-backdrop-filter:none;backdrop-filter:none}}
-html.receded body .nav-capsule{-webkit-backdrop-filter:none;backdrop-filter:none;background:var(--surface)}
-html.receded body .bottom-nav{border-radius:0}
-/* While the keyboard is up the tab bar steps aside, as in a phone's own apps; it comes back with the keyboard gone. */
+@media (max-width:599px) and ((prefers-reduced-transparency:reduce) or (prefers-contrast:more)){html body .bottom-nav{background:var(--surface);-webkit-backdrop-filter:none;backdrop-filter:none}}
+html.receded body .bottom-nav{-webkit-backdrop-filter:none;backdrop-filter:none;background:var(--surface);border-radius:0}
 @media (max-width:599px){html.keyboard body .bottom-nav{display:none}}
 /* «Gardar busca» answers where it was pressed: the bookmark fills with a tick and the label says so.
    The new icon settles in from .85, quickly; nothing moves from the keyboard or with reduced motion. */
