@@ -125,7 +125,12 @@ export function DropdownMenu({anchor,label,items,radio=false,align='start',onClo
   <div className="m3-menu" role="menu" aria-label={label} ref={box} tabIndex={-1}>{items.map(item=><button type="button" role={radio?'menuitemradio':'menuitem'} aria-checked={radio?!!item.active:undefined} tabIndex={-1} key={item.label} disabled={item.disabled} className={item.danger?'danger':undefined} onClick={()=>{close.current();item.onClick()}}><span>{item.active&&item.detail?`${item.label} · ${item.detail}`:item.label}</span>{item.active&&<MaterialIcon name="check"/>}</button>)}</div>
  </div>,document.getElementById('main')??document.body);
 }
-/** SortMenuItem rows: label (· ascendente/descendente when active) and a ✓. */
+/** Each order is its own row, direction included, so the ✓ never stands for «tap again to reverse». */
+export type SortKey='Relevancia'|'Titulo'|'Autor'|'Fecha';
+export const sortChoices:ReadonlyArray<readonly [SortKey,boolean]>=[['Relevancia',false],['Fecha',false],['Fecha',true],['Titulo',true],['Titulo',false],['Autor',true],['Autor',false]];
+export const sortLabel=(key:string,asc:boolean)=>key==='Fecha'?(asc?tr('Máis antigos','Más antiguos'):tr('Máis recentes','Más recientes')):key==='Titulo'?`Título ${asc?'A–Z':'Z–A'}`:key==='Autor'?`Autor ${asc?'A–Z':'Z–A'}`:'Relevancia';
+export const sortItems=(key:string,asc:boolean,pick:(key:SortKey,asc:boolean)=>void):MenuItem[]=>sortChoices.map(([k,a])=>({label:sortLabel(k,a),active:key===k&&(k==='Relevancia'||asc===a),onClick:()=>pick(k,a)}));
+/** SortMenuItem rows: label (· detail when active) and a ✓. */
 export function SortMenu({label,items,disabled,align}:{label:ReactNode;disabled?:boolean;align?:'start'|'end';items:MenuItem[]}){
  const [open,setOpen]=useState(false),button=useRef<HTMLButtonElement>(null);
  return <span className="m3-menu-anchor"><button type="button" ref={button} className="text-button" disabled={disabled} aria-haspopup="menu" aria-expanded={open} onClick={()=>setOpen(!open)} onKeyDown={e=>{if(e.key==='ArrowDown'){e.preventDefault();setOpen(true)}}}>{label}</button>
