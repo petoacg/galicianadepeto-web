@@ -19,7 +19,6 @@ if(typeof window!=='undefined'){
  window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e as InstallEvent;listeners.forEach(l=>l())});
  window.addEventListener('appinstalled',()=>{deferred=undefined;listeners.forEach(l=>l())});
 }
-const APK='https://github.com/petoacg/galicianadepeto/releases/latest';
 
 export function installGateWanted():boolean{
  if(typeof window==='undefined'||installedApp())return false;
@@ -44,7 +43,7 @@ export function setInstallOfferOn(on:boolean){try{localStorage.setItem(OFFER,on?
 export const openInstall=()=>{location.href=location.pathname+'?instalar'+location.hash};
 /** Search announces results with this event; the offer listens for it. */
 export const announceResults=()=>window.dispatchEvent(new Event('gdp-results'));
-const why=()=>tr('Instalada vai mellor: ábrese ao momento desde a icona, a pantalla completa e sen barras do navegador.','Instalada va mejor: se abre al momento desde el icono, a pantalla completa y sin barras del navegador.');
+const why=()=>tr('Instalada vai mellor: ábrese ao momento desde a icona e sen barras do navegador.','Instalada va mejor: se abre al momento desde el icono y sin barras del navegador.');
 
 /**
  * «Agora non»: the card and its gap go as one gesture. It fades fast (120 ms) while its height
@@ -141,7 +140,7 @@ function guide(p:Platform):{steps:Step[];note?:string}{
 
 export function InstallGate({onContinue}:{onContinue:()=>void}){
  const [, setTick]=useState(0),[guideOpen,setGuideOpen]=useState(false),[installed,setInstalled]=useState(false),[already,setAlready]=useState(false),[waited,setWaited]=useState(false);
- const p=platform(),android=p.startsWith('android');
+ const p=platform();
  useEffect(()=>{const l=()=>setTick(t=>t+1);listeners.add(l);
   // Chrome needs a moment to decide the app can be installed; until then the button waits.
   const t=setTimeout(()=>setWaited(true),1500);
@@ -179,7 +178,6 @@ export function InstallGate({onContinue}:{onContinue:()=>void}){
    {!installed&&already&&<p className="install-gate-done" role="status"><MaterialIcon name="download_done" size={22}/>{tr('Xa a tes instalada. Ábrea desde a icona GdPeto da pantalla de inicio.','Ya la tienes instalada. Ábrela desde el icono GdPeto de la pantalla de inicio.')}</p>}
    {unsupported&&!installed&&!already&&<p className="install-gate-note">{g.note}</p>}
    {primary&&<button type="button" className="m3-filled-button install-gate-primary" disabled={primary.busy} onClick={()=>void install()}>{primary.label}</button>}
-   {android&&!installed&&!already&&<a className="install-gate-apk" href={APK} target="_blank" rel="noopener noreferrer">{tr('Prefires a app completa para Android? Descarga o APK','¿Prefieres la app completa para Android? Descarga el APK')}</a>}
    <button type="button" className="install-gate-continue" onClick={proceed}>{tr('Seguir no navegador','Seguir en el navegador')}</button>
   </div>
   {guideOpen&&<BottomSheet label={tr('Como instalala','Cómo instalarla')} onClose={()=>setGuideOpen(false)}>{close=><div className="install-guide">

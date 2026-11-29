@@ -277,6 +277,8 @@ Una sola hoja de estilo, `pwa/src/app.css`. Empieza con los tokens: nacieron cop
   - Tras la primera búsqueda con resultados de cada visita, un aviso con el mismo texto y «Instalar».
   - Los dos se repiten en cada visita hasta que se instala; «Agora non» los guarda hasta la siguiente. Axustes tiene una fila «Instalar GdPeto» y un interruptor para apagarlos del todo. Mientras se ofrece instalar, no se ofrece además la pantalla completa.
   - «Instalar» abre la pantalla con los pasos de cada navegador (`?instalar`, `InstallGate.tsx`).
+  - **No se ofrece la APK.** La PWA es la app principal y la APK va por detrás; la pantalla de instalar ya no enlaza a ella.
+    <!-- 2026-11-29: «si todavía lo hace, quítalo, porque ahora la apk no está tan actualizada y esta es la principal» -->
 
   Por qué: la meta es que la gente acabe instalándola, pero un muro delante de la app espanta a quien sólo quiere probar. La invitación llega cuando la app ya ha demostrado que sirve.
   <!-- 2026-11-25: «Yo ofrecería instalarla después de la primera búsqueda… Mi idea es que la gente se la acabe instalando. Se podría reiterar varias veces» y «añade una invitación a instalarla al iniciar» -->
