@@ -850,7 +850,7 @@ html body .install-gate-points li{display:flex;align-items:center;gap:14px;color
 html body .install-gate-points .material-icon,html body .install-gate-points .svg-icon{color:var(--primary);flex:none}
 html body .install-gate-actions{width:100%;max-width:480px;margin:0 auto;display:flex;flex-direction:column;align-items:stretch;gap:4px}
 html body .install-gate-primary{margin:0;min-height:48px;font-size:var(--sp-16,1rem)}
-html body .install-gate-apk{display:flex;align-items:center;justify-content:center;min-height:48px;text-align:center;color:var(--primary);font-size:var(--sp-14,.875rem);font-weight:500;text-decoration:none}
+
 html body .install-gate-continue{min-height:48px;border:0;background:none;color:var(--muted);font-size:var(--sp-14,.875rem)}
 html body .install-gate-done{display:flex;align-items:center;gap:10px;margin:0 0 8px;padding:14px 16px;border-radius:12px;background:var(--container);color:var(--on-selection);font-size:var(--sp-14,.875rem);line-height:var(--sp-20,1.25rem)}
 html body .install-gate-note{margin:0 0 8px;color:var(--muted);font-size:var(--sp-14,.875rem);text-align:center}
@@ -1459,3 +1459,11 @@ html body .native-saved-item strong{overflow-wrap:break-word;hyphens:auto}
 html:fullscreen .app:not(.reading)::after{content:'';position:fixed;top:0;left:0;right:0;height:var(--fullscreen-top);z-index:21;background:var(--surface);pointer-events:none}
 @supports (backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px)){html:fullscreen .app:not(.reading)::after{background:color-mix(in srgb,var(--surface) 82%,transparent);-webkit-backdrop-filter:blur(16px) saturate(160%);backdrop-filter:blur(16px) saturate(160%)}}
 html:fullscreen body :is(.page-title,.tab-root-bar,.archive.archive-saved>.toolbar.archive-section-bar,.archive:not(.archive-saved)>.archive-section-bar,.catalogue-shell .catalogue-page>.page-title){top:var(--fullscreen-top)}
+
+/* Saved gallery: the corner radius belongs to the thumbnail, so the item's rounded clip never eats the first letter of its last caption line. */
+html body .native-saved-item{overflow:visible;border-radius:0}
+html body .native-saved-item .thumbnail{border-radius:12px;overflow:hidden}
+/* A cover that could not load keeps its paper tone with the image-off mark centred, not stuck in a corner. */
+html body :is(.native-featured-item,.on-this-day-card) .thumbnail.no-image{display:flex;align-items:center;justify-content:center}
+/* «Outros recursos» lines up with the links above it: the button's padding hangs outside the text column. */
+html body .about-group>.text-button{margin-left:-8px}
