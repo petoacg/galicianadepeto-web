@@ -1,11 +1,11 @@
 import {tr} from './i18n';
-import {useEffect,useRef,useState,type ReactNode} from 'react';
+import {useEffect,useLayoutEffect,useRef,useState,type ReactNode} from 'react';
 import {store} from './storage';
 import type {Hit} from './types';
 import {MaterialIcon,useBackDismiss} from './components';
 import {errorText} from './api';
 import {project,rubberband,springFrames} from './spring';
-import {focusables,useFadeOut,useLayer,useScrollLock,keyboardInput} from './layers';
+import {focusables,useFadeOut,useLayer,useScrollLock,keyboardInput,useRecede,recedeFollow} from './layers';
 
 import {ARCHIVADOR,same,folderLabel,leafOf,depthOf,treeOrder,childName} from './folders';
 /** The iOS drawer curve (Emil): fast from the first frame, long gentle finish. Matches app.css. */
@@ -14,6 +14,10 @@ export {folderLabel};
 const hitKey=(h:Hit)=>`${h.path}|${h.position}`;
 
 /**
+ * A tall sheet (the page's text) opens at half height, as an iPhone sheet with two heights: dragged up,
+ * or scrolled up from its content, it rises to its full height; dragged down it goes back to half or
+ * closes, wherever the flick would carry it. While a sheet is up the screen behind draws back (useRecede).
+ *
  * Material 3 ModalBottomSheet as Android draws it: scrim at 32 %, surface #15222D with 28 dp
  * top corners, a 32 × 4 drag handle in a 48 dp strip, slides up from the bottom edge and
  * back down on dismissal (scrim tap, Escape, or a downward drag or flick on the handle or on
@@ -22,6 +26,11 @@ const hitKey=(h:Hit)=>`${h.path}|${h.position}`;
 export function BottomSheet({label,onClose,children,tall=false}:{label:string;onClose:()=>void;children:(close:()=>void)=>ReactNode;tall?:boolean}){
  const [leaving,setLeaving]=useState(false),[flung,setFlung]=useState(false),sheet=useRef<HTMLElement>(null),body=useRef<HTMLDivElement>(null),veil=useRef<HTMLDivElement>(null);
  const drag=useRef<{y:number;y0:number;dy:number;samples:{y:number;t:number}[]}|null>(null);
+ // Where the sheet rests: 0 at full height; for a tall sheet at half height, the part kept below the edge.
+ const half=useRef(tall&&typeof innerHeight==='number'&&innerHeight<1000&&!keyboardInput());
+ const rest=()=>{const el=sheet.current;return half.current&&el?Math.max(0,el.offsetHeight-innerHeight*.55):0};
+ const setRest=()=>{sheet.current?.style.setProperty('--sheet-rest',`${rest()}px`)};
+ useRecede();
  const closeRef=useRef(onClose);closeRef.current=onClose;
  const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
  // Closed while it is still rising: it turns back from where it is, not from fully open.
@@ -38,7 +47,7 @@ export function BottomSheet({label,onClose,children,tall=false}:{label:string;on
  function leave(ms:number,easing='linear'){const el=sheet.current,v=veil.current;if(!el)return;const t=`${ms}ms ${easing}`;
   el.style.transition='transform '+t;el.style.transform='translateY(100%)';if(v){v.style.transition='opacity '+t;v.style.opacity='0'}setFlung(true);setLeaving(true)}
  const offset=()=>{const m=sheet.current&&new DOMMatrixReadOnly(getComputedStyle(sheet.current).transform);return m?m.m42:0};
- const shade=(dy:number)=>{const v=veil.current,h=sheet.current?.offsetHeight||1;if(v)v.style.opacity=String(Math.max(0,Math.min(1,1-dy/h)))};
+ const shade=(dy:number)=>{const v=veil.current,h=(sheet.current?.offsetHeight||1)-rest()||1,open=Math.max(0,Math.min(1,1-(dy-rest())/h));if(v)v.style.opacity=String(open);recedeFollow(open)};
  const closeNow=useRef(close);closeNow.current=close;
  useBackDismiss(()=>closeNow.current());
  useLayer(sheet,()=>closeNow.current());useScrollLock();
@@ -54,21 +63,25 @@ export function BottomSheet({label,onClose,children,tall=false}:{label:string;on
   // A sheet caught while rising and let go without moving settles open.
   // It closes when the flick would carry it past half its height, or 180 px on a tall sheet (Apple's
   // momentum projection; a slow drag stops where the finger stops).
-  const away=!cancelled&&d.dy>0&&last.y-d.y0>4&&d.dy+project(Math.max(0,velocity))>Math.min(el.offsetHeight/2,180);
-  const v=veil.current;
+  const r0=rest(),seen=el.offsetHeight-r0,thrown=d.dy+project(velocity);
+  const away=!cancelled&&d.dy>r0&&last.y-d.y0>4&&thrown-r0>Math.min(seen/2,180);
+  // A tall sheet settles at whichever height the flick is heading for.
+  if(tall&&!away&&!cancelled){const mid=el.offsetHeight-innerHeight*.55;half.current=Math.abs(thrown-Math.max(0,mid))<Math.abs(thrown)&&mid>0;setRest()}
+  const v=veil.current;recedeFollow(null);
   if(reduced()){el.style.transition='';el.style.transform='';if(v){v.style.transition='';v.style.opacity=''}if(away)close();return}
   // A flick leaves at the finger's speed: the time is what is left of the way at that speed (120–250 ms).
   if(away){const ms=Math.round(Math.max(120,Math.min(250,velocity>0?(el.offsetHeight-d.dy)/velocity:200)));leave(ms);setTimeout(()=>closeRef.current(),ms);return}
   // It returns on a spring that starts at the finger's speed, so letting go has no seam.
-  const h=el.offsetHeight||1,{values,duration}=springFrames(offset(),0,velocity);
+  const to=rest(),h=(el.offsetHeight-to)||1,{values,duration}=springFrames(offset(),to,velocity);
   el.style.transition='';el.style.transform='';el.animate(values.map(y=>({transform:`translateY(${y}px)`})),{duration,easing:'linear'});
-  if(v){v.style.transition='';v.style.opacity='';v.animate(values.map(y=>({opacity:Math.max(0,Math.min(1,1-y/h))})),{duration,easing:'linear'})}};
+  if(v){v.style.transition='';v.style.opacity='';v.animate(values.map(y=>({opacity:Math.max(0,Math.min(1,1-(y-to)/h))})),{duration,easing:'linear'})}};
  const releaseRef=useRef(release);releaseRef.current=release;
+ useLayoutEffect(()=>{setRest()},[]);
  // Android drags the sheet from its content too, once that content is scrolled to the top.
  useEffect(()=>{const area=body.current;if(!area)return;let start:{x:number;y:number;top:boolean}|null=null,dragging=false;
-  const down=(e:TouchEvent)=>{if(e.touches.length!==1){if(dragging)releaseRef.current(true);start=null;dragging=false;return}if((e.target as Element).closest('button,a,input,select,textarea,[contenteditable="true"],[data-vaul-no-drag]'))return;const t=e.touches[0];start={x:t.clientX,y:t.clientY,top:area.scrollTop<=0};dragging=false};
+  const down=(e:TouchEvent)=>{if(e.touches.length!==1){if(dragging)releaseRef.current(true);start=null;dragging=false;return}if((e.target as Element).closest('button,a,input,select,textarea,[contenteditable="true"],[data-vaul-no-drag]'))return;const t=e.touches[0];start={x:t.clientX,y:t.clientY,top:area.scrollTop<=0||half.current};dragging=false};
   const move=(e:TouchEvent)=>{if(!start||!start.top||e.touches.length!==1)return;const t=e.touches[0],dy=t.clientY-start.y,dx=t.clientX-start.x;
-   if(!dragging){if(dy>8&&dy>Math.abs(dx)&&area.scrollTop<=0){dragging=true;begin(start.y)}else if(Math.abs(dx)>8||dy<-8){start=null;return}else return}
+   if(!dragging){if(dy>8&&dy>Math.abs(dx)&&area.scrollTop<=0||dy<-8&&-dy>Math.abs(dx)&&half.current){dragging=true;begin(start.y)}else if(Math.abs(dx)>8||dy<-8){start=null;return}else return}
    e.preventDefault();follow(t.clientY)};
   const up=(e:TouchEvent)=>{if(dragging)releaseRef.current(e.type==='touchcancel');dragging=false;start=null};
   area.addEventListener('touchstart',down,{passive:true});area.addEventListener('touchmove',move,{passive:false});area.addEventListener('touchend',up);area.addEventListener('touchcancel',up);

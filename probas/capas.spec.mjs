@@ -258,9 +258,10 @@ test('al cambiar de pantalla, un toque durante la llegada no se pierde', async (
   // Counts the arrivals started on #main: on a slow machine the animation may already be over when looked at.
   await page.addInitScript(() => { window.arrivals = 0; const animate = Element.prototype.animate;
     Element.prototype.animate = function (...args) { if (this.id === 'main') window.arrivals++; return animate.apply(this, args); }; });
-  await open('#screen=home'); const tabs = page.locator('.bottom-nav button'); await expect(tabs).toHaveCount(3);
+  // Between tabs nothing moves (each tab is its own place); within a tab the new screen is laid on top.
+  await open('#screen=explore'); const tabs = page.locator('.bottom-nav .nav-capsule button'); await expect(tabs).toHaveCount(3);
   const home = await tabs.nth(0).boundingBox();
-  await tabs.nth(1).click(); await page.waitForTimeout(50);
+  await page.locator('#main button', {hasText: 'Hemeroteca'}).first().click(); await page.waitForTimeout(50);
   // Antes, mientras la pantalla nueva llegaba, la página era una imagen y el toque se perdía. Y lo
   // que llega de lado no ensancha la página, que en el móvil movería la barra de abajo.
   await expect.poll(() => page.evaluate(() => window.arrivals)).toBeGreaterThan(0);
