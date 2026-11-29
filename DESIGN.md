@@ -321,6 +321,52 @@ Letra grande: las etiquetas de chips y botones de cabecera no se parten; se acor
 - **Como buscar (28 nov 2026).** Guía propia (`SearchHelp.tsx`, pantalla `searchhelp`) en seccións despregables; a primeira vén aberta. Entradas: o «?» ao final do campo de busca de Inicio, que comparte oco fixo co «×» de borrar (baleiro: axuda; con texto: borrar), e «Como buscar mellor» no formulario de busca, que substitúe o parágrafo curto de antes. As regras comprobáronse contra Galiciana: sen comiñas todas as palabras en calquera orde; comiñas = seguidas e en orde; maiúsculas e acentos dan igual; `?` unha letra, `*` un final; non hai O/OR nin exclusión. Os exemplos lanzan a busca; os nomes de persoa son inventados.
 - **Tema.** O tema escollido en Axustes manda desde o primeiro pintado (pantalla de carga, fondo, barra de estado) e o cambio faise nun só fotograma. O visor segue sempre escuro: probouse claro e o bordo negro dos escaneos e a barra inferior sobre a páxina saen peor.
 
+### Decisiones vigentes que estaban en otros documentos (recogidas el 29 nov 2026)
+
+Salen de `docs/RESUMEN-DECISIONES.md` (13–21 nov), de los cuatro cambios hechos con Copilot (PR 1–4, 26–27 nov), de la auditoría técnica del 28 nov y de las reglas de trabajo de Pedro. Valen para la PWA y para la APK.
+
+**Navegación**
+- Tres destinos: Buscar · Explorar · Gardados; las raíces, sin flecha.
+- Atrás deshace primero el último paso, en este orden: hoja o diálogo → selección → formulario → pantalla. En el teléfono, el Atrás del sistema hace lo mismo.
+- Diálogos, hojas y menús siempre con el estilo de la app, nunca ventanas del navegador o del sistema.
+
+**Esperas (las tripas no se ven nunca)**
+- Ni imagen rota, ni marcas antes que la imagen, ni texto suelto mientras carga.
+- Cada espera tiene forma: pantalla de arranque con la vieira, silueta del papel con rayas en el visor, filas silueta y barra fina en las listas.
+- Resultados aparece en cuanto llega la respuesta de Galiciana; los números de página del índice (METS) se completan detrás, sin hacer esperar la lista. Abrir o guardar una página cuyo número aún no se sabe espera a ese índice y deja reintentar si falla (Copilot, PR 1).
+- Una búsqueda que sólo cambia en espacios o en comillas equivalentes reutiliza la anterior, también si está en curso. Mayúsculas, tildes y filtros sí cuentan como búsqueda distinta (Copilot, PR 2).
+
+**Visor**
+- Manda la imagen del resultado: si el índice da otro número de página, se corrige el número, no la imagen.
+- Se precarga sólo la página abierta y una vecina a cada lado. Las páginas de los chips de coincidencias sólo se anuncian; al tocar un chip se cargan esa página y sus dos vecinas. Los chips muestran el número corregido y abren la imagen del propio resultado.
+- El paso de página responde al arrastre sin esperar la descarga; si la página nueva no ha llegado, enseña su silueta de carga y deja reintentar. Todo movimiento del visor se puede interrumpir (Copilot, PR 3).
+- Si la imagen visible falla una vez por un corte pasajero, se reintenta sola una vez antes de mostrar «Reintentar» (Copilot, PR 4).
+- En pantalla completa, la altura útil se recalcula al entrar y salir, al girar el teléfono, al cambiar el tamaño de la ventana y al volver a la pestaña; los dos botones de pantalla completa usan el mismo camino (Copilot, PR 4).
+
+**Búsqueda**
+- Las obras de las que Galiciana sólo tiene ficha en el catálogo (sin páginas en línea) salen en su propio bloque al final, «Só con ficha no catálogo · N»: las cinco primeras y «Ver as N fichas»; cada una abre su ficha (28 nov).
+- «· Xa aberta» marca las páginas ya abiertas.
+
+**Gardar y copias**
+- La vieira guarda en un solo gesto; en Resultados aparece entonces el cartafol ámbar para organizar.
+- La copia de datos es un ZIP que sirve igual en la APK y en la web. «Combinar» es lo predeterminado; «Substituír» pide confirmación.
+- La Nota de referencia admite 4.000 caracteres: si se pega más, se recorta y se avisa.
+
+**Accesibilidad (auditoría del 28 nov)**
+- El campo de busca de Inicio enseña un anillo de 2 px en el azul de acción sólo cuando se llega con el teclado; con el dedo no sale.
+- Idioma y tema (Axustes y bienvenida) son botones con `aria-pressed` dentro de un grupo, no radios que no responden a las flechas.
+- Todo lo que se toca mide 48 px al dedo aunque su dibujo sea menor (capa invisible `::before`); también los ejemplos de «Como buscar».
+- La letra de 11 px de las tarjetas de «Gardado hai pouco» se queda: es texto secundario y coincide con la APK.
+
+**Reglas de trabajo**
+- Lo publicado (web, README, releases) siempre con permiso de Pedro, pedido por la app.
+- Pruebas y ejemplos con nombres inventados; nunca datos personales reales (Copilot lo tiene también en `.github/copilot-instructions.md`, que manda leer este documento).
+- Cada cambio de interfaz lo revisa Emil (emil-design-eng), mirando también cómo encaja con el resto.
+- El movimiento hecho con Copilot y emil-design-eng (toques, gestos del visor, cargas de página, transiciones) no se toca.
+- El Pixel es el teléfono diario de Pedro: avisar antes de usarlo, probar en `.debug`, dejar los ajustes exactamente como estaban y borrar las capturas personales.
+
+**Pendiente de decidir para la APK** (guía del 25 nov, sección 9). Por defecto se hace como en la PWA, pero Pedro tiene que confirmarlo: el modo claro, el resalte al pulsar (estilo Apple o la onda de Android), las barras translúcidas y la física de la hoja inferior.
+
 ### Orden, filas de botones y «Gardar en» (29 nov 2026)
 
 Revisado con impeccable (audit y layout) y con Emil. Todo esto va también a la APK.
