@@ -1,4 +1,3 @@
-import {keyboardInput} from './layers';
 import {tr} from './i18n';
 import {useEffect,useLayoutEffect,useRef,useState,Suspense} from 'react';
 import {flushSync} from 'react-dom';
@@ -16,30 +15,24 @@ import {FullscreenOffer} from './Fullscreen';
 import {InstallGate,installGateWanted,InstallOffer,installOfferOn} from './InstallGate';
 import {AlertDialog} from './FolderSheet';
 import {describeOrigin,screenKey,screenTitle,settleFocus} from './screenFocus';
+import {slideScreens,arriveDragged,installBackDrag,watchArrivals} from './screenMotion';
 /**
- * Changing screen: the new screen is there at once and takes taps from the first frame; it only
- * arrives with a subtle fade (220 ms) and 1/18 of the width of travel (260 ms), from the right going
- * forward and from the left going back, except when returning to search results. No view transition: while one plays, the page is a picture
- * and every tap is lost (Apple: never lock out input). A new change interrupts the arrival.
- * Reduced motion keeps a short fade; the keyboard, nothing. Steps within a screen do not move.
+ * Changing screen: the two screens move as panels side by side (screenMotion.ts). Forward the new one
+ * comes from the right, back from the left, and between tabs from the side of the tab chosen. The new
+ * screen is the real one and takes taps from the first frame; a new change interrupts the move from
+ * where it is. Reduced motion keeps a short fade; the keyboard, nothing. A change that only rewrites
+ * the step it is on (a filter, a page of the viewer) does not move.
  */
-let lastIndex=0,lastScreen='',arriving:Animation[]=[];
-const EASE_OUT='cubic-bezier(.23,1,.32,1)';
-function withTransition(next:{screen:string},apply:()=>void){
- const index=Number((history.state as {gdpetoIndex?:number}|null)?.gdpetoIndex??0),back=index<lastIndex,changed=next.screen!==lastScreen;
- lastIndex=index;lastScreen=next.screen;
- arriving.forEach(a=>a.cancel());arriving=[];
- const main=document.getElementById('main');
- if(!changed||keyboardInput()||typeof main?.animate!=='function'){apply();return}
- const navBefore=!!document.querySelector('.bottom-nav');
- flushSync(apply);
- const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
- arriving.push(main.animate([{opacity:.92},{opacity:1}],reduce?{duration:150,easing:'linear'}:{duration:back?200:220,easing:EASE_OUT}));
- if(!reduce&&!(back&&next.screen==='search'))arriving.push(main.animate([{transform:`translateX(${(back?-1:1)*innerWidth/18}px)`},{transform:'none'}],{duration:back?240:260,easing:EASE_OUT}));
- // The bottom bar stays put between tabs; coming back from the viewer (which has none) it fades in
- // with the screen, same curve and length, so both land on the same frame.
- const nav=document.querySelector<HTMLElement>('.bottom-nav');
- if(nav&&!navBefore)arriving.push(nav.animate([{opacity:0},{opacity:1}],reduce?{duration:150,easing:'linear'}:{duration:back?200:220,easing:EASE_OUT}));
+let lastIndex=0,lastRoute:Route|undefined;
+const TABS=['home','explore','saved'];
+function withTransition(next:Route,apply:()=>void){
+ const index=Number((history.state as {gdpetoIndex?:number}|null)?.gdpetoIndex??0),before=lastRoute,from=lastIndex;
+ lastIndex=index;lastRoute=next;
+ if(arriveDragged()){flushSync(apply);return}
+ if(!before||index===from&&next.screen===before.screen){apply();return}
+ const tabBefore=TABS.indexOf(activeTab(before.screen,before.tab)),tabNow=TABS.indexOf(activeTab(next.screen,next.tab));
+ const direction:1|-1=tabBefore!==tabNow?(tabNow>tabBefore?1:-1):index<from?-1:1;
+ slideScreens(()=>flushSync(apply),{direction,leaving:from,arriving:index});
 }
 import {store,type ArchiveSnapshot} from './storage';
 import legal from './legal.json';
@@ -59,7 +52,7 @@ const rewritten=new Map<number,{state:NavigationState<Route>;url:string}>();
 function reloadAfterDialog(){const go=()=>location.reload();if(!(history.state as {gdpOverlay?:boolean}|null)?.gdpOverlay){go();return}window.addEventListener('popstate',()=>setTimeout(go,50),{once:true});setTimeout(go,3000)}
 export default function App(){const [nav]=useState(()=>new RootHistoryNavigator<Route>({state:()=>history.state,locationRoute:routeFromLocation,routeUrl,replace:(state,next)=>{const covered=!!(history.state as {gdpOverlay?:boolean}|null)?.gdpOverlay,url=routeUrl(next);if(covered)rewritten.set(state.gdpetoIndex,{state,url});else rewritten.delete(state.gdpetoIndex);history.replaceState(covered?{...state,gdpOverlay:true}:state,'',url)},push:(state,next)=>{rewritten.delete(state.gdpetoIndex);if(consumeOverlayEntry())history.replaceState(state,'',routeUrl(next));else history.pushState(state,'',routeUrl(next))},go:delta=>{history.go(consumeOverlayEntry()&&delta<0?delta-1:delta)},scroll:()=>window.scrollY,changed:next=>withTransition(next,()=>setRoute(next))},{screen:'home'}));// The screen the app opened on counts as the last one, so a link straight into the viewer does not
  // treat its first page turn as a change of screen (the whole screen would fade in again).
- const [route,setRoute]=useState<Route>(()=>{const first=nav.route;if(!lastScreen)lastScreen=(first as {screen:string}).screen;return first}),[online,setOnline]=useState(navigator.onLine),[update,setUpdate]=useState<ServiceWorkerRegistration>(),[askUpdate,setAskUpdate]=useState(false),[gate,setGate]=useState(installGateWanted),[install,setInstall]=useState<any>(),[fatal,setFatal]=useState('');
+ const [route,setRoute]=useState<Route>(()=>{const first=nav.route;if(!lastRoute){lastRoute=first;lastIndex=Number((history.state as {gdpetoIndex?:number}|null)?.gdpetoIndex??0)}return first}),[online,setOnline]=useState(navigator.onLine),[update,setUpdate]=useState<ServiceWorkerRegistration>(),[askUpdate,setAskUpdate]=useState(false),[gate,setGate]=useState(installGateWanted),[install,setInstall]=useState<any>(),[fatal,setFatal]=useState('');
  // The status bar takes the colour of what is under it; reading with the controls hidden, the page's.
  // The status bar takes the colour at the top of the screen, light or dark as the phone is; the reader is always dark.
  const [light,setLight]=useState(isLight);
@@ -85,6 +78,9 @@ export default function App(){const [nav]=useState(()=>new RootHistoryNavigator<
   return settleFocus(origins.current.get(back?index:within?before.index:-1),back);
  },[key,gate]);
  const back=()=>whenSettled(()=>nav.back());
+ useEffect(()=>{const main=document.getElementById('main');return main?watchArrivals(main):undefined},[gate]);
+ // Back can be dragged across the screen wherever it stays inside the app (screenMotion.ts).
+ useEffect(()=>installBackDrag({index:historyIndex,canGoBack:()=>{const at=historyIndex(),screen=lastRoute?.screen??'home';return TABS.includes(screen)?screen!=='home'&&at>1:at>0},goBack:()=>nav.back()}),[]);
  const home=()=>whenSettled(()=>nav.goHome());
  useEffect(()=>{history.scrollRestoration='manual';const pop=()=>{const now=history.state as {gdpetoIndex?:number;gdpOverlay?:boolean}|null,mine=now&&!now.gdpOverlay?rewritten.get(now.gdpetoIndex??-1):undefined;if(mine){rewritten.delete(mine.state.gdpetoIndex);history.replaceState(mine.state,'',mine.url)}nav.handlePop()};const connection=()=>setOnline(navigator.onLine);const prompt=(e:Event)=>{setInstall(e)};let registration:ServiceWorkerRegistration|undefined,checked=Date.now();const fresh=()=>{if(document.visibilityState==='visible'&&registration&&Date.now()-checked>1800000){checked=Date.now();void registration.update().catch(()=>{})}};document.addEventListener('visibilitychange',fresh);window.addEventListener('popstate',pop);window.addEventListener('hashchange',pop);nav.ready();window.addEventListener('online',connection);window.addEventListener('offline',connection);window.addEventListener('beforeinstallprompt',prompt);if('serviceWorker'in navigator)navigator.serviceWorker.register('/sw.js').then(reg=>{registration=reg;if(reg.waiting)setUpdate(reg);reg.addEventListener('updatefound',()=>{const worker=reg.installing;worker?.addEventListener('statechange',()=>{if(worker.state==='installed'&&navigator.serviceWorker.controller)setUpdate(reg)})})}).catch(()=>{});return()=>{document.removeEventListener('visibilitychange',fresh);window.removeEventListener('popstate',pop);window.removeEventListener('hashchange',pop);window.removeEventListener('online',connection);window.removeEventListener('offline',connection);window.removeEventListener('beforeinstallprompt',prompt)}},[]);
  useLayoutEffect(()=>{window.scrollTo(0,history.state?.gdpetoScroll||0)},[route]);
