@@ -2,11 +2,12 @@
 // Algúns números (sobre todo os escaneados en branco e negro puro, TIFF de 1 bit) teñen en Galiciana
 // unha miniatura de ~140 px de ancho, que a tarxeta estira ata deixala queimada e pixelada. Para esas,
 // baixa unha vez o escaneo enteiro, redúceo con sips (os pretos e brancos mestúranse en grises),
-// pásao a WebP con Chromium (o AVIF de sips non o abre Chrome) e gárdao en public/hoxe/mini/<imageId>.webp;
+// retócao e pásao a WebP con Chromium (hoxe-retoque.mjs; o AVIF de sips non o abre Chrome) e gárdao en public/hoxe/mini/<imageId>.webp;
 // no JSON do mes a portada leva "mini": 1. Os anchos xa medidos quedan nunha caché en tmpdir.
 // Pódese parar e volver lanzar: salta o que xa estea. Devagar: Galiciana é de todos.
 // Uso (desde pwa/): node scripts/hoxe-miniaturas.mjs [--medir]
 import {chromium} from '../../probas/node_modules/playwright/index.mjs';
+import {retouch} from './hoxe-retoque.mjs';
 import {readdir, readFile, writeFile, mkdir, stat, rm} from 'node:fs/promises';
 import {execFile} from 'node:child_process';
 import {promisify} from 'node:util';
@@ -15,7 +16,7 @@ import {join} from 'node:path';
 const run = promisify(execFile), measureOnly = process.argv.includes('--medir');
 const BASE = 'https://biblioteca.galiciana.gal/es';
 const headers = {'User-Agent': 'Mozilla/5.0 (Linux; Android 15) AppleWebKit/537.36 Chrome/142 Mobile Safari/537.36', Referer: BASE + '/'};
-const SMALL = 300, WIDTH = 420, QUALITY = 0.5; // px de ancho por debaixo dos que se refai; ancho e calidade WebP
+const SMALL = 300, WIDTH = 420; // px de ancho por debaixo dos que se refai; ancho
 const dir = new URL('../public/hoxe/', import.meta.url), miniDir = new URL('mini/', dir);
 await mkdir(miniDir, {recursive: true});
 const wait = ms => new Promise(r => setTimeout(r, ms));
@@ -41,7 +42,6 @@ const months = (await readdir(dir)).filter(n => /^\d{4}-\d{2}\.json$/.test(n)).s
 const cacheFile = join(tmpdir(), 'gdp-hoxe-anchos.json');
 const widths = new Map(Object.entries(JSON.parse(await readFile(cacheFile, 'utf8').catch(() => '{}')))), made = new Set();
 const browser = await chromium.launch(), page = await browser.newPage();
-const webp = async png => Buffer.from((await page.evaluate(async ([data, q]) => { const i = new Image(); i.src = 'data:image/png;base64,' + data; await i.decode(); const c = document.createElement('canvas'); c.width = i.naturalWidth; c.height = i.naturalHeight; c.getContext('2d').drawImage(i, 0, 0); return c.toDataURL('image/webp', q); }, [png.toString('base64'), QUALITY])).split(',')[1], 'base64');
 for (const name of months) {
   const data = JSON.parse(await readFile(new URL(name, dir), 'utf8'));
   let changed = false;
@@ -57,7 +57,7 @@ for (const name of months) {
     try {
       await writeFile(scan, await get(`${BASE}/catalogo_imagenes/imagen_id.do?idImagen=${id}`));
       await run('sips', ['-s', 'format', 'png', '--resampleWidth', String(WIDTH), scan, '--out', png]);
-      await writeFile(file, await webp(await readFile(png)));
+      await writeFile(file, await retouch(page, await readFile(png), 'image/png'));
       issue.mini = 1; changed = true; made.add(id);
       console.log(day, issue.paper, issue.year, `${width} px → ${WIDTH} px, ${Math.round((await stat(file)).size / 1024)} KB`);
     } catch (error) { console.log(day, issue.paper, issue.year, 'erro', String(error).slice(0, 120)); }
