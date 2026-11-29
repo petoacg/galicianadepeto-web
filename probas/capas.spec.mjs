@@ -140,6 +140,18 @@ test('«Gardar en» crea un cartafol dentro doutro, retén o foco e Escape a pec
   await encerrado(page, '.m3-sheet', 20);
   await page.keyboard.press('Escape'); await expect(page.locator('.m3-sheet')).toHaveCount(0);
 });
+test('«Gardar en»: Feito crea o cartafol que quedou escrito e garda a páxina nel', async ({web: {page, open}}) => {
+  await open(visor); await expect(page.locator('.facsimile img').first()).toBeVisible();
+  await page.getByRole('button', {name: 'Accións desta páxina'}).click();
+  await page.getByRole('button', {name: /^Organizar en cartafoles/}).click();
+  await page.getByRole('button', {name: 'Novo cartafol'}).click();
+  await page.getByRole('textbox', {name: 'Nome do cartafol novo'}).fill('Sen premer Crear');
+  await page.getByRole('button', {name: 'Feito', exact: true}).click();
+  await expect(page.locator('.m3-sheet')).toHaveCount(0);
+  await page.getByRole('button', {name: 'Accións desta páxina'}).click();
+  await page.getByRole('button', {name: /^Organizar en cartafoles/}).click();
+  await expect(page.locator('.folder-sheet-row', {hasText: 'Sen premer Crear'}).getByRole('checkbox')).toBeChecked();
+});
 test('descartar una nota: Escape vuelve al texto y no repite la pregunta', async ({web: {page, open}}) => {
   await open(resultados); await expect(page.locator('.hit')).toHaveCount(2);
   const add = page.getByRole('button', {name: 'Engadir nota de referencia á páxina 2'}); await add.click();
