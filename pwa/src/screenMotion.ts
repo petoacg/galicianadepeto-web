@@ -158,16 +158,22 @@ export function zoomIntoViewer(apply:()=>void,{hit,leaving,tab}:{hit:{path:strin
  const {values,duration}=springFrames(1000,0,0,SPRING),q=values.map(v=>v/1000);
  flight={main,parts:[under.box],animations:[
   piece.animate(q.map(p=>({transform:between(from,to!,p)})),{duration,easing:'linear',fill:'both'}),
-  // The ground comes up with the first part of the move, so the page is already on it when it lands.
-  main.animate([{opacity:0},{opacity:1}],{duration:Math.round(duration*.55),easing:'cubic-bezier(.23,1,.32,1)'})]};
+  // The ground comes up with the first part of the move and covers the list's bars; the reader's own
+  // bars come in after it, so the two headers are never seen through each other (choreograph).
+  main.animate([{opacity:0},{opacity:1}],{duration:Math.round(duration*.4),easing:'cubic-bezier(.23,1,.32,1)'}),
+  ...[...main.querySelectorAll<HTMLElement>('.viewer-top,.viewer-bottom')].map(bar=>bar.animate([{opacity:0},{opacity:1}],{duration:Math.round(duration*.4),delay:Math.round(duration*.45),easing:'cubic-bezier(.23,1,.32,1)',fill:'backwards'}))]};
  const mine=flight;
- mine.animations[0].finished.then(()=>{if(flight===mine)land()},()=>{});
- // It gives way to the scan as soon as the scan is there (or after a while, or when touched).
+ // Landed, the thumbnail goes under the reader's bars: it keeps the page's place without hiding them.
+ mine.animations[0].finished.then(()=>{if(flight!==mine)return;land();const room=main.querySelector('.native-viewer');if(stand===piece&&room){piece.style.zIndex='4';room.prepend(piece)}},()=>{});
+ // It gives way to the scan as soon as the scan is there, moving onto it if the scan stands a little
+ // elsewhere; until then it is the page (Galiciana can take several seconds). A touch, an error or
+ // leaving the reader also take it away.
  const started=performance.now(),giveWay=()=>{
   if(stand!==piece)return;
-  const real=document.querySelector<HTMLImageElement>('#main .facsimile img.ready');
-  if(!real&&performance.now()-started<4000&&document.querySelector('.app.reading')){requestAnimationFrame(giveWay);return}
-  const settle=()=>{if(stand===piece){piece.animate([{opacity:1},{opacity:0}],{duration:150,easing:'linear',fill:'forwards'}).finished.then(()=>{if(stand===piece)dropStandIn()},()=>{})}};
+  const real=document.querySelector<HTMLImageElement>('#main .facsimile img.ready'),failed=document.querySelector('#main .native-viewer .error');
+  if(!real&&!failed&&performance.now()-started<20000&&document.querySelector('.app.reading')){requestAnimationFrame(giveWay);return}
+  const settle=()=>{if(stand!==piece)return;const at=real?rectOf(real):undefined,here=rectOf(piece),move=at&&visible(at)&&Math.abs(at.top-here.top)+Math.abs(at.width-here.width)>2;
+   piece.animate(move?[{transform:'none',opacity:1},{transform:between(at!,here,1),opacity:0}]:[{opacity:1},{opacity:0}],{duration:move?200:150,easing:'cubic-bezier(.23,1,.32,1)',fill:'forwards'}).finished.then(()=>{if(stand===piece)dropStandIn()},()=>{})};
   if(mine.animations[0].playState==='running')mine.animations[0].finished.then(settle,settle);else settle();
  };
  requestAnimationFrame(giveWay);

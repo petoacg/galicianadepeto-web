@@ -199,7 +199,7 @@ Radios 4/8/12/16/28 (`--md-shape-*`). Un vocabulario común de campos, botones y
 **Tiempos de hoy:**
 
 - Cambio de pantalla dentro de una pestaña: capas, como en el iPhone. La nueva se pone encima desde la derecha con una sombra en su borde; la de debajo recorre un tercio hacia la izquierda y se oscurece (20 % de negro). Todo con un muelle sin rebote (respuesta 0,32 s) (`screenMotion.ts`, `slideScreens`). Entre pestañas, nada se mueve.
-- Abrir una página desde su miniatura: la página crece desde la miniatura hasta su sitio con el mismo muelle mientras el fondo del visor sube en ~170 ms; la miniatura hace de página hasta que llega la imagen real y se funde en 150 ms. Al volver en la misma página, se encoge en su miniatura (`zoomIntoViewer`, `zoomOutOfViewer`). En el visor, tirar hacia abajo desde arriba (sin ampliar) lleva la página con el dedo y, soltada lejos o lanzada, vuelve a su miniatura.
+- Abrir una página desde su miniatura: la página crece desde la miniatura hasta su sitio con el mismo muelle mientras el fondo del visor sube en ~170 ms; la miniatura hace de página, debajo de las barras del visor (que llegan con un fundido a mitad del vuelo, así nunca se ven dos cabeceras a la vez), hasta que llega la imagen real; entonces se ajusta a ella y se funde en 200 ms. Si la imagen tarda, la miniatura espera (hasta 20 s) en vez de dejar un esqueleto. El doble toque amplía y reduce con el mismo muelle, desde el punto tocado. Al volver en la misma página, se encoge en su miniatura (`zoomIntoViewer`, `zoomOutOfViewer`). En el visor, tirar hacia abajo desde arriba (sin ampliar) lleva la página con el dedo y, soltada lejos o lanzada, vuelve a su miniatura.
 - Títulos grandes (sólo en teléfono): el nombre de la pestaña, grande bajo la barra, se pliega a la barra en los primeros 44–52 px de desplazamiento, ligado al propio scroll (`animation-timeline: scroll()`; sin soporte, se queda la barra de siempre).
 - Vista previa (mantener 450 ms un resultado): la página sale de su fila y crece sobre un oscuro liso (sin desenfoque), con un muelle de rebote leve (amortiguación .86); el menú Abrir/Gardar/Compartir entra 60 ms después en 220 ms. Todo se va a la vez en 140 ms. Un tic de 10 ms donde el teléfono vibra (`Peek.tsx`).
 - Entrar en el visor o salir de él: la sala se oscurece o se aclara en 240 ms, al mismo tiempo que llega la pantalla.
@@ -326,6 +326,8 @@ Una sola hoja de estilo, `pwa/src/app.css`. Empieza con los tokens: nacieron cop
   Por qué: se vio en el Pixel el 29 nov 2026.
   <!-- 2026-11-29: «Ahora estoy viendo el modo oscuro con la barra de abajo blanca, cuidado» -->
 - **Teclado:** los campos de búsqueda llevan la tecla «Buscar» (`enterKeyHint`), el de ir a una página, «Ir», y ninguno autocompleta.
+- **Teclado del teléfono abierto:** la cápsula de navegación se esconde (`html.keyboard`, en `main.tsx`), porque flotaría pegada al teclado; al cambiar de pantalla el campo pierde el foco y el teclado se cierra; las hojas suben sus botones («Crear», «Cancelar», el aviso de que ya existe) por encima del teclado; y en el visor la página no se reajusta a la altura que deja el teclado, que queda encima de su pie. <!-- 2026-11-29: vídeo de uso -->
+- **Una hoja que se descarta guarda lo elegido.** En «Gardar en», bajar la hoja o tocar fuera cuenta como «Feito»: lo marcado se guarda. Por qué: en el vídeo una carpeta nueva quedó vacía al cerrar la hoja con el dedo.
 
 ## 4. Pantallas
 

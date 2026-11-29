@@ -127,7 +127,11 @@ export function AlertDialog({title,text,confirm,danger,onConfirm,onCancel,childr
 export function FolderSheet({hit,onClose,onConfirmed}:{hit:Hit;onClose:()=>void;onConfirmed?:()=>void|Promise<void>}){
  const [folders,setFolders]=useState<string[]>([]),[selected,setSelected]=useState<string[]>([ARCHIVADOR]),[draft,setDraft]=useState(''),[adding,setAdding]=useState(false),[parent,setParent]=useState(''),[error,setError]=useState(''),[busy,setBusy]=useState(false),[fresh,setFresh]=useState('');
  const field=useRef<HTMLInputElement>(null);
- useEffect(()=>{let alive=true;void store.snapshot().then(s=>{if(!alive)return;setFolders(treeOrder(s.folders));const have=s.folderMap[hitKey(hit)]??[];setSelected(have.length?have:[ARCHIVADOR])}).catch(e=>setError(errorText(e)));return()=>{alive=false}},[]);
+ const initial=useRef<string[]|null>(null),done=useRef(false),latest=useRef(selected);latest.current=selected;
+ useEffect(()=>{let alive=true;void store.snapshot().then(s=>{if(!alive)return;setFolders(treeOrder(s.folders));const have=s.folderMap[hitKey(hit)]??[];const now=have.length?have:[ARCHIVADOR];initial.current=now;setSelected(now)}).catch(e=>setError(errorText(e)));return()=>{alive=false}},[]);
+ // Pulled down or closed with Back, the sheet keeps what was ticked, as an iPhone list of albums does:
+ // only Feito said so before, and a folder made here was left empty when the sheet was swiped away.
+ const keep=()=>{if(done.current||!initial.current)return;const now=latest.current,was=initial.current;if(now.length===was.length&&now.every(n=>was.some(w=>same(w,n))))return;done.current=true;void store.setFolders(hit,now.length?now:[ARCHIVADOR]).then(()=>onConfirmed?.()).catch(()=>{})};
  // The field opens with the cursor in it; closing it (Crear or Cancelar) gives focus back to
  // «Novo cartafol», so the keyboard never falls out of the sheet.
  const newButton=useRef<HTMLButtonElement>(null),wasAdding=useRef(false);
@@ -135,18 +139,21 @@ export function FolderSheet({hit,onClose,onConfirmed}:{hit:Hit;onClose:()=>void;
  const on=(name:string)=>selected.some(n=>same(n,name));
  const toggle=(name:string)=>setSelected(on(name)?selected.filter(n=>!same(n,name)):[...selected,name]);
  const target=childName(parent,draft),clash=!!draft.trim()&&folders.some(n=>same(n,target));
+ // With the keyboard up the field, «Dentro de» and Crear stay in sight above it.
+ const form=useRef<HTMLFormElement>(null);
+ useEffect(()=>{if(!adding)return;const show=()=>requestAnimationFrame(()=>form.current?.querySelector('.folder-sheet-add-actions')?.scrollIntoView({block:'nearest'}));const vv=window.visualViewport;vv?.addEventListener('resize',show);show();return()=>vv?.removeEventListener('resize',show)},[adding,clash]);
  async function add(){if(!draft.trim()||clash)return;try{await store.createFolder(target);const s=await store.snapshot();setFolders(treeOrder(s.folders));setFresh(target);if(!on(target))setSelected([...selected.filter(n=>!same(n,ARCHIVADOR)||selected.length>1),target]);setDraft('');setAdding(false);setParent('')}catch(e){setError(errorText(e))}}
  const row=(name:string,main=false)=><label className={'folder-sheet-row'+(main?' main':'')+(fresh&&same(name,fresh)?' fresh':'')} key={name} style={main?undefined:{'--level':depthOf(name)} as React.CSSProperties}>
   <MaterialIcon name={main?'inventory_2':'folder'} filled={!main}/>
   <span className="folder-sheet-name"><span>{main?folderLabel(name):leafOf(name)}</span>{main&&<small>{tr('Principal · aquí vai todo o que gardas','Principal · aquí va todo lo que guardas')}</small>}</span>
   <input type="checkbox" className="m3-checkbox" checked={on(name)} onChange={()=>toggle(name)}/>
  </label>;
- return <BottomSheet label={tr('Gardar en','Guardar en')} onClose={onClose}>{close=><>
+ return <BottomSheet label={tr('Gardar en','Guardar en')} onClose={()=>{keep();onClose()}}>{close=><>
   <h2 className="folder-sheet-title">{tr('Gardar en','Guardar en')}</h2>
   <p className="folder-sheet-hint">{tr('Podes marcar varios á vez.','Puedes marcar varias a la vez.')}</p>
   {row(ARCHIVADOR,true)}
   <div className="folder-sheet-list">{folders.map(n=>row(n))}</div>
-  {adding?<form className="folder-sheet-add" onSubmit={e=>{e.preventDefault();void add()}}>
+  {adding?<form ref={form} className="folder-sheet-add" onSubmit={e=>{e.preventDefault();void add()}}>
    <input ref={field} className="folder-sheet-field" value={draft} onChange={e=>setDraft(e.target.value)} enterKeyHint="done" autoComplete="off" maxLength={60} aria-label={tr('Nome do cartafol novo','Nombre de la carpeta nueva')} placeholder={tr('Nome do cartafol','Nombre de la carpeta')}/>
    {folders.length>0&&<label className="folder-sheet-parent"><span>{tr('Dentro de','Dentro de')}</span><select value={parent} onChange={e=>setParent(e.target.value)}><option value="">{tr('Ningún (primeiro nivel)','Ninguna (primer nivel)')}</option>{folders.map(n=><option key={n} value={n}>{'\u2003'.repeat(depthOf(n))+leafOf(n)}</option>)}</select></label>}
    {clash&&<p className="folder-sheet-error" role="alert">{tr('Xa existe un cartafol con ese nome aí.','Ya existe una carpeta con ese nombre ahí.')}</p>}
@@ -156,7 +163,7 @@ export function FolderSheet({hit,onClose,onConfirmed}:{hit:Hit;onClose:()=>void;
   <button type="button" className="m3-filled-button folder-sheet-done" disabled={busy} onClick={()=>void(async()=>{setBusy(true);try{let chosen=selected;
    // A name still in the field is what the person meant: Feito creates it (or picks the one that already has that name) and saves the page there too, never drops it.
    if(adding&&draft.trim()){if(!clash)await store.createFolder(target);if(!chosen.some(n=>same(n,target)))chosen=[...chosen.filter(n=>!same(n,ARCHIVADOR)||chosen.length>1),target]}
-   await store.setFolders(hit,chosen.length?chosen:[ARCHIVADOR]);await onConfirmed?.();close()}catch(e){setError(errorText(e));setBusy(false)}})()}>{tr('Feito','Listo')}</button>
+   done.current=true;await store.setFolders(hit,chosen.length?chosen:[ARCHIVADOR]);await onConfirmed?.();close()}catch(e){setError(errorText(e));setBusy(false)}})()}>{tr('Feito','Listo')}</button>
  </>}</BottomSheet>
 }
 
