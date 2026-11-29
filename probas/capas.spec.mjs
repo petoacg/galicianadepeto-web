@@ -140,14 +140,12 @@ test('«Gardar en» crea un cartafol dentro doutro, retén o foco e Escape a pec
   await encerrado(page, '.m3-sheet', 20);
   await page.keyboard.press('Escape'); await expect(page.locator('.m3-sheet')).toHaveCount(0);
 });
-test('«Gardar en»: o cartafol novo nómease na súa xanela; Intro créao, márcao e Feito garda a páxina nel', async ({web: {page, open}}) => {
+test('«Gardar en»: Feito crea o cartafol que quedou escrito e garda a páxina nel', async ({web: {page, open}}) => {
   await open(visor); await expect(page.locator('.facsimile img').first()).toBeVisible();
   await page.getByRole('button', {name: 'Accións desta páxina'}).click();
   await page.getByRole('button', {name: /^Organizar en cartafoles/}).click();
   await page.getByRole('button', {name: 'Novo cartafol'}).click();
   await page.getByRole('textbox', {name: 'Nome do cartafol novo'}).fill('Sen premer Crear');
-  await page.keyboard.press('Enter'); await expect(page.getByRole('alertdialog')).toHaveCount(0);
-  await expect(page.locator('.folder-sheet-row', {hasText: 'Sen premer Crear'}).getByRole('checkbox')).toBeChecked();
   await page.getByRole('button', {name: 'Feito', exact: true}).click();
   await expect(page.locator('.m3-sheet')).toHaveCount(0);
   await page.getByRole('button', {name: 'Accións desta páxina'}).click();
@@ -260,46 +258,15 @@ test('al cambiar de pantalla, un toque durante la llegada no se pierde', async (
   // Counts the arrivals started on #main: on a slow machine the animation may already be over when looked at.
   await page.addInitScript(() => { window.arrivals = 0; const animate = Element.prototype.animate;
     Element.prototype.animate = function (...args) { if (this.id === 'main') window.arrivals++; return animate.apply(this, args); }; });
-  // Between tabs nothing moves (each tab is its own place); within a tab the new screen is laid on top.
-  await open('#screen=explore'); const tabs = page.locator('.bottom-nav .nav-capsule button'); await expect(tabs).toHaveCount(3);
+  await open('#screen=home'); const tabs = page.locator('.bottom-nav button'); await expect(tabs).toHaveCount(3);
   const home = await tabs.nth(0).boundingBox();
-  await page.locator('#main button', {hasText: 'Hemeroteca'}).first().click(); await page.waitForTimeout(50);
+  await tabs.nth(1).click(); await page.waitForTimeout(50);
   // Antes, mientras la pantalla nueva llegaba, la página era una imagen y el toque se perdía. Y lo
   // que llega de lado no ensancha la página, que en el móvil movería la barra de abajo.
   await expect.poll(() => page.evaluate(() => window.arrivals)).toBeGreaterThan(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize().width);
   await page.mouse.click(home.x + home.width / 2, home.y + home.height / 2);
   await expect(page).toHaveURL(/screen=home/);
-});
-
-// DESIGN.md › Movimiento (web): las pantallas son paneles que se empujan, y Atrás se arrastra con el dedo.
-test('las pantallas se empujan como paneles y Atrás se arrastra', async ({web: {page, open}}) => {
-  await page.emulateMedia({reducedMotion: 'no-preference'});
-  await open('#screen=explore');
-  await page.locator('#main button', {hasText: 'Hemeroteca'}).first().click();
-  await expect(page).toHaveURL(/screen=hemeroteca/);
-  // Mientras llega, la anterior se va al lado como copia que no se toca.
-  const flight = await page.evaluate(() => { const p = document.querySelector('.screen-panel'); return p ? {inert: p.inert, hidden: p.getAttribute('aria-hidden')} : null; });
-  if (flight) expect(flight).toEqual({inert: true, hidden: 'true'});
-  await expect(page.locator('.screen-panel')).toHaveCount(0);
-  const result = await page.evaluate(async () => {
-    const main = document.getElementById('main'), t = main.querySelector('h2,p') || main;
-    const fire = (type, x) => t.dispatchEvent(new PointerEvent(type, {pointerId: 9, pointerType: 'touch', isPrimary: true, clientX: x, clientY: 400, bubbles: true}));
-    const frame = () => new Promise(r => requestAnimationFrame(r)), at = el => new DOMMatrixReadOnly(getComputedStyle(el).transform).m41;
-    fire('pointerdown', 40);
-    for (let i = 1; i <= 8; i++) { fire('pointermove', 40 + i * 20); await frame(); }
-    const followed = at(main), under = document.querySelector('.screen-panel');
-    for (let i = 1; i <= 4; i++) { fire('pointermove', 200 + i * 30); await new Promise(r => setTimeout(r, 16)); }
-    fire('pointerup', 320);
-    return {followed, under: !!under, underAt: under ? at(under) : null};
-  });
-  // El dedo arrastra la pantalla 1:1 (menos los 10 px de decidir) con la de debajo a su lado.
-  expect(result.under).toBe(true);
-  expect(result.followed).toBeGreaterThan(120);
-  expect(result.underAt).toBeLessThan(0);
-  await expect(page).toHaveURL(/screen=explore/);
-  await expect(page.locator('.screen-panel')).toHaveCount(0);
-  await expect(page.locator('#main')).toBeVisible();
 });
 
 // Como una app instalada: lo que se comparte desde otra app abre como búsqueda (sin sus enlaces),

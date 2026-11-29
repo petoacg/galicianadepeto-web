@@ -1,11 +1,11 @@
 import {tr} from './i18n';
-import {useEffect,useLayoutEffect,useRef,useState,type ReactNode} from 'react';
+import {useEffect,useRef,useState,type ReactNode} from 'react';
 import {store} from './storage';
 import type {Hit} from './types';
 import {MaterialIcon,useBackDismiss} from './components';
 import {errorText} from './api';
 import {project,rubberband,springFrames} from './spring';
-import {focusables,useFadeOut,useLayer,useScrollLock,keyboardInput,useRecede,recedeFollow} from './layers';
+import {focusables,useFadeOut,useLayer,useScrollLock,keyboardInput} from './layers';
 
 import {ARCHIVADOR,same,folderLabel,leafOf,depthOf,treeOrder,childName} from './folders';
 /** The iOS drawer curve (Emil): fast from the first frame, long gentle finish. Matches app.css. */
@@ -14,10 +14,6 @@ export {folderLabel};
 const hitKey=(h:Hit)=>`${h.path}|${h.position}`;
 
 /**
- * A tall sheet (the page's text) opens at half height, as an iPhone sheet with two heights: dragged up,
- * or scrolled up from its content, it rises to its full height; dragged down it goes back to half or
- * closes, wherever the flick would carry it. While a sheet is up the screen behind draws back (useRecede).
- *
  * Material 3 ModalBottomSheet as Android draws it: scrim at 32 %, surface #15222D with 28 dp
  * top corners, a 32 × 4 drag handle in a 48 dp strip, slides up from the bottom edge and
  * back down on dismissal (scrim tap, Escape, or a downward drag or flick on the handle or on
@@ -26,11 +22,6 @@ const hitKey=(h:Hit)=>`${h.path}|${h.position}`;
 export function BottomSheet({label,onClose,children,tall=false}:{label:string;onClose:()=>void;children:(close:()=>void)=>ReactNode;tall?:boolean}){
  const [leaving,setLeaving]=useState(false),[flung,setFlung]=useState(false),sheet=useRef<HTMLElement>(null),body=useRef<HTMLDivElement>(null),veil=useRef<HTMLDivElement>(null);
  const drag=useRef<{y:number;y0:number;dy:number;samples:{y:number;t:number}[]}|null>(null);
- // Where the sheet rests: 0 at full height; for a tall sheet at half height, the part kept below the edge.
- const half=useRef(tall&&typeof innerHeight==='number'&&innerHeight<1000&&!keyboardInput());
- const rest=()=>{const el=sheet.current;return half.current&&el?Math.max(0,el.offsetHeight-innerHeight*.55):0};
- const setRest=()=>{sheet.current?.style.setProperty('--sheet-rest',`${rest()}px`)};
- useRecede();
  const closeRef=useRef(onClose);closeRef.current=onClose;
  const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
  // Closed while it is still rising: it turns back from where it is, not from fully open.
@@ -47,7 +38,7 @@ export function BottomSheet({label,onClose,children,tall=false}:{label:string;on
  function leave(ms:number,easing='linear'){const el=sheet.current,v=veil.current;if(!el)return;const t=`${ms}ms ${easing}`;
   el.style.transition='transform '+t;el.style.transform='translateY(100%)';if(v){v.style.transition='opacity '+t;v.style.opacity='0'}setFlung(true);setLeaving(true)}
  const offset=()=>{const m=sheet.current&&new DOMMatrixReadOnly(getComputedStyle(sheet.current).transform);return m?m.m42:0};
- const shade=(dy:number)=>{const v=veil.current,h=(sheet.current?.offsetHeight||1)-rest()||1,open=Math.max(0,Math.min(1,1-(dy-rest())/h));if(v)v.style.opacity=String(open);recedeFollow(open)};
+ const shade=(dy:number)=>{const v=veil.current,h=sheet.current?.offsetHeight||1;if(v)v.style.opacity=String(Math.max(0,Math.min(1,1-dy/h)))};
  const closeNow=useRef(close);closeNow.current=close;
  useBackDismiss(()=>closeNow.current());
  useLayer(sheet,()=>closeNow.current());useScrollLock();
@@ -63,25 +54,21 @@ export function BottomSheet({label,onClose,children,tall=false}:{label:string;on
   // A sheet caught while rising and let go without moving settles open.
   // It closes when the flick would carry it past half its height, or 180 px on a tall sheet (Apple's
   // momentum projection; a slow drag stops where the finger stops).
-  const r0=rest(),seen=el.offsetHeight-r0,thrown=d.dy+project(velocity);
-  const away=!cancelled&&d.dy>r0&&last.y-d.y0>4&&thrown-r0>Math.min(seen/2,180);
-  // A tall sheet settles at whichever height the flick is heading for.
-  if(tall&&!away&&!cancelled){const mid=el.offsetHeight-innerHeight*.55;half.current=Math.abs(thrown-Math.max(0,mid))<Math.abs(thrown)&&mid>0;setRest()}
-  const v=veil.current;recedeFollow(null);
+  const away=!cancelled&&d.dy>0&&last.y-d.y0>4&&d.dy+project(Math.max(0,velocity))>Math.min(el.offsetHeight/2,180);
+  const v=veil.current;
   if(reduced()){el.style.transition='';el.style.transform='';if(v){v.style.transition='';v.style.opacity=''}if(away)close();return}
   // A flick leaves at the finger's speed: the time is what is left of the way at that speed (120–250 ms).
   if(away){const ms=Math.round(Math.max(120,Math.min(250,velocity>0?(el.offsetHeight-d.dy)/velocity:200)));leave(ms);setTimeout(()=>closeRef.current(),ms);return}
   // It returns on a spring that starts at the finger's speed, so letting go has no seam.
-  const to=rest(),h=(el.offsetHeight-to)||1,{values,duration}=springFrames(offset(),to,velocity);
+  const h=el.offsetHeight||1,{values,duration}=springFrames(offset(),0,velocity);
   el.style.transition='';el.style.transform='';el.animate(values.map(y=>({transform:`translateY(${y}px)`})),{duration,easing:'linear'});
-  if(v){v.style.transition='';v.style.opacity='';v.animate(values.map(y=>({opacity:Math.max(0,Math.min(1,1-(y-to)/h))})),{duration,easing:'linear'})}};
+  if(v){v.style.transition='';v.style.opacity='';v.animate(values.map(y=>({opacity:Math.max(0,Math.min(1,1-y/h))})),{duration,easing:'linear'})}};
  const releaseRef=useRef(release);releaseRef.current=release;
- useLayoutEffect(()=>{setRest()},[]);
  // Android drags the sheet from its content too, once that content is scrolled to the top.
  useEffect(()=>{const area=body.current;if(!area)return;let start:{x:number;y:number;top:boolean}|null=null,dragging=false;
-  const down=(e:TouchEvent)=>{if(e.touches.length!==1){if(dragging)releaseRef.current(true);start=null;dragging=false;return}if((e.target as Element).closest('button,a,input,select,textarea,[contenteditable="true"],[data-vaul-no-drag]'))return;const t=e.touches[0];start={x:t.clientX,y:t.clientY,top:area.scrollTop<=0||half.current};dragging=false};
+  const down=(e:TouchEvent)=>{if(e.touches.length!==1){if(dragging)releaseRef.current(true);start=null;dragging=false;return}if((e.target as Element).closest('button,a,input,select,textarea,[contenteditable="true"],[data-vaul-no-drag]'))return;const t=e.touches[0];start={x:t.clientX,y:t.clientY,top:area.scrollTop<=0};dragging=false};
   const move=(e:TouchEvent)=>{if(!start||!start.top||e.touches.length!==1)return;const t=e.touches[0],dy=t.clientY-start.y,dx=t.clientX-start.x;
-   if(!dragging){if(dy>8&&dy>Math.abs(dx)&&area.scrollTop<=0||dy<-8&&-dy>Math.abs(dx)&&half.current){dragging=true;begin(start.y)}else if(Math.abs(dx)>8||dy<-8){start=null;return}else return}
+   if(!dragging){if(dy>8&&dy>Math.abs(dx)&&area.scrollTop<=0){dragging=true;begin(start.y)}else if(Math.abs(dx)>8||dy<-8){start=null;return}else return}
    e.preventDefault();follow(t.clientY)};
   const up=(e:TouchEvent)=>{if(dragging)releaseRef.current(e.type==='touchcancel');dragging=false;start=null};
   area.addEventListener('touchstart',down,{passive:true});area.addEventListener('touchmove',move,{passive:false});area.addEventListener('touchend',up);area.addEventListener('touchcancel',up);
@@ -127,11 +114,7 @@ export function AlertDialog({title,text,confirm,danger,onConfirm,onCancel,childr
 export function FolderSheet({hit,onClose,onConfirmed}:{hit:Hit;onClose:()=>void;onConfirmed?:()=>void|Promise<void>}){
  const [folders,setFolders]=useState<string[]>([]),[selected,setSelected]=useState<string[]>([ARCHIVADOR]),[draft,setDraft]=useState(''),[adding,setAdding]=useState(false),[parent,setParent]=useState(''),[error,setError]=useState(''),[busy,setBusy]=useState(false),[fresh,setFresh]=useState('');
  const field=useRef<HTMLInputElement>(null);
- const initial=useRef<string[]|null>(null),done=useRef(false),latest=useRef(selected);latest.current=selected;
- useEffect(()=>{let alive=true;void store.snapshot().then(s=>{if(!alive)return;setFolders(treeOrder(s.folders));const have=s.folderMap[hitKey(hit)]??[];const now=have.length?have:[ARCHIVADOR];initial.current=now;setSelected(now)}).catch(e=>setError(errorText(e)));return()=>{alive=false}},[]);
- // Pulled down or closed with Back, the sheet keeps what was ticked, as an iPhone list of albums does:
- // only Feito said so before, and a folder made here was left empty when the sheet was swiped away.
- const keep=()=>{if(done.current||!initial.current)return;const now=latest.current,was=initial.current;if(now.length===was.length&&now.every(n=>was.some(w=>same(w,n))))return;done.current=true;void store.setFolders(hit,now.length?now:[ARCHIVADOR]).then(()=>onConfirmed?.()).catch(()=>{})};
+ useEffect(()=>{let alive=true;void store.snapshot().then(s=>{if(!alive)return;setFolders(treeOrder(s.folders));const have=s.folderMap[hitKey(hit)]??[];setSelected(have.length?have:[ARCHIVADOR])}).catch(e=>setError(errorText(e)));return()=>{alive=false}},[]);
  // The field opens with the cursor in it; closing it (Crear or Cancelar) gives focus back to
  // «Novo cartafol», so the keyboard never falls out of the sheet.
  const newButton=useRef<HTMLButtonElement>(null),wasAdding=useRef(false);
@@ -139,34 +122,28 @@ export function FolderSheet({hit,onClose,onConfirmed}:{hit:Hit;onClose:()=>void;
  const on=(name:string)=>selected.some(n=>same(n,name));
  const toggle=(name:string)=>setSelected(on(name)?selected.filter(n=>!same(n,name)):[...selected,name]);
  const target=childName(parent,draft),clash=!!draft.trim()&&folders.some(n=>same(n,target));
- const form=useRef<HTMLFormElement>(null);
- 
- async function add(){if(!draft.trim()||clash)return;try{await store.createFolder(target);const s=await store.snapshot();setFolders(treeOrder(s.folders));setFresh(target);if(!on(target))setSelected([...selected,target]);setDraft('');setAdding(false);setParent('')}catch(e){setError(errorText(e))}}
+ async function add(){if(!draft.trim()||clash)return;try{await store.createFolder(target);const s=await store.snapshot();setFolders(treeOrder(s.folders));setFresh(target);if(!on(target))setSelected([...selected.filter(n=>!same(n,ARCHIVADOR)||selected.length>1),target]);setDraft('');setAdding(false);setParent('')}catch(e){setError(errorText(e))}}
  const row=(name:string,main=false)=><label className={'folder-sheet-row'+(main?' main':'')+(fresh&&same(name,fresh)?' fresh':'')} key={name} style={main?undefined:{'--level':depthOf(name)} as React.CSSProperties}>
   <MaterialIcon name={main?'inventory_2':'folder'} filled={!main}/>
-  <span className="folder-sheet-name"><span>{main?folderLabel(name):leafOf(name)}</span></span>
+  <span className="folder-sheet-name"><span>{main?folderLabel(name):leafOf(name)}</span>{main&&<small>{tr('Principal · aquí vai todo o que gardas','Principal · aquí va todo lo que guardas')}</small>}</span>
   <input type="checkbox" className="m3-checkbox" checked={on(name)} onChange={()=>toggle(name)}/>
  </label>;
- return <BottomSheet label={tr('Gardar en','Guardar en')} onClose={()=>{keep();onClose()}}>{close=><>
+ return <BottomSheet label={tr('Gardar en','Guardar en')} onClose={onClose}>{close=><>
   <h2 className="folder-sheet-title">{tr('Gardar en','Guardar en')}</h2>
   <p className="folder-sheet-hint">{tr('Podes marcar varios á vez.','Puedes marcar varias a la vez.')}</p>
   {row(ARCHIVADOR,true)}
   <div className="folder-sheet-list">{folders.map(n=>row(n))}</div>
-  {/* A new folder is named in its own small window over the sheet, as «New Folder» on an iPhone: the
-      keyboard pushes nothing out of the sheet, and Intro on the keyboard creates it like Crear. */}
-  <button type="button" ref={newButton} className="folder-sheet-new" onClick={()=>setAdding(true)}><MaterialIcon name="create_new_folder" size={20}/>{tr('Novo cartafol','Nueva carpeta')}</button>
-  {adding&&<AlertDialog title={tr('Novo cartafol','Nueva carpeta')} confirm={tr('Crear','Crear')} confirmDisabled={!draft.trim()||clash} onConfirm={()=>void add()} onCancel={()=>{setAdding(false);setDraft('');setParent('')}}>
-   <form ref={form} className="folder-sheet-add" onSubmit={e=>{e.preventDefault();void add()}}>
-    <input ref={field} className="folder-sheet-field" value={draft} onChange={e=>setDraft(e.target.value)} onKeyDown={e=>{if(e.key==='Enter'){e.preventDefault();void add()}}} enterKeyHint="done" autoComplete="off" maxLength={60} aria-label={tr('Nome do cartafol novo','Nombre de la carpeta nueva')} placeholder={tr('Nome do cartafol','Nombre de la carpeta')}/>
-    {folders.length>0&&<label className="folder-sheet-parent"><span>{tr('Dentro de','Dentro de')}</span><select value={parent} onChange={e=>setParent(e.target.value)}><option value="">{tr('Ningún (primeiro nivel)','Ninguna (primer nivel)')}</option>{folders.map(n=><option key={n} value={n}>{'\u2003'.repeat(depthOf(n))+leafOf(n)}</option>)}</select></label>}
-    {clash&&<p className="folder-sheet-error" role="alert">{tr('Xa existe un cartafol con ese nome aí.','Ya existe una carpeta con ese nombre ahí.')}</p>}
-   </form>
-  </AlertDialog>}
+  {adding?<form className="folder-sheet-add" onSubmit={e=>{e.preventDefault();void add()}}>
+   <input ref={field} className="folder-sheet-field" value={draft} onChange={e=>setDraft(e.target.value)} enterKeyHint="done" autoComplete="off" maxLength={60} aria-label={tr('Nome do cartafol novo','Nombre de la carpeta nueva')} placeholder={tr('Nome do cartafol','Nombre de la carpeta')}/>
+   {folders.length>0&&<label className="folder-sheet-parent"><span>{tr('Dentro de','Dentro de')}</span><select value={parent} onChange={e=>setParent(e.target.value)}><option value="">{tr('Ningún (primeiro nivel)','Ninguna (primer nivel)')}</option>{folders.map(n=><option key={n} value={n}>{'\u2003'.repeat(depthOf(n))+leafOf(n)}</option>)}</select></label>}
+   {clash&&<p className="folder-sheet-error" role="alert">{tr('Xa existe un cartafol con ese nome aí.','Ya existe una carpeta con ese nombre ahí.')}</p>}
+   <div className="folder-sheet-add-actions"><button type="button" className="m3-text-button" onClick={()=>{setAdding(false);setDraft('');setParent('')}}>{tr('Cancelar','Cancelar')}</button><button type="submit" className="m3-text-button" disabled={!draft.trim()||clash}>{tr('Crear','Crear')}</button></div>
+  </form>:<button type="button" ref={newButton} className="folder-sheet-new" onClick={()=>setAdding(true)}><MaterialIcon name="create_new_folder" size={20}/>{tr('Novo cartafol','Nueva carpeta')}</button>}
   {error&&<p className="folder-sheet-error" role="alert">{error}</p>}
   <button type="button" className="m3-filled-button folder-sheet-done" disabled={busy} onClick={()=>void(async()=>{setBusy(true);try{let chosen=selected;
    // A name still in the field is what the person meant: Feito creates it (or picks the one that already has that name) and saves the page there too, never drops it.
-   if(adding&&draft.trim()){if(!clash)await store.createFolder(target);if(!chosen.some(n=>same(n,target)))chosen=[...chosen,target]}
-   done.current=true;await store.setFolders(hit,chosen.length?chosen:[ARCHIVADOR]);await onConfirmed?.();close()}catch(e){setError(errorText(e));setBusy(false)}})()}>{tr('Feito','Listo')}</button>
+   if(adding&&draft.trim()){if(!clash)await store.createFolder(target);if(!chosen.some(n=>same(n,target)))chosen=[...chosen.filter(n=>!same(n,ARCHIVADOR)||chosen.length>1),target]}
+   await store.setFolders(hit,chosen.length?chosen:[ARCHIVADOR]);await onConfirmed?.();close()}catch(e){setError(errorText(e));setBusy(false)}})()}>{tr('Feito','Listo')}</button>
  </>}</BottomSheet>
 }
 
