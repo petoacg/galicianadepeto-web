@@ -84,6 +84,19 @@ Criterios que deciden cualquier pantalla nueva o rehecha, en las dos (se llaman 
 11. **El visor, siempre oscuro.** El resto sigue el tema elegido en Axustes (Como o teléfono / Claro / Escuro); la APK aún sólo tiene oscuro y debe ganar los tres.
 12. **Bordes invisibles.** Lo que nadie nota y hace que la app se sienta sólida: el temporizador de los avisos se para con la pestaña oculta; un doble toque no dispara dos veces la misma acción; un gesto interrumpido sigue desde donde está; cada texto que cambia se prueba con el peor caso realista (nombre largo, título de varias líneas, cero, uno, mil).
 
+13. **Detalles de oficio** (de la playbook de UI Skills, 29 nov 2026; sólo lo que faltaba aquí y no choca con lo anterior):
+   - **Títulos repartidos:** `text-wrap: balance` en títulos y `text-wrap: pretty` en párrafos, para que no quede una palabra sola en la última línea.
+   - **Radios anidados:** una caja redondeada dentro de otra lleva de radio el de fuera menos el relleno que las separa; si no, las esquinas no son paralelas.
+   - **Primero espacio, luego líneas:** lo relacionado se agrupa con la distancia (regla 5); una línea divisoria sólo si el espacio no basta.
+   - **Listas horizontales que asoman:** en una fila que se desliza de lado (como «Tal día como hoxe»), se ve un trozo de la siguiente tarjeta, para que se note que hay más.
+   - **Esqueletos con la forma de lo que viene:** la espera dibuja lo que va a aparecer (líneas, portadas), no una rueda genérica.
+   - **El color nunca va solo:** un estado (error, gardado, marcado) se dice también con texto o con icono.
+   - **Errores junto a su campo**, debajo, y enlazados al campo para el lector de pantalla; nunca sólo arriba o en un aviso que se va.
+   - **Campos con nombre visible:** el texto de ejemplo dentro del campo no sustituye a la etiqueta.
+   - **Sin brillos en botones:** el principal destaca por color, contraste y sitio, nunca por un resplandor.
+   - **Menús que se van rápido:** al cerrarse se funden en poco tiempo y en su sitio, sin viajar por la pantalla; la salida, más corta que la entrada.
+   <!-- 2026-11-29: «Sí, las que falten» (reglas de https://www.ui-skills.com/playbook que no estaban) -->
+
 ### Cuándo está terminado un cambio
 
 Antes de publicar, cada cambio de interfaz pasa por esta lista; lo que no se pudo comprobar se dice:
