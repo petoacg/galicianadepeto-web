@@ -590,11 +590,14 @@ html body .folder-sheet-row{display:flex;align-items:center;min-height:48px;padd
 html body .folder-sheet-row label{flex:1;min-width:0;display:flex;align-items:center;gap:8px;min-height:40px;margin:0;font-size:var(--sp-16,1rem);line-height:var(--sp-24,1.5rem);letter-spacing:var(--sp-0_5,.03125rem);cursor:pointer}
 html body .folder-sheet-row label span{overflow-wrap:anywhere}
 html body .folder-sheet-delete{width:48px;height:48px;flex:none;border:0;background:none;border-radius:50%;color:var(--muted);display:flex;align-items:center;justify-content:center}
-html body .folder-sheet-new{display:flex;align-items:center;gap:8px;margin:8px 0 0;color:var(--primary);font-size:var(--sp-14,.875rem);line-height:var(--sp-20,1.25rem);letter-spacing:var(--sp-0_1,.00625rem);font-weight:500}
+/* A heading for the field below, not a link: ink, not primary, and tapping it focuses the field.
+   The list and the new-folder group are separated (24); the heading sits close to its field (8). */
+html body .folder-sheet-new{display:flex;align-items:center;gap:8px;margin:24px 0 8px;color:var(--ink);font-size:var(--sp-14,.875rem);line-height:var(--sp-20,1.25rem);letter-spacing:var(--sp-0_1,.00625rem);font-weight:500}
 html body .folder-sheet-add{display:flex;align-items:center;gap:8px}
 html body .folder-sheet-add .m3-filled-field{flex:1}
 html body .folder-sheet-error{color:var(--danger);font-size:var(--sp-14,.875rem);margin:8px 0 0}
-html body .folder-sheet-add+.m3-filled-button,html body .folder-sheet-error+.m3-filled-button{margin-top:16px}
+html body .folder-sheet-new svg{color:var(--muted)}
+html body .folder-sheet-add+.m3-filled-button,html body .folder-sheet-error+.m3-filled-button{margin-top:24px}
 /* Checkbox: an 18 dp box with 2 dp corners, outlined var(--muted), filled var(--primary) with the tick in var(--on-primary). */
 html body .m3-checkbox{appearance:none;-webkit-appearance:none;width:18px;height:18px;margin:3px;flex:none;border:2px solid var(--muted);border-radius:2px;background:transparent;display:grid;place-content:center;cursor:pointer}
 html body .m3-checkbox:checked{background:var(--primary);border-color:var(--primary)}
