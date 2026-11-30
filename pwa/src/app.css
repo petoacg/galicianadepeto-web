@@ -1527,3 +1527,10 @@ html body button.archive-tree-toggle:active::before{opacity:.14;transition-durat
  * instead of a cut. Only when the wait was long enough to be seen (see Viewer.tsx). */
 @keyframes gdp-standin-out{to{opacity:0}}
 html body .page-skeleton.leaving{pointer-events:none;animation:gdp-standin-out .16s cubic-bezier(.23,1,.32,1) forwards}
+
+/* Tree toggle on the trailing side (30 nov): 48×48, a 24 px hairline separating it from the row
+ * that opens the folder, expand_more turning 180° when open. Nothing tappable in the edge strips. */
+html body .archive-tree-toggle{width:48px;height:48px;margin:0;border-radius:24px;background:linear-gradient(var(--md-outline-variant,var(--outline)),var(--md-outline-variant,var(--outline))) left center/1px 24px no-repeat}
+html body button.archive-tree-toggle::before{inset:0;border-radius:24px}
+html body button.archive-tree-toggle[aria-expanded="true"]>*{transform:rotate(180deg)}
+html body .archive-tree-row>.archive-folder-row{padding-inline-end:4px}
