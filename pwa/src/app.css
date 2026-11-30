@@ -1569,6 +1569,10 @@ html body .about-update .m3-filled-button{border-color:var(--primary)}
 /* The fragment framed from the whole page (frameOf): hidden until its place is known, then a fade. */
 html body .house-rec-image img.house-rec-frame{position:absolute;left:0;top:0;width:100%;height:auto;max-width:none;object-fit:fill;opacity:0;transition:opacity .2s var(--ease-out)}
 html body .house-rec-image img.house-rec-frame.framed{opacity:1}
+/* The viewer's amber corners round the zone, so the card already says «a marked fragment». */
+.house-rec-zone{position:absolute;pointer-events:none;opacity:0;transition:opacity .2s var(--ease-out);--c:#FFC54D;--l:12px;--t:2.5px;filter:drop-shadow(0 0 .75px #996700) drop-shadow(0 0 .75px #996700);
+ background:linear-gradient(var(--c),var(--c)) 0 0/var(--l) var(--t),linear-gradient(var(--c),var(--c)) 0 0/var(--t) var(--l),linear-gradient(var(--c),var(--c)) 100% 0/var(--l) var(--t),linear-gradient(var(--c),var(--c)) 100% 0/var(--t) var(--l),linear-gradient(var(--c),var(--c)) 0 100%/var(--l) var(--t),linear-gradient(var(--c),var(--c)) 0 100%/var(--t) var(--l),linear-gradient(var(--c),var(--c)) 100% 100%/var(--l) var(--t),linear-gradient(var(--c),var(--c)) 100% 100%/var(--t) var(--l);background-repeat:no-repeat}
+.house-rec-frame.framed+.house-rec-zone{opacity:1}
 .house-rec-placeholder{cursor:default}.house-rec-placeholder .house-rec-image{background:var(--md-surface-container-high)}
 .house-rec-source{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:8px;min-width:0}
 .house-rec-source strong{font:var(--md-title-s);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
@@ -1593,7 +1597,7 @@ button.house-rec{transition:transform 160ms var(--ease-out)}button.house-rec:act
 @starting-style{.native-viewer .guide-card{opacity:0;transform:translateY(8px)}}
 @media (prefers-reduced-motion:reduce){@starting-style{.native-viewer .guide-card{transform:none}}}
 .native-viewer .guide-card-head{display:flex;align-items:center;gap:2px;min-height:40px}
-.native-viewer .guide-card-label{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:var(--md-label-l);color:var(--primary)}
+.native-viewer .guide-card-label{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:var(--md-label-l);color:#FFC54D}
 .native-viewer .guide-card-count{font:var(--md-label-l);color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
 .native-viewer .guide-card-head .icon-button{width:40px;height:40px}
 .native-viewer .guide-card-text{margin:0;padding-right:10px;max-height:28vh;overflow:auto;overscroll-behavior:contain;font:var(--md-body-l);white-space:pre-line;text-wrap:pretty}
@@ -1619,11 +1623,12 @@ html body :is(.zone-panel-actions,.admin-recos-actions)>*{flex:none;width:auto;m
 .admin-recos-help,.admin-recos-empty,.admin-recos-warn{margin:4px 0 0;font:var(--md-body-m);color:var(--muted)}
 .admin-recos-warn{color:var(--danger)}
 .admin-recos-preview{display:flex;gap:12px;overflow-x:auto;margin:12px -20px 0;padding:0 20px 4px;scrollbar-width:none;overscroll-behavior-x:contain}
-.admin-reco{flex:0 0 220px;display:grid;gap:6px;align-content:start}
+.admin-reco{flex:0 0 min(264px,calc(100vw - 88px));display:grid;gap:6px;align-content:start}
 .admin-reco .house-rec{cursor:default}
 .admin-reco-foot{display:flex;align-items:center;gap:2px;margin:0 -8px}
-.admin-reco-foot small{flex:1;min-width:0;text-align:center;font:var(--md-label-m);color:var(--muted)}.admin-reco-foot small.warn{color:var(--danger)}
+.admin-reco-foot small{flex:1;min-width:0;text-align:center;text-wrap:balance;font:var(--md-label-m);color:var(--muted)}.admin-reco-foot small.warn{color:var(--danger)}
 .admin-reco-foot .icon-button{width:44px;height:44px;flex:none}
 .admin-reco.out .house-rec{opacity:.45}
+.admin-reco-foot small strong{font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums}
 .admin-recos-status{min-height:1.4em;margin:10px 0 0;font:var(--md-body-m);color:var(--muted)}
 .admin-key{display:grid;gap:12px}.admin-key p{margin:0;font:var(--md-body-m);color:var(--muted)}
