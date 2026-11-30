@@ -1,7 +1,7 @@
-import {useEffect, useLayoutEffect, useRef, useState, type RefObject} from 'react';
-import {tr} from './i18n';
+import {useEffect, useRef, useState} from 'react';
+import {tr, dateText} from './i18n';
 import {errorText, thumb} from './api';
-import {MaterialIcon, Thumbnail} from './components';
+import {MaterialIcon, Thumbnail, useRowPlace} from './components';
 import {publicationIdentity} from './publication';
 import {store, hitKey} from './storage';
 import type {Hit} from './types';
@@ -34,17 +34,28 @@ function FragmentImage({reco, zone}: {reco: Reco; zone: Zone}) {
     onLoad={e => {const img = e.currentTarget; if (img.naturalWidth) setSize([img.naturalWidth, img.naturalHeight]); else setFailed(true);}} onError={() => setFailed(true)}/>;
 }
 
+const MONTH_NAMES = ['enero|xaneiro','febrero|febreiro','marzo','abril','mayo|maio','junio|xuño','julio|xullo','agosto','septiembre|setiembre|setembro','octubre|outubro','noviembre|novembro','diciembre|decembro'];
+/** Galiciana writes the date its own way («1934 agosto 12», «12/08/1934»); the card says it as Tal día does. */
+function cardDate(raw?: string) {
+  if (!raw) return '';
+  let y = 0, m = -1, d = 0, g: RegExpMatchArray | null;
+  if ((g = raw.match(/^(\d{4})\s+(\p{L}+)\s+(\d{1,2})$/u))) {y = +g[1]; d = +g[3]; m = MONTH_NAMES.findIndex(n => new RegExp(`^(?:${n})$`, 'i').test(g![2]));}
+  else if ((g = raw.match(/^(\d{4})-(\d{2})-(\d{2})$/))) {y = +g[1]; m = +g[2] - 1; d = +g[3];}
+  else if ((g = raw.match(/^(\d{1,2})[/-](\d{1,2})[/-](\d{4})$/))) {d = +g[1]; m = +g[2] - 1; y = +g[3];}
+  return m >= 0 && m < 12 && d > 0 && d < 32 ? dateText(new Date(Date.UTC(y, m, d, 12)), {year: true, utc: true}) : raw;
+}
+
 /** One recommendation as a card: the marked fragment itself when there is one, the page otherwise. */
 export function RecoCard({reco, onOpen}: {reco: Reco; onOpen?: () => void}) {
   const identity = publicationIdentity(reco.title, reco.parentTitle);
-  const date = reco.whole ? '' : identity.date;
+  const date = reco.whole ? '' : cardDate(identity.date);
   const zone = reco.whole ? undefined : reco.zones[0];
   const body = <>
     <span className={'house-rec-image' + (zone ? ' fragment' : '')}>
       {zone ? <FragmentImage key={recoKey(reco) + zone.x + zone.y} reco={reco} zone={zone}/> : <Thumbnail src={thumb(reco)}/>}
     </span>
     <span className="house-rec-source"><strong>{identity.shortTitle || reco.title}</strong>{date && <small>{date}</small>}{reco.whole && <small>{tr('Toda a publicación','Toda la publicación')}</small>}</span>
-    {reco.note && <span className="house-rec-note">{reco.note}</span>}
+    {(zone?.text || reco.note) && <span className="house-rec-note">{zone?.text || reco.note}</span>}
   </>;
   return onOpen ? <button type="button" className="house-rec" onClick={onOpen}>{body}</button> : <div className="house-rec">{body}</div>;
 }
@@ -60,6 +71,7 @@ export function HouseRecs({onOpen}: {onOpen: (hit: Hit, guide: string) => void})
     return () => {controller.abort(); window.removeEventListener('gdpeto-recos', changed);};
   }, []);
   const items = data?.items ?? [];
+  const row = useRowPlace('recos', items.length > 0);
   // Never an empty box: with nothing published the section is not there. Only the very first visit
   // (no copy on the phone yet) keeps its place while asking, so Tal día does not jump down later.
   if (!items.length && (data || asked)) return null;
@@ -68,7 +80,7 @@ export function HouseRecs({onOpen}: {onOpen: (hit: Hit, guide: string) => void})
       <h2 id="house-recs-title">{tr('Recomendacións da casa','Recomendaciones de la casa')}</h2>
       <p>{tr('O admin ensínache, ilusionado, a última parvada que atopou e insiste en que a vexas.','El admin te enseña ilusionado la última tontería que encontró e insiste en que la veas.')}</p>
     </div>
-    <div className={'house-recs-row' + (items.length === 1 ? ' single' : '')}>
+    <div ref={row} className={'house-recs-row' + (items.length === 1 ? ' single' : '')}>
       {items.length ? items.map(r => <RecoCard key={recoKey(r)} reco={r} onOpen={() => onOpen(recoHit(r), recoKey(r))}/>)
         : <span className="house-rec house-rec-placeholder" aria-hidden="true"><span className="house-rec-image"/><span className="house-rec-source"><strong>&nbsp;</strong></span></span>}
     </div>
@@ -106,48 +118,16 @@ export function ZoneMarks({zones, active, size, screen, editing = false}: {zones
 }
 
 /**
- * The comment of the zone on screen, at the foot of the viewer, never over the zone. The marks and
- * the zoom already say where to look (no line: it got in the way, Pedro, 30 nov). When the zone
- * leaves the screen the card offers the way back.
+ * The admin's words for the zone on screen, at the foot of the viewer, and nothing else: no label,
+ * no pager, no close mark (Pedro, 30 nov, night). A tap on the page, or on the card, takes the card,
+ * the words and the line away and leaves the page clean to read; a screen reader still finds a close
+ * button. The first zone is the one shown.
  */
-export function GuideCard({reco, active, onStep, onFocus, onClose, viewport}: {reco: Reco; active: number; onStep: (n: number) => void; onFocus: () => void; onClose: () => void; viewport: RefObject<HTMLDivElement | null>}) {
-  const card = useRef<HTMLDivElement>(null);
-  const [away, setAway] = useState(false);
-  const zone = reco.zones[active];
-  const text = zone?.text || (active === 0 || !zone ? reco.note : '');
-  useLayoutEffect(() => {
-    if (!zone) return;
-    let frame = 0, last = false;
-    const look = () => {
-      frame = requestAnimationFrame(look);
-      const area = viewport.current, page = area?.querySelector<HTMLElement>('.facsimile > img') ?? area?.querySelector<HTMLElement>('.facsimile'), c = card.current;
-      if (!area || !page || !c) return;
-      const f = page.getBoundingClientRect(), a = area.getBoundingClientRect(), r = c.getBoundingClientRect();
-      const top = Math.max(a.top, document.querySelector('.native-viewer .viewer-top')?.getBoundingClientRect().bottom ?? a.top);
-      // Away when not even a corner of the zone is left between the header and the card.
-      const zl = f.left + zone.x * f.width, zr = zl + zone.w * f.width, zt = f.top + zone.y * f.height, zb = zt + zone.h * f.height;
-      const out = zr < a.left + 8 || zl > a.right - 8 || zb < top + 8 || zt > r.top - 8;
-      if (out !== last) {last = out; setAway(out);}
-    };
-    look();
-    return () => cancelAnimationFrame(frame);
-  }, [zone, viewport]);
-  const count = reco.zones.length;
-  // Only the admin's words: no label over them (Pedro, 30 nov). The close sits on the first line;
-  // the zone pager always goes under the text (the same card for every recommendation, Pedro, 30 nov),
-  // apart from the page pager of the bar.
-  return <div ref={card} className="guide-card" role="note" aria-label={tr('Comentario do admin','Comentario del admin')}>
-    <div className="guide-card-body">
-      {text ? <p className="guide-card-text">{text}</p> : <span className="guide-card-text"/>}
-      <button type="button" className="icon-button" onClick={onClose} aria-label={tr('Pechar o comentario','Cerrar el comentario')}><MaterialIcon name="close"/></button>
-    </div>
-    {/* Every recommendation shows the same card: the pager is there with one zone too. */}
-    {count > 0 && <div className="guide-card-steps">
-      <button type="button" className="icon-button" onClick={() => onStep(active - 1)} disabled={active === 0} aria-label={tr('Fragmento anterior','Fragmento anterior')}><MaterialIcon name="chevron_left" filled/></button>
-      <span className="guide-card-count" aria-live="polite">{tr(`Fragmento ${active + 1} de ${count}`,`Fragmento ${active + 1} de ${count}`)}</span>
-      <button type="button" className="icon-button" onClick={() => onStep(active + 1)} disabled={active >= count - 1} aria-label={tr('Seguinte fragmento','Siguiente fragmento')}><MaterialIcon name="chevron_right" filled/></button>
-    </div>}
-    {zone && away && <button type="button" className="text-button guide-back" onClick={onFocus}>{tr('Volver ao fragmento','Volver al fragmento')}</button>}
+export function GuideCard({reco, onClose}: {reco: Reco; onClose: () => void}) {
+  const text = reco.zones[0]?.text || reco.note;
+  return <div className="guide-card" role="note" aria-label={tr('Comentario do admin','Comentario del admin')} onClick={onClose}>
+    {text && <p className="guide-card-text">{text}</p>}
+    <button type="button" className="sr-only" onClick={e => {e.stopPropagation(); onClose();}}>{tr('Pechar o comentario','Cerrar el comentario')}</button>
   </div>;
 }
 

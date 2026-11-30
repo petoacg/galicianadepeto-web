@@ -458,6 +458,11 @@
 .explore h1{line-height:calc(var(--native-lh-proportional, 0) * var(--sp-34, 2.125rem) * 1.176470588235294 + var(--native-lh-independent, 1) * var(--sp-40, 2.5rem));font-weight:700;letter-spacing:0;margin:0 0 8px}
 .explore>p{font-size:var(--sp-16, 1rem);line-height:calc(var(--native-lh-proportional, 0) * var(--sp-16, 1rem) * 1.5 + var(--native-lh-independent, 1) * var(--sp-24, 1.5rem));letter-spacing:var(--sp-0_5, 0.03125rem);margin:0 0 32px}
 .explore .destination{gap:20px;padding:24px 0;border-color:var(--outline)}
+/* Explorar sits in the middle of the room between its title bar and the tab bar, not stuck to the top (Pedro, 30 nov, night):
+ * the free height is shared out above and below the four entries. Only this screen; the rest scroll from the top. */
+.app:has(>main>.content.explore){display:flex;flex-direction:column}
+.app:has(>main>.content.explore)>main{flex:1;display:flex;flex-direction:column}
+.app>main>.content.explore{flex:0 0 auto;margin-block:auto;width:100%;box-sizing:border-box}
 .explore .destination>span:not(.material-icon){flex:1}
 .explore .destination>.material-icon{color:var(--primary)}
 .explore .destination strong{font-size:var(--sp-16, 1rem);line-height:calc(var(--native-lh-proportional, 0) * var(--sp-16, 1rem) * 1.5 + var(--native-lh-independent, 1) * var(--sp-24, 1.5rem));font-weight:600;letter-spacing:var(--sp-0_15, 0.009375rem)}
@@ -1188,7 +1193,7 @@ html body .native-saved-heading{justify-content:space-between}
 html body .native-saved-heading h2{margin:0}
 
 /* Explorar: sin frase de entrada; «Un día na hemeroteca» bajo la Hemeroteca. */
-.day-picker{display:flex;flex-direction:column;gap:6px;margin:4px 0 8px;padding:20px;border-radius:16px;background:var(--md-surface-container)}
+.day-picker{display:flex;flex-direction:column;gap:6px;margin:24px 0 0;padding:20px;border-radius:16px;background:var(--md-surface-container)}
 .day-picker strong{font:var(--md-title-m);color:var(--ink)}
 .day-picker>span{font:var(--md-body-m);color:var(--muted)}
 .day-picker-row{display:flex;gap:8px;margin-top:8px}
@@ -1456,7 +1461,7 @@ html:fullscreen body :is(.page-title,.tab-root-bar,.archive.archive-saved>.toolb
 html body .native-saved-item{overflow:visible;border-radius:0}
 html body .native-saved-item .thumbnail{border-radius:12px;overflow:hidden}
 /* A cover that could not load keeps its paper tone with the image-off mark centred, not stuck in a corner. */
-html body :is(.native-featured-item,.on-this-day-card) .thumbnail.no-image{display:flex;align-items:center;justify-content:center}
+html body :is(.native-featured-item,.on-this-day-card,.house-rec-image) .thumbnail.no-image{display:flex;align-items:center;justify-content:center}
 /* «Outros recursos» lines up with the links above it: the button's padding hangs outside the text column. */
 html body .about-group>.text-button{margin-left:-8px}
 
@@ -1592,19 +1597,14 @@ button.house-rec{transition:transform 160ms var(--ease-out)}button.house-rec:act
 .native-viewer .zone-draft .zone-halo{fill:none;stroke:var(--reco-halo);stroke-opacity:.5;stroke-width:4px}
 .native-viewer .zone-draw{position:absolute;inset:0;z-index:2;touch-action:none;cursor:crosshair}
 .native-viewer .zone-draft{position:absolute;border-radius:6px;background:none;pointer-events:none}
-/* The comment card: the admin's words alone, at reading size, with the close on its first line
- * (no «Observacións» over them, Pedro, 30 nov). Several zones: their own pager under the text,
- * spelled out («Fragmento 1 de 2») so it never reads as the page pager just below it. */
-.native-viewer .guide-card{margin:0 4px;padding:4px 0 14px 18px;border-bottom:1px solid rgba(255,255,255,.07);color:var(--ink);transition:opacity .2s var(--ease-out),transform .2s var(--ease-out)}
+/* The comment card: the admin's words and nothing else (Pedro, 30 nov, night). A tap on it or on the
+ * page takes it away. Its letter is the one Pedro called perfect: 17/1.5, 400, --reco-voice. */
+.native-viewer .guide-card{margin:0 4px;padding:14px 18px;border-bottom:1px solid rgba(255,255,255,.07);color:var(--ink);transition:opacity .2s var(--ease-out),transform .2s var(--ease-out)}
 @starting-style{.native-viewer .guide-card{opacity:0;transform:translateY(6px)}}
 @media (prefers-reduced-motion:reduce){@starting-style{.native-viewer .guide-card{transform:none}}}
-.native-viewer .guide-card-body{display:flex;align-items:flex-start;gap:4px}
-.native-viewer .guide-card-text{flex:1;min-width:0;margin:0;padding-top:11px;max-height:28vh;overflow:auto;overscroll-behavior:contain;font:400 1.0625rem/1.5 var(--md-font);white-space:pre-line;text-wrap:pretty;color:var(--reco-voice)}
-.native-viewer .guide-card-steps{display:flex;align-items:center;margin:-4px 0 -8px -12px}
-.native-viewer .guide-card-count{font:var(--md-label-l);color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
-html body .native-viewer .guide-card .icon-button{width:48px;height:48px;color:var(--muted)}
-html body .native-viewer .guide-card .icon-button:disabled{opacity:.38}
-html body .native-viewer .guide-back{margin:8px 0 0 -8px}
+.native-viewer .guide-card-text{margin:0;max-height:28vh;overflow:auto;overscroll-behavior:contain;font:400 1.0625rem/1.5 var(--md-font);white-space:pre-line;text-wrap:pretty;color:var(--reco-voice)}
+/* Keyboard only: the hidden «close» shows itself when it takes the focus, so the focus is never invisible (audit, 30 nov). */
+.native-viewer .guide-card .sr-only:focus-visible{position:static;width:auto;height:auto;margin:10px 0 0;padding:6px 12px;clip-path:none;overflow:visible;border-radius:999px;background:none;color:var(--primary);font:var(--md-label-l);outline:2px solid var(--primary);outline-offset:2px}
 .native-viewer .zone-panel{display:grid;gap:6px;padding:8px 12px 10px 16px}
 .native-viewer .zone-panel-hint{margin:0;font:var(--md-body-s);color:var(--muted)}
 .native-viewer .zone-chips{display:flex;gap:8px;min-width:0;overflow-x:auto;scrollbar-width:none}
