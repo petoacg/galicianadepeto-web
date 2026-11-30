@@ -7,10 +7,31 @@ import legalEs from './legal.json';
 import legalGl from './legal_gl.json';
 import {chooseLang,lang} from './i18n';
 import {openInstall,installOfferSupported,installOfferOn,setInstallOfferOn} from './InstallGate';
+import {checkForUpdate,subscribeUpdate,updateState} from './updates';
 import {fullscreenSupported,fullscreenOfferOn,setFullscreenOffer,installedApp,enterFullscreen,exitFullscreen} from './Fullscreen';
 
 function Source({title,url}:{title:string;url:string}) {
   return <a className="native-source" href={url} target="_blank" rel="noopener noreferrer"><span>{title}</span><MaterialIcon name="open_in_new" size={20}/></a>;
+}
+/** A way to look for a new version by hand; the app also looks by itself on coming back to it. */
+function UpdateRow() {
+  const [state,setState]=useState(updateState);
+  useEffect(()=>subscribeUpdate(()=>setState(updateState())),[]);
+  const status={
+    idle:tr('Tes a versión 0.6.0. A app tamén mira soa cando volves a ela.','Tienes la versión 0.6.0. La app también mira sola cuando vuelves a ella.'),
+    checking:tr('Buscando…','Buscando…'),
+    latest:tr('Xa tes a última versión.','Ya tienes la última versión.'),
+    ready:tr('Hai unha versión nova lista.','Hay una versión nueva lista.'),
+    error:tr('Non se puido comprobar. Mira a conexión e téntao de novo.','No se pudo comprobar. Mira la conexión y vuelve a intentarlo.'),
+  }[state];
+  const ready=state==='ready';
+  // The button keeps the width of its longest label, so the row never shifts when it changes.
+  return <section className="about-group"><h2>{tr('Actualizacións','Actualizaciones')}</h2>
+    <div className="about-row about-update"><span><strong>{tr('Buscar unha versión nova','Buscar una versión nueva')}</strong><small role="status">{status}</small></span>
+      <button className={ready?'m3-filled-button':'m3-outlined-button'} aria-busy={state==='checking'} onClick={()=>{if(ready)window.dispatchEvent(new Event('gdpeto-ask-update'));else void checkForUpdate(true)}}>
+        <span className="stack-label"><span aria-hidden="true">{tr('Actualizar','Actualizar')}</span><span aria-hidden="true">{tr('Buscar','Buscar')}</span><span>{ready?tr('Actualizar','Actualizar'):tr('Buscar','Buscar')}</span></span>
+      </button></div>
+  </section>;
 }
 export function About({onBack,onLegal,onHistory}:{onBack:()=>void;onLegal:()=>void;onHistory:()=>void}) {
   const [isFull,setIsFull]=useState(()=>!!document.fullscreenElement);
@@ -35,6 +56,7 @@ export function About({onBack,onLegal,onHistory}:{onBack:()=>void;onLegal:()=>vo
       {fullscreenSupported()&&!installedApp()&&<div className="about-row"><span><strong>{tr('Pantalla completa','Pantalla completa')}</strong><small>{fullscreenError||(isFull?tr('Agora as barras do navegador están agochadas.','Ahora las barras del navegador están ocultas.'):tr('Agocha as barras do navegador.','Oculta las barras del navegador.'))}</small></span><button className="m3-outlined-button" onClick={()=>{setFullscreenError('');if(isFull){void exitFullscreen();return}void enterFullscreen().then(ok=>{if(!ok)blocked()}).catch(blocked)}}>{isFull?tr('Saír','Salir'):tr('Activar','Activar')}</button></div>}
       {fullscreenSupported()&&<label className="m3-switch-row about-row"><span><strong>{tr('Ofrecer pantalla completa ao abrir','Ofrecer pantalla completa al abrir')}</strong><small>{tr('Android sae dela ao cambiar de app; o aviso permite recuperala cun toque.','Android sale de ella al cambiar de app; el aviso permite recuperarla con un toque.')}</small></span><input type="checkbox" role="switch" className="m3-switch" checked={offerOn} onChange={e=>{setFullscreenOffer(e.target.checked);setOfferOn(e.target.checked)}}/></label>}
     </section>}
+    <UpdateRow/>
     <h2 className="about-part">{tr('Acerca de','Acerca de')}</h2>
     <section className="about-identity"><p className="about-name">Galiciana de Peto</p><p className="about-tagline">{tr('Galiciana, de peto.','Galiciana, de bolsillo.')}</p><p className="about-version">{tr('Versión web instalable 0.6.0','Versión web instalable 0.6.0')}</p>
     <p>{tr('Unha aplicación independente para consultar documentos e organizar os teus achados. Non é unha aplicación oficial da Xunta de Galicia.','Una aplicación independiente para consultar documentos y organizar tus hallazgos. No es una aplicación oficial de la Xunta de Galicia.')}</p></section>
