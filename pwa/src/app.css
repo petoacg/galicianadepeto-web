@@ -1489,3 +1489,31 @@ html body .home-examples{display:flex;flex-wrap:nowrap;overflow:hidden;align-ite
 html body .home-examples>span{color:var(--muted);font-size:var(--sp-14,.875rem);margin-inline-end:4px}
 html body .search-screen .result-empty{max-width:60ch;line-height:1.5;color:var(--muted)}
 html body .search-screen .result-empty strong{display:inline-block;margin-bottom:4px;color:var(--ink);font-weight:600}
+/* Árbore de cartafoles (30 nov): todo nace do Arquivador xeral; cada nivel despregase co seu chevrón */
+html body .archive-tree-row{display:flex;align-items:center;padding-inline-start:calc(var(--depth,0)*20px)}
+html body .archive-tree-row>.archive-folder-row{flex:1;min-width:0;gap:14px}
+html body .archive-tree-node.main>.archive-tree-row{border-bottom:1px solid var(--md-outline-variant)}
+html body .archive-tree-node.main>.archive-tree-row>.archive-folder-row{border-bottom:0}
+html body .archive-tree-node.main>.archive-tree-children{padding-top:4px}
+html body .archive-tree-toggle{flex:none;display:grid;place-items:center;width:40px;height:48px;margin-inline-start:-12px;padding:0;border:0;background:none;color:var(--muted);cursor:pointer;-webkit-tap-highlight-color:transparent}
+html body button.archive-tree-toggle>*{transition:transform .18s var(--ease-out,cubic-bezier(.23,1,.32,1))}
+html body button.archive-tree-toggle[aria-expanded="true"]>*{transform:rotate(90deg)}
+html body button.archive-tree-toggle:focus-visible{outline:2px solid var(--primary);outline-offset:-6px;border-radius:12px}
+html body .archive-tree-children{transition:opacity .18s var(--ease-out,ease-out),transform .18s var(--ease-out,ease-out)}
+@starting-style{html body .archive-tree-children{opacity:0;transform:translateY(-4px)}}
+@media (prefers-reduced-motion:reduce){html body button.archive-tree-toggle>*,html body .archive-tree-children{transition:none}}
+/* Mentres Galiciana manda a páxina, vese a súa miniatura (30 nov) */
+html body .page-skeleton.with-standin{animation:none;background:#1b1916}
+html body .page-standin{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;filter:blur(1.5px);opacity:.9}
+/* Cartafol novo igual no visor e en Gardados: o oco do erro xa está reservado (30 nov) */
+html body .folder-field-error{min-height:16px;line-height:16px}
+html body .folder-sheet-add .m3-outlined-field{margin:4px 0 0}
+/* O anel de foco só co teclado: tras tocar co dedo non queda un recadro (vídeo do 30 nov) */
+html body :is(button,a,[role="button"],.folder-sheet-new,.archive-folder-row):focus:not(:focus-visible){outline:none;box-shadow:none}
+
+/* In the viewer the snackbar sits 8 px above the floating capsule. Rising half its height
+ * (the default entry) drags it across the capsule for a quarter second, which reads as
+ * overlap (video 30 nov). Here it lifts 6 px, never reaching the capsule. */
+@keyframes m3-snack-lift{from{transform:translateY(6px)}}
+html body .app.reading .m3-snackbar{animation:m3-snack-fade .15s linear,m3-snack-lift .22s cubic-bezier(.23,1,.32,1)}
+@media (prefers-reduced-motion:reduce){html body .app.reading .m3-snackbar{animation:m3-snack-fade .15s linear}}

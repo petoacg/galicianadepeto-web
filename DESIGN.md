@@ -506,3 +506,13 @@ Sobre la versión 1df640c. Informe en `.impeccable/audit/2026-11-29-auditoria-1d
 - **Inicio:** mentres non se fixo ningunha busca, baixo o campo aparece «Proba con» con dúas buscas reais («Castelao», «Rosalía de Castro»), nunha soa fila. Desaparecen coa primeira busca propia.
 - **Busca sen resultados:** non mostra «0 obras · 0 páxinas» nin «Orde». Di «Nada con «…» nas páxinas de Galiciana» e explica que o OCR trabuca letras.
 - **Gardados:** «Notas» baleiro distingue entre non ter notas e que o filtro non atope ningunha. «Buscas» baleiro di onde se garda unha busca.
+
+### Árbore de cartafoles e vídeo do 30 nov 2026
+
+- **Árbore en Gardados.** Todos os cartafoles nacen do Arquivador xeral. Cada nivel que ten fillos leva un chevrón (40×48) á esquerda: tocalo desprega ou prega ese nivel sen entrar nel; tocar a fila entra no cartafol. Sangría de 20 px por nivel. Ao principio só está aberto o Arquivador; o que Pedro abre ou pecha queda gardado no dispositivo (`gdpeto-cartafoles-abertos`). O chevrón xira 90° en 0,18 s ease-out e os fillos aparecen cun fundido; con movemento reducido, nada se move.
+- **Dobre toque sen golpe.** A causa era que escalar a caixa `.facsimile` encollía o desbordamento do visor e o navegador recortaba o scroll a media animación. Agora anímase o contido da caixa, nunca a caixa; a caixa xa ten o tamaño final desde o primeiro fotograma. A física do visor non se tocou.
+- **Páxina que tarda.** Mentres carga a imaxe grande vese a miniatura da propia páxina (lixeiramente borrosa) en vez dun rectángulo baleiro, e as miniaturas de ±2 páxinas cárganse antes. Despois de 4 s, «Localizando…» pasa a «Agardando a Galiciana…»: a espera é de Galiciana, non da app.
+- **Formulario de cartafol único.** O diálogo e a folla «Gardar en» usan o mesmo campo con etiqueta flotante e reservan o oco do erro, así nada salta ao aparecer «Xa existe un cartafol con ese nome aquí.». Co teclado aberto, «Crear» queda á vista.
+- **Foco.** O anel de foco só aparece co teclado (`:focus-visible`), nunca despois dun toque.
+- **Aviso no visor.** Queda 8 px por riba da cápsula e entra cun fundido e 6 px de subida, sen cruzala.
+- **Textos.** En Buscas baleiro, unha soa liña antes de «Ir ao formulario». As páxinas gardadas desde «Tal día» non din «O extracto orixinal non quedou gardado».

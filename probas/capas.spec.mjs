@@ -128,10 +128,10 @@ test('«Gardar en» crea un cartafol dentro doutro, retén o foco e Escape a pec
   await page.getByRole('button', {name: 'Accións desta páxina'}).click();
   await page.getByRole('button', {name: /^Organizar en cartafoles/}).click();
   await page.getByRole('button', {name: 'Novo cartafol'}).click();
-  await page.getByRole('textbox', {name: 'Nome do cartafol novo'}).fill('Prensa');
+  await page.getByRole('textbox', {name: 'Nome do cartafol'}).fill('Prensa');
   await page.getByRole('button', {name: 'Crear', exact: true}).click();
   await page.getByRole('button', {name: 'Novo cartafol'}).click();
-  await page.getByRole('textbox', {name: 'Nome do cartafol novo'}).fill('Faro');
+  await page.getByRole('textbox', {name: 'Nome do cartafol'}).fill('Faro');
   await page.locator('.folder-sheet-parent select').selectOption('Prensa');
   await page.getByRole('button', {name: 'Crear', exact: true}).click();
   // The child sits under its parent, indented, and comes already ticked.
@@ -145,7 +145,7 @@ test('«Gardar en»: Feito crea o cartafol que quedou escrito e garda a páxina 
   await page.getByRole('button', {name: 'Accións desta páxina'}).click();
   await page.getByRole('button', {name: /^Organizar en cartafoles/}).click();
   await page.getByRole('button', {name: 'Novo cartafol'}).click();
-  await page.getByRole('textbox', {name: 'Nome do cartafol novo'}).fill('Sen premer Crear');
+  await page.getByRole('textbox', {name: 'Nome do cartafol'}).fill('Sen premer Crear');
   await page.getByRole('button', {name: 'Feito', exact: true}).click();
   await expect(page.locator('.m3-sheet')).toHaveCount(0);
   await page.getByRole('button', {name: 'Accións desta páxina'}).click();

@@ -113,7 +113,9 @@ export function AlertDialog({title,text,confirm,danger,onConfirm,onCancel,childr
  */
 export function FolderSheet({hit,onClose,onConfirmed}:{hit:Hit;onClose:()=>void;onConfirmed?:()=>void|Promise<void>}){
  const [folders,setFolders]=useState<string[]>([]),[selected,setSelected]=useState<string[]>([ARCHIVADOR]),[draft,setDraft]=useState(''),[adding,setAdding]=useState(false),[parent,setParent]=useState(''),[error,setError]=useState(''),[busy,setBusy]=useState(false),[fresh,setFresh]=useState('');
- const field=useRef<HTMLInputElement>(null);
+ const field=useRef<HTMLInputElement>(null),addForm=useRef<HTMLFormElement>(null);
+ // With the keyboard up the sheet is shorter: keep the new folder's «Crear» in sight (Pedro's video, 30 nov).
+ useEffect(()=>{if(!adding)return;const show=()=>addForm.current?.scrollIntoView({block:'end'});const vv=window.visualViewport;vv?.addEventListener('resize',show);const t=setTimeout(show,350);return()=>{vv?.removeEventListener('resize',show);clearTimeout(t)}},[adding]);
  useEffect(()=>{let alive=true;void store.snapshot().then(s=>{if(!alive)return;setFolders(treeOrder(s.folders));const have=s.folderMap[hitKey(hit)]??[];setSelected(have.length?have:[ARCHIVADOR])}).catch(e=>setError(errorText(e)));return()=>{alive=false}},[]);
  // The field opens with the cursor in it; closing it (Crear or Cancelar) gives focus back to
  // «Novo cartafol», so the keyboard never falls out of the sheet.
@@ -133,10 +135,10 @@ export function FolderSheet({hit,onClose,onConfirmed}:{hit:Hit;onClose:()=>void;
   <p className="folder-sheet-hint">{tr('Podes marcar varios á vez.','Puedes marcar varias a la vez.')}</p>
   {row(ARCHIVADOR,true)}
   <div className="folder-sheet-list">{folders.map(n=>row(n))}</div>
-  {adding?<form className="folder-sheet-add" onSubmit={e=>{e.preventDefault();void add()}}>
-   <input ref={field} className="folder-sheet-field" value={draft} onChange={e=>setDraft(e.target.value)} enterKeyHint="done" autoComplete="off" maxLength={60} aria-label={tr('Nome do cartafol novo','Nombre de la carpeta nueva')} placeholder={tr('Nome do cartafol','Nombre de la carpeta')}/>
+  {adding?<form ref={addForm} className="folder-sheet-add" onSubmit={e=>{e.preventDefault();void add()}}>
+   <label className={'m3-outlined-field'+(draft?' filled':'')+(clash?' error':'')}><span>{tr('Nome do cartafol','Nombre de la carpeta')}</span><input ref={field} value={draft} onChange={e=>setDraft(e.target.value)} enterKeyHint="done" autoComplete="off" maxLength={60}/></label>
+   <p className="m3-field-error folder-field-error" aria-live="polite">{clash?tr('Xa existe un cartafol con ese nome aquí.','Ya existe una carpeta con ese nombre aquí.'):''}</p>
    {folders.length>0&&<label className="folder-sheet-parent"><span>{tr('Dentro de','Dentro de')}</span><select value={parent} onChange={e=>setParent(e.target.value)}><option value="">{tr('Ningún (primeiro nivel)','Ninguna (primer nivel)')}</option>{folders.map(n=><option key={n} value={n}>{'\u2003'.repeat(depthOf(n))+leafOf(n)}</option>)}</select></label>}
-   {clash&&<p className="folder-sheet-error" role="alert">{tr('Xa existe un cartafol con ese nome aí.','Ya existe una carpeta con ese nombre ahí.')}</p>}
    <div className="folder-sheet-add-actions"><button type="button" className="m3-text-button" onClick={()=>{setAdding(false);setDraft('');setParent('')}}>{tr('Cancelar','Cancelar')}</button><button type="submit" className="m3-text-button" disabled={!draft.trim()||clash}>{tr('Crear','Crear')}</button></div>
   </form>:<button type="button" ref={newButton} className="folder-sheet-new" onClick={()=>setAdding(true)}><MaterialIcon name="create_new_folder" size={20}/>{tr('Novo cartafol','Nueva carpeta')}</button>}
   {error&&<p className="folder-sheet-error" role="alert">{error}</p>}
