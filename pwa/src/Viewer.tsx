@@ -210,7 +210,10 @@ export default function Viewer({hit,onBack,onChange,onHome=onBack,quiet=false,on
  // A recommended zone: it fills about two thirds of the width, a little above the middle, so the
  // card below never covers it. The same motion as going to a match.
  function focusZone(n:number){const z=reco?.zones[n];const area=viewport.current,element=area?.querySelector<HTMLElement>('.facsimile');if(!z||!area||!element||!fitWidth||natural[0]<=1)return;setZoneIndex(n);const targetZoom=clampZoom(zoneTarget(z,{width:area.clientWidth,height:area.clientHeight},natural));const before=element.getBoundingClientRect();element.style.width=`${fitWidth*targetZoom}px`;const place=()=>{area.scrollTo({left:element.offsetLeft+(z.x+z.w/2)*element.offsetWidth-area.clientWidth/2,top:element.offsetTop+(z.y+z.h/2)*element.offsetHeight-area.clientHeight*.4,behavior:'auto'})};place();zoomLive.current=targetZoom;if(targetZoom===zoom)settleZoom(element,before,true);else{pendingSettle.current={before,place,gentle:true};setZoom(targetZoom)}}
- useEffect(()=>{if(!recoHere||guided.current||!imgReady||!fitWidth||natural[0]<=1)return;guided.current=true;if(reco!.zones.length)requestAnimationFrame(()=>focusZone(0))},[recoHere,imgReady,fitWidth,natural[0]]);
+ // The whole page first for a moment, so the reader sees where the fragment sits, then the glide in.
+ // Nothing waits on it: a finger on the page before then keeps the page as it is.
+ const focusLatest=useRef(focusZone);focusLatest.current=focusZone;const guideTimer=useRef<()=>void>(()=>{});useEffect(()=>()=>guideTimer.current(),[]);
+ useEffect(()=>{if(!recoHere||guided.current||!imgReady||!fitWidth||natural[0]<=1)return;guided.current=true;if(!reco!.zones.length)return;const area=viewport.current;let timer=0;const stop=()=>{clearTimeout(timer);area?.removeEventListener('pointerdown',stop)};timer=window.setTimeout(()=>{area?.removeEventListener('pointerdown',stop);focusLatest.current(0)},550);area?.addEventListener('pointerdown',stop);guideTimer.current=stop},[recoHere,imgReady,fitWidth,natural[0]]);
  // OCR arriving or changing never takes control of the reader's zoom/position.
  function applyZoom(value:number,anchor:{x:number;y:number},point:{x:number;y:number},commit=true){
   const area=viewport.current,element=area?.querySelector<HTMLElement>('.facsimile');if(!area||!element||!fitWidth)return;

@@ -19,7 +19,9 @@ export function frameOf(z: Zone, W: number, H: number) {
   if (w / h > 4 / 3) h = w * 3 / 4; else w = h * 4 / 3;
   const k = Math.min(1, W / w, H / h); w *= k; h *= k;
   const left = Math.max(0, Math.min(W - w, (z.x + z.w / 2) * W - w / 2)), top = Math.max(0, Math.min(H - h, (z.y + z.h / 2) * H - h / 2));
-  return {width: W / w, left: left / w, top: top / h};
+  // The zone itself inside the window, for the corners drawn over the card.
+  const zx = (z.x * W - left) / w, zy = (z.y * H - top) / h;
+  return {width: W / w, left: left / w, top: top / h, zone: {x: zx, y: zy, w: z.w * W / w, h: z.h * H / h}};
 }
 const pageImage = (id: string) => `https://biblioteca.galiciana.gal/es/catalogo_imagenes/imagen_id.do?idImagen=${encodeURIComponent(id)}`;
 
@@ -28,9 +30,11 @@ function FragmentImage({reco, zone}: {reco: Reco; zone: Zone}) {
   const [size, setSize] = useState<[number, number]>(), [failed, setFailed] = useState(false);
   if (failed || !reco.imageId) return reco.crop ? <img src={reco.crop} alt="" draggable={false}/> : <Thumbnail src={thumb(reco)}/>;
   const f = size && frameOf(zone, size[0], size[1]);
-  return <img className={'house-rec-frame' + (f ? ' framed' : '')} src={pageImage(reco.imageId)} alt="" draggable={false} referrerPolicy="no-referrer" loading="lazy" decoding="async"
+  const clip = (v: number) => Math.min(100, Math.max(0, v * 100));
+  const zs = f && {left: `${clip(f.zone.x)}%`, top: `${clip(f.zone.y)}%`, width: `${clip(f.zone.x + f.zone.w) - clip(f.zone.x)}%`, height: `${clip(f.zone.y + f.zone.h) - clip(f.zone.y)}%`};
+  return <><img className={'house-rec-frame' + (f ? ' framed' : '')} src={pageImage(reco.imageId)} alt="" draggable={false} referrerPolicy="no-referrer" loading="lazy" decoding="async"
     style={f ? {width: `${f.width * 100}%`, left: `${-f.left * 100}%`, top: `${-f.top * 100}%`} : undefined}
-    onLoad={e => {const img = e.currentTarget; if (img.naturalWidth) setSize([img.naturalWidth, img.naturalHeight]); else setFailed(true);}} onError={() => setFailed(true)}/>;
+    onLoad={e => {const img = e.currentTarget; if (img.naturalWidth) setSize([img.naturalWidth, img.naturalHeight]); else setFailed(true);}} onError={() => setFailed(true)}/>{zs && <span className="house-rec-zone" style={zs} aria-hidden="true"/>}</>;
 }
 
 /** One recommendation as a card: the marked fragment itself when there is one, the page otherwise. */
@@ -263,13 +267,13 @@ export function AdminSection() {
     {list && !items.length && <p className="admin-recos-empty">{tr('O cartafol está baleiro. Ao publicar así, Inicio deixa de mostrar a sección.','La carpeta está vacía. Al publicar así, Inicio deja de mostrar la sección.')}</p>}
     {all.length > 0 && <div ref={preview} className="admin-recos-preview" role="list" aria-label={tr('Así se verá en Inicio','Así se verá en Inicio')}>
       {all.map((r, i) => {
-        const out = i >= MAX_RECOS, place = tr(`${i + 1}ª`,`${i + 1}ª`);
+        const out = i >= MAX_RECOS, place = String(i + 1);
         return <div key={recoKey(r)} data-key={recoKey(r)} role="listitem" className={'admin-reco' + (out ? ' out' : '')}>
           <RecoCard reco={r}/>
           <div className="admin-reco-foot">
-            <button type="button" className="icon-button" data-move="-1" disabled={i === 0} onClick={() => move(i, -1)} aria-label={tr(`Mover antes (agora ${place})`,`Mover antes (ahora ${place})`)}><MaterialIcon name="chevron_left"/></button>
-            <small className={out || !r.note || (!r.whole && !r.zones.length) ? 'warn' : ''}>{out ? tr(`Non entra: máximo ${MAX_RECOS}`,`No entra: máximo ${MAX_RECOS}`) : [r.note ? '' : tr('Sen nota','Sin nota'), r.whole ? tr('Toda a publicación','Toda la publicación') : r.zones.length ? tr(`${r.zones.length} ${r.zones.length === 1 ? 'zona' : 'zonas'}`,`${r.zones.length} ${r.zones.length === 1 ? 'zona' : 'zonas'}`) : tr('Sen zonas','Sin zonas')].filter(Boolean).join(' · ')}</small>
-            <button type="button" className="icon-button" data-move="1" disabled={i === all.length - 1} onClick={() => move(i, 1)} aria-label={tr(`Mover despois (agora ${place})`,`Mover después (ahora ${place})`)}><MaterialIcon name="chevron_right"/></button>
+            <button type="button" className="icon-button" data-move="-1" disabled={i === 0} onClick={() => move(i, -1)} aria-label={tr(`Mover antes (agora no posto ${place})`,`Mover antes (ahora en el puesto ${place})`)}><MaterialIcon name="chevron_left"/></button>
+            <small className={out || !r.note || (!r.whole && !r.zones.length) ? 'warn' : ''}><strong>{place}</strong>{' · '}{out ? tr(`Non entra: máximo ${MAX_RECOS}`,`No entra: máximo ${MAX_RECOS}`) : [r.note ? '' : tr('Sen nota','Sin nota'), r.whole ? tr('Toda a publicación','Toda la publicación') : r.zones.length ? tr(`${r.zones.length} ${r.zones.length === 1 ? 'zona' : 'zonas'}`,`${r.zones.length} ${r.zones.length === 1 ? 'zona' : 'zonas'}`) : tr('Sen zonas','Sin zonas')].filter(Boolean).join(' · ')}</small>
+            <button type="button" className="icon-button" data-move="1" disabled={i === all.length - 1} onClick={() => move(i, 1)} aria-label={tr(`Mover despois (agora no posto ${place})`,`Mover después (ahora en el puesto ${place})`)}><MaterialIcon name="chevron_right"/></button>
           </div>
         </div>;
       })}

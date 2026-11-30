@@ -40,6 +40,10 @@ test.describe('quien visita', () => {
     const frame = await section.locator('.house-rec-image').first().evaluate(box => {const b = box.getBoundingClientRect(), i = box.querySelector('img').getBoundingClientRect(); return {wide: i.width / b.width, covers: i.left <= b.left + .5 && i.right >= b.right - .5 && i.top <= b.top + .5 && i.bottom >= b.bottom - .5};});
     expect(frame.wide).toBeGreaterThan(2);
     expect(frame.covers).toBe(true);
+    // The viewer's amber corners round the zone, inside the card's window.
+    const corners = await section.locator('.house-rec-zone').first().evaluate(z => {const b = z.parentElement.getBoundingClientRect(), r = z.getBoundingClientRect(); return {inside: r.left >= b.left - .5 && r.right <= b.right + .5 && r.top >= b.top - .5 && r.bottom <= b.bottom + .5, wide: r.width / b.width};});
+    expect(corners.inside).toBe(true);
+    expect(corners.wide).toBeGreaterThan(.4);
     await section.getByRole('button').first().click();
     const card = page.getByRole('note', {name: 'Observacións do admin'});
     await expect(card).toContainText('Observacións:');
@@ -109,10 +113,11 @@ test('o admin activa o modo con sete toques, sinala unha zona e publica', async 
   await page.goto(app.site.url + '#screen=about');
   await expect(admin.locator('.admin-reco')).toHaveCount(2);
   await expect(admin.locator('.admin-reco').first()).toContainText('Toda a publicación');
-  await admin.getByRole('button', {name: 'Mover despois (agora 1ª)'}).click();
+  await expect(admin.locator('.admin-reco').first()).toContainText('1 · ');
+  await admin.getByRole('button', {name: 'Mover despois (agora no posto 1)'}).click();
   await expect(admin.locator('.admin-reco').first()).toContainText('1 zona');
-  await expect(admin.getByRole('button', {name: 'Mover despois (agora 2ª)'})).toBeDisabled();
-  await expect(admin.getByRole('button', {name: 'Mover antes (agora 2ª)'})).toBeFocused();
+  await expect(admin.getByRole('button', {name: 'Mover despois (agora no posto 2)'})).toBeDisabled();
+  await expect(admin.getByRole('button', {name: 'Mover antes (agora no posto 2)'})).toBeFocused();
   await page.reload();
   await expect(admin.locator('.admin-reco').first()).toContainText('1 zona');
   await admin.getByRole('button', {name: 'Publicar'}).click();
