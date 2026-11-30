@@ -22,7 +22,9 @@ import {GuideCard,ZoneDrawLayer,ZoneMarks,ZonePanel,addToRecoFolder,saveZones,zo
 // to where it lands (FLIP on transform), never in a single frame. Size and scroll are already
 // final underneath, so a finger landing mid-way just finishes it; no motion with the keyboard
 // or with reduced motion.
-function settleZoom(element:HTMLElement,before:DOMRect){
+// `gentle` is the guided arrival at a recommendation's zone: slower and eased at both ends, so the
+// eye follows the page there instead of being thrown at it (Pedro, 30 nov: «demasiado rápido»).
+function settleZoom(element:HTMLElement,before:DOMRect,gentle=false){
   if(keyboardInput()||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
   const after=element.getBoundingClientRect();if(!after.width)return;
   const s=before.width/after.width,dx=before.left-after.left,dy=before.top-after.top;
@@ -32,7 +34,7 @@ function settleZoom(element:HTMLElement,before:DOMRect){
   // browser clamps the scroll, and the page dropped ~90 px before growing (Pedro's video, 30 nov).
   for(const child of Array.from(element.children) as HTMLElement[]){
    const origin=`${-child.offsetLeft}px ${-child.offsetTop}px`;
-   child.animate([{transformOrigin:origin,transform:`translate(${dx}px,${dy}px) scale(${s})`},{transformOrigin:origin,transform:'none'}],{duration:300,easing:'cubic-bezier(.32,.72,0,1)'});
+   child.animate([{transformOrigin:origin,transform:`translate(${dx}px,${dy}px) scale(${s})`},{transformOrigin:origin,transform:'none'}],gentle?{duration:900,easing:'cubic-bezier(.45,0,.2,1)'}:{duration:300,easing:'cubic-bezier(.32,.72,0,1)'});
   }
 }
 /** The address of this page in the app itself: whoever receives it opens GdPeto on the same page. */
@@ -77,8 +79,8 @@ export default function Viewer({hit,onBack,onChange,onHome=onBack,quiet=false,on
  // The zoom a pinch is at right now; it reaches state when the pinch ends.
  const zoomLive=useRef(1);
  // A zoom animates once React has laid out the new zoom (its frame padding changes with it): measuring before that made the page drop ~90 px first, then jump (Pedro's video, 30 nov).
- const pendingSettle=useRef<{before:DOMRect;place:()=>void}|null>(null);
- useLayoutEffect(()=>{const p=pendingSettle.current;if(!p)return;pendingSettle.current=null;const el=viewport.current?.querySelector<HTMLElement>('.facsimile');if(!el)return;p.place();settleZoom(el,p.before)},[zoom]);useEffect(()=>{zoomLive.current=zoom},[zoom]);
+ const pendingSettle=useRef<{before:DOMRect;place:()=>void;gentle?:boolean}|null>(null);
+ useLayoutEffect(()=>{const p=pendingSettle.current;if(!p)return;pendingSettle.current=null;const el=viewport.current?.querySelector<HTMLElement>('.facsimile');if(!el)return;p.place();settleZoom(el,p.before,p.gentle)},[zoom]);useEffect(()=>{zoomLive.current=zoom},[zoom]);
  const [viewportSize,setViewportSize]=useState<[number,number]>([0,0]);
  // The page rests in a fixed frame: centred on the screen and clear of the title bar, as
  // in Android. Showing or hiding the controls never resizes it, so the page never jumps.
@@ -207,7 +209,7 @@ export default function Viewer({hit,onBack,onChange,onHome=onBack,quiet=false,on
  function focusMatch(n:number){if(!count)return;const next=(n+count)%count;setSelected(next);const box=matches[next].boxes[0],area=viewport.current,size=page?.alto.pageSize;if(!box||!area||!size||natural[0]<=1)return;const fit=Math.min(area.clientWidth/natural[0],area.clientHeight/natural[1]),widthAtFit=box.width*natural[0]*fit/Math.max(1,size[0]);const targetZoom=Math.min(8,Math.max(zoom,Math.max(2,Math.min(5,area.clientWidth*.65/Math.max(1,widthAtFit)))));const element=area.querySelector<HTMLElement>('.facsimile');if(!element||!fitWidth){setZoom(targetZoom);return}const before=element.getBoundingClientRect();element.style.width=`${fitWidth*clampZoom(targetZoom)}px`;const place=()=>{const scale=element.offsetWidth/size[0];area.scrollTo({left:element.offsetLeft+(box.left+box.width/2)*scale-area.clientWidth/2,top:element.offsetTop+(box.top+box.height/2)*scale-area.clientHeight/2,behavior:'auto'})};place();zoomLive.current=clampZoom(targetZoom);if(clampZoom(targetZoom)===zoom)settleZoom(element,before);else{pendingSettle.current={before,place};setZoom(targetZoom)}}
  // A recommended zone: it fills about two thirds of the width, a little above the middle, so the
  // card below never covers it. The same motion as going to a match.
- function focusZone(n:number){const z=reco?.zones[n];const area=viewport.current,element=area?.querySelector<HTMLElement>('.facsimile');if(!z||!area||!element||!fitWidth||natural[0]<=1)return;setZoneIndex(n);const targetZoom=clampZoom(zoneTarget(z,{width:area.clientWidth,height:area.clientHeight},natural));const before=element.getBoundingClientRect();element.style.width=`${fitWidth*targetZoom}px`;const place=()=>{area.scrollTo({left:element.offsetLeft+(z.x+z.w/2)*element.offsetWidth-area.clientWidth/2,top:element.offsetTop+(z.y+z.h/2)*element.offsetHeight-area.clientHeight*.4,behavior:'auto'})};place();zoomLive.current=targetZoom;if(targetZoom===zoom)settleZoom(element,before);else{pendingSettle.current={before,place};setZoom(targetZoom)}}
+ function focusZone(n:number){const z=reco?.zones[n];const area=viewport.current,element=area?.querySelector<HTMLElement>('.facsimile');if(!z||!area||!element||!fitWidth||natural[0]<=1)return;setZoneIndex(n);const targetZoom=clampZoom(zoneTarget(z,{width:area.clientWidth,height:area.clientHeight},natural));const before=element.getBoundingClientRect();element.style.width=`${fitWidth*targetZoom}px`;const place=()=>{area.scrollTo({left:element.offsetLeft+(z.x+z.w/2)*element.offsetWidth-area.clientWidth/2,top:element.offsetTop+(z.y+z.h/2)*element.offsetHeight-area.clientHeight*.4,behavior:'auto'})};place();zoomLive.current=targetZoom;if(targetZoom===zoom)settleZoom(element,before,true);else{pendingSettle.current={before,place,gentle:true};setZoom(targetZoom)}}
  useEffect(()=>{if(!recoHere||guided.current||!imgReady||!fitWidth||natural[0]<=1)return;guided.current=true;if(reco!.zones.length)requestAnimationFrame(()=>focusZone(0))},[recoHere,imgReady,fitWidth,natural[0]]);
  // OCR arriving or changing never takes control of the reader's zoom/position.
  function applyZoom(value:number,anchor:{x:number;y:number},point:{x:number;y:number},commit=true){

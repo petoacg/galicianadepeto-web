@@ -26,7 +26,7 @@ const test = base.extend({
 
 test.describe('quien visita', () => {
   test.use({options: {recos: publicada}});
-  test('Inicio abre coas recomendacións, e o visor leva á zona co comentario e a súa liña', async ({app}) => {
+  test('Inicio abre coas recomendacións co fragmento, e o visor leva á zona coas observacións', async ({app}) => {
     const {page} = app;
     await page.goto(app.site.url);
     const section = page.getByRole('region', {name: 'Recomendacións da casa'});
@@ -35,24 +35,30 @@ test.describe('quien visita', () => {
     await expect(section).toContainText('Mirade o que fai o canteiro.');
     // First of Inicio's sections after the search.
     expect(await page.evaluate(() => document.querySelector('.native-home-search')?.nextElementSibling?.className)).toBe('house-recs');
+    // The card shows the marked fragment, framed from the page itself, filling its 4:3 window.
+    await expect(section.locator('img.house-rec-frame.framed')).toBeVisible();
+    const frame = await section.locator('.house-rec-image').first().evaluate(box => {const b = box.getBoundingClientRect(), i = box.querySelector('img').getBoundingClientRect(); return {wide: i.width / b.width, covers: i.left <= b.left + .5 && i.right >= b.right - .5 && i.top <= b.top + .5 && i.bottom >= b.bottom - .5};});
+    expect(frame.wide).toBeGreaterThan(2);
+    expect(frame.covers).toBe(true);
     await section.getByRole('button').first().click();
-    const card = page.getByRole('note', {name: 'Comentario do admin'});
+    const card = page.getByRole('note', {name: 'Observacións do admin'});
+    await expect(card).toContainText('Observacións:');
+    await expect(card).not.toContainText('Recomendación da casa');
     await expect(card).toContainText('Aquí, o mestre canteiro.');
     await expect(card).toContainText('1 de 2');
     await expect(page.locator('.zone-marks .zone')).toHaveCount(2);
     // The first zoom is closer than the whole page, and the zone sits above the card.
     await expect.poll(() => page.evaluate(() => document.querySelector('.facsimile').getBoundingClientRect().width / document.querySelector('.viewer-viewport').clientWidth)).toBeGreaterThan(1.3);
-    await expect(page.locator('.guide-line')).not.toHaveClass(/hidden/);
+    // No line and no point: the marks and the zoom say where to look.
+    await expect(page.locator('.guide-line, .zone-point, .guide-dot')).toHaveCount(0);
     await page.waitForFunction(() => !document.querySelector('.facsimile').getAnimations({subtree: true}).length);
-    const geometry = await page.evaluate(() => {const line = document.querySelector('.guide-ink'), card = document.querySelector('.guide-card').getBoundingClientRect(), f = document.querySelector('.facsimile img').getBoundingClientRect();
-      return {y1: +line.getAttribute('y1'), y2: +line.getAttribute('y2'), x2: +line.getAttribute('x2'), cardTop: card.top, pointX: f.left + .25 * f.width, pointY: f.top + .22 * f.height};});
-    expect(Math.abs(geometry.y1 - geometry.cardTop)).toBeLessThan(1);
-    expect(Math.abs(geometry.x2 - geometry.pointX)).toBeLessThan(2);
-    expect(Math.abs(geometry.y2 - geometry.pointY)).toBeLessThan(2);
-    expect(geometry.y2).toBeLessThan(geometry.cardTop);
+    const geometry = await page.evaluate(() => {const card = document.querySelector('.guide-card').getBoundingClientRect(), f = document.querySelector('.facsimile img').getBoundingClientRect();
+      return {cardTop: card.top, zoneBottom: f.top + .25 * f.height, zoneTop: f.top + .2 * f.height};});
+    expect(geometry.zoneBottom).toBeLessThan(geometry.cardTop);
+    expect(geometry.zoneTop).toBeGreaterThan(0);
     await card.getByRole('button', {name: 'Seguinte fragmento'}).click();
     await expect(card).toContainText('E aquí, a ponte.');
-    await card.getByRole('button', {name: 'Pechar o comentario'}).click();
+    await card.getByRole('button', {name: 'Pechar as observacións'}).click();
     await expect(card).toHaveCount(0);
     await expect(page.locator('.zone-marks')).toHaveCount(0);
   });
@@ -84,8 +90,6 @@ test('o admin activa o modo con sete toques, sinala unha zona e publica', async 
   await page.mouse.move(box.x + box.width * .5, box.y + box.height * .2, {steps: 5});
   await page.mouse.up();
   await expect(page.getByRole('button', {name: 'Zona 1'})).toBeVisible();
-  // A tap inside the zone moves the point of its line there.
-  await page.mouse.click(box.x + box.width * .45, box.y + box.height * .18);
   await page.getByLabel('Comentario da zona 1').fill('Velaquí a parvada.');
   await page.getByRole('button', {name: 'Gardar', exact: true}).click();
   await expect(page.getByText('Zonas gardadas. Publícanse desde Axustes.')).toBeVisible();
@@ -93,14 +97,33 @@ test('o admin activa o modo con sete toques, sinala unha zona e publica', async 
   const admin = page.getByRole('region', {name: 'Admin · Recomendacións da casa'});
   await expect(admin.locator('.admin-reco')).toHaveCount(1);
   await expect(admin).toContainText('Sen nota · 1 zona');
+  await expect(admin.locator('img.house-rec-frame.framed')).toBeVisible();
+  // A second page in the folder comes first (the newest saved); the arrows put it second.
+  await page.goto(app.site.url + `#screen=viewer&path=${obra.path}&page=3&title=${encodeURIComponent(obra.title)}`);
+  await expect(page.locator('.facsimile img.ready')).toBeVisible();
+  await page.getByRole('button', {name: 'Accións desta páxina'}).click();
+  await page.getByRole('button', {name: /Sinalar para Recomendacións/}).click();
+  await page.getByRole('checkbox', {name: 'Toda a publicación'}).check();
+  await page.getByRole('button', {name: 'Gardar', exact: true}).click();
+  await expect(page.getByText('Zonas gardadas. Publícanse desde Axustes.')).toBeVisible();
+  await page.goto(app.site.url + '#screen=about');
+  await expect(admin.locator('.admin-reco')).toHaveCount(2);
+  await expect(admin.locator('.admin-reco').first()).toContainText('Toda a publicación');
+  await admin.getByRole('button', {name: 'Mover despois (agora 1ª)'}).click();
+  await expect(admin.locator('.admin-reco').first()).toContainText('1 zona');
+  await expect(admin.getByRole('button', {name: 'Mover despois (agora 2ª)'})).toBeDisabled();
+  await expect(admin.getByRole('button', {name: 'Mover antes (agora 2ª)'})).toBeFocused();
+  await page.reload();
+  await expect(admin.locator('.admin-reco').first()).toContainText('1 zona');
   await admin.getByRole('button', {name: 'Publicar'}).click();
   await expect(admin).toContainText('Publicado. Xa o ve todo o mundo en Inicio.');
   expect(app.log).toContain('publicar:clave-de-proba');
-  const [item] = app.options.recos.items;
+  const [item, second] = app.options.recos.items;
   expect(item.zones).toHaveLength(1);
   expect(item.zones[0].text).toBe('Velaquí a parvada.');
-  expect(Math.abs(item.zones[0].ax - .45)).toBeLessThan(.02);
-  expect(item.crop).toMatch(/^data:image\/jpeg;base64,/);
+  expect(item.crop).toBeUndefined();
+  expect(second.position).toBe(3);
+  expect(second.whole).toBe(true);
   await page.goto(app.site.url);
   await expect(page.getByRole('region', {name: 'Recomendacións da casa'})).toBeVisible();
 });

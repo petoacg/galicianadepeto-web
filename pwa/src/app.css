@@ -1563,9 +1563,12 @@ html body .about-update .m3-filled-button{border-color:var(--primary)}
 .house-recs-row::-webkit-scrollbar{display:none}
 .house-rec{flex:0 0 min(300px,calc(100vw - 72px));display:flex;flex-direction:column;gap:8px;min-width:0;padding:0;border:0;background:none;color:var(--ink);text-align:left;font:inherit;scroll-snap-align:start;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .house-recs-row.single .house-rec{flex-basis:100%}
-.house-rec-image{display:block;aspect-ratio:4/3;overflow:hidden;border-radius:6px;background:var(--paper)}
+.house-rec-image{position:relative;display:block;aspect-ratio:4/3;overflow:hidden;border-radius:6px;background:var(--paper)}
 .house-rec-image img,.house-rec-image .thumbnail{display:block;width:100%;height:100%;object-fit:cover;object-position:top;border-radius:0}
 .house-rec-image.fragment img{object-position:center}
+/* The fragment framed from the whole page (frameOf): hidden until its place is known, then a fade. */
+html body .house-rec-image img.house-rec-frame{position:absolute;left:0;top:0;width:100%;height:auto;max-width:none;object-fit:fill;opacity:0;transition:opacity .2s var(--ease-out)}
+html body .house-rec-image img.house-rec-frame.framed{opacity:1}
 .house-rec-placeholder{cursor:default}.house-rec-placeholder .house-rec-image{background:var(--md-surface-container-high)}
 .house-rec-source{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:8px;min-width:0}
 .house-rec-source strong{font:var(--md-title-s);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
@@ -1577,21 +1580,15 @@ button.house-rec{transition:transform 160ms var(--ease-out)}button.house-rec:act
 /* In the viewer: crop marks at the corners, never a fill over the words; a line from the card to the point. */
 .native-viewer .zone-marks{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
 .native-viewer .zone-marks path{fill:none;vector-effect:non-scaling-stroke;stroke-linecap:square}
-.native-viewer .zone-marks .zone-halo{stroke:#FFFFFFD9;stroke-width:5px}
-.native-viewer .zone-marks .zone-ink{stroke:#075A9C;stroke-width:2.5px}
+/* Amber, the colour the app already marks the page with (OCR matches): ink on the page, not UI.
+   A dark-amber edge keeps it legible on pale and on dark paper alike. */
+.native-viewer .zone-marks .zone-halo{stroke:#996700CC;stroke-width:5.5px}
+.native-viewer .zone-marks .zone-ink{stroke:#FFC54D;stroke-width:2.5px}
 .native-viewer .zone-marks .zone:not(.active){opacity:.5}
-.native-viewer .zone-marks .zone-point{fill:#075A9C;stroke:#fff;stroke-width:1.5px;vector-effect:non-scaling-stroke}
-.native-viewer .zone-marks.editing .zone-area{fill:#075A9C1A}
-.native-viewer .zone-marks .zone-number{fill:#075A9C;font-family:var(--md-font);font-weight:700;paint-order:stroke;stroke:#fff;stroke-width:3px;vector-effect:non-scaling-stroke}
+.native-viewer .zone-marks.editing .zone-area{fill:#FFC54D24}
+.native-viewer .zone-marks .zone-number{fill:#FFC54D;font-family:var(--md-font);font-weight:700;paint-order:stroke;stroke:#5C3E00;stroke-width:3px;vector-effect:non-scaling-stroke}
 .native-viewer .zone-draw{position:absolute;inset:0;z-index:2;touch-action:none;cursor:crosshair}
-.native-viewer .zone-draft{position:absolute;border:2px dashed #075A9C;background:#075A9C14;pointer-events:none}
-.native-viewer .guide-line{position:fixed;inset:0;z-index:6;width:100vw;height:100vh;overflow:visible;pointer-events:none;transition:opacity .12s var(--ease-out)}
-.native-viewer .guide-line.hidden{opacity:0}
-.native-viewer .guide-line line{stroke-linecap:round}
-.native-viewer .guide-line .guide-halo{stroke:#FFFFFFCC;stroke-width:4px}
-.native-viewer .guide-line .guide-ink{stroke:#075A9C;stroke-width:1.5px}
-.native-viewer .guide-line .guide-dot{fill:#075A9C;stroke:#fff;stroke-width:1.5px}
-.native-viewer.quiet .guide-line{opacity:0}
+.native-viewer .zone-draft{position:absolute;border:2px dashed #FFC54D;outline:1px solid #99670099;background:#FFC54D1F;pointer-events:none}
 .native-viewer .guide-card{margin:10px 12px 0;padding:6px 6px 12px 16px;border-radius:16px;background:var(--md-surface-container-high);color:var(--ink);transition:opacity .2s var(--ease-out),transform .2s var(--ease-out)}
 @starting-style{.native-viewer .guide-card{opacity:0;transform:translateY(8px)}}
 @media (prefers-reduced-motion:reduce){@starting-style{.native-viewer .guide-card{transform:none}}}
@@ -1624,6 +1621,9 @@ html body :is(.zone-panel-actions,.admin-recos-actions)>*{flex:none;width:auto;m
 .admin-recos-preview{display:flex;gap:12px;overflow-x:auto;margin:12px -20px 0;padding:0 20px 4px;scrollbar-width:none;overscroll-behavior-x:contain}
 .admin-reco{flex:0 0 220px;display:grid;gap:6px;align-content:start}
 .admin-reco .house-rec{cursor:default}
-.admin-reco>small{font:var(--md-label-m);color:var(--muted)}.admin-reco>small.warn{color:var(--danger)}
+.admin-reco-foot{display:flex;align-items:center;gap:2px;margin:0 -8px}
+.admin-reco-foot small{flex:1;min-width:0;text-align:center;font:var(--md-label-m);color:var(--muted)}.admin-reco-foot small.warn{color:var(--danger)}
+.admin-reco-foot .icon-button{width:44px;height:44px;flex:none}
+.admin-reco.out .house-rec{opacity:.45}
 .admin-recos-status{min-height:1.4em;margin:10px 0 0;font:var(--md-body-m);color:var(--muted)}
 .admin-key{display:grid;gap:12px}.admin-key p{margin:0;font:var(--md-body-m);color:var(--muted)}
