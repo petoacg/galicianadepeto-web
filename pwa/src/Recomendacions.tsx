@@ -1,22 +1,46 @@
 import {useEffect, useLayoutEffect, useRef, useState, type RefObject} from 'react';
-import {createPortal} from 'react-dom';
 import {tr} from './i18n';
 import {errorText, thumb} from './api';
 import {MaterialIcon, Thumbnail} from './components';
 import {publicationIdentity} from './publication';
 import {store, hitKey} from './storage';
 import type {Hit} from './types';
-import {MAX_RECOS, MAX_ZONES, MAX_COMMENT, RECO_FOLDERS, adminKey, cachedRecos, cleanZone, cropZone, draftFor, isRecoFolder, loadRecos, publishRecos, recoHit, recoKey, saveDraft, setAdminKey, type Reco, type Zone} from './recoData';
+import {MAX_RECOS, MAX_ZONES, MAX_COMMENT, RECO_FOLDERS, adminKey, cachedRecos, cleanZone, draftFor, inRecoOrder, isRecoFolder, loadRecos, publishRecos, recoHit, recoKey, saveDraft, setAdminKey, setRecoOrder, type Reco, type Zone} from './recoData';
 
 /* ───────────── Inicio ───────────── */
+
+/**
+ * Where the card's 4:3 window sits on the page so the first zone fills it with a little air round it.
+ * A very small zone (one word) is widened to a fifth of the page, so the fragment is read in its place.
+ * Fractions of the window: `width` is the page's width, `left`/`top` how far it moves.
+ */
+export function frameOf(z: Zone, W: number, H: number) {
+  let w = Math.max(z.w * W * 1.3, W * .22), h = z.h * H * 1.3;
+  if (w / h > 4 / 3) h = w * 3 / 4; else w = h * 4 / 3;
+  const k = Math.min(1, W / w, H / h); w *= k; h *= k;
+  const left = Math.max(0, Math.min(W - w, (z.x + z.w / 2) * W - w / 2)), top = Math.max(0, Math.min(H - h, (z.y + z.h / 2) * H - h / 2));
+  return {width: W / w, left: left / w, top: top / h};
+}
+const pageImage = (id: string) => `https://biblioteca.galiciana.gal/es/catalogo_imagenes/imagen_id.do?idImagen=${encodeURIComponent(id)}`;
+
+/** The fragment, framed from the page image itself (nothing cut on the phone, so it never fails to exist). */
+function FragmentImage({reco, zone}: {reco: Reco; zone: Zone}) {
+  const [size, setSize] = useState<[number, number]>(), [failed, setFailed] = useState(false);
+  if (failed || !reco.imageId) return reco.crop ? <img src={reco.crop} alt="" draggable={false}/> : <Thumbnail src={thumb(reco)}/>;
+  const f = size && frameOf(zone, size[0], size[1]);
+  return <img className={'house-rec-frame' + (f ? ' framed' : '')} src={pageImage(reco.imageId)} alt="" draggable={false} referrerPolicy="no-referrer" loading="lazy" decoding="async"
+    style={f ? {width: `${f.width * 100}%`, left: `${-f.left * 100}%`, top: `${-f.top * 100}%`} : undefined}
+    onLoad={e => {const img = e.currentTarget; if (img.naturalWidth) setSize([img.naturalWidth, img.naturalHeight]); else setFailed(true);}} onError={() => setFailed(true)}/>;
+}
 
 /** One recommendation as a card: the marked fragment itself when there is one, the page otherwise. */
 export function RecoCard({reco, onOpen}: {reco: Reco; onOpen?: () => void}) {
   const identity = publicationIdentity(reco.title, reco.parentTitle);
   const date = reco.whole ? '' : identity.date;
+  const zone = reco.whole ? undefined : reco.zones[0];
   const body = <>
-    <span className={'house-rec-image' + (reco.crop ? ' fragment' : '')}>
-      {reco.crop ? <img src={reco.crop} alt="" draggable={false}/> : <Thumbnail src={thumb(reco)}/>}
+    <span className={'house-rec-image' + (zone ? ' fragment' : '')}>
+      {zone ? <FragmentImage key={recoKey(reco) + zone.x + zone.y} reco={reco} zone={zone}/> : <Thumbnail src={thumb(reco)}/>}
     </span>
     <span className="house-rec-source"><strong>{identity.shortTitle || reco.title}</strong>{date && <small>{date}</small>}{reco.whole && <small>{tr('Toda a publicación','Toda la publicación')}</small>}</span>
     {reco.note && <span className="house-rec-note">{reco.note}</span>}
@@ -66,7 +90,6 @@ export function ZoneMarks({zones, active, size, screen, editing = false}: {zones
       return <g key={i} className={i === active ? 'zone active' : 'zone'}>
         {editing && <rect x={x} y={y} width={zw} height={zh} className="zone-area"/>}
         <path d={d} className="zone-halo"/><path d={d} className="zone-ink"/>
-        {(editing || i === active) && <circle cx={z.ax * w} cy={z.ay * h} r={4 * px} className="zone-point"/>}
         {editing && <text x={x} y={y - 6 * px} fontSize={12 * px} className="zone-number">{i + 1}</text>}
       </g>;
     })}
@@ -74,53 +97,44 @@ export function ZoneMarks({zones, active, size, screen, editing = false}: {zones
 }
 
 /**
- * The comment of the zone on screen, at the foot of the viewer, never over the zone. A straight line
- * goes from the card to the chosen point and follows it while the page moves; when the point leaves
- * the screen the line goes and the card offers the way back.
+ * The comment of the zone on screen, at the foot of the viewer, never over the zone. The marks and
+ * the zoom already say where to look (no line: it got in the way, Pedro, 30 nov). When the zone
+ * leaves the screen the card offers the way back.
  */
 export function GuideCard({reco, active, onStep, onFocus, onClose, viewport}: {reco: Reco; active: number; onStep: (n: number) => void; onFocus: () => void; onClose: () => void; viewport: RefObject<HTMLDivElement | null>}) {
-  const card = useRef<HTMLDivElement>(null), line = useRef<SVGSVGElement>(null);
-  const [away, setAway] = useState(false), [host, setHost] = useState<HTMLElement | null>(null);
-  useLayoutEffect(() => setHost(viewport.current?.closest<HTMLElement>('.native-viewer') ?? null), [viewport]);
+  const card = useRef<HTMLDivElement>(null);
+  const [away, setAway] = useState(false);
   const zone = reco.zones[active];
   const text = zone?.text || (active === 0 || !zone ? reco.note : '');
   useLayoutEffect(() => {
     if (!zone) return;
     let frame = 0, last = false;
-    const draw = () => {
-      frame = requestAnimationFrame(draw);
-      // The picture, not its box: while a zoom settles the page's contents glide and the line goes with them.
-      const area = viewport.current, page = area?.querySelector<HTMLElement>('.facsimile > img') ?? area?.querySelector<HTMLElement>('.facsimile'), c = card.current, svg = line.current;
-      if (!area || !page || !c || !svg) return;
+    const look = () => {
+      frame = requestAnimationFrame(look);
+      const area = viewport.current, page = area?.querySelector<HTMLElement>('.facsimile > img') ?? area?.querySelector<HTMLElement>('.facsimile'), c = card.current;
+      if (!area || !page || !c) return;
       const f = page.getBoundingClientRect(), a = area.getBoundingClientRect(), r = c.getBoundingClientRect();
-      const px = f.left + zone.ax * f.width, py = f.top + zone.ay * f.height;
-      const sx = Math.min(r.right - 20, Math.max(r.left + 20, px)), sy = py < r.top ? r.top : r.bottom;
       const top = Math.max(a.top, document.querySelector('.native-viewer .viewer-top')?.getBoundingClientRect().bottom ?? a.top);
-      const out = px < a.left + 4 || px > a.right - 4 || py < top + 4 || py > r.top - 12;
-      const [halo, ink, dot] = Array.from(svg.children);
-      for (const el of [halo, ink]) {el.setAttribute('x1', String(sx)); el.setAttribute('y1', String(sy)); el.setAttribute('x2', String(px)); el.setAttribute('y2', String(py));}
-      dot.setAttribute('cx', String(px)); dot.setAttribute('cy', String(py));
-      if (out !== last) {last = out; svg.classList.toggle('hidden', out); setAway(out);}
+      // Away when not even a corner of the zone is left between the header and the card.
+      const zl = f.left + zone.x * f.width, zr = zl + zone.w * f.width, zt = f.top + zone.y * f.height, zb = zt + zone.h * f.height;
+      const out = zr < a.left + 8 || zl > a.right - 8 || zb < top + 8 || zt > r.top - 8;
+      if (out !== last) {last = out; setAway(out);}
     };
-    draw();
+    look();
     return () => cancelAnimationFrame(frame);
-  }, [zone, viewport, host]);
+  }, [zone, viewport]);
   const count = reco.zones.length;
-  return <>
-    {/* Outside the bottom bar, which clips what leaves it: the line crosses the page. */}
-    {zone && host && createPortal(<svg ref={line} className="guide-line" aria-hidden="true"><line className="guide-halo"/><line className="guide-ink"/><circle r="3.5" className="guide-dot"/></svg>, host)}
-    <div ref={card} className="guide-card" role="note" aria-label={tr('Comentario do admin','Comentario del admin')}>
-      <div className="guide-card-head">
-        <span className="guide-card-label">{tr('Recomendación da casa','Recomendación de la casa')}</span>
-        {count > 1 && <><button type="button" className="icon-button" onClick={() => onStep(active - 1)} disabled={active === 0} aria-label={tr('Fragmento anterior','Fragmento anterior')}><MaterialIcon name="chevron_left"/></button>
-          <span className="guide-card-count" aria-live="polite">{tr(`${active + 1} de ${count}`,`${active + 1} de ${count}`)}</span>
-          <button type="button" className="icon-button" onClick={() => onStep(active + 1)} disabled={active >= count - 1} aria-label={tr('Seguinte fragmento','Siguiente fragmento')}><MaterialIcon name="chevron_right"/></button></>}
-        <button type="button" className="icon-button" onClick={onClose} aria-label={tr('Pechar o comentario','Cerrar el comentario')}><MaterialIcon name="close"/></button>
-      </div>
-      {text && <p className="guide-card-text">{text}</p>}
-      {zone && away && <button type="button" className="text-button guide-back" onClick={onFocus}>{tr('Volver ao fragmento','Volver al fragmento')}</button>}
+  return <div ref={card} className="guide-card" role="note" aria-label={tr('Observacións do admin','Observaciones del admin')}>
+    <div className="guide-card-head">
+      <span className="guide-card-label">{tr('Observacións:','Observaciones:')}</span>
+      {count > 1 && <><button type="button" className="icon-button" onClick={() => onStep(active - 1)} disabled={active === 0} aria-label={tr('Fragmento anterior','Fragmento anterior')}><MaterialIcon name="chevron_left"/></button>
+        <span className="guide-card-count" aria-live="polite">{tr(`${active + 1} de ${count}`,`${active + 1} de ${count}`)}</span>
+        <button type="button" className="icon-button" onClick={() => onStep(active + 1)} disabled={active >= count - 1} aria-label={tr('Seguinte fragmento','Siguiente fragmento')}><MaterialIcon name="chevron_right"/></button></>}
+      <button type="button" className="icon-button" onClick={onClose} aria-label={tr('Pechar as observacións','Cerrar las observaciones')}><MaterialIcon name="close"/></button>
     </div>
-  </>;
+    {text && <p className="guide-card-text">{text}</p>}
+    {zone && away && <button type="button" className="text-button guide-back" onClick={onFocus}>{tr('Volver ao fragmento','Volver al fragmento')}</button>}
+  </div>;
 }
 
 /** Where to zoom so a zone fills about two thirds of the width and leaves room for the card. */
@@ -132,7 +146,7 @@ export function zoneTarget(z: Zone, area: {width: number; height: number}, natur
 
 /* ───────────── Visor: el admin marca las zonas ───────────── */
 
-/** The layer over the page while marking: a drag draws a zone, a tap inside the chosen zone moves its point. */
+/** The layer over the page while marking: a drag draws a zone, a tap on a zone chooses it. */
 export function ZoneDrawLayer({zones, selected, onChange, onSelect}: {zones: Zone[]; selected: number; onChange: (zones: Zone[]) => void; onSelect: (i: number) => void}) {
   const start = useRef<{x: number; y: number; id: number} | null>(null), [draft, setDraft] = useState<Zone | null>(null);
   const at = (e: React.PointerEvent<HTMLDivElement>) => {const r = e.currentTarget.getBoundingClientRect(); return {x: Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)), y: Math.min(1, Math.max(0, (e.clientY - r.top) / r.height))};};
@@ -141,11 +155,9 @@ export function ZoneDrawLayer({zones, selected, onChange, onSelect}: {zones: Zon
     onPointerMove={e => {e.stopPropagation(); const s = start.current; if (!s || s.id !== e.pointerId) return; const b = box(s, at(e)); setDraft(b.w > .01 || b.h > .01 ? b : null);}}
     onPointerUp={e => {e.stopPropagation(); const s = start.current; if (!s || s.id !== e.pointerId) return; start.current = null; const p = at(e), b = box(s, p); setDraft(null);
       if (b.w >= .02 && b.h >= .01) {if (zones.length >= MAX_ZONES) return; onChange([...zones, b]); onSelect(zones.length); return;}
-      // A tap: inside a zone chooses it, and inside the chosen one places the point of its line.
+      // A tap inside a zone chooses it, to write its comment.
       const hit = zones.findIndex(z => p.x >= z.x && p.x <= z.x + z.w && p.y >= z.y && p.y <= z.y + z.h);
-      if (hit < 0) return;
-      if (hit !== selected) {onSelect(hit); return;}
-      onChange(zones.map((z, i) => i === hit ? {...z, ax: p.x, ay: p.y} : z));}}
+      if (hit >= 0 && hit !== selected) onSelect(hit);}}
     onPointerCancel={e => {e.stopPropagation(); start.current = null; setDraft(null);}}>
     {draft && <span className="zone-draft" style={{left: `${draft.x * 100}%`, top: `${draft.y * 100}%`, width: `${draft.w * 100}%`, height: `${draft.h * 100}%`}}/>}
   </div>;
@@ -158,7 +170,7 @@ export function ZonePanel({zones, selected, whole, onChange, onSelect, onWhole, 
   return <div className="zone-panel">
     <p className="zone-panel-hint">{whole ? tr('Toda a publicación: ábrese na primeira páxina, sen zonas.','Toda la publicación: se abre en la primera página, sin zonas.')
       : !zones.length ? tr('Arrastra sobre a páxina para marcar a zona. Achégate antes co zoom.','Arrastra sobre la página para marcar la zona. Acércate antes con el zoom.')
-      : tr('Toca dentro da zona para levar alí a liña. Arrastra para marcar outra.','Toca dentro de la zona para llevar allí la línea. Arrastra para marcar otra.')}</p>
+      : tr('Arrastra para marcar outra zona; toca unha para escribir o seu comentario.','Arrastra para marcar otra zona; toca una para escribir su comentario.')}</p>
     {!whole && zones.length > 0 && <div className="zone-panel-row">
       <div className="zone-chips" role="group" aria-label={tr('Zonas','Zonas')}>
         {zones.map((_, i) => <button key={i} type="button" className={'suggestion-chip' + (i === selected ? ' selected' : '')} aria-pressed={i === selected} onClick={() => onSelect(i)}>{tr(`Zona ${i + 1}`,`Zona ${i + 1}`)}</button>)}
@@ -187,29 +199,29 @@ export async function addToRecoFolder(hit: Hit) {
   await store.addToFolder([hitKey(hit)], folder);
 }
 export const zonesOf = (key: string) => draftFor(key);
-export async function saveZones(hit: Hit, zones: Zone[], whole: boolean, img: HTMLImageElement | null) {
+export async function saveZones(hit: Hit, zones: Zone[], whole: boolean, _img?: HTMLImageElement | null) {
   const clean = zones.map(cleanZone).filter((z): z is Zone => !!z);
-  // Without its picture the card shows the page: a failed crop never stops the zones being kept.
-  const crop = !whole && clean[0] && img ? await cropZone(img, clean[0]).catch(() => undefined) : undefined;
-  saveDraft(hitKey(hit), {zones: whole ? [] : clean, crop, whole});
+  // No picture is cut any more: the card frames the page image itself (frameOf).
+  saveDraft(hitKey(hit), {zones: whole ? [] : clean, whole});
 }
 
 /* ───────────── Axustes: modo admin y Publicar ───────────── */
 
-/** The list as it will be published: the folder, in the order of Gardados, with what was marked. */
-export async function draftList(): Promise<{items: Reco[]; over: number}> {
+/** The list as it will be published: the folder, in the order given with the arrows, with what was marked. */
+export async function draftList(): Promise<{items: Reco[]; extra: Reco[]; keys: string[]}> {
   const snap = await store.snapshot();
-  const inFolder = snap.hits.filter(h => (snap.folderMap[hitKey(h)] ?? []).some(isRecoFolder));
-  const items = inFolder.slice(0, MAX_RECOS).map(h => {
+  const inFolder = inRecoOrder(snap.hits.filter(h => (snap.folderMap[hitKey(h)] ?? []).some(isRecoFolder)), hitKey);
+  const all = inFolder.map(h => {
     const d = draftFor(hitKey(h));
     return {path: h.path, position: h.position, imageId: h.imageId || undefined, title: h.title, parentTitle: h.parentTitle || undefined, note: (h.note || '').trim(), whole: d?.whole, zones: d?.whole ? [] : d?.zones ?? [], crop: d?.whole ? undefined : d?.crop} as Reco;
   });
-  return {items, over: Math.max(0, inFolder.length - MAX_RECOS)};
+  return {items: all.slice(0, MAX_RECOS), extra: all.slice(MAX_RECOS), keys: inFolder.map(hitKey)};
 }
 
 export function AdminSection() {
   const [on, setOn] = useState(() => !!adminKey());
-  const [list, setList] = useState<{items: Reco[]; over: number}>();
+  const [list, setList] = useState<{items: Reco[]; extra: Reco[]; keys: string[]}>();
+  const preview = useRef<HTMLDivElement>(null);
   const [state, setState] = useState<'idle' | 'publishing' | 'done' | 'error'>('idle'), [error, setError] = useState('');
   useEffect(() => {
     const changed = () => setOn(!!adminKey());
@@ -225,7 +237,21 @@ export function AdminSection() {
     return () => {off(); window.removeEventListener('gdpeto-recos', read);};
   }, [on]);
   if (!on) return null;
-  const items = list?.items ?? [];
+  const items = list?.items ?? [], all = list ? [...list.items, ...list.extra] : [];
+  /** One place earlier or later; the arrow keeps the focus, so it can be pressed again at once. */
+  function move(i: number, by: -1 | 1) {
+    if (!list) return;
+    const keys = [...list.keys], j = i + by;
+    if (j < 0 || j >= keys.length) return;
+    [keys[i], keys[j]] = [keys[j], keys[i]];
+    setRecoOrder(keys); setState('idle');
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      const card = preview.current?.querySelector<HTMLElement>(`[data-key="${CSS.escape(keys[j])}"]`);
+      card?.scrollIntoView({block: 'nearest', inline: 'nearest'});
+      const target = card?.querySelector<HTMLButtonElement>(`[data-move="${by}"]:not(:disabled)`) ?? card?.querySelector<HTMLButtonElement>('[data-move]:not(:disabled)');
+      target?.focus({preventScroll: true});
+    }));
+  }
   async function publish() {
     setState('publishing'); setError('');
     try {await publishRecos(adminKey(), items); setState('done');}
@@ -233,15 +259,21 @@ export function AdminSection() {
   }
   return <section className="about-group admin-recos" aria-labelledby="admin-recos-title">
     <h2 id="admin-recos-title">{tr('Admin · Recomendacións da casa','Admin · Recomendaciones de la casa')}</h2>
-    <p className="admin-recos-help">{tr(`Saen do cartafol «${RECO_FOLDERS[0]}» de Gardados, na súa orde (máximo ${MAX_RECOS}). A Nota de referencia é o porqué e publícase tal cal. As zonas márcanse no visor, en ⋮ › Sinalar.`,`Salen de la carpeta «${RECO_FOLDERS[1]}» de Guardados, en su orden (máximo ${MAX_RECOS}). La Nota de referencia es el porqué y se publica tal cual. Las zonas se marcan en el visor, en ⋮ › Señalar.`)}</p>
+    <p className="admin-recos-help">{tr(`Saen do cartafol «${RECO_FOLDERS[0]}» de Gardados (máximo ${MAX_RECOS}). Ordénaas coas frechas: así saen en Inicio. A Nota de referencia é o porqué e publícase tal cal. As zonas márcanse no visor, en ⋮ › Sinalar.`,`Salen de la carpeta «${RECO_FOLDERS[1]}» de Guardados (máximo ${MAX_RECOS}). La Nota de referencia es el porqué y se publica tal cual. Las zonas se marcan en el visor, en ⋮ › Señalar. Ordénalas con las flechas: así salen en Inicio.`)}</p>
     {list && !items.length && <p className="admin-recos-empty">{tr('O cartafol está baleiro. Ao publicar así, Inicio deixa de mostrar a sección.','La carpeta está vacía. Al publicar así, Inicio deja de mostrar la sección.')}</p>}
-    {items.length > 0 && <div className="admin-recos-preview" aria-label={tr('Así se verá en Inicio','Así se verá en Inicio')}>
-      {items.map(r => <div key={recoKey(r)} className="admin-reco">
-        <RecoCard reco={r}/>
-        <small className={!r.note || (!r.whole && !r.zones.length) ? 'warn' : ''}>{[r.note ? '' : tr('Sen nota','Sin nota'), r.whole ? tr('Toda a publicación','Toda la publicación') : r.zones.length ? tr(`${r.zones.length} ${r.zones.length === 1 ? 'zona' : 'zonas'}`,`${r.zones.length} ${r.zones.length === 1 ? 'zona' : 'zonas'}`) : tr('Sen zonas','Sin zonas')].filter(Boolean).join(' · ')}</small>
-      </div>)}
+    {all.length > 0 && <div ref={preview} className="admin-recos-preview" role="list" aria-label={tr('Así se verá en Inicio','Así se verá en Inicio')}>
+      {all.map((r, i) => {
+        const out = i >= MAX_RECOS, place = tr(`${i + 1}ª`,`${i + 1}ª`);
+        return <div key={recoKey(r)} data-key={recoKey(r)} role="listitem" className={'admin-reco' + (out ? ' out' : '')}>
+          <RecoCard reco={r}/>
+          <div className="admin-reco-foot">
+            <button type="button" className="icon-button" data-move="-1" disabled={i === 0} onClick={() => move(i, -1)} aria-label={tr(`Mover antes (agora ${place})`,`Mover antes (ahora ${place})`)}><MaterialIcon name="chevron_left"/></button>
+            <small className={out || !r.note || (!r.whole && !r.zones.length) ? 'warn' : ''}>{out ? tr(`Non entra: máximo ${MAX_RECOS}`,`No entra: máximo ${MAX_RECOS}`) : [r.note ? '' : tr('Sen nota','Sin nota'), r.whole ? tr('Toda a publicación','Toda la publicación') : r.zones.length ? tr(`${r.zones.length} ${r.zones.length === 1 ? 'zona' : 'zonas'}`,`${r.zones.length} ${r.zones.length === 1 ? 'zona' : 'zonas'}`) : tr('Sen zonas','Sin zonas')].filter(Boolean).join(' · ')}</small>
+            <button type="button" className="icon-button" data-move="1" disabled={i === all.length - 1} onClick={() => move(i, 1)} aria-label={tr(`Mover despois (agora ${place})`,`Mover después (ahora ${place})`)}><MaterialIcon name="chevron_right"/></button>
+          </div>
+        </div>;
+      })}
     </div>}
-    {list && list.over > 0 && <p className="admin-recos-warn">{tr(`Hai ${list.over} máis no cartafol: só se publican as ${MAX_RECOS} primeiras.`,`Hay ${list.over} más en la carpeta: solo se publican las ${MAX_RECOS} primeras.`)}</p>}
     <p className="admin-recos-status" role="status">{state === 'publishing' ? tr('Publicando…','Publicando…') : state === 'done' ? tr('Publicado. Xa o ve todo o mundo en Inicio.','Publicado. Ya lo ve todo el mundo en Inicio.') : ''}</p>
     {error && <p className="admin-recos-error" role="alert">{error}</p>}
     <div className="admin-recos-actions">

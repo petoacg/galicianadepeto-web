@@ -72,6 +72,12 @@ export function setAdminKey(key:string){try{if(key)localStorage.setItem(ADMIN,ke
 
 // What the admin marks on each page, before publishing: zones, a crop of the first one for the
 // card in Inicio, and whether the whole publication is meant. In this browser only, like the key.
+// The order Pedro gives them with the arrows in Axustes: keys of Gardados. A page added to the folder
+// later, and so not in this list yet, comes first, as it always did (the newest saved first).
+const ORDER='gdp-reco-order';
+export function recoOrder():string[]{try{const v=JSON.parse(localStorage.getItem(ORDER)||'[]');return Array.isArray(v)?v.filter((k):k is string=>typeof k==='string'):[]}catch{return []}}
+export function setRecoOrder(keys:string[]){try{localStorage.setItem(ORDER,JSON.stringify(keys))}catch{/* the old order stays */}window.dispatchEvent(new Event('gdpeto-recos'))}
+export function inRecoOrder<T>(items:T[],key:(item:T)=>string):T[]{const pos=new Map(recoOrder().map((k,i)=>[k,i]));const known=items.filter(i=>pos.has(key(i))).sort((a,b)=>pos.get(key(a))!-pos.get(key(b))!);return [...items.filter(i=>!pos.has(key(i))),...known]}
 const DRAFT='gdp-reco-draft';
 export interface Draft {zones:Zone[];crop?:string;whole?:boolean}
 function drafts():Record<string,Draft>{try{const v=JSON.parse(localStorage.getItem(DRAFT)||'{}');return v&&typeof v==='object'?v:{}}catch{return {}}}
