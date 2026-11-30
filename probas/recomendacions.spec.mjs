@@ -40,17 +40,17 @@ test.describe('quien visita', () => {
     const frame = await section.locator('.house-rec-image').first().evaluate(box => {const b = box.getBoundingClientRect(), i = box.querySelector('img').getBoundingClientRect(); return {wide: i.width / b.width, covers: i.left <= b.left + .5 && i.right >= b.right - .5 && i.top <= b.top + .5 && i.bottom >= b.bottom - .5};});
     expect(frame.wide).toBeGreaterThan(2);
     expect(frame.covers).toBe(true);
-    // The viewer's amber corners round the zone, inside the card's window.
-    const corners = await section.locator('.house-rec-zone').first().evaluate(z => {const b = z.parentElement.getBoundingClientRect(), r = z.getBoundingClientRect(); return {inside: r.left >= b.left - .5 && r.right <= b.right + .5 && r.top >= b.top - .5 && r.bottom <= b.bottom + .5, wide: r.width / b.width};});
-    expect(corners.inside).toBe(true);
-    expect(corners.wide).toBeGreaterThan(.4);
+    // The framing alone: no marks drawn over the card.
+    await expect(section.locator('.house-rec-zone')).toHaveCount(0);
     await section.getByRole('button').first().click();
     const card = page.getByRole('note', {name: 'Observacións do admin'});
-    await expect(card).toContainText('Observacións:');
+    await expect(card).toContainText('Observacións');
     await expect(card).not.toContainText('Recomendación da casa');
     await expect(card).toContainText('Aquí, o mestre canteiro.');
     await expect(card).toContainText('1 de 2');
     await expect(page.locator('.zone-marks .zone')).toHaveCount(2);
+    // A passe-partout round the active zone only: the rest of the page a shade darker.
+    await expect(page.locator('.zone-marks .zone-mount')).toHaveCount(1);
     // The first zoom is closer than the whole page, and the zone sits above the card.
     await expect.poll(() => page.evaluate(() => document.querySelector('.facsimile').getBoundingClientRect().width / document.querySelector('.viewer-viewport').clientWidth)).toBeGreaterThan(1.3);
     // No line and no point: the marks and the zoom say where to look.

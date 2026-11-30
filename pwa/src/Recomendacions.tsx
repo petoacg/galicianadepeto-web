@@ -19,9 +19,7 @@ export function frameOf(z: Zone, W: number, H: number) {
   if (w / h > 4 / 3) h = w * 3 / 4; else w = h * 4 / 3;
   const k = Math.min(1, W / w, H / h); w *= k; h *= k;
   const left = Math.max(0, Math.min(W - w, (z.x + z.w / 2) * W - w / 2)), top = Math.max(0, Math.min(H - h, (z.y + z.h / 2) * H - h / 2));
-  // The zone itself inside the window, for the corners drawn over the card.
-  const zx = (z.x * W - left) / w, zy = (z.y * H - top) / h;
-  return {width: W / w, left: left / w, top: top / h, zone: {x: zx, y: zy, w: z.w * W / w, h: z.h * H / h}};
+  return {width: W / w, left: left / w, top: top / h};
 }
 const pageImage = (id: string) => `https://biblioteca.galiciana.gal/es/catalogo_imagenes/imagen_id.do?idImagen=${encodeURIComponent(id)}`;
 
@@ -30,11 +28,10 @@ function FragmentImage({reco, zone}: {reco: Reco; zone: Zone}) {
   const [size, setSize] = useState<[number, number]>(), [failed, setFailed] = useState(false);
   if (failed || !reco.imageId) return reco.crop ? <img src={reco.crop} alt="" draggable={false}/> : <Thumbnail src={thumb(reco)}/>;
   const f = size && frameOf(zone, size[0], size[1]);
-  const clip = (v: number) => Math.min(100, Math.max(0, v * 100));
-  const zs = f && {left: `${clip(f.zone.x)}%`, top: `${clip(f.zone.y)}%`, width: `${clip(f.zone.x + f.zone.w) - clip(f.zone.x)}%`, height: `${clip(f.zone.y + f.zone.h) - clip(f.zone.y)}%`};
-  return <><img className={'house-rec-frame' + (f ? ' framed' : '')} src={pageImage(reco.imageId)} alt="" draggable={false} referrerPolicy="no-referrer" loading="lazy" decoding="async"
+  // The framing alone says «this fragment»: no marks on the card (Pedro, 30 nov).
+  return <img className={'house-rec-frame' + (f ? ' framed' : '')} src={pageImage(reco.imageId)} alt="" draggable={false} referrerPolicy="no-referrer" loading="lazy" decoding="async"
     style={f ? {width: `${f.width * 100}%`, left: `${-f.left * 100}%`, top: `${-f.top * 100}%`} : undefined}
-    onLoad={e => {const img = e.currentTarget; if (img.naturalWidth) setSize([img.naturalWidth, img.naturalHeight]); else setFailed(true);}} onError={() => setFailed(true)}/>{zs && <span className="house-rec-zone" style={zs} aria-hidden="true"/>}</>;
+    onLoad={e => {const img = e.currentTarget; if (img.naturalWidth) setSize([img.naturalWidth, img.naturalHeight]); else setFailed(true);}} onError={() => setFailed(true)}/>;
 }
 
 /** One recommendation as a card: the marked fragment itself when there is one, the page otherwise. */
@@ -80,7 +77,15 @@ export function HouseRecs({onOpen}: {onOpen: (hit: Hit, guide: string) => void})
 
 /* ───────────── Visor: lo que ve quien abre una recomendación ───────────── */
 
-/** Crop marks at the four corners of each zone: they point without covering a word. */
+/** A rounded rectangle as a path, drawn the other way round so it cuts a window in the mount. */
+const round = (x: number, y: number, w: number, h: number, r: number) =>
+  `M${x + r},${y}A${r},${r} 0 0 0 ${x},${y + r}V${y + h - r}A${r},${r} 0 0 0 ${x + r},${y + h}H${x + w - r}A${r},${r} 0 0 0 ${x + w},${y + h - r}V${y + r}A${r},${r} 0 0 0 ${x + w - r},${y}Z`;
+
+/**
+ * A passe-partout: the rest of the page goes a little darker and the zone stays clear inside a thin
+ * ivory bevel, as a mount does with a print. The zoom already brings the eye there, so the mark only
+ * has to hold it, and nothing is drawn over the words. While marking: the zones, light, and numbered.
+ */
 export function ZoneMarks({zones, active, size, screen, editing = false}: {zones: Zone[]; active: number; size: [number, number]; screen: number; editing?: boolean}) {
   const [w, h] = size;
   if (!w || !h || !screen) return null;
@@ -88,12 +93,12 @@ export function ZoneMarks({zones, active, size, screen, editing = false}: {zones
   return <svg className={'zone-marks' + (editing ? ' editing' : '')} viewBox={`0 0 ${w} ${h}`} preserveAspectRatio="none" aria-hidden="true">
     {zones.map((z, i) => {
       const x = z.x * w, y = z.y * h, zw = z.w * w, zh = z.h * h;
-      // 14 px on screen whatever the zoom, never more than a quarter of the side.
-      const lx = Math.min(zw / 4, 14 * px), ly = Math.min(zh / 4, 14 * px);
-      const d = `M${x},${y + ly}V${y}H${x + lx}M${x + zw - lx},${y}H${x + zw}V${y + ly}M${x + zw},${y + zh - ly}V${y + zh}H${x + zw - lx}M${x + lx},${y + zh}H${x}V${y + zh - ly}`;
+      // 6 px of rounding on screen whatever the zoom, never more than a third of the short side.
+      const r = Math.min(zw / 3, zh / 3, 6 * px);
       return <g key={i} className={i === active ? 'zone active' : 'zone'}>
-        {editing && <rect x={x} y={y} width={zw} height={zh} className="zone-area"/>}
-        <path d={d} className="zone-halo"/><path d={d} className="zone-ink"/>
+        {!editing && i === active && <path className="zone-mount" fillRule="evenodd" d={`M0,0H${w}V${h}H0Z${round(x, y, zw, zh, r)}`}/>}
+        {editing && <rect x={x} y={y} width={zw} height={zh} rx={r} className="zone-area"/>}
+        <rect x={x} y={y} width={zw} height={zh} rx={r} className="zone-bevel-shade"/><rect x={x} y={y} width={zw} height={zh} rx={r} className="zone-bevel"/>
         {editing && <text x={x} y={y - 6 * px} fontSize={12 * px} className="zone-number">{i + 1}</text>}
       </g>;
     })}
@@ -130,7 +135,7 @@ export function GuideCard({reco, active, onStep, onFocus, onClose, viewport}: {r
   const count = reco.zones.length;
   return <div ref={card} className="guide-card" role="note" aria-label={tr('Observacións do admin','Observaciones del admin')}>
     <div className="guide-card-head">
-      <span className="guide-card-label">{tr('Observacións:','Observaciones:')}</span>
+      <span className="guide-card-label">{tr('Observacións','Observaciones')}</span>
       {count > 1 && <><button type="button" className="icon-button" onClick={() => onStep(active - 1)} disabled={active === 0} aria-label={tr('Fragmento anterior','Fragmento anterior')}><MaterialIcon name="chevron_left"/></button>
         <span className="guide-card-count" aria-live="polite">{tr(`${active + 1} de ${count}`,`${active + 1} de ${count}`)}</span>
         <button type="button" className="icon-button" onClick={() => onStep(active + 1)} disabled={active >= count - 1} aria-label={tr('Seguinte fragmento','Siguiente fragmento')}><MaterialIcon name="chevron_right"/></button></>}
