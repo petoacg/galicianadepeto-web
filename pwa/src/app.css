@@ -1550,3 +1550,7 @@ html body .folder-sheet-row.main .m3-checkbox:disabled{opacity:.5;cursor:default
 
 /* Inicio: one section-title size for every block (critique 30 nov). */
 html body .native-home :is(.native-reading,.native-saved) h2{font:var(--md-title-l);letter-spacing:normal;color:var(--ink)}
+/* A button whose label changes keeps the width of its longest label (Axustes › Actualizacións). */
+.stack-label{display:inline-grid}.stack-label>*{grid-area:1/1}.stack-label>[aria-hidden]{visibility:hidden}
+html body .about-update :is(.m3-filled-button,.m3-outlined-button){flex:none;width:auto;margin:0;font-size:var(--sp-14,.875rem);font-weight:500;letter-spacing:.00625rem;min-height:48px;padding:0 24px;border:1px solid var(--native-outline);border-radius:24px}
+html body .about-update .m3-filled-button{border-color:var(--primary)}

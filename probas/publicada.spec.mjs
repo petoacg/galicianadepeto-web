@@ -267,3 +267,30 @@ test('todo lo que nombra el service worker existe', async ({site, request}) => {
   const worker = await (await request.get(site.url + 'sw.js')).text();
   for (const [, path] of worker.matchAll(/"(\.\/[^"]*)"/g)) expect((await request.get(new URL(path, site.url).href)).status(), path).toBe(200);
 });
+// La app instalada vuelve del segundo plano sin recargar: al volver tiene que mirar si hay versión nueva.
+test('al volver a la app se busca la versión nueva sin recargar', async ({app}) => {
+  await app.page.addInitScript(() => { const real = Date.now.bind(Date); globalThis.__skew = 0; Date.now = () => real() + globalThis.__skew; });
+  await app.page.goto(app.site.url); await app.ready(); await app.controlled();
+  app.site.state.change = newer;
+  // Menos de un minuto después no vuelve a preguntar.
+  await app.page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+  await app.page.waitForTimeout(500);
+  await expect(app.page.getByText('Hai unha actualización dispoñible.')).toHaveCount(0);
+  await app.page.evaluate(() => { globalThis.__skew = 120_000; document.dispatchEvent(new Event('visibilitychange')); });
+  await expect(app.page.getByText('Hai unha actualización dispoñible.')).toBeVisible();
+});
+test('en Axustes se busca a man: última versión, versión nueva y Actualizar', async ({app}) => {
+  await app.page.goto(app.site.url + '#screen=about'); await app.controlled();
+  const row = app.page.locator('.about-row').filter({hasText: 'Buscar unha versión nova'});
+  const width = async () => (await row.getByRole('button').boundingBox()).width;
+  const before = await width();
+  await row.getByRole('button', {name: 'Buscar'}).click();
+  await expect(row.getByText('Xa tes a última versión.')).toBeVisible();
+  app.site.state.change = newer;
+  await row.getByRole('button', {name: 'Buscar'}).click();
+  await expect(row.getByText('Hai unha versión nova lista.')).toBeVisible();
+  expect(await width()).toBe(before);
+  await row.getByRole('button', {name: 'Actualizar'}).click();
+  await app.page.getByRole('alertdialog').getByRole('button', {name: 'Actualizar'}).click();
+  await expect(app.page.locator('html')).toHaveAttribute('data-nova', '');
+});
