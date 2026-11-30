@@ -4,7 +4,6 @@ import type {Hit, Route, SearchPreset} from './types';
 import {emptyPreset, thumb, warmUp} from './api';
 import {HouseRecs} from './Recomendacions';
 import {MaterialIcon, ShellIcon, Status, Thumbnail, TabRootBar} from './components';
-import {InstallCard} from './InstallGate';
 import {enterFullscreen, exitFullscreen, fullscreenSupported} from './Fullscreen';
 import {TodayInHistory} from './OnThisDay';
 import {store, type ArchiveSnapshot} from './storage';
@@ -86,7 +85,6 @@ export default function Home({onOpen, onOpenReco, onSearch, navigate}: Props) {
       {/* What the house recommends comes first, after the search: chosen by hand, Tal día follows. */}
       <HouseRecs onOpen={onOpenReco}/>
       <TodayInHistory onOpen={onOpen}/>
-      <InstallCard/>
       <Status error={error}/>
       <Status error={dataError ? tr('Non se puideron ler as túas lecturas e páxinas gardadas neste navegador.','No se pudieron leer tus lecturas y páginas guardadas en este navegador.') : ''} retry={() => void refresh()}/>
       {/* Before anything is read or saved, each section already shows its shape: the same box, the

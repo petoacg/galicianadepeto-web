@@ -1,8 +1,7 @@
 import {tr,lang,chooseLang} from './i18n';
-import {useEffect,useRef,useState} from 'react';
-import {keyboardInput} from './layers';
+import {useEffect,useState} from 'react';
 import {ShellIcon,MaterialIcon} from './components';
-import {BottomSheet,Snackbar} from './FolderSheet';
+import {BottomSheet} from './FolderSheet';
 import {installedApp} from './Fullscreen';
 
 /**
@@ -28,13 +27,12 @@ export function installGateWanted():boolean{
  return params.has('instalar');
 }
 /**
- * The aim is that people end up installing it, without a wall in front of the app. In a browser
- * tab, every visit invites twice, and never more: a card on Inicio when the app opens, and a
- * snackbar after the first search that brings results, when the app has just proved useful.
- * «Agora non» puts both away until the next visit; Acerca de switches them off for good. The
- * choice belongs to this browser, so it is not part of the backup.
+ * The aim is that people end up installing it, without a wall in front of the app. Not installed,
+ * the app offers it exactly as it offers a new version once installed (App.tsx): a line at the top
+ * and, once each time the app opens, a dialog. Acerca de switches it off for good. The choice
+ * belongs to this browser, so it is not part of the backup.
  */
-const OFFER='gdp_install_offer',LATER='gdp-install-later',ASKED='gdp-install-asked';
+const OFFER='gdp_install_offer';
 const session=(k:string)=>{try{return sessionStorage.getItem(k)==='1'}catch{return false}};
 const remember=(k:string)=>{try{sessionStorage.setItem(k,'1')}catch{/* asked again on reload */}};
 export const installOfferSupported=()=>typeof window!=='undefined'&&!installedApp()&&!new URLSearchParams(location.search).has('captura');
@@ -43,48 +41,7 @@ export function setInstallOfferOn(on:boolean){try{localStorage.setItem(OFFER,on?
 export const openInstall=()=>{location.href=location.pathname+'?instalar'+location.hash};
 /** Search announces results with this event; the offer listens for it. */
 export const announceResults=()=>window.dispatchEvent(new Event('gdp-results'));
-const why=()=>tr('Instalada vai mellor: ábrese ao momento desde a icona e sen barras do navegador.','Instalada va mejor: se abre al momento desde el icono y sin barras del navegador.');
-
-/**
- * «Agora non»: the card and its gap go as one gesture. It fades fast (120 ms) while its height
- * folds in 220 ms with the app's ease-out, so what is below rises into the space as the card
- * leaves, not after. Reduced motion: only the fade. Keyboard: gone at once.
- */
-function leave(el:HTMLElement|null,done:()=>void){
- if(!el||keyboardInput()||typeof el.animate!=='function'){done();return}
- el.style.pointerEvents='none';
- const fade=el.animate([{opacity:1},{opacity:0}],{duration:120,easing:'linear',fill:'forwards'});
- if(matchMedia('(prefers-reduced-motion: reduce)').matches){fade.onfinish=done;return}
- const cs=getComputedStyle(el);el.style.overflow='hidden';
- el.animate([{height:el.getBoundingClientRect().height+'px',paddingTop:cs.paddingTop,paddingBottom:cs.paddingBottom,marginTop:cs.marginTop,marginBottom:cs.marginBottom},{height:'0px',paddingTop:'0px',paddingBottom:'0px',marginTop:'0px',marginBottom:'0px'}],{duration:220,easing:'cubic-bezier(.23,1,.32,1)',fill:'forwards'}).onfinish=done;
-}
-
-export function InstallCard(){
- const [shown,setShown]=useState(()=>installOfferOn()&&!session(LATER));
- const card=useRef<HTMLElement>(null);
- if(!shown)return null;
- return <section ref={card} className="install-card" aria-labelledby="install-card-title">
-  <ShellIcon size={40}/>
-  <div><h2 id="install-card-title">{tr('Instala GdPeto','Instala GdPeto')}</h2><p>{why()}</p>
-   <div className="install-card-actions"><button type="button" className="m3-filled-button" onClick={openInstall}>{tr('Instalar','Instalar')}</button>
-    <button type="button" className="m3-text-button" onClick={()=>{remember(LATER);leave(card.current,()=>setShown(false))}}>{tr('Agora non','Ahora no')}</button></div></div>
- </section>;
-}
-
-export function InstallOffer({bottom}:{bottom:()=>number}){
- const [offer,setOffer]=useState(false);
- useEffect(()=>{
-  const results=()=>{
-   if(!installOfferOn()||session(LATER)||session(ASKED))return;
-   // Someone else already speaks (a sheet, a dialog, another snackbar): this visit's offer waits for the next search.
-   if(document.querySelector('dialog[open],.m3-menu-scrim,.m3-sheet-scrim,.m3-dialog-scrim,.modal-backdrop,.m3-snackbar'))return;
-   remember(ASKED);setOffer(true);
-  };
-  window.addEventListener('gdp-results',results);return()=>window.removeEventListener('gdp-results',results);
- },[]);
- if(!offer)return null;
- return <Snackbar message={why()} action={tr('Instalar','Instalar')} onAction={openInstall} onDismiss={()=>setOffer(false)} long bottom={bottom()}/>;
-}
+export const installWhy=()=>tr('Instalada vai mellor: ábrese ao momento desde a icona e sen barras do navegador.','Instalada va mejor: se abre al momento desde el icono y sin barras del navegador.');
 
 type Platform='android-chrome'|'android-samsung'|'android-firefox'|'ios-safari'|'ios-chrome'|'ios-firefox'|'desktop-safari'|'desktop-chromium'|'desktop-other';
 function platform():Platform{
