@@ -1,7 +1,7 @@
 import {tr} from './i18n';
 import {useEffect, useRef, useState} from 'react';
 import type {Hit, Route, SearchPreset} from './types';
-import {BASE, emptyPreset, errorText, thumb, warmUp} from './api';
+import {BASE, emptyPreset, thumb, warmUp} from './api';
 import {MaterialIcon, ShellIcon, Status, Thumbnail, TabRootBar} from './components';
 import {InstallCard} from './InstallGate';
 import {enterFullscreen, exitFullscreen, fullscreenSupported} from './Fullscreen';
@@ -44,8 +44,10 @@ export default function Home({onOpen, onSearch, navigate}: Props) {
       else if (!await enterFullscreen()) throw new Error('Fullscreen unavailable');
     } catch {setError(tr('O navegador non permitiu activar a pantalla completa.','El navegador no permitió activar la pantalla completa.'));}
   }
+  // Reading the phone's own data can fail (private mode, storage full): say which data and let it retry.
+  const [dataError, setDataError] = useState(false);
+  const refresh = () => store.snapshot().then(d => {setData(d); setDataError(false);}).catch(() => setDataError(true));
   useEffect(() => {
-    const refresh = () => store.snapshot().then(setData).catch(e => setError(errorText(e)));
     void refresh();
     return store.subscribe(() => void refresh());
   }, []);
@@ -93,6 +95,7 @@ export default function Home({onOpen, onSearch, navigate}: Props) {
       <TodayInHistory onOpen={onOpen}/>
       <InstallCard/>
       <Status error={error}/>
+      <Status error={dataError ? tr('Non se puideron ler as túas lecturas e páxinas gardadas neste navegador.','No se pudieron leer tus lecturas y páginas guardadas en este navegador.') : ''} retry={() => void refresh()}/>
       {/* Before anything is read or saved, each section already shows its shape: the same box, the
        * same size, an icon and one line on what will appear there. Not buttons: nothing to press yet. */}
       {data && <section className="native-reading">
@@ -117,8 +120,7 @@ export default function Home({onOpen, onSearch, navigate}: Props) {
           {!saved.length && <div className="native-saved-item native-empty">
             <span className="thumbnail native-empty-thumb"><span className="native-empty-icon"><ShellIcon size={24}/></span></span>
             <strong>{tr('Garda coa vieira','Guarda con la vieira')}</strong>
-            <small>{tr('As páxinas que gardes','Las páginas que guardes')}</small>
-            <small>{tr('aparecen aquí','aparecen aquí')}</small>
+            <small>{tr('As páxinas que gardes aparecen aquí.','Las páginas que guardes aparecen aquí.')}</small>
           </div>}
           {saved.slice(0, 6).map(hit => {
             const identity = publicationIdentity(hit.title, hit.parentTitle);
