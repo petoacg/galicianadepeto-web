@@ -964,6 +964,11 @@
           const { hits, query, sort, asc } = JSON.parse(init.body);
           return json(orderedResults(mergeHits(hits), normalizedQuery(query || ''), sort, asc, true));
         }
+        case '/api/recomendacions': {
+          if (init?.method !== 'POST') return json(await rpc(signal, 'leerRecomendaciones'));
+          const {clave, items} = JSON.parse(init.body);
+          return json(await rpc(signal, 'publicarRecomendaciones', clave, items));
+        }
         case '/api/health': return json({ok:true,apiVersion:1,product:'Galiciana de Peto'});
         case '/api/news': return json(await news(signal));
         case '/api/match': {

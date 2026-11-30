@@ -1,7 +1,8 @@
 import {tr} from './i18n';
 import {useEffect, useRef, useState} from 'react';
 import type {Hit, Route, SearchPreset} from './types';
-import {BASE, emptyPreset, thumb, warmUp} from './api';
+import {emptyPreset, thumb, warmUp} from './api';
+import {HouseRecs} from './Recomendacions';
 import {MaterialIcon, ShellIcon, Status, Thumbnail, TabRootBar} from './components';
 import {InstallCard} from './InstallGate';
 import {enterFullscreen, exitFullscreen, fullscreenSupported} from './Fullscreen';
@@ -9,24 +10,14 @@ import {TodayInHistory} from './OnThisDay';
 import {store, type ArchiveSnapshot} from './storage';
 import {publicationIdentity, publicationDetails} from './publication';
 
-const featured = [
-  ['Grandes fiestas en Porriño', '1960', '13124554', '577655'],
-  ['Puebla del Caramiñal: fiestas de septiembre', '1960', '13787413', '583444'],
-  ['II Certamen Internacional de Cine de Humor', '1974', '14185891', '615091'],
-  ['Fiestas del Berbés', '1963', '13872855', '586681'],
-  ['Programa de las fiestas del Patrón', '1888', '13948376', '417147'],
-  ['Grandes fiestas tradicionales del Apóstol', '1939', '14098722', '601479'],
-  ['La voz del Centro', '1917-1918', '14175789', '615025'],
-  ['El agrario', '1918-1926', '14153014', '615029'],
-];
-
 
 interface Props {
   onOpen: (hit: Hit) => void;
+  onOpenReco: (hit: Hit, guide: string) => void;
   onSearch: (preset: SearchPreset) => void;
   navigate: (route: Route) => void;
 }
-export default function Home({onOpen, onSearch, navigate}: Props) {
+export default function Home({onOpen, onOpenReco, onSearch, navigate}: Props) {
   const [data, setData] = useState<ArchiveSnapshot>();
   const [query, setQuery] = useState(() => {try{return sessionStorage.getItem('gdpeto-home-query') || '';}catch{return '';}});
   const [error, setError] = useState('');
@@ -92,6 +83,8 @@ export default function Home({onOpen, onSearch, navigate}: Props) {
           {['Castelao', 'Rosalía de Castro'].map(x => <button type="button" key={x} className="suggestion-chip" onClick={() => onSearch({...emptyPreset, query: x})}>{x}</button>)}
         </div>}
       </section>
+      {/* What the house recommends comes first, after the search: chosen by hand, Tal día follows. */}
+      <HouseRecs onOpen={onOpenReco}/>
       <TodayInHistory onOpen={onOpen}/>
       <InstallCard/>
       <Status error={error}/>
@@ -133,15 +126,6 @@ export default function Home({onOpen, onSearch, navigate}: Props) {
           })}
         </div>
       </section>}
-      <section className="native-featured">
-        <h2>{tr('Obras destacadas','Obras destacadas')}</h2>
-        <div className="native-featured-gallery">
-          {featured.map(([title, year, imageId, record]) => <button className="native-featured-item" key={record}
-            onClick={() => navigate({screen: 'record', url: `${BASE}/es/consulta/registro.do?id=${record}`, title, featured: true})}>
-            <Thumbnail src={`${BASE}/es/media/object-miniature.do?id=${imageId}`}/><strong>{title}</strong><small>{year}</small>
-          </button>)}
-        </div>
-      </section>
     </div>
   </div>;
 }

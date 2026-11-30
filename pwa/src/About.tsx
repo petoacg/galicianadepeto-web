@@ -1,6 +1,7 @@
 import {tr} from './i18n';
 import {useEffect,useState} from 'react';
-import {MaterialIcon, PageTitle} from './components';
+import {MaterialIcon, Modal, PageTitle} from './components';
+import {AdminKeyForm, AdminSection, useAdminTaps} from './Recomendacions';
 import {chooseTheme,theme,type Theme} from './theme';
 import {historyOn,setHistoryOn} from './readingHistory';
 import legalEs from './legal.json';
@@ -35,6 +36,7 @@ function UpdateRow() {
 }
 export function About({onBack,onLegal,onHistory}:{onBack:()=>void;onLegal:()=>void;onHistory:()=>void}) {
   const [isFull,setIsFull]=useState(()=>!!document.fullscreenElement);
+  const admin=useAdminTaps();
   useEffect(()=>{const on=()=>setIsFull(!!document.fullscreenElement);document.addEventListener('fullscreenchange',on);return()=>document.removeEventListener('fullscreenchange',on)},[]);
   const [other,setOther]=useState(false),[fullscreenError,setFullscreenError]=useState(''),[offerOn,setOfferOn]=useState(fullscreenOfferOn),[installOn,setInstallOn]=useState(installOfferOn),[current,setCurrent]=useState<Theme>(theme),[keepHistory,setKeepHistory]=useState(historyOn);
   const blocked=()=>setFullscreenError(tr('O navegador non permitiu activala.','El navegador no permitió activarla.'));
@@ -57,8 +59,9 @@ export function About({onBack,onLegal,onHistory}:{onBack:()=>void;onLegal:()=>vo
       {fullscreenSupported()&&<label className="m3-switch-row about-row"><span><strong>{tr('Ofrecer pantalla completa ao abrir','Ofrecer pantalla completa al abrir')}</strong><small>{tr('Android sae dela ao cambiar de app; o aviso permite recuperala cun toque.','Android sale de ella al cambiar de app; el aviso permite recuperarla con un toque.')}</small></span><input type="checkbox" role="switch" className="m3-switch" checked={offerOn} onChange={e=>{setFullscreenOffer(e.target.checked);setOfferOn(e.target.checked)}}/></label>}
     </section>}
     <UpdateRow/>
+    <AdminSection/>
     <h2 className="about-part">{tr('Acerca de','Acerca de')}</h2>
-    <section className="about-identity"><p className="about-name">Galiciana de Peto</p><p className="about-tagline">{tr('Galiciana, de peto.','Galiciana, de bolsillo.')}</p><p className="about-version">{tr('Versión web instalable 0.6.0','Versión web instalable 0.6.0')}</p>
+    <section className="about-identity"><p className="about-name">Galiciana de Peto</p><p className="about-tagline">{tr('Galiciana, de peto.','Galiciana, de bolsillo.')}</p><p className="about-version" onClick={admin.tap}>{tr('Versión web instalable 0.6.0','Versión web instalable 0.6.0')}</p>{admin.asking&&<Modal title={tr('Modo admin','Modo admin')} onClose={admin.close}><AdminKeyForm onDone={admin.close}/></Modal>}
     <p>{tr('Unha aplicación independente para consultar documentos e organizar os teus achados. Non é unha aplicación oficial da Xunta de Galicia.','Una aplicación independiente para consultar documentos y organizar tus hallazgos. No es una aplicación oficial de la Xunta de Galicia.')}</p></section>
     <button className="about-row about-link" onClick={onLegal}><strong>{tr('Aviso legal e licenza','Aviso legal y licencia')}</strong><MaterialIcon name="chevron_right"/></button>
     <section className="about-group"><h2>{tr('Fontes dos documentos e datos','Fuentes de los documentos y datos')}</h2>

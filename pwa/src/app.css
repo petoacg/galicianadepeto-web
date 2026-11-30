@@ -1554,3 +1554,76 @@ html body .native-home :is(.native-reading,.native-saved) h2{font:var(--md-title
 .stack-label{display:inline-grid}.stack-label>*{grid-area:1/1}.stack-label>[aria-hidden]{visibility:hidden}
 html body .about-update :is(.m3-filled-button,.m3-outlined-button){flex:none;width:auto;margin:0;font-size:var(--sp-14,.875rem);font-weight:500;letter-spacing:.00625rem;min-height:48px;padding:0 24px;border:1px solid var(--native-outline);border-radius:24px}
 html body .about-update .m3-filled-button{border-color:var(--primary)}
+
+/* Recomendacións da casa (30 nov 2026). Inicio: the marked fragment is the picture; the note says why. */
+.house-recs{margin-top:24px}
+.house-recs-head h2{margin:0;font:var(--md-title-l);color:var(--ink)}
+.house-recs-head p{margin:4px 0 0;max-width:46ch;font:var(--md-body-m);font-style:italic;color:var(--muted);text-wrap:pretty}
+.house-recs-row{display:flex;gap:14px;overflow-x:auto;margin:0 -20px;padding:14px 20px 4px;scroll-snap-type:x mandatory;scroll-padding-inline:20px;scrollbar-width:none;overscroll-behavior-x:contain}
+.house-recs-row::-webkit-scrollbar{display:none}
+.house-rec{flex:0 0 min(300px,calc(100vw - 72px));display:flex;flex-direction:column;gap:8px;min-width:0;padding:0;border:0;background:none;color:var(--ink);text-align:left;font:inherit;scroll-snap-align:start;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.house-recs-row.single .house-rec{flex-basis:100%}
+.house-rec-image{display:block;aspect-ratio:4/3;overflow:hidden;border-radius:6px;background:var(--paper)}
+.house-rec-image img,.house-rec-image .thumbnail{display:block;width:100%;height:100%;object-fit:cover;object-position:top;border-radius:0}
+.house-rec-image.fragment img{object-position:center}
+.house-rec-placeholder{cursor:default}.house-rec-placeholder .house-rec-image{background:var(--md-surface-container-high)}
+.house-rec-source{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:8px;min-width:0}
+.house-rec-source strong{font:var(--md-title-s);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+.house-rec-source small{font:var(--md-label-l);color:var(--primary);white-space:nowrap}
+.house-rec-note{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;margin-top:-4px;font:var(--md-body-m);color:var(--muted);white-space:pre-line}
+button.house-rec{transition:transform 160ms var(--ease-out)}button.house-rec:active{transform:scale(.98)}
+.house-rec:focus-visible{outline:2px solid var(--primary);outline-offset:4px;border-radius:8px}
+
+/* In the viewer: crop marks at the corners, never a fill over the words; a line from the card to the point. */
+.native-viewer .zone-marks{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.native-viewer .zone-marks path{fill:none;vector-effect:non-scaling-stroke;stroke-linecap:square}
+.native-viewer .zone-marks .zone-halo{stroke:#FFFFFFD9;stroke-width:5px}
+.native-viewer .zone-marks .zone-ink{stroke:#075A9C;stroke-width:2.5px}
+.native-viewer .zone-marks .zone:not(.active){opacity:.5}
+.native-viewer .zone-marks .zone-point{fill:#075A9C;stroke:#fff;stroke-width:1.5px;vector-effect:non-scaling-stroke}
+.native-viewer .zone-marks.editing .zone-area{fill:#075A9C1A}
+.native-viewer .zone-marks .zone-number{fill:#075A9C;font-family:var(--md-font);font-weight:700;paint-order:stroke;stroke:#fff;stroke-width:3px;vector-effect:non-scaling-stroke}
+.native-viewer .zone-draw{position:absolute;inset:0;z-index:2;touch-action:none;cursor:crosshair}
+.native-viewer .zone-draft{position:absolute;border:2px dashed #075A9C;background:#075A9C14;pointer-events:none}
+.native-viewer .guide-line{position:fixed;inset:0;z-index:6;width:100vw;height:100vh;overflow:visible;pointer-events:none;transition:opacity .12s var(--ease-out)}
+.native-viewer .guide-line.hidden{opacity:0}
+.native-viewer .guide-line line{stroke-linecap:round}
+.native-viewer .guide-line .guide-halo{stroke:#FFFFFFCC;stroke-width:4px}
+.native-viewer .guide-line .guide-ink{stroke:#075A9C;stroke-width:1.5px}
+.native-viewer .guide-line .guide-dot{fill:#075A9C;stroke:#fff;stroke-width:1.5px}
+.native-viewer.quiet .guide-line{opacity:0}
+.native-viewer .guide-card{margin:10px 12px 0;padding:6px 6px 12px 16px;border-radius:16px;background:var(--md-surface-container-high);color:var(--ink);transition:opacity .2s var(--ease-out),transform .2s var(--ease-out)}
+@starting-style{.native-viewer .guide-card{opacity:0;transform:translateY(8px)}}
+@media (prefers-reduced-motion:reduce){@starting-style{.native-viewer .guide-card{transform:none}}}
+.native-viewer .guide-card-head{display:flex;align-items:center;gap:2px;min-height:40px}
+.native-viewer .guide-card-label{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:var(--md-label-l);color:var(--primary)}
+.native-viewer .guide-card-count{font:var(--md-label-l);color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+.native-viewer .guide-card-head .icon-button{width:40px;height:40px}
+.native-viewer .guide-card-text{margin:0;padding-right:10px;max-height:28vh;overflow:auto;overscroll-behavior:contain;font:var(--md-body-l);white-space:pre-line;text-wrap:pretty}
+.native-viewer .guide-back{margin:6px 0 0 -12px}
+.native-viewer .zone-panel{display:grid;gap:6px;padding:8px 12px 10px 16px}
+.native-viewer .zone-panel-hint{margin:0;font:var(--md-body-s);color:var(--muted)}
+.native-viewer .zone-chips{display:flex;gap:8px;min-width:0;overflow-x:auto;scrollbar-width:none}
+.native-viewer .zone-chips .selected{background:var(--selection);color:var(--on-selection);border-color:transparent}
+.zone-comment{display:grid;gap:4px}
+.zone-comment span{font:var(--md-label-l);color:var(--muted)}
+.zone-comment textarea,.zone-comment input{width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid var(--native-outline);border-radius:8px;background:var(--md-surface-container-highest);color:var(--ink);font:400 16px/1.4 var(--md-font);resize:none}
+.zone-comment textarea:focus,.zone-comment input:focus{outline:2px solid var(--primary);outline-offset:-1px}
+.native-viewer .zone-panel-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.zone-whole{flex:1;min-width:0;display:flex;align-items:center;gap:8px;min-height:48px;font:var(--md-body-m)}
+.zone-whole input{flex:none;width:20px;height:20px;margin:0}
+.zone-panel-error,.admin-recos-error{margin:0;font:var(--md-body-m);color:var(--danger)}
+.zone-panel-actions,.admin-recos-actions{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:8px}
+html body :is(.zone-panel-actions,.admin-recos-actions)>*{flex:none;width:auto;margin:0}
+.native-viewer .zone-panel-actions{flex-wrap:nowrap}
+.native-viewer .zone-panel .m3-filled-button{min-height:48px;padding:0 24px;border-radius:24px}
+
+/* Axustes, admin only: the list exactly as Inicio will show it, then Publicar. */
+.admin-recos-help,.admin-recos-empty,.admin-recos-warn{margin:4px 0 0;font:var(--md-body-m);color:var(--muted)}
+.admin-recos-warn{color:var(--danger)}
+.admin-recos-preview{display:flex;gap:12px;overflow-x:auto;margin:12px -20px 0;padding:0 20px 4px;scrollbar-width:none;overscroll-behavior-x:contain}
+.admin-reco{flex:0 0 220px;display:grid;gap:6px;align-content:start}
+.admin-reco .house-rec{cursor:default}
+.admin-reco>small{font:var(--md-label-m);color:var(--muted)}.admin-reco>small.warn{color:var(--danger)}
+.admin-recos-status{min-height:1.4em;margin:10px 0 0;font:var(--md-body-m);color:var(--muted)}
+.admin-key{display:grid;gap:12px}.admin-key p{margin:0;font:var(--md-body-m);color:var(--muted)}
