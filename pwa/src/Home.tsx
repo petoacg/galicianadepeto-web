@@ -76,11 +76,6 @@ export default function Home({onOpen, onOpenReco, onSearch, navigate}: Props) {
           <button className="text-button" onClick={() => navigate({screen: 'history'})}>{tr('Historial','Historial')}</button>
           <button className="text-button" onClick={() => navigate({screen: 'search', preset: {...emptyPreset, query: query.trim(), advanced: true}, form: true})}>{tr('Buscar con filtros','Buscar con filtros')}</button>
         </div>
-        {/* First use: a real search one tap away, until the first search of one's own. It stays while typing, so nothing below jumps. */}
-        {data && !data.recent.length && <div className="home-examples">
-          <span>{tr('Proba con','Prueba con')}</span>
-          {['Castelao', 'Rosalía de Castro'].map(x => <button type="button" key={x} className="suggestion-chip" onClick={() => onSearch({...emptyPreset, query: x})}>{x}</button>)}
-        </div>}
       </section>
       {/* What the house recommends comes first, after the search: chosen by hand, Tal día follows. */}
       <HouseRecs onOpen={onOpenReco}/>
