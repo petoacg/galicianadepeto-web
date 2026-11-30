@@ -21,7 +21,7 @@ Escrita por impeccable el 30 nov 2026, a petición de Pedro. **Esta guía manda.
 | Elemento | Letra | Tamaño | Peso | Color | Otros |
 | --- | --- | --- | --- | --- | --- |
 | Palabras del admin (Inicio, Axustes y visor) | Roboto | 14 px en las tarjetas, 17 px en el visor | 400 | `--reco-voice`: 82 % tinta sobre `--muted`, sólido | interlineado 1,5. **El mismo estilo en todas partes** (Pedro, 30 nov, noche: «unidad y coherencia»); sólo cambia el tamaño según el sitio |
-| Comentario del visor | Roboto | 17 px | 400 | gris claro: 82 % tinta sobre `--muted`, sólido | interlineado 1,5. Va solo, sin etiqueta encima; la «×» en su primera línea y, con varias zonas, «‹ Fragmento 1 de 2 ›» debajo (rediseño del 30 nov, noche) |
+| Comentario del visor | Roboto | 17 px | 400 | gris claro: 82 % tinta sobre `--muted`, sólido | interlineado 1,5. Va solo, sin etiqueta encima; la «×» en su primera línea y, siempre, «‹ Fragmento 1 de N ›» debajo (rediseño del 30 nov, noche) |
 | Nota de Inicio | Roboto, letra normal (sin cursiva: Pedro, 30 nov) | 14 px (el nivel del subtítulo y de la fecha de «Tal día»; auditoría del 30 nov, noche) | 400 | `--reco-voice`, el de las palabras del admin | 2 px de aire sobre ella; tres líneas como máximo. El subtítulo de la sección, también sin cursiva |
 | Línea de enmarque | — | 1,5 px | — | ocre `#BE9236` | **discontinua** (Pedro, 30 nov, noche: le gusta más), rayas de 5 px con huecos de 4 px y extremos redondos, al 100 %; esquinas de 6 px, 4 px de aire alrededor de las letras, sobre un halo color papel `#F4EFE3` de 4 px al 50 %, continuo bajo las rayas, que la separa de la tinta del periódico. Al marcar zonas (admin), la misma línea, el mismo halo y las mismas rayas, sin relleno, con el número en ocre |
 
@@ -30,6 +30,10 @@ Escrita por impeccable el 30 nov 2026, a petición de Pedro. **Esta guía manda.
 - **Línea discontinua en ocre con halo de papel (Pedro, 30 nov, noche).** Pedro prefiere las rayas a la línea continua. Para que no se pierdan entre los trazos de la letra impresa, van en ocre pleno y sobre el halo claro continuo, que las separa de la tinta sin rellenar nada.
 - **Jerarquía.** En el visor, el comentario va solo, sin título. En Inicio, título de sección 22/600; subtítulo y fecha de «Tal día», 14/400 en `--muted`; título de la tarjeta, 14/500; la nota de la tarjeta, 14/400 en `--reco-voice`, la voz del admin, igual que en el visor. Las fotos de prensa, con esquinas de 8 px. En Inicio, la nota y el subtítulo van en letra normal: Pedro quitó la cursiva (30 nov).
 - **Un solo acento.** El ocre sirve para lo que marca la casa: la línea de la zona. El texto va en los grises de siempre.
+
+## Todas iguales entre sí
+
+Pedro, 30 nov, noche: en Inicio todas las tarjetas tienen la misma forma (título en una línea y la fecha siempre debajo) y en el visor todas llevan la misma tarjeta (texto, «×» y «‹ Fragmento 1 de N ›», también con una sola zona). Nada cambia de estilo de una recomendación a otra; sólo cambia el contenido.
 
 ## Lo que no se toca
 
