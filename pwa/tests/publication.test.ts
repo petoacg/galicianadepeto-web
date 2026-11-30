@@ -10,3 +10,9 @@ test('Publication labels reproduce the Android reference cases without inventing
  assert.equal(publicationIdentity('Galicia: mapas y territorios').date,undefined);
  assert.equal(publicationIdentity('Número 42 - 1917-03-20','El correo de Galicia').shortTitle,'El correo de Galicia');
 });
+test('An unnumbered issue («Num. s.n.») is not shown as part of the title',()=>{
+ const t=publicationIdentity('El Pueblo Gallego · Num. s.n. · 30/11/1966','El Pueblo Gallego');
+ assert.equal(t.shortTitle,'El Pueblo Gallego');
+ assert.equal(t.date,'30/11/1966');
+ assert.equal(t.issue,undefined);
+});
