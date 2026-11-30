@@ -1576,7 +1576,9 @@ button.house-rec{transition:transform 160ms var(--ease-out)}button.house-rec:act
 /* Passe-partout: the page around the zone a shade darker, the zone clear inside an ivory bevel with
    a hairline of shadow under it, as a mount holds a print. It fades in; the zoom does the pointing. */
 .native-viewer .zone-marks .zone-area{stroke:none}
-.native-viewer .zone-marks .zone-line{fill:none;stroke:var(--reco-mark);stroke-opacity:.9;stroke-linecap:round;stroke-linejoin:round;animation:zone-line-in .4s var(--ease-out) both}
+/* Dashed (Pedro, 30 nov, night): full ochre, since gaps thin the line out; the paper halo stays whole
+ * under it, so each dash still lifts off the print. */
+.native-viewer .zone-marks .zone-line{fill:none;stroke:var(--reco-mark);stroke-opacity:1;stroke-linecap:round;stroke-linejoin:round;animation:zone-line-in .4s var(--ease-out) both}
 @keyframes zone-line-in{from{opacity:0}}
 .native-viewer .zone-marks .zone-halo{fill:none;stroke:#F4EFE3;stroke-opacity:.5;animation:zone-line-in .4s var(--ease-out) both}
 /* Changing zone with ‹ ›: the marks fade over 0.2 s instead of switching (Emil, 30 nov). A fade, so it stays with reduced motion. */

@@ -22,11 +22,11 @@ Escrita por impeccable el 30 nov 2026, a petición de Pedro. **Esta guía manda.
 | --- | --- | --- | --- | --- | --- |
 | Comentario del visor | Roboto | 17 px | 400 | gris claro: 82 % tinta sobre `--muted`, sólido | interlineado 1,5. Va solo, sin etiqueta encima; la «×» en su primera línea y, con varias zonas, «‹ Fragmento 1 de 2 ›» debajo (rediseño del 30 nov, noche) |
 | Nota de Inicio | Roboto, letra normal (sin cursiva: Pedro, 30 nov) | 14 px (el nivel del subtítulo y de la fecha de «Tal día»; auditoría del 30 nov, noche) | 400 | gris `--muted` sólido | 2 px de aire sobre ella; tres líneas como máximo. El subtítulo de la sección, también sin cursiva |
-| Línea de enmarque | — | 1,5 px | — | ocre `#BE9236` al 90 % | **continua**, esquinas de 6 px, 4 px de aire alrededor de las letras, sobre un halo color papel `#F4EFE3` de 4 px al 50 % que la separa de la tinta del periódico. Al marcar zonas (admin), rayas |
+| Línea de enmarque | — | 1,5 px | — | ocre `#BE9236` | **discontinua** (Pedro, 30 nov, noche: le gusta más), rayas de 5 px con huecos de 4 px y extremos redondos, al 100 %; esquinas de 6 px, 4 px de aire alrededor de las letras, sobre un halo color papel `#F4EFE3` de 4 px al 50 %, continuo bajo las rayas, que la separa de la tinta del periódico. Al marcar zonas (admin), rayas |
 
 ### Por qué así
 
-- **Línea continua en ocre con halo de papel (impeccable, 20:58).** Las rayas competían con los trazos de la letra impresa y hacían ruido, y los azules oscuros se perdían en el papel gris. Una línea continua es lo más tranquilo que hay. El halo claro debajo la separa de la tinta sin rellenar nada. Lleva el ocre de «Observacións»: la marca y su nota son la misma voz.
+- **Línea discontinua en ocre con halo de papel (Pedro, 30 nov, noche).** Pedro prefiere las rayas a la línea continua. Para que no se pierdan entre los trazos de la letra impresa, van en ocre pleno y sobre el halo claro continuo, que las separa de la tinta sin rellenar nada.
 - **Jerarquía.** En el visor, el comentario va solo, sin título. En Inicio, título de sección 22/600; subtítulo, fecha de «Tal día» y nota de cada tarjeta, 14/400 en `--muted`; título de la tarjeta, 14/500. Las fotos de prensa, con esquinas de 8 px. En Inicio, la nota y el subtítulo van en letra normal: Pedro quitó la cursiva (30 nov).
 - **Un solo acento.** El ocre sirve para lo que marca la casa: la línea de la zona. El texto va en los grises de siempre.
 
