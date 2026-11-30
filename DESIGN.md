@@ -517,3 +517,10 @@ Sobre la versión 1df640c. Informe en `.impeccable/audit/2026-11-29-auditoria-1d
 - **Remate (repaso Emil).** O chevrón da árbore ilumínase ao pousar o dedo (capa ao 14 %, sae en 0,2 s). Se a espera da páxina se viu (máis de 120 ms), a miniatura borrosa desvanécese en 0,16 s sobre a páxina nítida; se chegou rápido, aparece sen fundido.
 - **Aviso no visor.** Queda 8 px por riba da cápsula e entra cun fundido e 6 px de subida, sen cruzala.
 - **Textos.** En Buscas baleiro, unha soa liña antes de «Ir ao formulario». As páxinas gardadas desde «Tal día» non din «O extracto orixinal non quedou gardado».
+
+### Transicións sen golpes (30 nov 2026, segundo vídeo)
+
+- **Pestanas.** Entre Buscar, Explorar e Gardados non hai desprazamento lateral: son irmás, non «adiante». A pantalla nova aparece no sitio cun fundido de 0 a 1 en 160 ms (ease-out forte); con movemento reducido, 120 ms lineal; co teclado, nada. As navegacións cara a dentro (cartafol, visor, axustes) seguen como estaban.
+- **O primeiro fotograma é o definitivo.** Gardados garda en memoria a última instantánea e a última orde que deu Galiciana, así que ao volver debuxa a mesma lista na mesma orde ao momento, sen orde local e reordenación despois. «Ordenando…» vai no contador, nunca nunha liña que empurre a lista.
+- **Posición.** Desde a barra de pestanas, Gardados empeza arriba. Só «Atrás» desde o visor volve á fila que se abriu, e esa posición ponse antes de pintar. Ao entrar nun cartafol, a subida ao principio tamén se fai antes de pintar.
+- **Árbore.** O botón de despregar vai á dereita: 48×48, separado da fila por un fío de 24 px, frecha expand_more que xira 180° ao abrir. A fila abre o cartafol. Nada que se toque nas franxas do bordo onde Android pon o xesto «atrás».
