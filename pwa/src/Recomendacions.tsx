@@ -125,7 +125,8 @@ export function ZoneMarks({zones, active, size, screen, editing = false}: {zones
  */
 export function GuideCard({reco, onClose}: {reco: Reco; onClose: () => void}) {
   const text = reco.zones[0]?.text || reco.note;
-  return <div className="guide-card" role="note" aria-label={tr('Comentario do admin','Comentario del admin')} onClick={onClose}>
+  // It does not go on a tap: it leaves and comes back with the bars (full screen), as the line does.
+  return <div className="guide-card" role="note" aria-label={tr('Comentario do admin','Comentario del admin')}>
     {text && <p className="guide-card-text">{text}</p>}
     <button type="button" className="sr-only" onClick={e => {e.stopPropagation(); onClose();}}>{tr('Pechar o comentario','Cerrar el comentario')}</button>
   </div>;
@@ -161,8 +162,10 @@ export function ZoneDrawLayer({zones, selected, onChange, onSelect}: {zones: Zon
 }
 
 /** The panel at the foot of the viewer while marking: the zone's comment, the publication switch, save. */
-export function ZonePanel({zones, selected, whole, onChange, onSelect, onWhole, onCancel, onSave, saving, error}: {zones: Zone[]; selected: number; whole: boolean; onChange: (z: Zone[]) => void; onSelect: (i: number) => void; onWhole: (v: boolean) => void; onCancel: () => void; onSave: () => void; saving: boolean; error: string}) {
+export function ZonePanel({note, zones, selected, whole, onChange, onSelect, onWhole, onCancel, onSave, saving, error}: {zones: Zone[]; selected: number; whole: boolean; onChange: (z: Zone[]) => void; onSelect: (i: number) => void; onWhole: (v: boolean) => void; onCancel: () => void; onSave: () => void; saving: boolean; error: string; note: string}) {
   const zone = zones[selected];
+  const setText = (text: string) => onChange(zones.map((z, i) => i === selected ? {...z, text} : z));
+  const usesNote = !!note.trim() && zone?.text === note.slice(0, MAX_COMMENT);
   // Compact: the page above has to stay free to draw on.
   return <div className="zone-panel">
     <p className="zone-panel-hint">{whole ? tr('Toda a publicación: ábrese na primeira páxina, sen zonas.','Toda la publicación: se abre en la primera página, sin zonas.')
@@ -175,7 +178,8 @@ export function ZonePanel({zones, selected, whole, onChange, onSelect, onWhole, 
       {zone && <button type="button" className="text-button" onClick={() => {onChange(zones.filter((_, i) => i !== selected)); onSelect(Math.max(0, selected - 1));}}>{tr('Borrar','Borrar')}</button>}
     </div>}
     {!whole && zone && <label className="zone-comment"><span className="sr-only">{tr(`Comentario da zona ${selected + 1}`,`Comentario de la zona ${selected + 1}`)}</span>
-      <textarea rows={2} maxLength={MAX_COMMENT} value={zone.text} placeholder={tr(`Comentario da zona ${selected + 1} (se o deixas baleiro, sae a Nota)`,`Comentario de la zona ${selected + 1} (si lo dejas vacío, sale la Nota)`)} onChange={e => onChange(zones.map((z, i) => i === selected ? {...z, text: e.target.value} : z))}/></label>}
+      <textarea rows={2} maxLength={MAX_COMMENT} value={zone.text} placeholder={tr(`Comentario da zona ${selected + 1} (se o deixas baleiro, sae a Nota)`,`Comentario de la zona ${selected + 1} (si lo dejas vacío, sale la Nota)`)} onChange={e => setText(e.target.value)}/></label>}
+    {!whole && zone && <label className="zone-whole zone-use-note"><input type="checkbox" checked={usesNote} disabled={!note.trim()} onChange={e => setText(e.target.checked ? note.slice(0, MAX_COMMENT) : '')}/>{note.trim() ? tr('Copiar a Nota de referencia','Copiar la Nota de referencia') : tr('Copiar a Nota de referencia (esta páxina non ten)','Copiar la Nota de referencia (esta página no tiene)')}</label>}
     {error && <p className="zone-panel-error" role="alert">{error}</p>}
     <div className="zone-panel-row">
       <label className="zone-whole"><input type="checkbox" checked={whole} onChange={e => onWhole(e.target.checked)}/>{tr('Toda a publicación','Toda la publicación')}</label>
