@@ -78,7 +78,8 @@ export function HouseRecs({onOpen}: {onOpen: (hit: Hit, guide: string) => void})
 /* ───────────── Visor: lo que ve quien abre una recomendación ───────────── */
 
 /**
- * A fine dashed line round the zone, a few pixels clear of the words, in the sepia of a pencil mark.
+ * A fine continuous line round the zone, a few pixels clear of the words, in the ochre of the
+ * «Observacións» label, over a soft paper-coloured halo that lifts it off the print without a fill.
  * The zoom already brings the eye there, so the line only says «this bit» and leaves the rest of the
  * page as it is, to be read around (no mount nor dimming: it shut the eye in, Pedro, 30 nov).
  * Drawn in page units from the size on screen, so dashes and width look the same at any zoom and in
@@ -92,10 +93,11 @@ export function ZoneMarks({zones, active, size, screen, editing = false}: {zones
   return <svg className={'zone-marks' + (editing ? ' editing' : '')} viewBox={`0 0 ${w} ${h}`} preserveAspectRatio="none" aria-hidden="true">
     {zones.map((z, i) => {
       const x = z.x * w - gap, y = z.y * h - gap, zw = z.w * w + 2 * gap, zh = z.h * h + 2 * gap;
-      const r = Math.min(zw / 3, zh / 3, 4 * px);
+      const r = Math.min(zw / 3, zh / 3, 6 * px);
       return <g key={i} className={i === active ? 'zone active' : 'zone'}>
         {editing && <rect x={x} y={y} width={zw} height={zh} rx={r} className="zone-area"/>}
-        <rect x={x} y={y} width={zw} height={zh} rx={r} className="zone-line" strokeWidth={1.25 * px} strokeDasharray={`${4 * px} ${4.5 * px}`}/>
+        {!editing && <rect x={x} y={y} width={zw} height={zh} rx={r} className="zone-halo" strokeWidth={4 * px}/>}
+        <rect x={x} y={y} width={zw} height={zh} rx={r} className="zone-line" strokeWidth={1.5 * px} strokeDasharray={editing ? `${4 * px} ${4.5 * px}` : undefined}/>
         {editing && <text x={x} y={y - 6 * px} fontSize={12 * px} className="zone-number">{i + 1}</text>}
       </g>;
     })}

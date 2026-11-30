@@ -21,16 +21,15 @@ Escrita por impeccable el 30 nov 2026, a petición de Pedro. **Esta guía manda.
 | Elemento | Letra | Tamaño | Peso | Color | Otros |
 | --- | --- | --- | --- | --- | --- |
 | «OBSERVACIÓNS» (visor) | Roboto | 12 px | 500 | ocre `#BE9236` | mayúsculas, espaciado 0,1 em. **Idéntica a 781fb6a. No se toca más.** |
-| Comentario del visor | Roboto | 17 px (como ahora) | **500** | tinta `--ink` sólida | interlineado 1,5, sin espaciado extra, sin mezclas ni transparencias |
-| Nota de Inicio | Roboto | 15 px (como ahora) | 400 | gris `--muted` sólido, el del principio | interlineado 1,45, sin espaciado extra; tres líneas como máximo |
-| Línea de enmarque | — | 1,25 px | — | azul Galiciana `#2B65A0` opaco | rayas de 4 px con huecos de 4,5 px, extremos redondos, esquinas de 4 px, 4 px de aire alrededor de las letras |
+| Comentario del visor | Roboto | 17 px | 400 | gris claro: 82 % tinta sobre `--muted`, sólido | interlineado 1,5. Es texto bajo un título: más fino y un punto más gris que «Observacións» (Pedro, 30 nov, 20:58) |
+| Nota de Inicio | Roboto **cursiva** | 15 px | 400 | gris `--muted` sólido | 2 px de aire sobre ella; tres líneas como máximo. La cursiva es la voz de la casa, igual que el subtítulo de la sección: se lee como comentario de la web, no como parte del título de la obra |
+| Línea de enmarque | — | 1,5 px | — | ocre `#BE9236` al 90 %, el de «Observacións» | **continua**, esquinas de 6 px, 4 px de aire alrededor de las letras, sobre un halo color papel `#F4EFE3` de 4 px al 50 % que la separa de la tinta del periódico. Al marcar zonas (admin), rayas |
 
 ### Por qué así
 
-- **Comentario del visor, tinta y 500.** Es la letra sólida y rellena que recordabas. Sobre fondo oscuro, la tinta sin mezclas no brilla: se ve plana. Con el peso 500 el trazo no se adelgaza.
-- **Nota de Inicio, gris del principio y 400.** Va un paso por debajo del título de la obra, como cualquier dato secundario de la app. Así no compite con el título ni parece de otra app.
-- **Línea en azul Galiciana `#2B65A0`.** Está a medio camino entre el azul de la busca (`#3169A0`) y el lápiz azul, que sobre el periódico oscurecido se veía poco. Se lee bien sobre el papel gris y es de la familia del azul de la app. Las rayas cortas con extremos redondos parecen trazo de lápiz, no una selección de ordenador.
-- **Un solo acento por pieza.** El ocre es sólo para «Observacións»; el azul, sólo para la línea. El texto va en los colores de siempre.
+- **Línea continua en ocre con halo de papel (impeccable, 20:58).** Las rayas competían con los trazos de la letra impresa y hacían ruido, y los azules oscuros se perdían en el papel gris. Una línea continua es lo más tranquilo que hay. El halo claro debajo la separa de la tinta sin rellenar nada. Lleva el ocre de «Observacións»: la marca y su nota son la misma voz.
+- **Jerarquía (20:58).** «Observacións» es el título, en ocre, mayúsculas y peso 500. El comentario es texto: peso 400 y un punto más gris. En Inicio, sin título que lo presente, es la cursiva la que dice que es comentario de la casa, como en el subtítulo de la sección.
+- **Un solo acento.** El ocre sirve para lo que marca la casa: «Observacións» y la línea. El texto va en los grises de siempre.
 
 ## Lo que no se toca
 

@@ -185,7 +185,7 @@
  * weights and tabular figures. Shapes are Shapes(small 8, medium 12, large 16). Motion comes from
  * GalicianaApp.kt. 1 dp = 1 CSS px; sp follows the root size (--sp-* in styles.css).
  */
-:root{--reco-mark:#2B65A0;
+:root{--reco-mark:#BE9236;
  /* colour roles */
  --md-primary:#8BCCFF;--md-on-primary:#003556;
  --md-primary-container:#12476D;--md-on-primary-container:#D9EEFF;
@@ -1573,7 +1573,7 @@ html body .house-rec-image img.house-rec-frame.framed{opacity:1}
 .house-rec-source{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:8px;min-width:0}
 .house-rec-source strong{font:var(--md-title-s);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
 .house-rec-source small{font:var(--md-label-l);color:var(--primary);white-space:nowrap}
-.house-rec-note{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;margin-top:-2px;font:400 .9375rem/1.45 var(--md-font);color:var(--muted);white-space:pre-line;text-wrap:pretty}
+.house-rec-note{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font:italic 400 .9375rem/1.45 var(--md-font);color:var(--muted);margin-top:2px;white-space:pre-line;text-wrap:pretty}
 button.house-rec{transition:transform 160ms var(--ease-out)}button.house-rec:active{transform:scale(.98)}
 .house-rec:focus-visible{outline:2px solid var(--primary);outline-offset:4px;border-radius:8px}
 
@@ -1583,9 +1583,10 @@ button.house-rec{transition:transform 160ms var(--ease-out)}button.house-rec:act
 /* Passe-partout: the page around the zone a shade darker, the zone clear inside an ivory bevel with
    a hairline of shadow under it, as a mount holds a print. It fades in; the zoom does the pointing. */
 .native-viewer .zone-marks .zone-area{stroke:none}
-.native-viewer .zone-marks .zone-line{fill:none;stroke:var(--reco-mark);stroke-opacity:1;stroke-linecap:round;animation:zone-line-in .4s var(--ease-out) both}
+.native-viewer .zone-marks .zone-line{fill:none;stroke:var(--reco-mark);stroke-opacity:.9;stroke-linecap:round;stroke-linejoin:round;animation:zone-line-in .4s var(--ease-out) both}
 @keyframes zone-line-in{from{opacity:0}}
-.native-viewer .zone-marks .zone:not(.active) .zone-line{stroke-opacity:.4}
+.native-viewer .zone-marks .zone-halo{fill:none;stroke:#F4EFE3;stroke-opacity:.5;animation:zone-line-in .4s var(--ease-out) both}
+.native-viewer .zone-marks .zone:not(.active) .zone-line{stroke-opacity:.4}.native-viewer .zone-marks .zone:not(.active) .zone-halo{stroke-opacity:.2}
 .native-viewer .zone-marks.editing .zone-line{stroke:#F7F0DE;stroke-opacity:.95}
 .native-viewer .zone-marks.editing .zone-area{fill:#F7F0DE;fill-opacity:.16}
 .native-viewer .zone-marks .zone-number{fill:#F7F0DE;font-family:var(--md-font);font-weight:600;paint-order:stroke;stroke:#0E1218B3;stroke-width:3px;vector-effect:non-scaling-stroke}
@@ -1602,7 +1603,7 @@ button.house-rec{transition:transform 160ms var(--ease-out)}button.house-rec:act
 .native-viewer .guide-card-count{font:500 .8125rem/1 var(--md-font);color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
 html body .native-viewer .guide-card .icon-button{width:40px;height:40px;color:var(--muted)}
 html body .native-viewer .guide-card .icon-button:disabled{opacity:.38}
-.native-viewer .guide-card-text{margin:0;padding-right:18px;max-height:28vh;overflow:auto;overscroll-behavior:contain;font:500 1.0625rem/1.5 var(--md-font);white-space:pre-line;text-wrap:pretty;color:var(--ink)}
+.native-viewer .guide-card-text{margin:0;padding-right:18px;max-height:28vh;overflow:auto;overscroll-behavior:contain;font:400 1.0625rem/1.5 var(--md-font);white-space:pre-line;text-wrap:pretty;color:color-mix(in srgb,var(--ink) 82%,var(--muted))}
 html body .native-viewer .guide-back{margin:8px 0 0 -8px}
 .native-viewer .zone-panel{display:grid;gap:6px;padding:8px 12px 10px 16px}
 .native-viewer .zone-panel-hint{margin:0;font:var(--md-body-s);color:var(--muted)}
