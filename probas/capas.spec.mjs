@@ -203,12 +203,12 @@ test.describe('sin instalar', () => {
   test('sin instalar se entra en Buscar; instalar se ofrece como actualizar: franja arriba y diálogo al abrir', async ({web: {page, open}}) => {
     await open(); await expect(page.getByRole('heading', {name: 'Galiciana de Peto', level: 1})).toBeVisible();
     await expect(page.locator('.install-gate')).toHaveCount(0);
-    const dialog = page.getByRole('alertdialog', {name: 'Instala a app de Galiciana de Peto. Vai mellor'});
+    const dialog = page.getByRole('alertdialog', {name: 'Instala a app de Galiciana de Peto'});
     await expect(dialog).toBeVisible(); await expect(page.locator('.m3-snackbar')).toHaveCount(0);
     await dialog.getByRole('button', {name: 'Agora non'}).click(); await expect(dialog).toHaveCount(0);
     await expect(page.locator('.update-banner')).toContainText('Instala a aplicación');
     await page.locator('.update-banner').getByRole('button', {name: 'Instalar'}).click();
-    const again = page.getByRole('alertdialog', {name: 'Instala a app de Galiciana de Peto. Vai mellor'});
+    const again = page.getByRole('alertdialog', {name: 'Instala a app de Galiciana de Peto'});
     await expect(again).toBeVisible();
     // Abierto con el dedo, el foco va al diálogo y ningún botón parece pulsado (Emil, 30 nov).
     expect(await page.evaluate(() => document.activeElement?.classList.contains('m3-dialog'))).toBe(true);
