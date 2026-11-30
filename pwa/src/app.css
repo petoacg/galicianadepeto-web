@@ -185,7 +185,7 @@
  * weights and tabular figures. Shapes are Shapes(small 8, medium 12, large 16). Motion comes from
  * GalicianaApp.kt. 1 dp = 1 CSS px; sp follows the root size (--sp-* in styles.css).
  */
-:root{--reco-serif:ui-serif,"New York","Noto Serif",Georgia,serif;
+:root{--reco-ink:#D9CFB8;--reco-mark:#F2D35B;
  /* colour roles */
  --md-primary:#8BCCFF;--md-on-primary:#003556;
  --md-primary-container:#12476D;--md-on-primary-container:#D9EEFF;
@@ -1573,7 +1573,7 @@ html body .house-rec-image img.house-rec-frame.framed{opacity:1}
 .house-rec-source{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:8px;min-width:0}
 .house-rec-source strong{font:var(--md-title-s);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
 .house-rec-source small{font:var(--md-label-l);color:var(--primary);white-space:nowrap}
-.house-rec-note{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;margin-top:-2px;font:400 .9375rem/1.45 var(--reco-serif);color:color-mix(in srgb,var(--ink) 60%,var(--muted));white-space:pre-line;text-wrap:pretty}
+.house-rec-note{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;margin-top:-2px;font:400 .9375rem/1.45 var(--md-font);letter-spacing:.005em;color:var(--reco-ink);white-space:pre-line;text-wrap:pretty}
 button.house-rec{transition:transform 160ms var(--ease-out)}button.house-rec:active{transform:scale(.98)}
 .house-rec:focus-visible{outline:2px solid var(--primary);outline-offset:4px;border-radius:8px}
 
@@ -1583,7 +1583,7 @@ button.house-rec{transition:transform 160ms var(--ease-out)}button.house-rec:act
 /* Passe-partout: the page around the zone a shade darker, the zone clear inside an ivory bevel with
    a hairline of shadow under it, as a mount holds a print. It fades in; the zoom does the pointing. */
 .native-viewer .zone-marks .zone-area{stroke:none}
-.native-viewer .zone-marks .zone-line{fill:none;stroke:#8A5A2E;stroke-opacity:.85;stroke-linecap:butt;animation:zone-line-in .4s var(--ease-out) both}
+.native-viewer .zone-marks .zone-line{fill:none;stroke:#F2D35B;stroke-opacity:.95;stroke-linecap:butt;animation:zone-line-in .4s var(--ease-out) both}
 @keyframes zone-line-in{from{opacity:0}}
 .native-viewer .zone-marks .zone:not(.active) .zone-line{stroke-opacity:.4}
 .native-viewer .zone-marks.editing .zone-line{stroke:#F7F0DE;stroke-opacity:.95}
@@ -1598,11 +1598,11 @@ button.house-rec{transition:transform 160ms var(--ease-out)}button.house-rec:act
 @starting-style{.native-viewer .guide-card{opacity:0;transform:translateY(6px)}}
 @media (prefers-reduced-motion:reduce){@starting-style{.native-viewer .guide-card{transform:none}}}
 .native-viewer .guide-card-head{display:flex;align-items:center;gap:0;min-height:40px}
-.native-viewer .guide-card-label{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:500 .8125rem/1 var(--md-font);font-variant-caps:all-small-caps;letter-spacing:.1em;color:var(--muted)}
+.native-viewer .guide-card-label{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:500 .75rem/1 var(--md-font);letter-spacing:.1em;text-transform:uppercase;color:var(--reco-mark)}
 .native-viewer .guide-card-count{font:500 .8125rem/1 var(--md-font);color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
 html body .native-viewer .guide-card .icon-button{width:40px;height:40px;color:var(--muted)}
 html body .native-viewer .guide-card .icon-button:disabled{opacity:.38}
-.native-viewer .guide-card-text{margin:0;padding-right:18px;max-height:28vh;overflow:auto;overscroll-behavior:contain;font:400 1.125rem/1.5 var(--reco-serif);white-space:pre-line;text-wrap:pretty;color:var(--ink)}
+.native-viewer .guide-card-text{margin:0;padding-right:18px;max-height:28vh;overflow:auto;overscroll-behavior:contain;font:400 1.0625rem/1.55 var(--md-font);letter-spacing:.01em;white-space:pre-line;text-wrap:pretty;color:var(--reco-ink)}
 html body .native-viewer .guide-back{margin:8px 0 0 -8px}
 .native-viewer .zone-panel{display:grid;gap:6px;padding:8px 12px 10px 16px}
 .native-viewer .zone-panel-hint{margin:0;font:var(--md-body-s);color:var(--muted)}
@@ -1646,4 +1646,14 @@ html body .update-banner .text-button{background:var(--primary);color:var(--on-p
 html body .update-banner .text-button:active{transform:scale(.97)}
 @media (hover:hover) and (pointer:fine){html body .update-banner .text-button:hover{background:color-mix(in srgb,var(--primary) 88%,var(--md-on-primary-container))}}
 @media (prefers-reduced-motion:reduce){html body .update-banner>span::before{animation:none}}
+
+/* The admin's hand, one colour system: a warm ivory for what the admin writes, a light yellow for
+   what the admin marks (the label in the viewer and the dashed line). The viewer is always dark; in
+   the light theme, Inicio's note takes a warm dark ink instead. */
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--reco-ink:#5A4C33}}
+:root[data-theme="light"]{--reco-ink:#5A4C33}
+.native-viewer{--reco-ink:#EEE6D2}
+/* Full screen: the zone line goes and comes back exactly as the bars and the note do. */
+.native-viewer .zone-marks{transition:opacity .16s var(--ease-out)}
+.native-viewer.quiet .zone-marks:not(.editing){opacity:0;visibility:hidden;transition:opacity .12s var(--ease-out),visibility 0s .12s}
 
