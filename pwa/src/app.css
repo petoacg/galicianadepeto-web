@@ -1174,8 +1174,8 @@ html body .native-search-links{justify-content:flex-end;min-height:40px}
 .on-this-day-head span{font:var(--md-body-m);color:var(--muted);white-space:nowrap}
 .on-this-day-row{display:flex;gap:14px;overflow-x:auto;padding:16px 20px 4px;scroll-snap-type:x mandatory;scroll-padding-inline:20px;scrollbar-width:none;overscroll-behavior-x:contain}
 .on-this-day-row::-webkit-scrollbar{display:none}
-.on-this-day-card{flex:0 0 min(196px,calc((100vw - 82px)/2));display:flex;flex-direction:column;gap:10px;padding:0;border:0;background:none;color:var(--ink);text-align:left;scroll-snap-align:start;cursor:pointer;font:inherit}
-.on-this-day-card .thumbnail{display:block;width:100%;aspect-ratio:2/2.9;height:auto;object-fit:cover;object-position:top;border-radius:4px;background:var(--paper)}
+.on-this-day-card{flex:0 0 min(196px,calc((100vw - 82px)/2));display:flex;flex-direction:column;gap:8px;padding:0;border:0;background:none;color:var(--ink);text-align:left;scroll-snap-align:start;cursor:pointer;font:inherit}
+.on-this-day-card .thumbnail{display:block;width:100%;aspect-ratio:2/2.9;height:auto;object-fit:cover;object-position:top;border-radius:8px;background:var(--paper)}
 .on-this-day-placeholder .thumbnail{background:var(--md-surface-container-high)}
 .on-this-day-year{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:8px;row-gap:0}
 .on-this-day-year strong{font:700 calc(28/16*1rem)/calc(32/16*1rem) var(--md-font);letter-spacing:-.4px}
@@ -1540,7 +1540,9 @@ html body .archive-folder-row.main.static{cursor:default}
 html body .folder-sheet-row.main .m3-checkbox:disabled{opacity:.5;cursor:default}
 
 /* Inicio: one section-title size for every block (critique 30 nov). */
-html body .native-home :is(.native-reading,.native-saved) h2{font:var(--md-title-l);letter-spacing:normal;color:var(--ink)}
+html body .native-home :is(.native-reading,.native-saved,.house-recs,.on-this-day) h2{font:var(--md-title-l);letter-spacing:normal;color:var(--ink)}
+/* Inicio, by level (audit 30 nov): section title 22/600; the line that presents it or dates it, and a
+ * card's note, 14/400 in --muted; a card's title 14/500. Press pictures, 8 px corners. */
 /* A button whose label changes keeps the width of its longest label (Axustes › Actualizacións). */
 .stack-label{display:inline-grid}.stack-label>*{grid-area:1/1}.stack-label>[aria-hidden]{visibility:hidden}
 html body .about-update :is(.m3-filled-button,.m3-outlined-button){flex:none;width:auto;margin:0;font-size:var(--sp-14,.875rem);font-weight:500;letter-spacing:.00625rem;min-height:48px;padding:0 24px;border:1px solid var(--native-outline);border-radius:24px}
@@ -1550,11 +1552,11 @@ html body .about-update .m3-filled-button{border-color:var(--primary)}
 .house-recs{margin-top:24px}
 .house-recs-head h2{margin:0;font:var(--md-title-l);color:var(--ink)}
 .house-recs-head p{margin:4px 0 0;max-width:46ch;font:var(--md-body-m);color:var(--muted);text-wrap:pretty}
-.house-recs-row{display:flex;gap:14px;overflow-x:auto;margin:0 -20px;padding:14px 20px 4px;scroll-snap-type:x mandatory;scroll-padding-inline:20px;scrollbar-width:none;overscroll-behavior-x:contain}
+.house-recs-row{display:flex;gap:14px;overflow-x:auto;margin:0 -20px;padding:16px 20px 4px;scroll-snap-type:x mandatory;scroll-padding-inline:20px;scrollbar-width:none;overscroll-behavior-x:contain}
 .house-recs-row::-webkit-scrollbar{display:none}
 .house-rec{flex:0 0 min(300px,calc(100vw - 72px));display:flex;flex-direction:column;gap:8px;min-width:0;padding:0;border:0;background:none;color:var(--ink);text-align:left;font:inherit;scroll-snap-align:start;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .house-recs-row.single .house-rec{flex-basis:100%}
-.house-rec-image{position:relative;display:block;aspect-ratio:4/3;overflow:hidden;border-radius:6px;background:var(--paper)}
+.house-rec-image{position:relative;display:block;aspect-ratio:4/3;overflow:hidden;border-radius:8px;background:var(--paper)}
 .house-rec-image img,.house-rec-image .thumbnail{display:block;width:100%;height:100%;object-fit:cover;object-position:top;border-radius:0}
 .house-rec-image.fragment img{object-position:center}
 /* The fragment framed from the whole page (frameOf): hidden until its place is known, then a fade. */
@@ -1564,7 +1566,7 @@ html body .house-rec-image img.house-rec-frame.framed{opacity:1}
 .house-rec-source{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:8px;min-width:0}
 .house-rec-source strong{font:var(--md-title-s);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
 .house-rec-source small{font:var(--md-label-l);color:var(--primary);white-space:nowrap}
-.house-rec-note{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font:400 .9375rem/1.45 var(--md-font);color:var(--muted);margin-top:2px;white-space:pre-line;text-wrap:pretty}
+.house-rec-note{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font:var(--md-body-m);color:var(--muted);margin-top:2px;white-space:pre-line;text-wrap:pretty}
 button.house-rec{transition:transform 160ms var(--ease-out)}button.house-rec:active{transform:scale(.98)}
 .house-rec:focus-visible{outline:2px solid var(--primary);outline-offset:4px;border-radius:8px}
 
@@ -1588,15 +1590,18 @@ button.house-rec{transition:transform 160ms var(--ease-out)}button.house-rec:act
 /* The note: a slip of archive paper laid on the reader, the same warm paper as the page it talks
    about, in sepia ink. One material against the bar, never a dark card inside a dark card. */
 /* The note sits on the bar itself, one surface: a small-caps label, the words in a book serif, a hairline below. */
-.native-viewer .guide-card{margin:0 4px;padding:2px 0 14px 18px;border-bottom:1px solid rgba(255,255,255,.07);color:var(--ink);transition:opacity .2s var(--ease-out),transform .2s var(--ease-out)}
+/* The comment card: the admin's words alone, at reading size, with the close on its first line
+ * (no «Observacións» over them, Pedro, 30 nov). Several zones: their own pager under the text,
+ * spelled out («Fragmento 1 de 2») so it never reads as the page pager just below it. */
+.native-viewer .guide-card{margin:0 4px;padding:4px 0 14px 18px;border-bottom:1px solid rgba(255,255,255,.07);color:var(--ink);transition:opacity .2s var(--ease-out),transform .2s var(--ease-out)}
 @starting-style{.native-viewer .guide-card{opacity:0;transform:translateY(6px)}}
 @media (prefers-reduced-motion:reduce){@starting-style{.native-viewer .guide-card{transform:none}}}
-.native-viewer .guide-card-head{display:flex;align-items:center;gap:0;min-height:40px}
-.native-viewer .guide-card-label{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:500 .75rem/1 var(--md-font);letter-spacing:.1em;text-transform:uppercase;color:#BE9236}
-.native-viewer .guide-card-count{font:500 .8125rem/1 var(--md-font);color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
-html body .native-viewer .guide-card .icon-button{width:40px;height:40px;color:var(--muted)}
+.native-viewer .guide-card-body{display:flex;align-items:flex-start;gap:4px}
+.native-viewer .guide-card-text{flex:1;min-width:0;margin:0;padding-top:11px;max-height:28vh;overflow:auto;overscroll-behavior:contain;font:400 1.0625rem/1.5 var(--md-font);white-space:pre-line;text-wrap:pretty;color:color-mix(in srgb,var(--ink) 82%,var(--muted))}
+.native-viewer .guide-card-steps{display:flex;align-items:center;margin:-4px 0 -8px -12px}
+.native-viewer .guide-card-count{font:var(--md-label-l);color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+html body .native-viewer .guide-card .icon-button{width:48px;height:48px;color:var(--muted)}
 html body .native-viewer .guide-card .icon-button:disabled{opacity:.38}
-.native-viewer .guide-card-text{margin:0;padding-right:18px;max-height:28vh;overflow:auto;overscroll-behavior:contain;font:400 1.0625rem/1.5 var(--md-font);white-space:pre-line;text-wrap:pretty;color:color-mix(in srgb,var(--ink) 82%,var(--muted))}
 html body .native-viewer .guide-back{margin:8px 0 0 -8px}
 .native-viewer .zone-panel{display:grid;gap:6px;padding:8px 12px 10px 16px}
 .native-viewer .zone-panel-hint{margin:0;font:var(--md-body-s);color:var(--muted)}

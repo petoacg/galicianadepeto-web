@@ -43,11 +43,12 @@ test.describe('quien visita', () => {
     // The framing alone: no marks drawn over the card.
     await expect(section.locator('.house-rec-zone')).toHaveCount(0);
     await section.getByRole('button').first().click();
-    const card = page.getByRole('note', {name: 'Observacións do admin'});
-    await expect(card).toContainText('Observacións');
+    const card = page.getByRole('note', {name: 'Comentario do admin'});
+    // Only the admin's words: no «Observacións» over them.
+    await expect(card).not.toContainText('Observacións');
     await expect(card).not.toContainText('Recomendación da casa');
     await expect(card).toContainText('Aquí, o mestre canteiro.');
-    await expect(card).toContainText('1 de 2');
+    await expect(card).toContainText('Fragmento 1 de 2');
     await expect(page.locator('.zone-marks .zone')).toHaveCount(2);
     // A fine line round the zones, no mount nor dimming over the rest of the page.
     await expect(page.locator('.zone-marks .zone-mount, .zone-marks .zone-bevel')).toHaveCount(0);
@@ -63,7 +64,7 @@ test.describe('quien visita', () => {
     expect(geometry.zoneTop).toBeGreaterThan(0);
     await card.getByRole('button', {name: 'Seguinte fragmento'}).click();
     await expect(card).toContainText('E aquí, a ponte.');
-    await card.getByRole('button', {name: 'Pechar as observacións'}).click();
+    await card.getByRole('button', {name: 'Pechar o comentario'}).click();
     await expect(card).toHaveCount(0);
     await expect(page.locator('.zone-marks')).toHaveCount(0);
   });
