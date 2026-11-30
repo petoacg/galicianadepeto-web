@@ -66,10 +66,16 @@ const rewritten=new Map<number,{state:NavigationState<Route>;url:string}>();
 // Closing the dialog goes back one history entry, which cancels a reload already started: reload after it.
 function reloadAfterDialog(){const go=()=>location.reload();if(!(history.state as {gdpOverlay?:boolean}|null)?.gdpOverlay){go();return}window.addEventListener('popstate',()=>setTimeout(go,50),{once:true});setTimeout(go,3000)}
 let offeredNotice=false; // the dialog opens once per opening of the app
-// The install dialog waits for the first search with results of this opening: the app has shown what it is
-// worth before asking (Pedro, 30 nov, night). The line at the top is there from the start; updates do not wait.
-let searchedThisOpening=false;
-if(typeof window!=='undefined')window.addEventListener('gdp-results',()=>{searchedThisOpening=true});
+// The install dialog waits for the first thing the person does in this opening: any button, link, menu or search,
+// but not changing tab nor scrolling (Pedro, 30 nov, night). Touching the search field to type does not count;
+// searching does. The line at the top is there from the start; updates do not wait.
+let actedThisOpening=false;
+const ACTION='button,a[href],[role=button],[role=menuitem],[role=tab],summary,select,input[type=checkbox],input[type=radio],input[type=date]';
+const acted=()=>{if(actedThisOpening)return;actedThisOpening=true;window.dispatchEvent(new Event('gdp-acted'))};
+if(typeof window!=='undefined'){
+ window.addEventListener('gdp-results',acted);
+ document.addEventListener('click',e=>{const el=(e.target as Element|null)?.closest?.(ACTION);if(!el||el.closest('.bottom-nav,.update-banner,dialog,.skip-link'))return;acted()},true);
+}
 export default function App(){const [nav]=useState(()=>new RootHistoryNavigator<Route>({state:()=>history.state,locationRoute:routeFromLocation,routeUrl,replace:(state,next)=>{const covered=!!(history.state as {gdpOverlay?:boolean}|null)?.gdpOverlay,url=routeUrl(next);if(covered)rewritten.set(state.gdpetoIndex,{state,url});else rewritten.delete(state.gdpetoIndex);history.replaceState(covered?{...state,gdpOverlay:true}:state,'',url)},push:(state,next)=>{rewritten.delete(state.gdpetoIndex);if(consumeOverlayEntry())history.replaceState(state,'',routeUrl(next));else history.pushState(state,'',routeUrl(next))},go:delta=>{history.go(consumeOverlayEntry()&&delta<0?delta-1:delta)},scroll:()=>window.scrollY,changed:next=>withTransition(next,()=>setRoute(next))},{screen:'home'}));// The screen the app opened on counts as the last one, so a link straight into the viewer does not
  // treat its first page turn as a change of screen (the whole screen would fade in again).
  const [route,setRoute]=useState<Route>(()=>{const first=nav.route;if(!lastScreen)lastScreen=(first as {screen:string}).screen;return first}),[online,setOnline]=useState(navigator.onLine),[update,setUpdate]=useState<ServiceWorkerRegistration>(),[askUpdate,setAskUpdate]=useState(false),[heldOn,setHeldOn]=useState<Route>(),[gate,setGate]=useState(installGateWanted),[install,setInstall]=useState<any>(),[fatal,setFatal]=useState('');
@@ -109,8 +115,8 @@ export default function App(){const [nav]=useState(()=>new RootHistoryNavigator<
  // A version that lands while someone is reading waits for the next screen: nothing pushes the text down under their eyes (Emil, 30 nov).
  const routeNow=useRef(route);routeNow.current=route;
  const notice:'install'|'update'|undefined=installOfferOn()?'install':update&&heldOn!==route?'update':undefined;
- const [searched,setSearched]=useState(searchedThisOpening);useEffect(()=>{if(searched)return;const done=()=>setSearched(true);window.addEventListener('gdp-results',done);return()=>window.removeEventListener('gdp-results',done)},[searched]);
- useEffect(()=>{if(!notice||askUpdate||offeredNotice||route.screen==='viewer'||gate||(notice==='install'&&!searched))return;let t=0;const busy=()=>!!document.querySelector('dialog[open],.m3-menu-scrim,.m3-sheet-scrim,.m3-dialog-scrim,.modal-backdrop,.m3-snackbar');const look=()=>{if(offeredNotice)return;if(busy()){t=window.setTimeout(look,1000);return}offeredNotice=true;setAskUpdate(true)};t=window.setTimeout(look,400);return()=>clearTimeout(t)},[notice,askUpdate,route.screen,gate,searched]);
+ const [actedYet,setActedYet]=useState(actedThisOpening);useEffect(()=>{if(actedYet)return;const done=()=>setActedYet(true);window.addEventListener('gdp-acted',done);return()=>window.removeEventListener('gdp-acted',done)},[actedYet]);
+ useEffect(()=>{if(!notice||askUpdate||offeredNotice||route.screen==='viewer'||gate||(notice==='install'&&!actedYet))return;let t=0;const busy=()=>!!document.querySelector('dialog[open],.m3-menu-scrim,.m3-sheet-scrim,.m3-dialog-scrim,.modal-backdrop,.m3-snackbar');const look=()=>{if(offeredNotice)return;if(busy()){t=window.setTimeout(look,1000);return}offeredNotice=true;setAskUpdate(true)};t=window.setTimeout(look,400);return()=>clearTimeout(t)},[notice,askUpdate,route.screen,gate,actedYet]);
  const open=(hit:Hit)=>navigate({screen:'viewer',hit});const search=(preset:SearchPreset)=>navigate({screen:'search',preset});const isViewer=route.screen==='viewer';
  useEffect(()=>{const open=()=>setGate(true);window.addEventListener('gdpeto-open-install',open);return()=>window.removeEventListener('gdpeto-open-install',open)},[]);
  // Nothing is mounted under the installation screen: it would load pictures and take the focus unseen.
