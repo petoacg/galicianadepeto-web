@@ -2,7 +2,7 @@ import {tr,dateText} from './i18n';
 import {useEffect,useRef,useState} from 'react';
 import type {Hit} from './types';
 import {api,errorText,identity,thumb} from './api';
-import {MaterialIcon,PageTitle,Thumbnail} from './components';
+import {MaterialIcon,PageTitle,Thumbnail,useRowPlace} from './components';
 import {store} from './storage';
 import bundled from './hoxe-mes.json';
 import range from './hemeroteca-rango.json';
@@ -68,11 +68,12 @@ export function TodayInHistory({onOpen}:{onOpen:(hit:Hit)=>void}){
   })(),300);
   return()=>{clearTimeout(start);controller.abort()}},[retry]);
  const items=[...(data?.items??[])].sort((a,b)=>a.years-b.years);
+ const row=useRowPlace('hoxe',items.length>0);
  if(data&&!items.length)return null;
  return <section className="on-this-day" aria-labelledby="on-this-day-title">
   <div className="on-this-day-head"><h2 id="on-this-day-title">{tr('Tal día como hoxe','Tal día como hoy')}</h2><span>{dayName(today)}</span></div>
   {error?<p className="on-this-day-error" role="alert">{error} <button className="text-button" onClick={()=>setRetry(n=>n+1)}>{tr('Reintentar','Reintentar')}</button></p>
-  :<div className="on-this-day-row" aria-busy={!data}>{data?items.map(issue=><button key={issue.path} className="on-this-day-card" onClick={()=>void openIssue(issue,onOpen)}>
+  :<div ref={row} className="on-this-day-row" aria-busy={!data}>{data?items.map(issue=><button key={issue.path} className="on-this-day-card" onClick={()=>void openIssue(issue,onOpen)}>
     <Thumbnail src={issue.mini&&issue.imageId?`./hoxe/mini/${issue.imageId}.webp?${MINI_VERSION}`:thumb(issue)} fallback={thumb(issue)} title={tr(`Portada de ${issue.paper} do ${dayName(issue.day,true)}`,`Portada de ${issue.paper} del ${dayName(issue.day,true)}`)}/>
     <span className="on-this-day-year"><strong>{issue.year}</strong><span>{tr(`hai ${issue.years} anos`,`hace ${issue.years} años`)}</span></span>
     <small>{issue.exact?issue.paper:tr(`${issue.paper} · ${dayName(issue.day)}; o ${dayName(today)} non saíu`,`${issue.paper} · ${dayName(issue.day)}; el ${dayName(today)} no salió`)}</small>

@@ -32,7 +32,9 @@ test.describe('quien visita', () => {
     const section = page.getByRole('region', {name: 'Recomendacións da casa'});
     await expect(section).toBeVisible();
     await expect(section).toContainText('O admin ensínache, ilusionado, a última parvada que atopou e insiste en que a vexas.');
-    await expect(section).toContainText('Mirade o que fai o canteiro.');
+    // The card speaks with the admin's comment on the fragment, not with the dry note.
+    await expect(section).toContainText('Aquí, o mestre canteiro.');
+    await expect(section).not.toContainText('Mirade o que fai o canteiro.');
     // First of Inicio's sections after the search.
     expect(await page.evaluate(() => document.querySelector('.native-home-search')?.nextElementSibling?.className)).toBe('house-recs');
     // The card shows the marked fragment, framed from the page itself, filling its 4:3 window.
@@ -48,8 +50,11 @@ test.describe('quien visita', () => {
     await expect(card).not.toContainText('Observacións');
     await expect(card).not.toContainText('Recomendación da casa');
     await expect(card).toContainText('Aquí, o mestre canteiro.');
-    await expect(card).toContainText('Fragmento 1 de 2');
-    await expect(page.locator('.zone-marks .zone')).toHaveCount(2);
+    // Only the text: no pager, no buttons in sight, and only the first zone is drawn.
+    await expect(card).not.toContainText('Fragmento');
+    await expect(card).not.toContainText('E aquí, a ponte.');
+    await expect(card.locator('button:not(.sr-only)')).toHaveCount(0);
+    await expect(page.locator('.zone-marks .zone')).toHaveCount(1);
     // A fine line round the zones, no mount nor dimming over the rest of the page.
     await expect(page.locator('.zone-marks .zone-mount, .zone-marks .zone-bevel')).toHaveCount(0);
     await expect(page.locator('.zone-marks .zone.active .zone-line')).toHaveCount(1);
@@ -62,11 +67,31 @@ test.describe('quien visita', () => {
       return {cardTop: card.top, zoneBottom: f.top + .25 * f.height, zoneTop: f.top + .2 * f.height};});
     expect(geometry.zoneBottom).toBeLessThan(geometry.cardTop);
     expect(geometry.zoneTop).toBeGreaterThan(0);
-    await card.getByRole('button', {name: 'Seguinte fragmento'}).click();
-    await expect(card).toContainText('E aquí, a ponte.');
-    await card.getByRole('button', {name: 'Pechar o comentario'}).click();
+    // A tap on the page takes away the card, its words and the line.
+    const box = await page.locator('.viewer-viewport').boundingBox();
+    await page.mouse.click(box.x + box.width / 2, box.y + box.height * .4);
     await expect(card).toHaveCount(0);
     await expect(page.locator('.zone-marks')).toHaveCount(0);
+  });
+});
+
+test.describe('volver do visor', () => {
+  const item = position => ({...publicada.items[0], position, imageId: String(7000 + position)});
+  test.use({options: {recos: {publicado: 1, items: [item(2), item(3), item(4)]}}});
+  test('a fila de recomendacións queda onde estaba', async ({app}) => {
+    const {page} = app;
+    await page.goto(app.site.url);
+    const row = page.locator('.house-recs-row');
+    await expect(row.locator('button.house-rec')).toHaveCount(3);
+    // Where a finger leaves it: at the end of the row, the last card in sight.
+    await row.evaluate(el => {el.scrollLeft = el.scrollWidth;});
+    await expect.poll(() => row.evaluate(el => el.scrollLeft)).toBeGreaterThan(100);
+    const before = await row.evaluate(el => el.scrollLeft);
+    await row.locator('button.house-rec').nth(2).click();
+    await expect(page.locator('.viewer-viewport')).toBeVisible();
+    await page.goBack();
+    await expect(row.locator('button.house-rec')).toHaveCount(3);
+    await expect.poll(() => row.evaluate(el => el.scrollLeft)).toBe(before);
   });
 });
 

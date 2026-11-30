@@ -58,6 +58,18 @@ export function SvgIcon({name,size=24}:{name:string;size?:number}){return <svg c
 /** The one header of the three tab roots (Android TabRootBar): the vieira as the app's mark,
  * then the destination's name, then its actions. Same height, margin and type everywhere. */
 /** heading=false where the page has its own h1 (Inicio uses the bar's «Galiciana de Peto» as its h1). */
+/**
+ * A row that scrolls sideways (Recomendacións, Tal día) keeps its place for the whole visit: open a card,
+ * come back, and the row is where it was (Pedro, 30 nov). Returns the ref for the row; `ready` is true
+ * once its cards are there, so the place is put back when there is something to scroll.
+ */
+const rowPlaces=new Map<string,number>();
+export function useRowPlace(key:string,ready:boolean){
+ const row=useRef<HTMLDivElement>(null),restored=useRef(false);
+ useLayoutEffect(()=>{const el=row.current;if(!el||!ready||restored.current)return;restored.current=true;const left=rowPlaces.get(key);if(left)el.scrollLeft=left},[key,ready]);
+ useEffect(()=>{const el=row.current;if(!el)return;const keep=()=>{rowPlaces.set(key,el.scrollLeft)};el.addEventListener('scroll',keep,{passive:true});return()=>el.removeEventListener('scroll',keep)},[key,ready]);
+ return row;
+}
 export function TabRootBar({title,children,heading=true}:{title:string;children?:ReactNode;heading?:boolean}){return <header className="tab-root-bar"><span className="tab-root-mark" aria-hidden="true"><ShellIcon size={24}/></span>{heading?<h1>{title}</h1>:<p className="tab-root-title">{title}</p>}{children}</header>}
 export function PageTitle({title,onBack,children}:{title:string;onBack?:()=>void;children?:ReactNode}){return <header className="page-title">{onBack&&<button className="icon-button" onClick={onBack} aria-label={tr('Atrás','Atrás')}><MaterialIcon name="arrow_back" filled/></button>}<h1>{title}</h1>{children}</header>}
 export function Status({loading,error,retry}:{loading?:boolean;error?:string;retry?:()=>void}){return <>{loading&&<ListSkeleton/>}{error&&<div className="error" role="alert"><p>{error}</p>{retry&&<button className="button secondary" onClick={retry}>{tr('Reintentar','Reintentar')}</button>}</div>}</>}

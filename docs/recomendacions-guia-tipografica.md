@@ -21,9 +21,9 @@ Escrita por impeccable el 30 nov 2026, a petición de Pedro. **Esta guía manda.
 | Elemento | Letra | Tamaño | Peso | Color | Otros |
 | --- | --- | --- | --- | --- | --- |
 | Palabras del admin (Inicio, Axustes y visor) | Roboto | 14 px en las tarjetas, 17 px en el visor | 400 | `--reco-voice`: 82 % tinta sobre `--muted`, sólido | interlineado 1,5. **El mismo estilo en todas partes** (Pedro, 30 nov, noche: «unidad y coherencia»); sólo cambia el tamaño según el sitio |
-| Comentario del visor | Roboto | 17 px | 400 | gris claro: 82 % tinta sobre `--muted`, sólido | interlineado 1,5. Va solo, sin etiqueta encima; la «×» en su primera línea y, siempre, «‹ Fragmento 1 de N ›» debajo (rediseño del 30 nov, noche) |
-| Nota de Inicio | Roboto, letra normal (sin cursiva: Pedro, 30 nov) | 14 px (el nivel del subtítulo y de la fecha de «Tal día»; auditoría del 30 nov, noche) | 400 | `--reco-voice`, el de las palabras del admin | 2 px de aire sobre ella; tres líneas como máximo. El subtítulo de la sección, también sin cursiva |
-| Línea de enmarque | — | 1,5 px | — | ocre `#BE9236` | **discontinua** (Pedro, 30 nov, noche: le gusta más), rayas de 5 px con huecos de 4 px y extremos redondos, al 100 %; esquinas de 6 px, 4 px de aire alrededor de las letras, sobre un halo color papel `#F4EFE3` de 4 px al 50 %, continuo bajo las rayas, que la separa de la tinta del periódico. Al marcar zonas (admin), la misma línea, el mismo halo y las mismas rayas, sin relleno, con el número en ocre |
+| Comentario del visor | Roboto | 17 px | 400 | gris claro: 82 % tinta sobre `--muted`, sólido | interlineado 1,5. **Sólo el texto** de la primera zona (o la Nota): sin etiqueta, sin «×», sin «Fragmento 1 de N» (Pedro, 30 nov, noche). Un toque en la página o en la tarjeta la quita, con el texto y la línea |
+| Texto de la tarjeta de Inicio | Roboto, letra normal (sin cursiva: Pedro, 30 nov); es el comentario de la primera zona, o la Nota si no hay zonas | 14 px (el nivel del subtítulo y de la fecha de «Tal día»; auditoría del 30 nov, noche) | 400 | `--reco-voice`, el de las palabras del admin | 2 px de aire sobre ella; tres líneas como máximo. El subtítulo de la sección, también sin cursiva |
+| Línea de enmarque | — | 1,5 px | — | ocre `#BE9236` | **discontinua** (Pedro, 30 nov, noche: le gusta más), rayas de 5 px con huecos de 4 px y extremos redondos, al 100 %; esquinas de 6 px, 4 px de aire alrededor de las letras, sobre un halo color papel `#F4EFE3` de 4 px al 50 %, continuo bajo las rayas, que la separa de la tinta del periódico. En el visor sólo se dibuja la primera zona. Al marcar zonas (admin), la misma línea, el mismo halo y las mismas rayas, sin relleno, con el número en ocre |
 
 ### Por qué así
 
@@ -33,7 +33,7 @@ Escrita por impeccable el 30 nov 2026, a petición de Pedro. **Esta guía manda.
 
 ## Todas iguales entre sí
 
-Pedro, 30 nov, noche: en Inicio todas las tarjetas tienen la misma forma (título en una línea y la fecha siempre debajo) y en el visor todas llevan la misma tarjeta (texto, «×» y «‹ Fragmento 1 de N ›», también con una sola zona). Nada cambia de estilo de una recomendación a otra; sólo cambia el contenido.
+Pedro, 30 nov, noche: en Inicio todas las tarjetas tienen la misma forma (título en una línea y la fecha siempre debajo) y en el visor todas llevan la misma tarjeta: sólo el texto, y sólo la primera zona marcada. Nada cambia de estilo de una recomendación a otra; sólo cambia el contenido.
 
 ## Lo que no se toca
 
