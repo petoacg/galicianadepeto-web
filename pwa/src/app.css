@@ -607,6 +607,7 @@ html body .m3-filled-button{display:block;width:100%;min-height:40px;margin:16px
 html body .m3-filled-button:active,html body .m3-text-button:active{filter:brightness(1.1)}
 /* AlertDialog. */
 html body .m3-dialog-scrim{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.32);display:flex;align-items:center;justify-content:center;padding:24px}
+html body .m3-dialog:focus{outline:none}
 html body .m3-dialog{width:min(100%,560px);min-width:280px;background:var(--surface-high);color:var(--ink);border-radius:28px;padding:24px 24px 18px}
 html body .m3-dialog h2{margin:0 0 16px;font-size:var(--sp-24,1.5rem);line-height:var(--sp-32,2rem);font-weight:400}
 html body .m3-dialog p{margin:0 0 24px;color:var(--muted);font-size:var(--sp-14,.875rem);line-height:var(--sp-20,1.25rem);letter-spacing:var(--sp-0_25,.015625rem)}
@@ -1576,6 +1577,8 @@ button.house-rec{transition:transform 160ms var(--ease-out)}button.house-rec:act
 .native-viewer .zone-marks .zone-line{fill:none;stroke:var(--reco-mark);stroke-opacity:.9;stroke-linecap:round;stroke-linejoin:round;animation:zone-line-in .4s var(--ease-out) both}
 @keyframes zone-line-in{from{opacity:0}}
 .native-viewer .zone-marks .zone-halo{fill:none;stroke:#F4EFE3;stroke-opacity:.5;animation:zone-line-in .4s var(--ease-out) both}
+/* Changing zone with ‹ ›: the marks fade over 0.2 s instead of switching (Emil, 30 nov). A fade, so it stays with reduced motion. */
+.native-viewer .zone-marks .zone-line,.native-viewer .zone-marks .zone-halo{transition:stroke-opacity .2s var(--ease-out)}
 .native-viewer .zone-marks .zone:not(.active) .zone-line{stroke-opacity:.4}.native-viewer .zone-marks .zone:not(.active) .zone-halo{stroke-opacity:.2}
 .native-viewer .zone-marks.editing .zone-line{stroke:#F7F0DE;stroke-opacity:.95}
 .native-viewer .zone-marks.editing .zone-area{fill:#F7F0DE;fill-opacity:.16}
