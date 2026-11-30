@@ -203,12 +203,23 @@ test.describe('sin instalar', () => {
   test('sin instalar se entra en Buscar; instalar se ofrece como actualizar: franja arriba y diálogo al abrir', async ({web: {page, open}}) => {
     await open(); await expect(page.getByRole('heading', {name: 'Galiciana de Peto', level: 1})).toBeVisible();
     await expect(page.locator('.install-gate')).toHaveCount(0);
-    const dialog = page.getByRole('alertdialog', {name: 'Instala Galiciana de Peto'});
+    const dialog = page.getByRole('alertdialog', {name: 'Instala a app de Galiciana de Peto. Vai mellor'});
     await expect(dialog).toBeVisible(); await expect(page.locator('.m3-snackbar')).toHaveCount(0);
     await dialog.getByRole('button', {name: 'Agora non'}).click(); await expect(dialog).toHaveCount(0);
     await expect(page.locator('.update-banner')).toContainText('Instala a aplicación');
     await page.locator('.update-banner').getByRole('button', {name: 'Instalar'}).click();
-    await expect(page.getByRole('alertdialog', {name: 'Instala Galiciana de Peto'})).toBeVisible();
+    const again = page.getByRole('alertdialog', {name: 'Instala a app de Galiciana de Peto. Vai mellor'});
+    await expect(again).toBeVisible();
+    // Abierto con el dedo, el foco va al diálogo y ningún botón parece pulsado (Emil, 30 nov).
+    expect(await page.evaluate(() => document.activeElement?.classList.contains('m3-dialog'))).toBe(true);
+    // «Instalar» abre la pantalla de instalar sin recargar, y Atrás vuelve a la app.
+    await page.evaluate(() => { window.sinRecargar = true; });
+    await again.getByRole('button', {name: 'Instalar'}).click();
+    await expect(page.locator('.install-gate')).toBeVisible();
+    expect(await page.evaluate(() => window.sinRecargar)).toBe(true);
+    await page.goBack(); await expect(page.locator('.install-gate')).toHaveCount(0);
+    await expect(page.getByRole('heading', {name: 'Galiciana de Peto', level: 1})).toBeVisible();
+    expect(await page.evaluate(() => window.sinRecargar)).toBe(true);
   });
   test('la pantalla de instalar es lo único que hay: ni foco detrás ni miniaturas', async ({web: {page, log, open}}) => {
     const thumbs = []; page.on('request', r => { if (/object-miniature|imagen_id/.test(r.url())) thumbs.push(r.url()); });

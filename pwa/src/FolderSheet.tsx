@@ -90,7 +90,8 @@ export function AlertDialog({title,text,confirm,danger,onConfirm,onCancel,childr
  const cancel=useRef(onCancel);cancel.current=onCancel;
  useFadeOut(scrim,100);
  useBackDismiss(()=>cancel.current());
- useLayer(box,()=>cancel.current(),{first:el=>focusables(el)[0]});
+ // Opened by touch, the dialog itself takes the focus, so no button looks pressed; from the keyboard, the first button (Emil, 30 nov).
+ useLayer(box,()=>cancel.current(),{first:el=>keyboardInput()?focusables(el)[0]:el});
  return <div className="m3-dialog-scrim" ref={scrim} onClick={e=>{if(e.target===e.currentTarget)onCancel()}}>
   <section ref={box} className="m3-dialog" role="alertdialog" aria-modal="true" aria-label={title} tabIndex={-1}>
    <h2>{title}</h2>{text&&<p>{text}</p>}{children}

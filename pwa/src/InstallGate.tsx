@@ -38,7 +38,12 @@ const remember=(k:string)=>{try{sessionStorage.setItem(k,'1')}catch{/* asked aga
 export const installOfferSupported=()=>typeof window!=='undefined'&&!installedApp()&&!new URLSearchParams(location.search).has('captura');
 export function installOfferOn():boolean{if(!installOfferSupported())return false;try{return localStorage.getItem(OFFER)!=='0'}catch{return true}}
 export function setInstallOfferOn(on:boolean){try{localStorage.setItem(OFFER,on?'1':'0')}catch{/* stays as it was for this visit */}}
-export const openInstall=()=>{location.href=location.pathname+'?instalar'+location.hash};
+// Opens the install screen in place, without reloading (Emil, 30 nov: nothing makes you wait). The screen keeps its own
+// history entry, so Back closes it and returns to the same screen, as when it was a page of its own.
+let pushedGate=false;
+const showGate=()=>{pushedGate=true;history.pushState(history.state,'',location.pathname+'?instalar'+location.hash);window.dispatchEvent(new Event('gdpeto-open-install'))};
+// From a dialog, its Back entry goes first, or leaving it would also undo the install screen's entry.
+export const openInstall=()=>{if(!installOfferSupported())return;if(!(history.state as {gdpOverlay?:boolean}|null)?.gdpOverlay){showGate();return}let done=false;const go=()=>{if(done)return;done=true;window.removeEventListener('popstate',later);showGate()},later=()=>setTimeout(go);window.addEventListener('popstate',later);setTimeout(go,400)};
 /** Search announces results with this event; the offer listens for it. */
 export const announceResults=()=>window.dispatchEvent(new Event('gdp-results'));
 export const installWhy=()=>tr('Instalada vai mellor: ábrese ao momento desde a icona e sen barras do navegador.','Instalada va mejor: se abre al momento desde el icono y sin barras del navegador.');
@@ -105,7 +110,8 @@ export function InstallGate({onContinue}:{onContinue:()=>void}){
   // Already installed on this phone: Chrome lists it, and it can only be opened from its icon.
   void (navigator as Navigator&{getInstalledRelatedApps?:()=>Promise<unknown[]>}).getInstalledRelatedApps?.().then(list=>{if(list.length)setAlready(true)}).catch(()=>{});
   return()=>{listeners.delete(l);clearTimeout(t);window.removeEventListener('appinstalled',onInstalled)}},[]);
- const proceed=()=>{if(location.search)history.replaceState(history.state,'',location.pathname+location.hash);onContinue()};
+ const proceed=()=>{if(pushedGate){pushedGate=false;history.back();onContinue();return}if(location.search)history.replaceState(history.state,'',location.pathname+location.hash);onContinue()};
+ useEffect(()=>{const back=()=>{if(!new URLSearchParams(location.search).has('instalar')){pushedGate=false;onContinue()}};window.addEventListener('popstate',back);return()=>window.removeEventListener('popstate',back)},[onContinue]);
  async function install(){
   if(!deferred){setGuideOpen(true);return}
   const e=deferred;await e.prompt();const choice=await e.userChoice.catch(()=>({outcome:'dismissed' as const}));
