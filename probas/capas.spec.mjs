@@ -199,13 +199,21 @@ test('las referencias salen en gallego', async ({web: {page, open}}) => {
 test.describe('sin instalar', () => {
   test.use({instalada: false});
   // DESIGN.md › Como una app instalada: la web se usa sin instalar; instalar se ofrece, no se exige.
-  // 30 nov 2026: instalar copia a actualizar (Pedro): franja arriba y diálogo una vez al abrir, nunca dos avisos a la vez.
-  test('sin instalar se entra en Buscar; instalar se ofrece como actualizar: franja arriba y diálogo al abrir', async ({web: {page, open}}) => {
+  // 30 nov 2026: instalar copia a actualizar (Pedro): franja arriba desde el principio y el diálogo una vez por apertura,
+  // pero sólo tras la primera busca con resultados (Pedro, noche); nunca dos avisos a la vez.
+  test('sin instalar se entra en Buscar; instalar se ofrece como actualizar: franja arriba y diálogo tras la primera busca', async ({web: {page, open}}) => {
     await open(); await expect(page.getByRole('heading', {name: 'Galiciana de Peto', level: 1})).toBeVisible();
     await expect(page.locator('.install-gate')).toHaveCount(0);
+    await expect(page.locator('.update-banner')).toContainText('Instala a aplicación');
     const dialog = page.getByRole('alertdialog', {name: 'Instala a app de Galiciana de Peto'});
+    await page.waitForTimeout(1200); await expect(dialog).toHaveCount(0);
+    await page.goto(page.url().split('#')[0] + resultados);
     await expect(dialog).toBeVisible(); await expect(page.locator('.m3-snackbar')).toHaveCount(0);
     await dialog.getByRole('button', {name: 'Agora non'}).click(); await expect(dialog).toHaveCount(0);
+    await page.goto(page.url().split('#')[0] + '#screen=home');
+    await expect(page.getByRole('heading', {name: 'Galiciana de Peto', level: 1})).toBeVisible();
+    // Once per opening: back in Inicio it does not ask again.
+    await page.waitForTimeout(1200); await expect(dialog).toHaveCount(0);
     await expect(page.locator('.update-banner')).toContainText('Instala a aplicación');
     await page.locator('.update-banner').getByRole('button', {name: 'Instalar'}).click();
     const again = page.getByRole('alertdialog', {name: 'Instala a app de Galiciana de Peto'});
