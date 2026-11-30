@@ -199,15 +199,16 @@ test('las referencias salen en gallego', async ({web: {page, open}}) => {
 test.describe('sin instalar', () => {
   test.use({instalada: false});
   // DESIGN.md › Como una app instalada: la web se usa sin instalar; instalar se ofrece, no se exige.
-  // 28 nov 2026 (tarde): Pedro quiere la tarjeta de instalar de vuelta en Inicio, y también en Axustes.
-  test('sin instalar se entra directamente en Buscar, con la tarjeta de instalar en Inicio', async ({web: {page, open}}) => {
+  // 30 nov 2026: instalar copia a actualizar (Pedro): franja arriba y diálogo una vez al abrir, nunca dos avisos a la vez.
+  test('sin instalar se entra en Buscar; instalar se ofrece como actualizar: franja arriba y diálogo al abrir', async ({web: {page, open}}) => {
     await open(); await expect(page.getByRole('heading', {name: 'Galiciana de Peto', level: 1})).toBeVisible();
     await expect(page.locator('.install-gate')).toHaveCount(0);
-    await expect(page.getByRole('heading', {name: 'Instala GdPeto'})).toBeVisible();
-  });
-  test('tras la primera búsqueda con resultados se ofrece instalar, una vez por visita', async ({web: {page, open}}) => {
-    await open(resultados); await expect(page.locator('.m3-snackbar')).toContainText('Instalada vai mellor');
-    await expect(page.locator('.m3-snackbar').getByRole('button', {name: 'Instalar'})).toBeVisible();
+    const dialog = page.getByRole('alertdialog', {name: 'Instala Galiciana de Peto'});
+    await expect(dialog).toBeVisible(); await expect(page.locator('.m3-snackbar')).toHaveCount(0);
+    await dialog.getByRole('button', {name: 'Agora non'}).click(); await expect(dialog).toHaveCount(0);
+    await expect(page.locator('.update-banner')).toContainText('Instala a aplicación');
+    await page.locator('.update-banner').getByRole('button', {name: 'Instalar'}).click();
+    await expect(page.getByRole('alertdialog', {name: 'Instala Galiciana de Peto'})).toBeVisible();
   });
   test('la pantalla de instalar es lo único que hay: ni foco detrás ni miniaturas', async ({web: {page, log, open}}) => {
     const thumbs = []; page.on('request', r => { if (/object-miniature|imagen_id/.test(r.url())) thumbs.push(r.url()); });

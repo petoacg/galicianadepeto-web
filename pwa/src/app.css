@@ -1067,13 +1067,6 @@ html body .tab-root-bar{position:sticky;top:0;z-index:15}
 @keyframes gdp-bar-edge{from{opacity:0}to{opacity:1}}
 @media (prefers-reduced-transparency:reduce),(prefers-contrast:more){html body :is(.page-title,.archive>.archive-section-bar,.bottom-nav,.tab-root-bar,.native-viewer .viewer-top,.native-viewer .viewer-bottom){background:var(--surface);-webkit-backdrop-filter:none;backdrop-filter:none}}
 @media (prefers-reduced-transparency:reduce) and (min-width:600px),(prefers-contrast:more) and (min-width:600px){html body :is(.page-title,.archive>.archive-section-bar,.tab-root-bar){border-image:linear-gradient(var(--surface) 0 0) fill 0/0/0 100vmax}}
-/* Invitación a instalar en Inicio (InstallGate.tsx › InstallCard) */
-html body .install-card{display:flex;gap:16px;align-items:flex-start;margin:4px 0 28px;padding:16px;border-radius:16px;background:var(--surface-high)}
-html body .install-card>*{flex:none}
-html body .install-card>div{flex:1;min-width:0}
-html body .install-card h2{margin:0 0 4px;font-size:var(--sp-16,1rem);font-weight:600;color:var(--ink)}
-html body .install-card p{margin:0;color:var(--muted);font-size:var(--sp-14,.875rem);line-height:1.45}
-html body .install-card-actions{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;align-items:center}
 
 /* ==== Modo claro (25 nov 2026) ====
  * The app follows the phone's light or dark setting. Only the reader stays dark: its warm stage
@@ -1141,10 +1134,7 @@ html body .install-card-actions{display:flex;gap:8px;margin-top:12px;flex-wrap:w
  --md-state-hover:color-mix(in srgb,var(--md-primary) 8%,transparent);
  --primary:var(--md-primary);--container:var(--md-primary-container);--canvas:var(--md-background);--surface:var(--md-surface);--muted-surface:var(--md-surface-variant);--ink:var(--md-on-surface);--muted:var(--md-on-surface-variant);--outline:var(--md-outline-variant);--selection:var(--md-secondary-container);--danger:var(--md-error);--nav:80px;--on-selection:var(--md-on-secondary-container);--on-primary:var(--md-on-primary);--amber:#FFC54D;--surface-high:var(--md-surface-container-high);
  --native-outline:var(--md-outline);--native-outline-variant:var(--md-outline-variant)}
-html body .install-card-actions>button{width:auto;min-width:0;margin:0;flex:none}
 /* El botón se ve a 40 (Material) pero se toca a 48, como los de la línea de datos */
-html body .install-card-actions>button{position:relative}
-html body .install-card-actions>button::before{content:"";position:absolute;inset:-4px 0}
 /* Tabular figures only where numbers change in place or line up (see the note at the token block). */
 html body :is(.result-status,.viewer-page-count,.match-query small,.match-page-chip,.work-count,.archive-count,.catalogue-count,.catalogue-year,.catalogue-year-row,.backup-counts,.install-guide-number,.archive-page-label,.search-form-years,.viewer-footer select,input[type=number],.m3-linear-progress){font-variant-numeric:tabular-nums}
 /* Safari draws Apple's font with its optical sizes only when it is allowed to. */
@@ -1324,7 +1314,7 @@ html body .native-viewer .match-scope>.text-button{flex:none;min-height:44px;mar
  * + texto + 8). Medida coas variables de texto, para que medre igual co tamaño de letra do teléfono. */
 html body .native-search-field{height:calc(16px + var(--sp-12,.75rem) * 1.3333333333 + var(--sp-16,1rem) * 1.5);min-height:0;box-sizing:border-box}
 /* Inicio: o que vén despois da banda de «Tal día» respira igual que as outras seccións. */
-html body .on-this-day+.install-card,html body .on-this-day~.native-reading{margin-top:24px}
+html body .on-this-day~.native-reading{margin-top:24px}
 /* Resultados: os botóns que cambian de texto («Orde: Relevancia» → «Orde: Data», «Detalles» → «Menos»)
  * gardan o ancho do seu texto máis longo, para que a fila non salte de liña ao tocalos. */
 html body .search-screen .result-controls .m3-menu-anchor>.text-button{min-width:calc(var(--sp-14,.875rem) * 11.5);justify-content:flex-start}
