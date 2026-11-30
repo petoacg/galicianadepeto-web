@@ -1517,3 +1517,13 @@ html body :is(button,a,[role="button"],.folder-sheet-new,.archive-folder-row):fo
 @keyframes m3-snack-lift{from{transform:translateY(6px)}}
 html body .app.reading .m3-snackbar{animation:m3-snack-fade .15s linear,m3-snack-lift .22s cubic-bezier(.23,1,.32,1)}
 @media (prefers-reduced-motion:reduce){html body .app.reading .m3-snackbar{animation:m3-snack-fade .15s linear}}
+
+/* Tree arrow: a state layer the instant the finger lands, gone in 0.2 s once it lifts. */
+html body button.archive-tree-toggle{position:relative}
+html body button.archive-tree-toggle::before{content:'';position:absolute;inset:4px 0;border-radius:20px;background:currentColor;opacity:0;transition:opacity .2s var(--ease-out,ease-out)}
+html body button.archive-tree-toggle:active::before{opacity:.14;transition-duration:0s}
+
+/* Slow page: the blurred thumbnail fades away over the sharp page, which reads as focusing
+ * instead of a cut. Only when the wait was long enough to be seen (see Viewer.tsx). */
+@keyframes gdp-standin-out{to{opacity:0}}
+html body .page-skeleton.leaving{pointer-events:none;animation:gdp-standin-out .16s cubic-bezier(.23,1,.32,1) forwards}
