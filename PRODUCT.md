@@ -8,13 +8,15 @@ web
 
 ## Stack
 
-App principal (desde el 25 nov 2026): web instalable (PWA) en `pwa/`, con React 19, TypeScript y esbuild. Se publica en GitHub Pages (`petoacg/galicianadepeto-web`) y llega a Galiciana a través de Google Apps Script (`docs/apps-script/Code.gs`).
+App principal (desde el 25 nov 2026): web instalable (PWA) en `pwa/`, con React 19, TypeScript y Vite (versión 0.6.0). Se publica en GitHub Pages (`petoacg/galicianadepeto-web`) y llega a Galiciana a través de Google Apps Script (`docs/apps-script/Code.gs`).
 
 Segunda versión: APK de Android en Kotlin / Jetpack Compose, Material 3, Navigation Compose, OkHttp, Coil y Jsoup (0.4.5). **La PWA dirige el criterio y la APK se adapta a ella en lo posible:** lo que se decide y funciona en la web se lleva después a la APK, no al revés (ver DESIGN.md, sección 1, «Principios y reglas»).
 
 ## Product Purpose
 
 Consultar los documentos de Galiciana, investigar en su hemeroteca, leer páginas digitalizadas con búsqueda OCR y organizar hallazgos mediante páginas guardadas, carpetas (anidadas, como los marcadores del navegador) y notas de referencia.
+
+Desde el 30 nov 2026, toda página guardada está siempre en el Arquivador xeral, que es Gardados entero; los cartafoles funcionan como etiquetas: opcionales, varios a la vez y en árbol.
 
 ## Operating Context
 
@@ -49,7 +51,9 @@ Página real aportada: El Pueblo Gallego, 01/07/1975, página 15, grupo 1264535.
 
 ## Navigation and scope
 
-Hemeroteca ofrece el índice alfabético de periódicos y revistas y sus años/números. «Tal día como hoxe» (Inicio) y «Un día na hemeroteca» (Explorar) abren los diarios de un día concreto: es una puerta de entrada al archivo, no un calendario de efemérides redactado. Colecciones agrupa otros tipos de documentos, con una ficha antes de abrir la copia. «Índices do catálogo» (antes Materias y datos del catálogo) separa índices y herramientas técnicas de la búsqueda OCR. «Sucesos y sociedad» es una opción temática orientativa dentro de los filtros generales, no un repositorio ni una clasificación editorial del archivo.
+Hemeroteca ofrece el índice alfabético de periódicos y revistas y sus años/números. «Tal día como hoxe» (Inicio) y «Un día na hemeroteca» (Explorar) abren los diarios de un día concreto: es una puerta de entrada al archivo, no un calendario de efemérides redactado. «Tal día» está precalculado por meses (`pwa/public/hoxe/`) y, cuando la miniatura de Galiciana es pequeña, usa portadas propias, sin marco y con el tono del papel (hasta noviembre de 2027).
+
+Primer uso: mientras no se ha hecho ninguna busca, Inicio propone dos buscas reales («Proba con»). Una busca sin resultados no se presenta como «0 obras»: dice que no se encontró nada en las páginas de Galiciana y explica que el OCR confunde letras. Colecciones agrupa otros tipos de documentos, con una ficha antes de abrir la copia. «Índices do catálogo» (antes Materias y datos del catálogo) separa índices y herramientas técnicas de la búsqueda OCR. «Sucesos y sociedad» es una opción temática orientativa dentro de los filtros generales, no un repositorio ni una clasificación editorial del archivo.
 
 ## Datos de investigación y portabilidad
 
