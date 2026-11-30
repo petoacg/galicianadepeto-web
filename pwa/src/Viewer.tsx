@@ -26,7 +26,7 @@ function settleZoom(element:HTMLElement,before:DOMRect){
   const s=before.width/after.width,dx=before.left-after.left,dy=before.top-after.top;
   if(Math.abs(s-1)<.01&&Math.abs(dx)<1&&Math.abs(dy)<1)return;
   element.getAnimations().forEach(a=>a.cancel());
-  element.animate([{transformOrigin:'0 0',transform:`translate(${dx}px,${dy}px) scale(${s})`},{transformOrigin:'0 0',transform:'none'}],{duration:280,easing:'cubic-bezier(.23,1,.32,1)'});
+  element.animate([{transformOrigin:'0 0',transform:`translate(${dx}px,${dy}px) scale(${s})`},{transformOrigin:'0 0',transform:'none'}],{duration:300,easing:'cubic-bezier(.45,0,.2,1)'});
 }
 /** The address of this page in the app itself: whoever receives it opens GdPeto on the same page. */
 function appLink(){const route=new URLSearchParams(location.hash.slice(1));route.delete('quiet');return location.origin+location.pathname+'#'+route}
