@@ -1549,7 +1549,7 @@ html body .about-update .m3-filled-button{border-color:var(--primary)}
 /* Recomendacións da casa (30 nov 2026). Inicio: the marked fragment is the picture; the note says why. */
 .house-recs{margin-top:24px}
 .house-recs-head h2{margin:0;font:var(--md-title-l);color:var(--ink)}
-.house-recs-head p{margin:4px 0 0;max-width:46ch;font:var(--md-body-m);font-style:italic;color:var(--muted);text-wrap:pretty}
+.house-recs-head p{margin:4px 0 0;max-width:46ch;font:var(--md-body-m);color:var(--muted);text-wrap:pretty}
 .house-recs-row{display:flex;gap:14px;overflow-x:auto;margin:0 -20px;padding:14px 20px 4px;scroll-snap-type:x mandatory;scroll-padding-inline:20px;scrollbar-width:none;overscroll-behavior-x:contain}
 .house-recs-row::-webkit-scrollbar{display:none}
 .house-rec{flex:0 0 min(300px,calc(100vw - 72px));display:flex;flex-direction:column;gap:8px;min-width:0;padding:0;border:0;background:none;color:var(--ink);text-align:left;font:inherit;scroll-snap-align:start;cursor:pointer;-webkit-tap-highlight-color:transparent}
@@ -1564,7 +1564,7 @@ html body .house-rec-image img.house-rec-frame.framed{opacity:1}
 .house-rec-source{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:8px;min-width:0}
 .house-rec-source strong{font:var(--md-title-s);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
 .house-rec-source small{font:var(--md-label-l);color:var(--primary);white-space:nowrap}
-.house-rec-note{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font:italic 400 .9375rem/1.45 var(--md-font);color:var(--muted);margin-top:2px;white-space:pre-line;text-wrap:pretty}
+.house-rec-note{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font:400 .9375rem/1.45 var(--md-font);color:var(--muted);margin-top:2px;white-space:pre-line;text-wrap:pretty}
 button.house-rec{transition:transform 160ms var(--ease-out)}button.house-rec:active{transform:scale(.98)}
 .house-rec:focus-visible{outline:2px solid var(--primary);outline-offset:4px;border-radius:8px}
 

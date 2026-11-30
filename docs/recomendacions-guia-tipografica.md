@@ -22,13 +22,13 @@ Escrita por impeccable el 30 nov 2026, a petición de Pedro. **Esta guía manda.
 | --- | --- | --- | --- | --- | --- |
 | «OBSERVACIÓNS» (visor) | Roboto | 12 px | 500 | ocre `#BE9236` | mayúsculas, espaciado 0,1 em. **Idéntica a 781fb6a. No se toca más.** |
 | Comentario del visor | Roboto | 17 px | 400 | gris claro: 82 % tinta sobre `--muted`, sólido | interlineado 1,5. Es texto bajo un título: más fino y un punto más gris que «Observacións» (Pedro, 30 nov, 20:58) |
-| Nota de Inicio | Roboto **cursiva** | 15 px | 400 | gris `--muted` sólido | 2 px de aire sobre ella; tres líneas como máximo. La cursiva es la voz de la casa, igual que el subtítulo de la sección: se lee como comentario de la web, no como parte del título de la obra |
+| Nota de Inicio | Roboto, letra normal (sin cursiva: Pedro, 30 nov) | 15 px | 400 | gris `--muted` sólido | 2 px de aire sobre ella; tres líneas como máximo. El subtítulo de la sección, también sin cursiva |
 | Línea de enmarque | — | 1,5 px | — | ocre `#BE9236` al 90 %, el de «Observacións» | **continua**, esquinas de 6 px, 4 px de aire alrededor de las letras, sobre un halo color papel `#F4EFE3` de 4 px al 50 % que la separa de la tinta del periódico. Al marcar zonas (admin), rayas |
 
 ### Por qué así
 
 - **Línea continua en ocre con halo de papel (impeccable, 20:58).** Las rayas competían con los trazos de la letra impresa y hacían ruido, y los azules oscuros se perdían en el papel gris. Una línea continua es lo más tranquilo que hay. El halo claro debajo la separa de la tinta sin rellenar nada. Lleva el ocre de «Observacións»: la marca y su nota son la misma voz.
-- **Jerarquía (20:58).** «Observacións» es el título, en ocre, mayúsculas y peso 500. El comentario es texto: peso 400 y un punto más gris. En Inicio, sin título que lo presente, es la cursiva la que dice que es comentario de la casa, como en el subtítulo de la sección.
+- **Jerarquía (20:58).** «Observacións» es el título, en ocre, mayúsculas y peso 500. El comentario es texto: peso 400 y un punto más gris. En Inicio, la nota y el subtítulo van en letra normal: Pedro quitó la cursiva (30 nov).
 - **Un solo acento.** El ocre sirve para lo que marca la casa: «Observacións» y la línea. El texto va en los grises de siempre.
 
 ## Lo que no se toca
