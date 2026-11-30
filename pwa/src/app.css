@@ -185,7 +185,7 @@
  * weights and tabular figures. Shapes are Shapes(small 8, medium 12, large 16). Motion comes from
  * GalicianaApp.kt. 1 dp = 1 CSS px; sp follows the root size (--sp-* in styles.css).
  */
-:root{--reco-ink:#D9CFB8;--reco-mark:#F2D35B;
+:root{--reco-ink:#D9CFB8;--reco-mark:#C9B06A;
  /* colour roles */
  --md-primary:#8BCCFF;--md-on-primary:#003556;
  --md-primary-container:#12476D;--md-on-primary-container:#D9EEFF;
@@ -1583,7 +1583,7 @@ button.house-rec{transition:transform 160ms var(--ease-out)}button.house-rec:act
 /* Passe-partout: the page around the zone a shade darker, the zone clear inside an ivory bevel with
    a hairline of shadow under it, as a mount holds a print. It fades in; the zoom does the pointing. */
 .native-viewer .zone-marks .zone-area{stroke:none}
-.native-viewer .zone-marks .zone-line{fill:none;stroke:#F2D35B;stroke-opacity:.95;stroke-linecap:butt;animation:zone-line-in .4s var(--ease-out) both}
+.native-viewer .zone-marks .zone-line{fill:none;stroke:#C9B06A;stroke-opacity:.92;stroke-linecap:butt;animation:zone-line-in .4s var(--ease-out) both}
 @keyframes zone-line-in{from{opacity:0}}
 .native-viewer .zone-marks .zone:not(.active) .zone-line{stroke-opacity:.4}
 .native-viewer .zone-marks.editing .zone-line{stroke:#F7F0DE;stroke-opacity:.95}
