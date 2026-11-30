@@ -71,11 +71,16 @@ test.describe('quien visita', () => {
       return {cardTop: card.top, zoneBottom: f.top + .25 * f.height, zoneTop: f.top + .2 * f.height};});
     expect(geometry.zoneBottom).toBeLessThan(geometry.cardTop);
     expect(geometry.zoneTop).toBeGreaterThan(0);
-    // A tap on the page takes away the card, its words and the line.
+    // A tap is full screen: the card and the line go with the bars, and the next tap brings them all back (Pedro, 1 dec).
     const box = await page.locator('.viewer-viewport').boundingBox();
     await page.mouse.click(box.x + box.width / 2, box.y + box.height * .4);
-    await expect(card).toHaveCount(0);
-    await expect(page.locator('.zone-marks')).toHaveCount(0);
+    await expect(card).toBeHidden();
+    await expect(page.locator('.zone-marks')).toBeHidden();
+    await page.waitForTimeout(400);
+    await page.mouse.click(box.x + box.width / 2, box.y + box.height * .4);
+    await expect(card).toBeVisible();
+    await expect(card).toContainText('Aquí, o mestre canteiro.');
+    await expect(page.locator('.zone-marks')).toBeVisible();
   });
 });
 
@@ -118,6 +123,9 @@ test('o admin activa o modo con sete toques, sinala unha zona e publica', async 
   await page.goto(app.site.url + `#screen=viewer&path=${obra.path}&page=2&title=${encodeURIComponent(obra.title)}`);
   await expect(page.locator('.facsimile img.ready')).toBeVisible();
   await page.getByRole('button', {name: 'Accións desta páxina'}).click();
+  // The icon is drawn, never its name in letters (it showed «CROP_FREE», 1 dec).
+  await expect(page.getByRole('button', {name: /Sinalar para Recomendacións/}).locator('svg.svg-icon')).toHaveCount(1);
+  await expect(page.getByRole('button', {name: /Sinalar para Recomendacións/})).not.toContainText('crop_free');
   await page.getByRole('button', {name: /Sinalar para Recomendacións/}).click();
   const box = await page.locator('.zone-draw').boundingBox();
   await page.mouse.move(box.x + box.width * .2, box.y + box.height * .15);
@@ -125,13 +133,33 @@ test('o admin activa o modo con sete toques, sinala unha zona e publica', async 
   await page.mouse.move(box.x + box.width * .5, box.y + box.height * .2, {steps: 5});
   await page.mouse.up();
   await expect(page.getByRole('button', {name: 'Zona 1'})).toBeVisible();
+  // Without a Nota de referencia the tick to copy it is there but off.
+  await expect(page.getByRole('checkbox', {name: /Copiar a Nota de referencia/})).toBeDisabled();
+  await page.getByLabel('Comentario da zona 1').fill('Velaquí a parvada.');
+  await page.getByRole('button', {name: 'Gardar', exact: true}).click();
+  await expect(page.getByText('Zonas gardadas. Publícanse desde Axustes.')).toBeVisible();
+  // With a Nota de referencia, the tick copies it into the comment and taking it off empties it (Pedro, 1 dec).
+  await page.getByRole('button', {name: 'Accións desta páxina'}).click();
+  await page.getByRole('button', {name: 'Nota de referencia'}).click();
+  await page.locator('.note-editor textarea').fill('A nota da casa.');
+  await page.locator('.note-editor').getByRole('button', {name: 'Gardar', exact: true}).click();
+  await expect(page.locator('.note-editor')).toHaveCount(0);
+  await page.getByRole('button', {name: 'Accións desta páxina'}).click();
+  await page.getByRole('button', {name: /Sinalar para Recomendacións/}).click();
+  await page.getByRole('button', {name: 'Zona 1'}).click();
+  const copy = page.getByRole('checkbox', {name: 'Copiar a Nota de referencia'});
+  await expect(copy).not.toBeChecked();
+  await copy.check();
+  await expect(page.getByLabel('Comentario da zona 1')).toHaveValue('A nota da casa.');
+  await copy.uncheck();
+  await expect(page.getByLabel('Comentario da zona 1')).toHaveValue('');
   await page.getByLabel('Comentario da zona 1').fill('Velaquí a parvada.');
   await page.getByRole('button', {name: 'Gardar', exact: true}).click();
   await expect(page.getByText('Zonas gardadas. Publícanse desde Axustes.')).toBeVisible();
   await page.goto(app.site.url + '#screen=about');
   const admin = page.getByRole('region', {name: 'Admin · Recomendacións da casa'});
   await expect(admin.locator('.admin-reco')).toHaveCount(1);
-  await expect(admin).toContainText('Sen nota · 1 zona');
+  await expect(admin).toContainText('1 zona');
   await expect(admin.locator('img.house-rec-frame.framed')).toBeVisible();
   // A second page in the folder comes first (the newest saved); the arrows put it second.
   await page.goto(app.site.url + `#screen=viewer&path=${obra.path}&page=3&title=${encodeURIComponent(obra.title)}`);
