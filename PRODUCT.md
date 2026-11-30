@@ -53,6 +53,8 @@ Página real aportada: El Pueblo Gallego, 01/07/1975, página 15, grupo 1264535.
 
 Hemeroteca ofrece el índice alfabético de periódicos y revistas y sus años/números. «Tal día como hoxe» (Inicio) y «Un día na hemeroteca» (Explorar) abren los diarios de un día concreto: es una puerta de entrada al archivo, no un calendario de efemérides redactado. «Tal día» está precalculado por meses (`pwa/public/hoxe/`) y, cuando la miniatura de Galiciana es pequeña, usa portadas propias, sin marco y con el tono del papel (hasta noviembre de 2027).
 
+«Recomendacións da casa» (Inicio, desde el 30 nov 2026) son hasta ocho páginas o publicaciones que elige el admin desde un cartafol de sus Gardados, con su Nota de referencia como porqué y zonas señaladas en la página, cada una con su comentario. Se publican desde el teléfono del admin a la pasarela de Apps Script, con una clave que sólo está en ese teléfono y en el script; quien visita sólo las lee. Sustituyen a «Obras destacadas».
+
 Primer uso: mientras no se ha hecho ninguna busca, Inicio propone dos buscas reales («Proba con»). Una busca sin resultados no se presenta como «0 obras»: dice que no se encontró nada en las páginas de Galiciana y explica que el OCR confunde letras. Colecciones agrupa otros tipos de documentos, con una ficha antes de abrir la copia. «Índices do catálogo» (antes Materias y datos del catálogo) separa índices y herramientas técnicas de la búsqueda OCR. «Sucesos y sociedad» es una opción temática orientativa dentro de los filtros generales, no un repositorio ni una clasificación editorial del archivo.
 
 ## Datos de investigación y portabilidad
