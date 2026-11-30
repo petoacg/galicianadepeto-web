@@ -95,7 +95,7 @@ export function ZoneMarks({zones, active, size, screen, editing = false}: {zones
       const r = Math.min(zw / 3, zh / 3, 4 * px);
       return <g key={i} className={i === active ? 'zone active' : 'zone'}>
         {editing && <rect x={x} y={y} width={zw} height={zh} rx={r} className="zone-area"/>}
-        <rect x={x} y={y} width={zw} height={zh} rx={r} className="zone-line" strokeWidth={1.5 * px} strokeDasharray={`${6 * px} ${4 * px}`}/>
+        <rect x={x} y={y} width={zw} height={zh} rx={r} className="zone-line" strokeWidth={1 * px} strokeDasharray={`${6 * px} ${4 * px}`}/>
         {editing && <text x={x} y={y - 6 * px} fontSize={12 * px} className="zone-number">{i + 1}</text>}
       </g>;
     })}

@@ -1583,7 +1583,7 @@ button.house-rec{transition:transform 160ms var(--ease-out)}button.house-rec:act
 /* Passe-partout: the page around the zone a shade darker, the zone clear inside an ivory bevel with
    a hairline of shadow under it, as a mount holds a print. It fades in; the zoom does the pointing. */
 .native-viewer .zone-marks .zone-area{stroke:none}
-.native-viewer .zone-marks .zone-line{fill:none;stroke:#BE9236;stroke-opacity:.95;stroke-linecap:butt;animation:zone-line-in .4s var(--ease-out) both}
+.native-viewer .zone-marks .zone-line{fill:none;stroke:var(--reco-mark);stroke-opacity:1;stroke-linecap:butt;animation:zone-line-in .4s var(--ease-out) both}
 @keyframes zone-line-in{from{opacity:0}}
 .native-viewer .zone-marks .zone:not(.active) .zone-line{stroke-opacity:.4}
 .native-viewer .zone-marks.editing .zone-line{stroke:#F7F0DE;stroke-opacity:.95}
