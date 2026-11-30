@@ -134,13 +134,15 @@ export function GuideCard({reco, active, onStep, onFocus, onClose, viewport}: {r
   }, [zone, viewport]);
   const count = reco.zones.length;
   // Only the admin's words: no label over them (Pedro, 30 nov). The close sits on the first line;
-  // with several zones, their pager goes under the text, apart from the page pager of the bar.
+  // the zone pager always goes under the text (the same card for every recommendation, Pedro, 30 nov),
+  // apart from the page pager of the bar.
   return <div ref={card} className="guide-card" role="note" aria-label={tr('Comentario do admin','Comentario del admin')}>
     <div className="guide-card-body">
       {text ? <p className="guide-card-text">{text}</p> : <span className="guide-card-text"/>}
       <button type="button" className="icon-button" onClick={onClose} aria-label={tr('Pechar o comentario','Cerrar el comentario')}><MaterialIcon name="close"/></button>
     </div>
-    {count > 1 && <div className="guide-card-steps">
+    {/* Every recommendation shows the same card: the pager is there with one zone too. */}
+    {count > 0 && <div className="guide-card-steps">
       <button type="button" className="icon-button" onClick={() => onStep(active - 1)} disabled={active === 0} aria-label={tr('Fragmento anterior','Fragmento anterior')}><MaterialIcon name="chevron_left" filled/></button>
       <span className="guide-card-count" aria-live="polite">{tr(`Fragmento ${active + 1} de ${count}`,`Fragmento ${active + 1} de ${count}`)}</span>
       <button type="button" className="icon-button" onClick={() => onStep(active + 1)} disabled={active >= count - 1} aria-label={tr('Seguinte fragmento','Siguiente fragmento')}><MaterialIcon name="chevron_right" filled/></button>
