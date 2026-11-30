@@ -49,8 +49,9 @@ test.describe('quien visita', () => {
     await expect(card).toContainText('Aquí, o mestre canteiro.');
     await expect(card).toContainText('1 de 2');
     await expect(page.locator('.zone-marks .zone')).toHaveCount(2);
-    // A passe-partout round the active zone only: the rest of the page a shade darker.
-    await expect(page.locator('.zone-marks .zone-mount')).toHaveCount(1);
+    // A fine dashed line round the zones, no mount nor dimming over the rest of the page.
+    await expect(page.locator('.zone-marks .zone-mount, .zone-marks .zone-bevel')).toHaveCount(0);
+    await expect(page.locator('.zone-marks .zone.active .zone-line')).toHaveAttribute('stroke-dasharray', /\d/);
     // The first zoom is closer than the whole page, and the zone sits above the card.
     await expect.poll(() => page.evaluate(() => document.querySelector('.facsimile').getBoundingClientRect().width / document.querySelector('.viewer-viewport').clientWidth)).toBeGreaterThan(1.3);
     // No line and no point: the marks and the zoom say where to look.

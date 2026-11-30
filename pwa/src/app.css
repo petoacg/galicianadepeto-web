@@ -185,7 +185,7 @@
  * weights and tabular figures. Shapes are Shapes(small 8, medium 12, large 16). Motion comes from
  * GalicianaApp.kt. 1 dp = 1 CSS px; sp follows the root size (--sp-* in styles.css).
  */
-:root{
+:root{--reco-serif:ui-serif,"New York","Noto Serif",Georgia,serif;
  /* colour roles */
  --md-primary:#8BCCFF;--md-on-primary:#003556;
  --md-primary-container:#12476D;--md-on-primary-container:#D9EEFF;
@@ -1573,7 +1573,7 @@ html body .house-rec-image img.house-rec-frame.framed{opacity:1}
 .house-rec-source{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:8px;min-width:0}
 .house-rec-source strong{font:var(--md-title-s);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
 .house-rec-source small{font:var(--md-label-l);color:var(--primary);white-space:nowrap}
-.house-rec-note{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;margin-top:-4px;font:var(--md-body-m);color:var(--muted);white-space:pre-line}
+.house-rec-note{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;margin-top:-2px;font:400 .9375rem/1.45 var(--reco-serif);color:color-mix(in srgb,var(--ink) 60%,var(--muted));white-space:pre-line;text-wrap:pretty}
 button.house-rec{transition:transform 160ms var(--ease-out)}button.house-rec:active{transform:scale(.98)}
 .house-rec:focus-visible{outline:2px solid var(--primary);outline-offset:4px;border-radius:8px}
 
@@ -1582,30 +1582,28 @@ button.house-rec{transition:transform 160ms var(--ease-out)}button.house-rec:act
 .native-viewer .zone-marks path{fill:none;vector-effect:non-scaling-stroke;stroke-linecap:square}
 /* Passe-partout: the page around the zone a shade darker, the zone clear inside an ivory bevel with
    a hairline of shadow under it, as a mount holds a print. It fades in; the zoom does the pointing. */
-.native-viewer .zone-marks .zone-mount{fill:#0E1218;fill-opacity:.3;animation:zone-mount-in .45s var(--ease-out) both}
-@keyframes zone-mount-in{from{opacity:0}}
-.native-viewer .zone-marks rect{fill:none;vector-effect:non-scaling-stroke}
-.native-viewer .zone-marks .zone-bevel-shade{stroke:#0E121880;stroke-width:3px}
-.native-viewer .zone-marks .zone-bevel{stroke:#F7F0DE;stroke-width:1.25px}
-.native-viewer .zone-marks .zone:not(.active) .zone-bevel{stroke-opacity:.55}.native-viewer .zone-marks .zone:not(.active) .zone-bevel-shade{stroke-opacity:.3}
+.native-viewer .zone-marks .zone-area{stroke:none}
+.native-viewer .zone-marks .zone-line{fill:none;stroke:#8A5A2E;stroke-opacity:.85;stroke-linecap:butt;animation:zone-line-in .4s var(--ease-out) both}
+@keyframes zone-line-in{from{opacity:0}}
+.native-viewer .zone-marks .zone:not(.active) .zone-line{stroke-opacity:.4}
+.native-viewer .zone-marks.editing .zone-line{stroke:#F7F0DE;stroke-opacity:.95}
 .native-viewer .zone-marks.editing .zone-area{fill:#F7F0DE;fill-opacity:.16}
 .native-viewer .zone-marks .zone-number{fill:#F7F0DE;font-family:var(--md-font);font-weight:600;paint-order:stroke;stroke:#0E1218B3;stroke-width:3px;vector-effect:non-scaling-stroke}
 .native-viewer .zone-draw{position:absolute;inset:0;z-index:2;touch-action:none;cursor:crosshair}
 .native-viewer .zone-draft{position:absolute;border:1.5px dashed #F7F0DE;border-radius:6px;box-shadow:0 0 0 1px #0E121866;background:#F7F0DE1F;pointer-events:none}
 /* The note: a slip of archive paper laid on the reader, the same warm paper as the page it talks
    about, in sepia ink. One material against the bar, never a dark card inside a dark card. */
-.native-viewer .guide-card{--slip-ink:#2B2419;--slip-sepia:#7A5530;margin:10px 12px 0;padding:4px 4px 14px 18px;border-radius:12px;background:#EFE7D4;color:var(--slip-ink);box-shadow:0 1px 2px #0000004D,0 6px 16px -6px #00000059;transition:opacity .2s var(--ease-out),transform .2s var(--ease-out)}
-@starting-style{.native-viewer .guide-card{opacity:0;transform:translateY(8px)}}
+/* The note sits on the bar itself, one surface: a small-caps label, the words in a book serif, a hairline below. */
+.native-viewer .guide-card{margin:0 4px;padding:2px 0 14px 18px;border-bottom:1px solid rgba(255,255,255,.07);color:var(--ink);transition:opacity .2s var(--ease-out),transform .2s var(--ease-out)}
+@starting-style{.native-viewer .guide-card{opacity:0;transform:translateY(6px)}}
 @media (prefers-reduced-motion:reduce){@starting-style{.native-viewer .guide-card{transform:none}}}
 .native-viewer .guide-card-head{display:flex;align-items:center;gap:0;min-height:40px}
-.native-viewer .guide-card-label{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:600 .75rem/1 var(--md-font);letter-spacing:.09em;text-transform:uppercase;color:var(--slip-sepia)}
-.native-viewer .guide-card-count{font:500 .8125rem/1 var(--md-font);color:var(--slip-sepia);white-space:nowrap;font-variant-numeric:tabular-nums}
-html body .native-viewer .guide-card .icon-button{width:40px;height:40px;color:var(--slip-sepia);--state:#7A5530}
-html body .native-viewer .guide-card .icon-button:disabled{color:#7A553059}
-.native-viewer .guide-card-text{margin:0;padding-right:14px;max-height:28vh;overflow:auto;overscroll-behavior:contain;font:400 1.0625rem/1.45 var(--md-font);white-space:pre-line;text-wrap:pretty;color:var(--slip-ink)}
-.native-viewer .guide-card-text::selection{background:#7A553040}
-html body .native-viewer .guide-back{margin:8px 0 0 -12px;color:var(--slip-sepia)}
-.native-viewer .guide-card :focus-visible{outline:2px solid var(--slip-sepia);outline-offset:1px}
+.native-viewer .guide-card-label{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:500 .8125rem/1 var(--md-font);font-variant-caps:all-small-caps;letter-spacing:.1em;color:var(--muted)}
+.native-viewer .guide-card-count{font:500 .8125rem/1 var(--md-font);color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+html body .native-viewer .guide-card .icon-button{width:40px;height:40px;color:var(--muted)}
+html body .native-viewer .guide-card .icon-button:disabled{opacity:.38}
+.native-viewer .guide-card-text{margin:0;padding-right:18px;max-height:28vh;overflow:auto;overscroll-behavior:contain;font:400 1.125rem/1.5 var(--reco-serif);white-space:pre-line;text-wrap:pretty;color:var(--ink)}
+html body .native-viewer .guide-back{margin:8px 0 0 -8px}
 .native-viewer .zone-panel{display:grid;gap:6px;padding:8px 12px 10px 16px}
 .native-viewer .zone-panel-hint{margin:0;font:var(--md-body-s);color:var(--muted)}
 .native-viewer .zone-chips{display:flex;gap:8px;min-width:0;overflow-x:auto;scrollbar-width:none}
@@ -1636,3 +1634,16 @@ html body :is(.zone-panel-actions,.admin-recos-actions)>*{flex:none;width:auto;m
 .admin-reco-foot small strong{font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums}
 .admin-recos-status{min-height:1.4em;margin:10px 0 0;font:var(--md-body-m);color:var(--muted)}
 .admin-key{display:grid;gap:12px}.admin-key p{margin:0;font:var(--md-body-m);color:var(--muted)}
+
+/* «Actualizar»: same size and shape as before; only the inside changes. The colour of the app's own
+   accent, a dot that says «new» (it breathes a moment when it appears, opacity only) and the button filled, so it reads
+   at a glance without moving anything. */
+html body .update-banner{background:var(--md-primary-container);color:var(--md-on-primary-container)}
+html body .update-banner>span{display:flex;align-items:center;gap:10px;font-weight:600}
+html body .update-banner>span::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:var(--primary);animation:update-dot .9s ease-in-out .3s 4 alternate}
+@keyframes update-dot{to{opacity:.25}}
+html body .update-banner .text-button{background:var(--primary);color:var(--on-primary);transition:transform 160ms var(--ease-out)}
+html body .update-banner .text-button:active{transform:scale(.97)}
+@media (hover:hover) and (pointer:fine){html body .update-banner .text-button:hover{background:color-mix(in srgb,var(--primary) 88%,var(--md-on-primary-container))}}
+@media (prefers-reduced-motion:reduce){html body .update-banner>span::before{animation:none}}
+
