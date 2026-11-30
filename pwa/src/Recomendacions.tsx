@@ -77,28 +77,25 @@ export function HouseRecs({onOpen}: {onOpen: (hit: Hit, guide: string) => void})
 
 /* ───────────── Visor: lo que ve quien abre una recomendación ───────────── */
 
-/** A rounded rectangle as a path, drawn the other way round so it cuts a window in the mount. */
-const round = (x: number, y: number, w: number, h: number, r: number) =>
-  `M${x + r},${y}A${r},${r} 0 0 0 ${x},${y + r}V${y + h - r}A${r},${r} 0 0 0 ${x + r},${y + h}H${x + w - r}A${r},${r} 0 0 0 ${x + w},${y + h - r}V${y + r}A${r},${r} 0 0 0 ${x + w - r},${y}Z`;
-
 /**
- * A passe-partout: the rest of the page goes a little darker and the zone stays clear inside a thin
- * ivory bevel, as a mount does with a print. The zoom already brings the eye there, so the mark only
- * has to hold it, and nothing is drawn over the words. While marking: the zones, light, and numbered.
+ * A fine dashed line round the zone, a few pixels clear of the words, in the sepia of a pencil mark.
+ * The zoom already brings the eye there, so the line only says «this bit» and leaves the rest of the
+ * page as it is, to be read around (no mount nor dimming: it shut the eye in, Pedro, 30 nov).
+ * Drawn in page units from the size on screen, so dashes and width look the same at any zoom and in
+ * every browser. While marking: the zones, lightly filled and numbered.
  */
 export function ZoneMarks({zones, active, size, screen, editing = false}: {zones: Zone[]; active: number; size: [number, number]; screen: number; editing?: boolean}) {
   const [w, h] = size;
   if (!w || !h || !screen) return null;
   const px = w / screen; // one screen pixel in page units
+  const gap = editing ? 0 : 4 * px;
   return <svg className={'zone-marks' + (editing ? ' editing' : '')} viewBox={`0 0 ${w} ${h}`} preserveAspectRatio="none" aria-hidden="true">
     {zones.map((z, i) => {
-      const x = z.x * w, y = z.y * h, zw = z.w * w, zh = z.h * h;
-      // 6 px of rounding on screen whatever the zoom, never more than a third of the short side.
-      const r = Math.min(zw / 3, zh / 3, 6 * px);
+      const x = z.x * w - gap, y = z.y * h - gap, zw = z.w * w + 2 * gap, zh = z.h * h + 2 * gap;
+      const r = Math.min(zw / 3, zh / 3, 4 * px);
       return <g key={i} className={i === active ? 'zone active' : 'zone'}>
-        {!editing && i === active && <path className="zone-mount" fillRule="evenodd" d={`M0,0H${w}V${h}H0Z${round(x, y, zw, zh, r)}`}/>}
         {editing && <rect x={x} y={y} width={zw} height={zh} rx={r} className="zone-area"/>}
-        <rect x={x} y={y} width={zw} height={zh} rx={r} className="zone-bevel-shade"/><rect x={x} y={y} width={zw} height={zh} rx={r} className="zone-bevel"/>
+        <rect x={x} y={y} width={zw} height={zh} rx={r} className="zone-line" strokeWidth={1.5 * px} strokeDasharray={`${6 * px} ${4 * px}`}/>
         {editing && <text x={x} y={y - 6 * px} fontSize={12 * px} className="zone-number">{i + 1}</text>}
       </g>;
     })}

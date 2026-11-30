@@ -74,7 +74,7 @@ test('la versión nueva se ofrece, y al actualizar sólo baja lo que cambió', a
   await app.page.evaluate(path => fetch(path).then(r => r.arrayBuffer()), 'fonts/' + pdf);
   app.site.state.change = newer; app.site.state.requests.length = 0;
   await app.page.reload();
-  await expect(app.page.getByText('Hai unha actualización dispoñible.')).toBeVisible();
+  await expect(app.page.getByText('Nova versión dispoñible')).toBeVisible();
   // Hasta que la persona acepta, se sigue con la versión anterior.
   await expect(app.page.locator('html')).not.toHaveAttribute('data-nova');
   await app.page.getByRole('button', {name: 'Actualizar'}).first().click();
@@ -102,7 +102,7 @@ test('si falta ' + que + ' y el servidor ya cambió, se abre la versión nueva',
 test('el aviso de versión nueva se anuncia', async ({app}) => {
   await app.page.goto(app.site.url); await app.ready(); await app.controlled();
   app.site.state.change = newer; await app.page.reload();
-  await expect(app.page.getByRole('status').filter({hasText: 'Hai unha actualización dispoñible.'})).toBeVisible();
+  await expect(app.page.getByRole('status').filter({hasText: 'Nova versión dispoñible'})).toBeVisible();
 });
 test('al compartir el enlace hay título, texto e imagen', async ({site, request}) => {
   const page = await (await request.get(site.url)).text();
@@ -275,9 +275,9 @@ test('al volver a la app se busca la versión nueva sin recargar', async ({app})
   // Menos de un minuto después no vuelve a preguntar.
   await app.page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
   await app.page.waitForTimeout(500);
-  await expect(app.page.getByText('Hai unha actualización dispoñible.')).toHaveCount(0);
+  await expect(app.page.getByText('Nova versión dispoñible')).toHaveCount(0);
   await app.page.evaluate(() => { globalThis.__skew = 120_000; document.dispatchEvent(new Event('visibilitychange')); });
-  await expect(app.page.getByText('Hai unha actualización dispoñible.')).toBeVisible();
+  await expect(app.page.getByText('Nova versión dispoñible')).toBeVisible();
 });
 test('en Axustes se busca a man: última versión, versión nueva y Actualizar', async ({app}) => {
   await app.page.goto(app.site.url + '#screen=about'); await app.controlled();
