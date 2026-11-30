@@ -79,7 +79,8 @@ export function HouseRecs({onOpen}: {onOpen: (hit: Hit, guide: string) => void})
 
 /**
  * A fine dashed line round the zone (Pedro, 30 nov, night: he likes it better than the continuous one),
- * a few pixels clear of the words, in the house ochre, its dashes a touch longer than while marking, over a soft paper-coloured halo that lifts it off the print without a fill.
+ * a few pixels clear of the words, in the house ochre, over a soft paper-coloured halo that lifts it
+ * off the print without a fill. Marking zones draws the very same line (one mark for the feature).
  * The zoom already brings the eye there, so the line only says «this bit» and leaves the rest of the
  * page as it is, to be read around (no mount nor dimming: it shut the eye in, Pedro, 30 nov).
  * Drawn in page units from the size on screen, so dashes and width look the same at any zoom and in
@@ -96,8 +97,8 @@ export function ZoneMarks({zones, active, size, screen, editing = false}: {zones
       const r = Math.min(zw / 3, zh / 3, 6 * px);
       return <g key={i} className={i === active ? 'zone active' : 'zone'}>
         {editing && <rect x={x} y={y} width={zw} height={zh} rx={r} className="zone-area"/>}
-        {!editing && <rect x={x} y={y} width={zw} height={zh} rx={r} className="zone-halo" strokeWidth={4 * px}/>}
-        <rect x={x} y={y} width={zw} height={zh} rx={r} className="zone-line" strokeWidth={1.5 * px} strokeDasharray={editing ? `${4 * px} ${4.5 * px}` : `${5 * px} ${4 * px}`}/>
+        <rect x={x} y={y} width={zw} height={zh} rx={r} className="zone-halo" strokeWidth={4 * px}/>
+        <rect x={x} y={y} width={zw} height={zh} rx={r} className="zone-line" strokeWidth={1.5 * px} strokeDasharray={`${5 * px} ${4 * px}`}/>
         {editing && <text x={x} y={y - 6 * px} fontSize={12 * px} className="zone-number">{i + 1}</text>}
       </g>;
     })}
@@ -170,7 +171,10 @@ export function ZoneDrawLayer({zones, selected, onChange, onSelect}: {zones: Zon
       const hit = zones.findIndex(z => p.x >= z.x && p.x <= z.x + z.w && p.y >= z.y && p.y <= z.y + z.h);
       if (hit >= 0 && hit !== selected) onSelect(hit);}}
     onPointerCancel={e => {e.stopPropagation(); start.current = null; setDraft(null);}}>
-    {draft && <span className="zone-draft" style={{left: `${draft.x * 100}%`, top: `${draft.y * 100}%`, width: `${draft.w * 100}%`, height: `${draft.h * 100}%`}}/>}
+    {draft && <span className="zone-draft" style={{left: `${draft.x * 100}%`, top: `${draft.y * 100}%`, width: `${draft.w * 100}%`, height: `${draft.h * 100}%`}}>
+      {/* The same dashed line as a drawn zone while it is being dragged. */}
+      <svg aria-hidden="true"><rect x="0" y="0" width="100%" height="100%" rx="6" className="zone-halo"/><rect x="0" y="0" width="100%" height="100%" rx="6" className="zone-line"/></svg>
+    </span>}
   </div>;
 }
 
