@@ -1302,7 +1302,7 @@ html body .native-continue.native-empty small{color:var(--muted)}
 html body .native-saved-item.native-empty{border:0;padding:0}
 html body .native-empty-thumb{display:flex;align-items:center;justify-content:center;box-sizing:border-box;height:80px;width:144px;border:1px solid var(--outline);border-radius:12px;background:none}
 html body .native-empty-thumb .native-empty-icon{width:40px;height:40px}
-html body .native-saved-item.native-empty small{color:var(--muted)}
+html body .native-saved-item.native-empty small{color:var(--muted);text-wrap:balance}
 html body .native-empty-ghost .native-empty-thumb{border-style:dashed;opacity:.6}
 /* Obras destacadas: irmá de «Tal día como hoxe» (as dúas son documentos, non cousas túas). A mesma
  * banda, o mesmo título e o mesmo papel nas portadas; tarxetas algo máis pequenas, para que «Tal día»
