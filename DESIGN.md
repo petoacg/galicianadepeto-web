@@ -144,6 +144,10 @@ Colores fijos fuera de los roles, intencionados:
 - Carpetas: icono ámbar (`--folder-amber`: #E6C27A en oscuro, #A06E00 en claro), el color de una carpeta de archivo, distinto del azul de acción.
 - Vieira: celeste #7EC8E3 con nervaduras #12384F cuando la página está guardada; sin guardar, sólo el contorno en el gris de los textos secundarios.
 
+**El texto va siempre en colores sólidos de la app: `--ink`, `--muted` o `--reco-voice`. Nunca tonos cálidos, marfil, sepia, amarillo u ocre en el texto, y nunca `text-shadow`.**
+Por qué: Pedro descartó uno a uno el sepia, el amarillo, el ocre y el marfil porque «brillaban» o parecían de otro sitio; sobre fondo oscuro, el texto sólido y mate es el que descansa la vista. El ocre `--reco-mark` es sólo para la línea de la zona, nunca para letra. Lo vigila `probas/gusto.spec.mjs`.
+<!-- 2026-11-30: «Ese efecto brillo… ese color indeterminado tan raro. Vuelve al gris del principio, más mate y plano» -->
+
 ### Letra
 
 **Roboto en Android y en Windows; la letra del sistema de Apple en Mac, iPhone y iPad.** Roboto va en la web como un archivo recortado de 60 KB (`fonts/Roboto-Android.woff2`), que se guarda la primera vez y no se vuelve a descargar. En los aparatos de Apple, `html.apple` (`pwa/src/main.tsx`) cambia `--app-font` a la letra del sistema, que trae sus tamaños ópticos.
@@ -156,6 +160,14 @@ Las únicas tipografías descargadas son ésa, los iconos Material Symbols recor
 **Cifras:** proporcionales en el texto corrido (un «1911» dentro de una frase no se ve separado); tabulares (`tabular-nums`) sólo donde los números cambian en su sitio o se alinean: recuentos, número de página, años y números en listas. La lista de clases está al final de `app.css`.
 
 Titulares para destinos; títulos de publicación con jerarquía contenida; cuerpo legible para extractos y notas. Los controles respetan el tamaño de letra del sistema. Los textos extensos se desplazan o se amplían con una acción explícita; no desaparecen recortados sin acceso al contenido.
+
+**Nunca cursiva, en ninguna parte de la app.** Para destacar se usa el peso, el tamaño o el gris `--muted`.
+Por qué: la Roboto recortada de la app no trae cursiva y el navegador la inventa inclinando la normal, así que parece otra fuente. Lo vigila `probas/gusto.spec.mjs`.
+<!-- 2026-11-30: «Quita la cursiva de esos dos sitios»; antes: «el texto que empieza por "O admin" parece que tiene otra fuente» -->
+
+**Una línea secundaria (subtítulo, nota, fecha, pie) nunca es más grande ni más gruesa que su título.** Va igual o más pequeña, en peso 400, en `--muted` o `--reco-voice`.
+Por qué: si el texto pesa como el título, no se sabe qué es qué.
+<!-- 2026-11-30: «Que parezca un texto y "Observacións" un título. Ahora casi parecen títulos los dos» -->
 
 ### Espacios
 
@@ -378,6 +390,10 @@ Salen de `docs/RESUMEN-DECISIONES.md` (13–21 nov), de los cuatro cambios hecho
 - Todo lo que se toca mide 48 px al dedo aunque su dibujo sea menor (capa invisible `::before`); también los ejemplos de «Como buscar».
 - La letra de 11 px de las tarjetas de «Gardado hai pouco» se queda: es texto secundario y coincide con la APK.
 
+**Filas con scroll lateral**
+- **Toda fila con scroll lateral queda donde estaba al volver de la pantalla que abrió** (`useRowPlace`, en `pwa/src/components.tsx`, que la coloca antes de pintar, sin salto). Por qué: volver y encontrarte la fila al principio te hace perder el sitio. Hoy lo cumplen Recomendacións y «Tal día»; las demás filas de Inicio se arreglan sólo cuando Pedro lo diga.
+<!-- 2026-11-30: «Cuando entras a una recomendación y vuelves, no te deja en el mismo lugar… Que se quede igual» -->
+
 **Reglas de trabajo:** las de la sección 1 («Cuándo está terminado un cambio») y, además: pruebas y ejemplos con nombres inventados, nunca datos personales reales; el movimiento hecho con Copilot y emil-design-eng no se toca; en el teléfono de pruebas, avisar antes de usarlo, probar en `.debug`, dejar los ajustes como estaban y borrar las capturas personales.
 
 ### Qué sí y qué no
@@ -567,4 +583,8 @@ Sustituye a «Obras destacadas» (una lista fija de ocho obras, casi todas progr
 - **El visor.** Abre la página entera, la deja ver poco más de medio segundo (un dedo sobre la página antes de eso la deja quieta) y se acerca a la primera zona con un recorrido lento y suave (900 ms, aceleración y frenada): la zona ocupa unos dos tercios del ancho, sin pasar de 4×, y queda un poco por encima del centro. La zona se señala con **una línea fina de rayas en ocre** `#BE9236` (1,5 px, rayas de 5 px y huecos de 4 px con extremos redondos, iguales en pantalla a cualquier zoom), 4 px separada de las letras y sobre un halo continuo color papel que la despega de la tinta; nada se oscurece, para que la vista pueda pasear por lo que hay alrededor (Pedro, 30 nov: el paspartú hacía «efecto túnel»; noche: prefiere la línea discontinua). Sólo se dibuja la primera zona (Pedro, 30 nov, noche). Sin línea ni punto que lleven a la zona. Abajo, el comentario va **sobre la propia barra, un solo material** y **sin ninguna etiqueta encima** (Pedro, 30 nov: sólo el texto que pone él): el texto de la primera zona (o la Nota) en Roboto 400, 17 px, interlineado 1,5, gris claro (82 % tinta sobre `--muted`), **y nada más**: ni «×», ni «Fragmento 1 de N», ni flechas (Pedro, 30 nov, noche: «no tiene sentido»). Un toque en la página o en la tarjeta quita la tarjeta, el texto y la línea (Pedro: «Desaparecen»); el siguiente toque ya es el de pantalla completa. Para el teclado hay un «Pechar o comentario» oculto que se ve al recibir el foco. Todas las recomendaciones llevan la misma tarjeta, y en Inicio todas la misma forma: título en una línea y fecha debajo. Los detalles, en `docs/recomendacions-guia-tipografica.md`. Un filete de 1 px separa el comentario de la navegación de páginas. Clásica y sencilla: sin ficha de papel ni fondo propio. Si la zona sale de la pantalla, ofrece «Volver ao fragmento». La nota aparece con un fundido corto y la línea con otro. Al tocar para pantalla completa, la línea se va y vuelve exactamente como las barras y la nota (opacidad, 0,12 s al irse y 0,16 s al volver); con movimiento reducido, sin desplazamiento y sin recorrido de zoom.
 - **El admin (sólo en su teléfono).** Siete toques en la línea de la versión, en Axustes, piden la clave (la misma que `CLAVE_ADMIN` en las propiedades del script); se guarda sólo en ese navegador y no viaja en la copia. Las recomendaciones salen del cartafol «Recomendacións da casa» de Gardados, como mucho ocho, en el orden que el admin les da con las flechas ‹ › de la vista previa (las nuevas entran primeras); la Nota de referencia es el porqué. En el visor, ⋮ › «Sinalar para Recomendacións»: arrastrar marca una zona (hasta seis), tocar una la elige, cada zona tiene su comentario y «Toda a publicación» la abre en su primera página. «Gardar» guarda las zonas y mete la página en el cartafol. En Axustes, la sección «Admin · Recomendacións da casa» enseña las tarjetas tal como saldrán, avisa de lo que falta («Sen nota», «Sen zonas») y publica.
 - **Dónde vive.** Lo publicado está en las propiedades del script de Google (Apps Script), en trozos; leerlo es libre y publicar exige la clave. Inicio guarda en el teléfono la última lista y la enseña al instante.
+- **La imagen de la tarjeta es la imagen grande de la página, encuadrada; no se recorta ni se aligera.** Por qué: medido el 30 nov, el recorte que cabe en el Apps Script (30 000 caracteres) sale a unos 400 px y borroso, y esa misma imagen es la que abre el visor, que la encuentra ya descargada.
+<!-- 2026-11-30: «Lo dejamos así» -->
+- **La línea de la zona es fija:** ocre `--reco-mark`, 1,5 px, rayas de 5 y huecos de 4, halo de papel debajo. No se toca sin preguntar; la vigila `probas/recomendacions.spec.mjs`.
+<!-- 2026-11-30: «Haz la línea discontinua, me gusta más» · «la línea de enmarcar perfecta» -->
 

@@ -1,6 +1,8 @@
 # Instrucciones para el asistente
 
-Antes de tocar la web, lee `DESIGN.md` (reglas de diseño, movimiento y velocidad) y `PRODUCT.md` (qué es la app y para quién). Mandan sobre cualquier costumbre general.
+Antes de tocar la web, lee `DESIGN.md` (reglas de diseño, movimiento y velocidad) `docs/recomendacions-guia-tipografica.md` (texto, color y enmarque de Recomendacións) y `PRODUCT.md` (qué es la app y para quién). Mandan sobre cualquier costumbre general.
+
+**Haz sólo lo pedido.** Lo que cambie algo ya decidido en `DESIGN.md` o en la guía se le pregunta a Pedro antes de tocarlo.
 
 La PWA dirige el criterio de la app; la APK de Android se adapta a ella en lo posible. Nunca cambies la PWA para parecerse a la APK.
 
