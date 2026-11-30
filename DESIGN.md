@@ -543,3 +543,4 @@ Nota 28/40; informe en `.impeccable/critique/2026-11-30T13-19-44Z__pwa-src-home-
 - **Un solo tamaño de título de sección** en Inicio (title-l, 22 px), y las franjas se separan sólo con el fondo, sin líneas arriba y abajo.
 - **`--paper` (#E8E2D4)**: el tono del papel detrás de las portadas mientras cargan, igual en los dos temas, en lugar del color escrito a mano.
 - **Descartado:** un enlace «Ver o día enteiro» en «Tal día»: las tres portadas son de tres años distintos y un solo enlace no sabría a qué día llevar.
+- **mobile-native (30 nov).** Inicio ya cumplía la base (sin zoom en el campo, sin destello al tocar, hover sólo con ratón, muesca, barra de estado por tema). Añadido: el campo de busca no autocorrige ni ofrece autocompletar del navegador (los nombres antiguos y las grafías de la prensa no se cambian solos), y la galería de «Gardado hai pouco» no arrastra la página al llegar al final, como las demás filas.

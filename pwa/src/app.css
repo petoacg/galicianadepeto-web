@@ -441,7 +441,7 @@
 .native-saved-heading>.text-button{flex:none}
 .native-saved-gallery,.native-featured-gallery{display:flex;overflow-x:auto;scrollbar-width:none;align-items:flex-start;scroll-snap-type:x proximity}
 .native-saved-gallery::-webkit-scrollbar,.native-featured-gallery::-webkit-scrollbar{display:none}
-.native-saved-gallery{gap:12px;margin-top:12px}
+.native-saved-gallery{gap:12px;margin-top:12px;overscroll-behavior-x:contain}
 .native-saved-item,.native-featured-item{background:none;border:0;padding:0;text-align:left;color:var(--ink);flex:none;scroll-snap-align:start;overflow:hidden;border-radius:12px;font-weight:400}
 .native-saved-item{width:144px}
 .native-saved-item .thumbnail{height:80px;width:144px;object-fit:cover}
