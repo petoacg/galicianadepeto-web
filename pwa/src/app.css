@@ -1534,3 +1534,13 @@ html body .archive-tree-toggle{width:48px;height:48px;margin:0;border-radius:24p
 html body button.archive-tree-toggle::before{inset:0;border-radius:24px}
 html body button.archive-tree-toggle[aria-expanded="true"]>*{transform:rotate(180deg)}
 html body .archive-tree-row>.archive-folder-row{padding-inline-end:4px}
+
+/* The Arquivador row unfolds instead of opening a page (30 nov): its chevron lives inside the row
+ * on the trailing side and turns 180° when open, like the folders' own toggles. */
+html body .archive-folder-row.main .archive-tree-chevron{margin-inline-start:auto;display:grid;place-items:center;width:48px;height:48px;margin-inline-end:-4px;color:var(--muted)}
+html body .archive-folder-row.main .archive-tree-chevron>*{transition:transform .18s cubic-bezier(.23,1,.32,1)}
+html body .archive-folder-row.main[aria-expanded="true"] .archive-tree-chevron>*{transform:rotate(180deg)}
+html body .archive-folder-row.main.static{cursor:default}
+@media (prefers-reduced-motion:reduce){html body .archive-folder-row.main .archive-tree-chevron>*{transition:none}}
+/* Always on, not a choice: the Arquivador's box is drawn muted, as M3 draws a disabled checked box. */
+html body .folder-sheet-row.main .m3-checkbox:disabled{opacity:.5;cursor:default}

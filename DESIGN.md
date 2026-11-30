@@ -524,3 +524,10 @@ Sobre la versión 1df640c. Informe en `.impeccable/audit/2026-11-29-auditoria-1d
 - **O primeiro fotograma é o definitivo.** Gardados garda en memoria a última instantánea e a última orde que deu Galiciana, así que ao volver debuxa a mesma lista na mesma orde ao momento, sen orde local e reordenación despois. «Ordenando…» vai no contador, nunca nunha liña que empurre a lista.
 - **Posición.** Desde a barra de pestanas, Gardados empeza arriba. Só «Atrás» desde o visor volve á fila que se abriu, e esa posición ponse antes de pintar. Ao entrar nun cartafol, a subida ao principio tamén se fai antes de pintar.
 - **Árbore.** O botón de despregar vai á dereita: 48×48, separado da fila por un fío de 24 px, frecha expand_more que xira 180° ao abrir. A fila abre o cartafol. Nada que se toque nas franxas do bordo onde Android pon o xesto «atrás».
+
+### O Arquivador xeral é Gardados (30 nov 2026)
+
+- Toda páxina gardada está sempre no Arquivador xeral; os cartafoles son etiquetas de máis, opcionais e varias á vez. Meter unha páxina nun cartafol xa non a saca do Arquivador.
+- O Arquivador non ten páxina propia: a súa fila só desprega ou prega os cartafoles de primeiro nivel (chevrón dentro da fila, á dereita, xira 180°). Debaixo xa están «Todas as páxinas». Unha ligazón vella ao Arquivador abre a raíz de Gardados.
+- A fila di «Todo o que gardas · N páxinas · N cartafoles». Nas fichas, a liña de cartafoles nunca nomea o Arquivador.
+- «Gardar en»: o Arquivador aparece marcado e desactivado («Sempre · aquí vai todo o que gardas»), e a axuda di «Queda sempre no Arquivador xeral. Marca tamén os cartafoles que queiras.»
