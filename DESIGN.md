@@ -514,5 +514,6 @@ Sobre la versión 1df640c. Informe en `.impeccable/audit/2026-11-29-auditoria-1d
 - **Páxina que tarda.** Mentres carga a imaxe grande vese a miniatura da propia páxina (lixeiramente borrosa) en vez dun rectángulo baleiro, e as miniaturas de ±2 páxinas cárganse antes. Despois de 4 s, «Localizando…» pasa a «Agardando a Galiciana…»: a espera é de Galiciana, non da app.
 - **Formulario de cartafol único.** O diálogo e a folla «Gardar en» usan o mesmo campo con etiqueta flotante e reservan o oco do erro, así nada salta ao aparecer «Xa existe un cartafol con ese nome aquí.». Co teclado aberto, «Crear» queda á vista.
 - **Foco.** O anel de foco só aparece co teclado (`:focus-visible`), nunca despois dun toque.
+- **Remate (repaso Emil).** O chevrón da árbore ilumínase ao pousar o dedo (capa ao 14 %, sae en 0,2 s). Se a espera da páxina se viu (máis de 120 ms), a miniatura borrosa desvanécese en 0,16 s sobre a páxina nítida; se chegou rápido, aparece sen fundido.
 - **Aviso no visor.** Queda 8 px por riba da cápsula e entra cun fundido e 6 px de subida, sen cruzala.
 - **Textos.** En Buscas baleiro, unha soa liña antes de «Ir ao formulario». As páxinas gardadas desde «Tal día» non din «O extracto orixinal non quedou gardado».
