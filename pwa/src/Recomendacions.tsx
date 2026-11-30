@@ -78,8 +78,7 @@ export function HouseRecs({onOpen}: {onOpen: (hit: Hit, guide: string) => void})
 /* ───────────── Visor: lo que ve quien abre una recomendación ───────────── */
 
 /**
- * A fine continuous line round the zone, a few pixels clear of the words, in the ochre of the
- * «Observacións» label, over a soft paper-coloured halo that lifts it off the print without a fill.
+ * A fine continuous line round the zone, a few pixels clear of the words, in the house ochre, over a soft paper-coloured halo that lifts it off the print without a fill.
  * The zoom already brings the eye there, so the line only says «this bit» and leaves the rest of the
  * page as it is, to be read around (no mount nor dimming: it shut the eye in, Pedro, 30 nov).
  * Drawn in page units from the size on screen, so dashes and width look the same at any zoom and in
@@ -132,15 +131,18 @@ export function GuideCard({reco, active, onStep, onFocus, onClose, viewport}: {r
     return () => cancelAnimationFrame(frame);
   }, [zone, viewport]);
   const count = reco.zones.length;
-  return <div ref={card} className="guide-card" role="note" aria-label={tr('Observacións do admin','Observaciones del admin')}>
-    <div className="guide-card-head">
-      <span className="guide-card-label">{tr('Observacións','Observaciones')}</span>
-      {count > 1 && <><button type="button" className="icon-button" onClick={() => onStep(active - 1)} disabled={active === 0} aria-label={tr('Fragmento anterior','Fragmento anterior')}><MaterialIcon name="chevron_left"/></button>
-        <span className="guide-card-count" aria-live="polite">{tr(`${active + 1} de ${count}`,`${active + 1} de ${count}`)}</span>
-        <button type="button" className="icon-button" onClick={() => onStep(active + 1)} disabled={active >= count - 1} aria-label={tr('Seguinte fragmento','Siguiente fragmento')}><MaterialIcon name="chevron_right"/></button></>}
-      <button type="button" className="icon-button" onClick={onClose} aria-label={tr('Pechar as observacións','Cerrar las observaciones')}><MaterialIcon name="close"/></button>
+  // Only the admin's words: no label over them (Pedro, 30 nov). The close sits on the first line;
+  // with several zones, their pager goes under the text, apart from the page pager of the bar.
+  return <div ref={card} className="guide-card" role="note" aria-label={tr('Comentario do admin','Comentario del admin')}>
+    <div className="guide-card-body">
+      {text ? <p className="guide-card-text">{text}</p> : <span className="guide-card-text"/>}
+      <button type="button" className="icon-button" onClick={onClose} aria-label={tr('Pechar o comentario','Cerrar el comentario')}><MaterialIcon name="close"/></button>
     </div>
-    {text && <p className="guide-card-text">{text}</p>}
+    {count > 1 && <div className="guide-card-steps">
+      <button type="button" className="icon-button" onClick={() => onStep(active - 1)} disabled={active === 0} aria-label={tr('Fragmento anterior','Fragmento anterior')}><MaterialIcon name="chevron_left" filled/></button>
+      <span className="guide-card-count" aria-live="polite">{tr(`Fragmento ${active + 1} de ${count}`,`Fragmento ${active + 1} de ${count}`)}</span>
+      <button type="button" className="icon-button" onClick={() => onStep(active + 1)} disabled={active >= count - 1} aria-label={tr('Seguinte fragmento','Siguiente fragmento')}><MaterialIcon name="chevron_right" filled/></button>
+    </div>}
     {zone && away && <button type="button" className="text-button guide-back" onClick={onFocus}>{tr('Volver ao fragmento','Volver al fragmento')}</button>}
   </div>;
 }

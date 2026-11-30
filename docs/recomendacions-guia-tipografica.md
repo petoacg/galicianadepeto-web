@@ -4,7 +4,7 @@ Escrita por impeccable el 30 nov 2026, a petición de Pedro. **Esta guía manda.
 
 ## Lo que Pedro ha pedido (literal)
 
-1. «Observacións»: «igual en color y forma a cuando dije que me gustaba así». Eso fue la versión 781fb6a (20:33, «está perfecta en todo»).
+1. «Observacións»: **quitada** (Pedro, 30 nov, noche: que el comentario lleve sólo el texto que pone él). Antes era la de 781fb6a.
 2. Texto de las notas: «claridad y comodidad en la vista». Sin brillo ni color raro. Su recuerdo de la que le gustaba: «más bold y más plana y rellenita».
 3. Tamaños: los de ahora están bien («el tamaño está perfecto»).
 4. Enmarque: lo decide impeccable, color y forma.
@@ -20,16 +20,15 @@ Escrita por impeccable el 30 nov 2026, a petición de Pedro. **Esta guía manda.
 
 | Elemento | Letra | Tamaño | Peso | Color | Otros |
 | --- | --- | --- | --- | --- | --- |
-| «OBSERVACIÓNS» (visor) | Roboto | 12 px | 500 | ocre `#BE9236` | mayúsculas, espaciado 0,1 em. **Idéntica a 781fb6a. No se toca más.** |
-| Comentario del visor | Roboto | 17 px | 400 | gris claro: 82 % tinta sobre `--muted`, sólido | interlineado 1,5. Es texto bajo un título: más fino y un punto más gris que «Observacións» (Pedro, 30 nov, 20:58) |
-| Nota de Inicio | Roboto, letra normal (sin cursiva: Pedro, 30 nov) | 15 px | 400 | gris `--muted` sólido | 2 px de aire sobre ella; tres líneas como máximo. El subtítulo de la sección, también sin cursiva |
-| Línea de enmarque | — | 1,5 px | — | ocre `#BE9236` al 90 %, el de «Observacións» | **continua**, esquinas de 6 px, 4 px de aire alrededor de las letras, sobre un halo color papel `#F4EFE3` de 4 px al 50 % que la separa de la tinta del periódico. Al marcar zonas (admin), rayas |
+| Comentario del visor | Roboto | 17 px | 400 | gris claro: 82 % tinta sobre `--muted`, sólido | interlineado 1,5. Va solo, sin etiqueta encima; la «×» en su primera línea y, con varias zonas, «‹ Fragmento 1 de 2 ›» debajo (rediseño del 30 nov, noche) |
+| Nota de Inicio | Roboto, letra normal (sin cursiva: Pedro, 30 nov) | 14 px (el nivel del subtítulo y de la fecha de «Tal día»; auditoría del 30 nov, noche) | 400 | gris `--muted` sólido | 2 px de aire sobre ella; tres líneas como máximo. El subtítulo de la sección, también sin cursiva |
+| Línea de enmarque | — | 1,5 px | — | ocre `#BE9236` al 90 % | **continua**, esquinas de 6 px, 4 px de aire alrededor de las letras, sobre un halo color papel `#F4EFE3` de 4 px al 50 % que la separa de la tinta del periódico. Al marcar zonas (admin), rayas |
 
 ### Por qué así
 
 - **Línea continua en ocre con halo de papel (impeccable, 20:58).** Las rayas competían con los trazos de la letra impresa y hacían ruido, y los azules oscuros se perdían en el papel gris. Una línea continua es lo más tranquilo que hay. El halo claro debajo la separa de la tinta sin rellenar nada. Lleva el ocre de «Observacións»: la marca y su nota son la misma voz.
-- **Jerarquía (20:58).** «Observacións» es el título, en ocre, mayúsculas y peso 500. El comentario es texto: peso 400 y un punto más gris. En Inicio, la nota y el subtítulo van en letra normal: Pedro quitó la cursiva (30 nov).
-- **Un solo acento.** El ocre sirve para lo que marca la casa: «Observacións» y la línea. El texto va en los grises de siempre.
+- **Jerarquía.** En el visor, el comentario va solo, sin título. En Inicio, título de sección 22/600; subtítulo, fecha de «Tal día» y nota de cada tarjeta, 14/400 en `--muted`; título de la tarjeta, 14/500. Las fotos de prensa, con esquinas de 8 px. En Inicio, la nota y el subtítulo van en letra normal: Pedro quitó la cursiva (30 nov).
+- **Un solo acento.** El ocre sirve para lo que marca la casa: la línea de la zona. El texto va en los grises de siempre.
 
 ## Lo que no se toca
 
