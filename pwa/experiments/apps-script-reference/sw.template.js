@@ -46,11 +46,14 @@ async function open(request) {
   if (page && files.every(Boolean)) return page;
   try { return await fetch(request); } catch { return page || Response.error(); }
 }
+// No network: an ordinary «gateway timeout» answer. The image or script fails as it would without a
+// service worker, and Safari reports nothing (a rejected fetch or Response.error() it logs as a page error).
+const offline = () => new Response('', {status: 504, statusText: 'Sen rede'});
 async function asset(request) {
   const cache = await caches.open(key);
   const hit = await cache.match(request) || await caches.match(request);
   if (hit) return hit;
-  const response = await fetch(request);
+  const response = await fetch(request).catch(offline);
   if (response.ok) { const copy = response.clone(); cache.put(request, copy).catch(() => {}); }
   return response;
 }
@@ -60,7 +63,8 @@ async function cover(request) {
   const cache = await caches.open('gdp-portadas');
   const hit = await cache.match(request);
   if (hit) return hit;
-  const response = await fetch(request);
+  // A cover never seen, without network: «Sen miniatura», with no error in the page.
+  const response = await fetch(request).catch(offline);
   if (response.ok) {
     await cache.put(request, response.clone()).catch(() => {});
     const keys = await cache.keys();

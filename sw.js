@@ -1,6 +1,6 @@
 // Service worker de la web publicada. build.mjs pone los valores de GDP_*.
 const prefix = 'gdp-pages-';
-const key = prefix + "bdd4b1e9618c";
+const key = prefix + "502379210d58";
 // Lo que hace falta para abrir, y lo que además puede llegar después (PDF).
 const startup = ["./","./index.html","./manifest.webmanifest","./icon-192.png","./icon-512.png","./icon.svg","./apple-touch-icon.png","./assets/app-CVTL5ZOC.js","./assets/c-427Z5ASM.js","./assets/app-239046AB.css","./assets/transport-12e39124.js","./fonts/Roboto-Android-708951ba.woff2","./fonts/MaterialSymbols-AndroidUI-846aab11.ttf","./fonts/MaterialSymbols-AndroidFilled-9d2efe1e.ttf"];
 const kept = ["./assets/c-4ABTDGTZ.js","./assets/c-MSECQALX.js","./assets/c-UW2PRYP5.js","./fonts/NotoSans-Regular-b85c38ec.ttf"];
@@ -46,11 +46,14 @@ async function open(request) {
   if (page && files.every(Boolean)) return page;
   try { return await fetch(request); } catch { return page || Response.error(); }
 }
+// No network: an ordinary «gateway timeout» answer. The image or script fails as it would without a
+// service worker, and Safari reports nothing (a rejected fetch or Response.error() it logs as a page error).
+const offline = () => new Response('', {status: 504, statusText: 'Sen rede'});
 async function asset(request) {
   const cache = await caches.open(key);
   const hit = await cache.match(request) || await caches.match(request);
   if (hit) return hit;
-  const response = await fetch(request);
+  const response = await fetch(request).catch(offline);
   if (response.ok) { const copy = response.clone(); cache.put(request, copy).catch(() => {}); }
   return response;
 }
@@ -60,7 +63,8 @@ async function cover(request) {
   const cache = await caches.open('gdp-portadas');
   const hit = await cache.match(request);
   if (hit) return hit;
-  const response = await fetch(request);
+  // A cover never seen, without network: «Sen miniatura», with no error in the page.
+  const response = await fetch(request).catch(offline);
   if (response.ok) {
     await cache.put(request, response.clone()).catch(() => {});
     const keys = await cache.keys();
