@@ -78,7 +78,8 @@ export function HouseRecs({onOpen}: {onOpen: (hit: Hit, guide: string) => void})
 /* ───────────── Visor: lo que ve quien abre una recomendación ───────────── */
 
 /**
- * A fine continuous line round the zone, a few pixels clear of the words, in the house ochre, over a soft paper-coloured halo that lifts it off the print without a fill.
+ * A fine dashed line round the zone (Pedro, 30 nov, night: he likes it better than the continuous one),
+ * a few pixels clear of the words, in the house ochre, its dashes a touch longer than while marking, over a soft paper-coloured halo that lifts it off the print without a fill.
  * The zoom already brings the eye there, so the line only says «this bit» and leaves the rest of the
  * page as it is, to be read around (no mount nor dimming: it shut the eye in, Pedro, 30 nov).
  * Drawn in page units from the size on screen, so dashes and width look the same at any zoom and in
@@ -96,7 +97,7 @@ export function ZoneMarks({zones, active, size, screen, editing = false}: {zones
       return <g key={i} className={i === active ? 'zone active' : 'zone'}>
         {editing && <rect x={x} y={y} width={zw} height={zh} rx={r} className="zone-area"/>}
         {!editing && <rect x={x} y={y} width={zw} height={zh} rx={r} className="zone-halo" strokeWidth={4 * px}/>}
-        <rect x={x} y={y} width={zw} height={zh} rx={r} className="zone-line" strokeWidth={1.5 * px} strokeDasharray={editing ? `${4 * px} ${4.5 * px}` : undefined}/>
+        <rect x={x} y={y} width={zw} height={zh} rx={r} className="zone-line" strokeWidth={1.5 * px} strokeDasharray={editing ? `${4 * px} ${4.5 * px}` : `${5 * px} ${4 * px}`}/>
         {editing && <text x={x} y={y - 6 * px} fontSize={12 * px} className="zone-number">{i + 1}</text>}
       </g>;
     })}
