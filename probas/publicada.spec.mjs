@@ -77,7 +77,8 @@ test('la versión nueva se ofrece, y al actualizar sólo baja lo que cambió', a
   await expect(app.page.getByText('Nova versión dispoñible')).toBeVisible();
   // Hasta que la persona acepta, se sigue con la versión anterior.
   await expect(app.page.locator('html')).not.toHaveAttribute('data-nova');
-  await app.page.getByRole('button', {name: 'Actualizar'}).first().click();
+  // El diálogo sale solo al abrir la app con una versión esperando.
+  await expect(app.page.getByRole('alertdialog')).toContainText('Hai unha versión nova da aplicación');
   await app.page.getByRole('alertdialog').getByRole('button', {name: 'Actualizar'}).click();
   await expect(app.page.locator('html')).toHaveAttribute('data-nova', ''); await app.ready();
   expect(app.site.state.requests.filter(path => /\/(assets|fonts)\//.test(path))).toEqual([]);
@@ -103,6 +104,24 @@ test('el aviso de versión nueva se anuncia', async ({app}) => {
   await app.page.goto(app.site.url); await app.ready(); await app.controlled();
   app.site.state.change = newer; await app.page.reload();
   await expect(app.page.getByRole('status').filter({hasText: 'Nova versión dispoñible'})).toBeVisible();
+});
+test('el diálogo de versión nueva sale cada vez que se abre la app, y «Agora non» deja el aviso', async ({app}) => {
+  await app.page.goto(app.site.url); await app.ready(); await app.controlled();
+  app.site.state.change = newer; await app.page.reload();
+  const dialog = app.page.getByRole('alertdialog');
+  await expect(dialog).toContainText('Hai unha versión nova da aplicación');
+  await dialog.getByRole('button', {name: 'Agora non'}).click();
+  await expect(dialog).toHaveCount(0);
+  await expect(app.page.getByText('Nova versión dispoñible')).toBeVisible();
+  // En la misma apertura no vuelve a salir solo; el botón del aviso lo abre.
+  await app.page.waitForTimeout(1200);
+  await expect(dialog).toHaveCount(0);
+  await app.page.locator('.update-banner').getByRole('button', {name: 'Actualizar'}).click();
+  await expect(dialog).toBeVisible();
+  await dialog.getByRole('button', {name: 'Agora non'}).click();
+  // Al abrir la app otra vez, sale de nuevo.
+  await app.page.reload();
+  await expect(dialog).toContainText('Hai unha versión nova da aplicación');
 });
 test('al compartir el enlace hay título, texto e imagen', async ({site, request}) => {
   const page = await (await request.get(site.url)).text();
