@@ -185,7 +185,7 @@
  * weights and tabular figures. Shapes are Shapes(small 8, medium 12, large 16). Motion comes from
  * GalicianaApp.kt. 1 dp = 1 CSS px; sp follows the root size (--sp-* in styles.css).
  */
-:root{--reco-mark:#BE9236;
+:root{--reco-mark:#BE9236;--reco-halo:#F4EFE3;--reco-voice:color-mix(in srgb,var(--ink) 82%,var(--muted));
  /* colour roles */
  --md-primary:#8BCCFF;--md-on-primary:#003556;
  --md-primary-container:#12476D;--md-on-primary-container:#D9EEFF;
@@ -1566,32 +1566,31 @@ html body .house-rec-image img.house-rec-frame.framed{opacity:1}
 .house-rec-source{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:8px;min-width:0}
 .house-rec-source strong{font:var(--md-title-s);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
 .house-rec-source small{font:var(--md-label-l);color:var(--primary);white-space:nowrap}
-.house-rec-note{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font:var(--md-body-m);color:var(--muted);margin-top:2px;white-space:pre-line;text-wrap:pretty}
+/* The admin's words look the same wherever they are (Inicio, Axustes, the viewer): Roboto 400, line
+ * height 1.5, in --reco-voice; only the size follows the place (14 px on a card, 17 px to read). */
+.house-rec-note{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font:400 var(--sp-14,.875rem)/1.5 var(--md-font);color:var(--reco-voice);margin-top:2px;white-space:pre-line;text-wrap:pretty}
 button.house-rec{transition:transform 160ms var(--ease-out)}button.house-rec:active{transform:scale(.98)}
 .house-rec:focus-visible{outline:2px solid var(--primary);outline-offset:4px;border-radius:8px}
 
-/* In the viewer: crop marks at the corners, never a fill over the words; a line from the card to the point. */
 .native-viewer .zone-marks{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
 .native-viewer .zone-marks path{fill:none;vector-effect:non-scaling-stroke;stroke-linecap:square}
-/* Passe-partout: the page around the zone a shade darker, the zone clear inside an ivory bevel with
-   a hairline of shadow under it, as a mount holds a print. It fades in; the zoom does the pointing. */
 .native-viewer .zone-marks .zone-area{stroke:none}
-/* Dashed (Pedro, 30 nov, night): full ochre, since gaps thin the line out; the paper halo stays whole
- * under it, so each dash still lifts off the print. */
+/* The zone in the viewer: dashed (Pedro, 30 nov, night), full ochre since gaps thin the line out, over a
+ * whole paper halo that lifts each dash off the print. Marking zones (admin) uses the very same line,
+ * halo and dashes, no fill (Pedro, 30 nov), and the number: one mark for the whole feature. */
 .native-viewer .zone-marks .zone-line{fill:none;stroke:var(--reco-mark);stroke-opacity:1;stroke-linecap:round;stroke-linejoin:round;animation:zone-line-in .4s var(--ease-out) both}
 @keyframes zone-line-in{from{opacity:0}}
-.native-viewer .zone-marks .zone-halo{fill:none;stroke:#F4EFE3;stroke-opacity:.5;animation:zone-line-in .4s var(--ease-out) both}
+.native-viewer .zone-marks .zone-halo{fill:none;stroke:var(--reco-halo);stroke-opacity:.5;animation:zone-line-in .4s var(--ease-out) both}
 /* Changing zone with ‹ ›: the marks fade over 0.2 s instead of switching (Emil, 30 nov). A fade, so it stays with reduced motion. */
 .native-viewer .zone-marks .zone-line,.native-viewer .zone-marks .zone-halo{transition:stroke-opacity .2s var(--ease-out)}
 .native-viewer .zone-marks .zone:not(.active) .zone-line{stroke-opacity:.4}.native-viewer .zone-marks .zone:not(.active) .zone-halo{stroke-opacity:.2}
-.native-viewer .zone-marks.editing .zone-line{stroke:#F7F0DE;stroke-opacity:.95}
-.native-viewer .zone-marks.editing .zone-area{fill:#F7F0DE;fill-opacity:.16}
-.native-viewer .zone-marks .zone-number{fill:#F7F0DE;font-family:var(--md-font);font-weight:600;paint-order:stroke;stroke:#0E1218B3;stroke-width:3px;vector-effect:non-scaling-stroke}
+.native-viewer .zone-marks.editing .zone-area{fill:none}
+.native-viewer .zone-marks .zone-number{fill:var(--reco-mark);font-family:var(--md-font);font-weight:600;paint-order:stroke;stroke:var(--reco-halo);stroke-width:3px;vector-effect:non-scaling-stroke}
+.native-viewer .zone-draft svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.native-viewer .zone-draft .zone-line{fill:none;stroke:var(--reco-mark);stroke-width:1.5px;stroke-dasharray:5 4;stroke-linecap:round}
+.native-viewer .zone-draft .zone-halo{fill:none;stroke:var(--reco-halo);stroke-opacity:.5;stroke-width:4px}
 .native-viewer .zone-draw{position:absolute;inset:0;z-index:2;touch-action:none;cursor:crosshair}
-.native-viewer .zone-draft{position:absolute;border:1.5px dashed #F7F0DE;border-radius:6px;box-shadow:0 0 0 1px #0E121866;background:#F7F0DE1F;pointer-events:none}
-/* The note: a slip of archive paper laid on the reader, the same warm paper as the page it talks
-   about, in sepia ink. One material against the bar, never a dark card inside a dark card. */
-/* The note sits on the bar itself, one surface: a small-caps label, the words in a book serif, a hairline below. */
+.native-viewer .zone-draft{position:absolute;border-radius:6px;background:none;pointer-events:none}
 /* The comment card: the admin's words alone, at reading size, with the close on its first line
  * (no «Observacións» over them, Pedro, 30 nov). Several zones: their own pager under the text,
  * spelled out («Fragmento 1 de 2») so it never reads as the page pager just below it. */
@@ -1599,7 +1598,7 @@ button.house-rec{transition:transform 160ms var(--ease-out)}button.house-rec:act
 @starting-style{.native-viewer .guide-card{opacity:0;transform:translateY(6px)}}
 @media (prefers-reduced-motion:reduce){@starting-style{.native-viewer .guide-card{transform:none}}}
 .native-viewer .guide-card-body{display:flex;align-items:flex-start;gap:4px}
-.native-viewer .guide-card-text{flex:1;min-width:0;margin:0;padding-top:11px;max-height:28vh;overflow:auto;overscroll-behavior:contain;font:400 1.0625rem/1.5 var(--md-font);white-space:pre-line;text-wrap:pretty;color:color-mix(in srgb,var(--ink) 82%,var(--muted))}
+.native-viewer .guide-card-text{flex:1;min-width:0;margin:0;padding-top:11px;max-height:28vh;overflow:auto;overscroll-behavior:contain;font:400 1.0625rem/1.5 var(--md-font);white-space:pre-line;text-wrap:pretty;color:var(--reco-voice)}
 .native-viewer .guide-card-steps{display:flex;align-items:center;margin:-4px 0 -8px -12px}
 .native-viewer .guide-card-count{font:var(--md-label-l);color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
 html body .native-viewer .guide-card .icon-button{width:48px;height:48px;color:var(--muted)}
