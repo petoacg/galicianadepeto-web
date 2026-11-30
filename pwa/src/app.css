@@ -213,6 +213,7 @@
  --md-headline-l:700 calc(32/16*1rem)/calc(40/16*1rem) var(--md-font);
  --md-headline-m:700 calc(28/16*1rem)/calc(36/16*1rem) var(--md-font);
  --md-headline-s:600 calc(24/16*1rem)/calc(32/16*1rem) var(--md-font);
+ --paper:#E8E2D4;/* the tone of scanned newsprint, the same in both themes: behind covers while they load */
  --md-title-l:600 calc(22/16*1rem)/calc(28/16*1rem) var(--md-font);
  --md-title-m:600 calc(16/16*1rem)/calc(24/16*1rem) var(--md-font);
  --md-title-s:500 calc(14/16*1rem)/calc(20/16*1rem) var(--md-font);
@@ -1176,18 +1177,18 @@ html body .native-viewer{color:var(--ink)}
    Gardados con pestañas. Sólo estructura y color: el movimiento sigue siendo el de arriba. */
 html body .native-home-search{margin-top:0}
 html body .native-search-links{justify-content:flex-end;min-height:40px}
-.on-this-day{margin:20px -20px 0;padding:20px 0 24px;background:var(--md-surface-container-low);border-block:1px solid var(--md-outline-variant)}
+.on-this-day{margin:20px -20px 0;padding:20px 0 24px;background:var(--md-surface-container-low)}
 .on-this-day-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:0 20px}
 .on-this-day-head h2{margin:0;font:var(--md-title-l);color:var(--ink)}
-.on-this-day-head span{font:var(--md-body-m);color:var(--muted)}
+.on-this-day-head span{font:var(--md-body-m);color:var(--muted);white-space:nowrap}
 .on-this-day-row{display:flex;gap:14px;overflow-x:auto;padding:16px 20px 4px;scroll-snap-type:x mandatory;scroll-padding-inline:20px;scrollbar-width:none;overscroll-behavior-x:contain}
 .on-this-day-row::-webkit-scrollbar{display:none}
-.on-this-day-card{flex:0 0 min(196px,52vw);display:flex;flex-direction:column;gap:10px;padding:0;border:0;background:none;color:var(--ink);text-align:left;scroll-snap-align:start;cursor:pointer;font:inherit}
-.on-this-day-card .thumbnail{display:block;width:100%;aspect-ratio:2/2.9;height:auto;object-fit:cover;object-position:top;border-radius:4px;background:#E8E2D4}
+.on-this-day-card{flex:0 0 min(196px,calc((100vw - 82px)/2));display:flex;flex-direction:column;gap:10px;padding:0;border:0;background:none;color:var(--ink);text-align:left;scroll-snap-align:start;cursor:pointer;font:inherit}
+.on-this-day-card .thumbnail{display:block;width:100%;aspect-ratio:2/2.9;height:auto;object-fit:cover;object-position:top;border-radius:4px;background:var(--paper)}
 .on-this-day-placeholder .thumbnail{background:var(--md-surface-container-high)}
-.on-this-day-year{display:flex;align-items:baseline;gap:8px}
-.on-this-day-year strong{font:700 calc(32/16*1rem)/calc(36/16*1rem) var(--md-font);letter-spacing:-.5px}
-.on-this-day-year span{font:var(--md-label-l);color:var(--primary)}
+.on-this-day-year{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:8px;row-gap:0}
+.on-this-day-year strong{font:700 calc(28/16*1rem)/calc(32/16*1rem) var(--md-font);letter-spacing:-.4px}
+.on-this-day-year span{font:var(--md-label-l);color:var(--primary);white-space:nowrap}
 .on-this-day-card small{margin-top:-6px;font:var(--md-body-m);color:var(--muted)}
 .on-this-day-placeholder .on-this-day-year strong{color:var(--md-outline-variant)}
 .on-this-day-error{margin:12px 20px 0;font:var(--md-body-m);color:var(--muted)}
@@ -1204,7 +1205,7 @@ html body .native-saved-heading h2{margin:0}
 .day-picker .m3-filled-button{min-height:48px}
 .day-page-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:20px 14px}
 .day-page-issue{display:flex;flex-direction:column;gap:6px;padding:0;border:0;background:none;color:var(--ink);text-align:left;font:inherit;cursor:pointer}
-.day-page-issue .thumbnail{width:100%;aspect-ratio:2/2.9;height:auto;object-fit:cover;object-position:top;border-radius:4px;background:#E8E2D4}
+.day-page-issue .thumbnail{width:100%;aspect-ratio:2/2.9;height:auto;object-fit:cover;object-position:top;border-radius:4px;background:var(--paper)}
 .day-page-issue strong{font:var(--md-title-s)}
 .day-page-issue small{font:var(--md-body-s);color:var(--muted)}
 
@@ -1306,11 +1307,11 @@ html body .native-empty-ghost .native-empty-thumb{border-style:dashed;opacity:.6
 /* Obras destacadas: irmá de «Tal día como hoxe» (as dúas son documentos, non cousas túas). A mesma
  * banda, o mesmo título e o mesmo papel nas portadas; tarxetas algo máis pequenas, para que «Tal día»
  * siga mandando. Pecha Inicio debaixo de «Continuar lendo» e «Gardado hai pouco». */
-html body .native-featured{margin:28px -20px 0;padding:20px 0 24px;background:var(--md-surface-container-low);border-block:1px solid var(--md-outline-variant)}
+html body .native-featured{margin:28px -20px 0;padding:20px 0 24px;background:var(--md-surface-container-low)}
 html body .native-featured>h2{margin:0;padding:0 20px;font:var(--md-title-l);letter-spacing:normal;color:var(--ink)}
 html body .native-featured-gallery{gap:14px;padding:16px 20px 4px;scroll-snap-type:x mandatory;scroll-padding-inline:20px;overscroll-behavior-x:contain}
 html body .native-featured-item{display:flex;flex-direction:column;gap:8px;flex:0 0 min(148px,40vw);width:auto;border-radius:0;overflow:visible}
-html body .native-featured-item .thumbnail{display:block;width:100%;height:auto;aspect-ratio:2/2.9;object-fit:cover;object-position:top;border-radius:4px;background:#E8E2D4}
+html body .native-featured-item .thumbnail{display:block;width:100%;height:auto;aspect-ratio:2/2.9;object-fit:cover;object-position:top;border-radius:4px;background:var(--paper)}
 html body .native-featured-item strong{margin:0;font:500 var(--sp-14,.875rem)/var(--sp-20,1.25rem) var(--md-font);-webkit-line-clamp:2}
 html body .native-featured-item small{margin:-4px 0 0;font:var(--md-body-m);color:var(--muted);font-variant-numeric:tabular-nums}
 html body .native-featured-item:focus-visible{outline:2px solid var(--primary);outline-offset:4px;border-radius:6px}
@@ -1485,7 +1486,9 @@ html body .search-screen .result-controls .text-button{padding:0 10px}
 html body .search-screen .actions-hint p{flex:1;padding:8px 0 8px 12px}
 html body .hit-note{display:inline-flex;align-items:center;gap:4px;min-height:48px;padding:0 10px;font-size:var(--sp-14,.875rem);font-weight:500}
 /* Onboard 29 nov (noche): primeiro uso con buscas de exemplo en Inicio; resultado baleiro que explica o OCR */
-html body .home-examples{display:flex;flex-wrap:nowrap;overflow:hidden;align-items:center;column-gap:8px;margin:0 0 8px}
+html body .home-examples{display:flex;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain;align-items:center;column-gap:8px;margin:0 -20px 8px;padding:0 20px}
+html body .home-examples::-webkit-scrollbar{display:none}
+html body .home-examples>*{flex:none}
 html body .home-examples>span{color:var(--muted);font-size:var(--sp-14,.875rem);margin-inline-end:4px}
 html body .search-screen .result-empty{max-width:60ch;line-height:1.5;color:var(--muted)}
 html body .search-screen .result-empty strong{display:inline-block;margin-bottom:4px;color:var(--ink);font-weight:600}
@@ -1544,3 +1547,6 @@ html body .archive-folder-row.main.static{cursor:default}
 @media (prefers-reduced-motion:reduce){html body .archive-folder-row.main .archive-tree-chevron>*{transition:none}}
 /* Always on, not a choice: the Arquivador's box is drawn muted, as M3 draws a disabled checked box. */
 html body .folder-sheet-row.main .m3-checkbox:disabled{opacity:.5;cursor:default}
+
+/* Inicio: one section-title size for every block (critique 30 nov). */
+html body .native-home :is(.native-reading,.native-saved) h2{font:var(--md-title-l);letter-spacing:normal;color:var(--ink)}

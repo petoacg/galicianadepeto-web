@@ -72,7 +72,7 @@ export default function Home({onOpen, onSearch, navigate}: Props) {
             <input ref={field} aria-label={tr('A túa busca','Tu búsqueda')} value={query} onFocus={warmUp} placeholder={tr('Un nome, un lugar, unha frase…','Un nombre, un lugar, una frase…')} enterKeyHint="search"
               onChange={e => setQuery(e.target.value)}/>
             {/* One fixed slot at the end of the field: how to search while it is empty, clear once there is text. */}
-            {query ? <button type="button" className="icon-button" aria-label={tr('Borrar a túa busca','Borrar tu búsqueda')} onClick={() => setQuery('')}>
+            {query ? <button type="button" className="icon-button" aria-label={tr('Borrar a túa busca','Borrar tu búsqueda')} onClick={() => {setQuery(''); field.current?.focus();}}>
               <MaterialIcon name="close"/>
             </button> : <button type="button" className="icon-button" aria-label={tr('Como buscar','Cómo buscar')} title={tr('Como buscar','Cómo buscar')} onClick={() => navigate({screen: 'searchhelp'})}>
               <MaterialIcon name="help_outline"/>
@@ -82,10 +82,10 @@ export default function Home({onOpen, onSearch, navigate}: Props) {
         </form>
         <div className="native-search-links">
           <button className="text-button" onClick={() => navigate({screen: 'history'})}>{tr('Historial','Historial')}</button>
-          <button className="text-button" onClick={() => navigate({screen: 'search', preset: {...emptyPreset, advanced: true}, form: true})}>{tr('Buscar con filtros','Buscar con filtros')}</button>
+          <button className="text-button" onClick={() => navigate({screen: 'search', preset: {...emptyPreset, query: query.trim(), advanced: true}, form: true})}>{tr('Buscar con filtros','Buscar con filtros')}</button>
         </div>
-        {/* First use: a real search one tap away, until the first search of one's own. */}
-        {data && !data.recent.length && !query && <div className="home-examples">
+        {/* First use: a real search one tap away, until the first search of one's own. It stays while typing, so nothing below jumps. */}
+        {data && !data.recent.length && <div className="home-examples">
           <span>{tr('Proba con','Prueba con')}</span>
           {['Castelao', 'Rosalía de Castro'].map(x => <button type="button" key={x} className="suggestion-chip" onClick={() => onSearch({...emptyPreset, query: x})}>{x}</button>)}
         </div>}
