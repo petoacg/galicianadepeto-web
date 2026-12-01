@@ -18,6 +18,45 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Restaurar el visor si llegó vacío
+        run: |
+          set -eu
+          if grep -q 'export default function Viewer' pwa/src/Viewer.tsx; then
+            exit 0
+          fi
+          git show 8d72d5a0d0d76a18653a55ce13ea843a2a0fbef7:pwa/src/Viewer.tsx > pwa/src/Viewer.tsx
+          python3 - << 'PY'
+          from pathlib import Path
+          p = Path('pwa/src/Viewer.tsx')
+          t = p.read_text()
+          swaps = [
+            ('proxy,thumb}', 'proxy}'),
+            ('ends with the stand-in fading over the page', 'ends with the loading animation fading over the page'),
+            (
+              "// While Galiciana is slow (5\u20138 s a page), \u00abLocalizando\u2026\u00bb says so after 4 s, and the nearest\n"
+              "// pages' thumbnails come first: a page still loading shows its own miniature, not grey bars.\n",
+              "// While Galiciana is slow (5\u20138 s a page), \u00abLocalizando\u2026\u00bb says so after 4 s.\n"
+              "// The wait is the page animation, the size of the page. Never a miniature of it.\n",
+            ),
+            (
+              "useEffect(()=>{if(!pages.length)return;for(const step of [1,-1,2,-2]){const p=pages.find((x:any)=>x.position===hit.position+step);if(p?.imageId){const im=new Image();im.decoding='async';im.src=thumb({imageId:p.imageId})||''}}},[hit.position,pages.length]);\n",
+              '',
+            ),
+            ("+(imageId?' with-standin':'')", ''),
+            ('{imageId&&<img className="page-standin" src={thumb({imageId})} alt="" draggable={false}/>}', ''),
+          ]
+          for old, new in swaps:
+              n = t.count(old)
+              if n != 1:
+                  raise SystemExit(f'esperaba 1 vez y hay {n}: {old[:80]!r}')
+              t = t.replace(old, new, 1)
+          if 'thumb(' in t or 'export default function Viewer' not in t or 'page-standin' in t:
+              raise SystemExit('el visor no quedó entero')
+          p.write_text(t)
+          print('visor restaurado')
+          PY
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -56,7 +95,7 @@ jobs:
           set -eu
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A -- index.html sw.js .nojekyll README.md manifest.webmanifest icon.svg icon-192.png icon-512.png apple-touch-icon.png install-badge.svg compartir.jpg assets fonts hoxe dias screenshots
+          git add -A -- index.html sw.js .nojekyll README.md manifest.webmanifest icon.svg icon-192.png icon-512.png apple-touch-icon.png install-badge.svg compartir.jpg assets fonts hoxe dias screenshots pwa/src/Viewer.tsx
           if git diff --cached --quiet; then
             echo "La web compilada no cambia."
             exit 0
