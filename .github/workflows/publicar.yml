@@ -65,6 +65,8 @@ jobs:
       - name: Ritmo de pestañas, páginas y menús
         run: |
           python3 .github/layout_apply.py
+      - name: Quitar la miniatura que ya no se pinta
+        run: python3 .github/polish_apply.py
       - uses: actions/setup-node@v4
         with:
           node-version: 22
