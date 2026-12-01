@@ -20,8 +20,21 @@ const MINI_VERSION=2;
 
 const isoToday=()=>{const d=new Date();return [d.getFullYear(),d.getMonth()+1,d.getDate()].map((v,i)=>String(v).padStart(i?2:4,'0')).join('-')};
 const dayName=(iso:string,withYear=false)=>dateText(new Date(iso+'T12:00:00Z'),{year:withYear,utc:true});
+/** The viewer's secondary line while a «Tal día» cover is still arriving. */
+export function todayLine(door:{asked:string;issue:string;years:number;exact:boolean}):string{
+ if(door.exact)return `${dayName(door.issue,true)} · ${tr(`hai ${door.years} anos`,`hace ${door.years} años`)}`;
+ return tr(`O ${dayName(door.asked)} non saíu; este é o do ${dayName(door.issue)}.`,`El ${dayName(door.asked)} no salió; este es el del ${dayName(door.issue)}.`);
+}
+/** Shown only for a wait the eye can see: this cover, not yet sharp, not failed, and at least 120 ms in. */
+export function todayLineVisible(state:{door:boolean;ready:boolean;elapsed:number;told:boolean;failed:boolean}):boolean{
+ return state.door&&!state.told&&!state.failed&&!state.ready&&state.elapsed>=120;
+}
 const hitOf=(issue:DayIssue):Hit=>({path:issue.path,position:1,imageId:issue.imageId,title:`${issue.paper} · ${issue.label}`,parentTitle:issue.paper,snippets:[]});
-async function openIssue(issue:DayIssue,onOpen:(hit:Hit)=>void){const hit=hitOf(issue);try{await store.rememberReading(hit)}catch{/* reading on is what matters */}onOpen(hit)}
+async function openIssue(issue:DayIssue,asked:string,onOpen:(hit:Hit)=>void){
+ const hit:Hit={...hitOf(issue),fromToday:{path:issue.path,imageId:issue.imageId,asked,issue:issue.day,years:issue.years,exact:issue.exact}};
+ try{await store.rememberReading(hit)}catch{/* reading on is what matters */}
+ onOpen(hit);
+}
 
 /** Precomputed months (scripts/hoxe-precalcular.mjs): the build month comes inside the app; the
  * others are small files under hoxe/, kept in the phone once fetched. A missing day asks Galiciana. */
@@ -73,7 +86,7 @@ export function TodayInHistory({onOpen}:{onOpen:(hit:Hit)=>void}){
  return <section className="on-this-day" aria-labelledby="on-this-day-title">
   <div className="on-this-day-head"><h2 id="on-this-day-title">{tr('Tal día como hoxe','Tal día como hoy')}</h2><span>{dayName(today)}</span></div>
   {error?<p className="on-this-day-error" role="alert">{error} <button className="text-button" onClick={()=>setRetry(n=>n+1)}>{tr('Reintentar','Reintentar')}</button></p>
-  :<div ref={row} className="on-this-day-row" aria-busy={!data}>{data?items.map((issue,index)=><button key={issue.path} className="on-this-day-card" onClick={()=>void openIssue(issue,onOpen)}>
+  :<div ref={row} className="on-this-day-row" aria-busy={!data}>{data?items.map((issue,index)=><button key={issue.path} className="on-this-day-card" onClick={()=>void openIssue(issue,today,onOpen)}>
     <Thumbnail eager={index===0} src={issue.mini&&issue.imageId?`./hoxe/mini/${issue.imageId}.webp?${MINI_VERSION}`:thumb(issue)} fallback={thumb(issue)} title={tr(`Portada de ${issue.paper} do ${dayName(issue.day,true)}`,`Portada de ${issue.paper} del ${dayName(issue.day,true)}`)}/>
     <span className="on-this-day-year"><strong>{issue.year}</strong><span>{tr(`hai ${issue.years} anos`,`hace ${issue.years} años`)}</span></span>
     <small>{issue.exact?issue.paper:tr(`${issue.paper} · ${dayName(issue.day)}; o ${dayName(today)} non saíu`,`${issue.paper} · ${dayName(issue.day)}; el ${dayName(today)} no salió`)}</small>

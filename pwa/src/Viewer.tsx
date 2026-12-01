@@ -14,6 +14,7 @@ import {anchoredScroll, imageAnchor, clampZoom} from './viewerGeometry';
 import {hintedPages,scanOrder,adjacentMatchPage} from './pageHints';
 import {pageKey,cachedPage,rememberRatio,ratioHint,forgetPage,loadPage,readingDirection,setReadingDirection,type PageImage} from './pageImages';
 import {publicationIdentity} from './publication';
+import {todayLine,todayLineVisible} from './OnThisDay';
 import {countInText,loadMarks,loadText,NO_MARKS,type Page} from './pageData';
 import {adminKey,cachedRecos,draftFor,recoKey,type Zone} from './recoData';
 import {GuideCard,ZoneDrawLayer,ZoneMarks,ZonePanel,addToRecoFolder,saveZones,zoneTarget} from './Recomendacions';
@@ -141,6 +142,24 @@ export default function Viewer({hit,onBack,onChange,onHome=onBack,quiet=false,on
  const shownAt=useRef(0),[leaving,setLeaving]=useState('');
  useEffect(()=>{shownAt.current=performance.now()},[imageSource]);
  useLayoutEffect(()=>{const img=imgRef.current;if(img&&imageSource&&img.getAttribute('src')===imageSource&&img.complete&&img.naturalWidth>0){setNatural([img.naturalWidth,img.naturalHeight]);setReadySrc(imageSource)}},[imageSource]);
+ // «Tal día como hoxe», and only that door: the subtitle says the morning until this cover is sharp.
+ // The clock starts at the open and is not restarted when the address arrives. Under 120 ms, the line never shows.
+ const toldMorning=useRef(false),waitStart=useRef(0);
+ const [morningOn,setMorningOn]=useState(false);
+ useEffect(()=>{
+  const morning=hit.fromToday;
+  const door=!!morning&&morning.path===hit.path&&(morning.imageId??'')===(hit.imageId??'');
+  if(!door||toldMorning.current){setMorningOn(false);return}
+  if(pdfOnly){toldMorning.current=true;setMorningOn(false);return}
+  if(imageError){waitStart.current=0;setMorningOn(false);return}
+  if(!waitStart.current)waitStart.current=performance.now();
+  const elapsed=performance.now()-waitStart.current;
+  if(imgReady){toldMorning.current=true;setMorningOn(false);return}
+  if(todayLineVisible({door:true,ready:false,elapsed,told:false,failed:false})){setMorningOn(true);return}
+  setMorningOn(false);
+  const t=window.setTimeout(()=>setMorningOn(true),120-elapsed);
+  return()=>clearTimeout(t);
+ },[hit.path,hit.imageId,hit.fromToday,imgReady,imageError,pdfOnly]);
  const pageContext=JSON.stringify([hit.path,hit.position,imageId||'',applied,marksRetry,noText,pdfOnly]);
  const page=pageData?.identity===pageContext?pageData:undefined;
  useEffect(()=>{const update=()=>store.snapshot().then(setSnapshot).catch(e=>setError(errorText(e)));void update();return store.subscribe(()=>void update())},[]);
@@ -311,7 +330,7 @@ export default function Viewer({hit,onBack,onChange,onHome=onBack,quiet=false,on
   return <div ref={el=>{peek.current=el;if(el)el.style.transform=`translateX(${dragRef.current+side*viewportSize[0]}px)`}} className="turn-layer" aria-hidden="true">{copy?<img src={copy.url} alt="" style={{width:w}}/>:<div className="blank-sheet" style={{width:w,aspectRatio:`${natural[0]}/${natural[1]}`}}><div className="page-skeleton"/></div>}</div>})()}
  {turn&&<div ref={leavingPage} className="turn-layer" aria-hidden="true"><img src={turn.page.url} alt="" style={{width:turn.width}}/></div>}
  <div className="viewer-top">
- <header className="viewer-header" ref={headerRef}><button className="icon-button" onClick={onBack} aria-label={tr('Volver','Volver')}>{actionIcon('arrow_back')}</button><div className="viewer-heading"><h1 className="viewer-title"><strong title={hit.title}>{hit.title||'Documento'}</strong></h1><span>{pdfOnly?tr('Documento PDF','Documento PDF'):issueDate||<>{tr('Páxina','Página')} {hit.position}{pages.length?` de ${pages.length}`:''}</>}{saved?(savedNote?tr(' · Gardada con nota',' · Guardada con nota'):tr(' · Gardada',' · Guardada')):''}</span></div><button className="icon-button viewer-vieira" disabled={saving} onClick={()=>void toggleSaved()} aria-pressed={!!saved} aria-label={saved?tr('Quitar de Gardados','Quitar de Guardados'):tr('Gardar páxina','Guardar página')}><ShellIcon size={24} selected={!!saved}/></button>{!pdfOnly&&!applied&&<button className="icon-button" onClick={()=>setSearching(!searching)} aria-expanded={searching} aria-label={searching?tr('Pregar a busca na páxina','Plegar búsqueda en la página'):tr('Buscar na páxina','Buscar en la página')}>{actionIcon('search')}</button>}<button className="icon-button" onClick={()=>setActions(true)} aria-label={tr('Accións desta páxina','Acciones de esta página')}>{actionIcon('more_vert')}</button></header>
+ <header className="viewer-header" ref={headerRef}><button className="icon-button" onClick={onBack} aria-label={tr('Volver','Volver')}>{actionIcon('arrow_back')}</button><div className="viewer-heading"><h1 className="viewer-title"><strong title={hit.title}>{hit.title||'Documento'}</strong></h1><span>{morningOn&&hit.fromToday?todayLine(hit.fromToday):<>{pdfOnly?tr('Documento PDF','Documento PDF'):issueDate||<>{tr('Páxina','Página')} {hit.position}{pages.length?` de ${pages.length}`:''}</>}{saved?(savedNote?tr(' · Gardada con nota',' · Guardada con nota'):tr(' · Gardada',' · Guardada')):''}</>}</span></div><button className="icon-button viewer-vieira" disabled={saving} onClick={()=>void toggleSaved()} aria-pressed={!!saved} aria-label={saved?tr('Quitar de Gardados','Quitar de Guardados'):tr('Gardar páxina','Guardar página')}><ShellIcon size={24} selected={!!saved}/></button>{!pdfOnly&&!applied&&<button className="icon-button" onClick={()=>setSearching(!searching)} aria-expanded={searching} aria-label={searching?tr('Pregar a busca na páxina','Plegar búsqueda en la página'):tr('Buscar na páxina','Buscar en la página')}>{actionIcon('search')}</button>}<button className="icon-button" onClick={()=>setActions(true)} aria-label={tr('Accións desta páxina','Acciones de esta página')}>{actionIcon('more_vert')}</button></header>
  {searching&&<div className="viewer-search" onKeyDown={e=>{if(e.key==='Escape'&&!e.nativeEvent.isComposing){e.preventDefault();setSearching(false);requestAnimationFrame(()=>(headerRef.current?.querySelector<HTMLElement>('[aria-expanded]')??bottomRef.current?.querySelector<HTMLElement>('.match-query'))?.focus())}}}><form className="viewer-query-form" onSubmit={e=>{e.preventDefault();if(query.trim()){setApplied(query);setSearching(false);setMarks(true);void store.rememberReading({...hit,savedQuery:query})}}}><div className="viewer-query-field"><input autoFocus className="field" enterKeyHint="search" autoComplete="off" spellCheck={false} aria-label={tr('Buscar nesta páxina','Buscar en esta página')} placeholder={tr('Buscar nesta páxina','Buscar en esta página')} value={query} onChange={e=>setQuery(e.target.value)}/>{query&&<button type="button" className="icon-button" onClick={()=>setQuery('')} aria-label={tr('Borrar o texto de busca','Borrar texto de búsqueda')}>{actionIcon('close')}</button>}</div><button className="button tonal" type="submit" disabled={!query.trim()||loading}>{tr('Buscar','Buscar')}</button></form>{applied&&<button type="button" className="text-button" onClick={()=>{setApplied('');setQuery('');setSearching(false);setSelected(0)}}>{tr('Quitar busca e marcas','Quitar búsqueda y marcas')}</button>}</div>}
  <Status error={workError||pageError||imageError} retry={retryFailed}/><Status error={error}/>{(loading||!imgReady)&&!imageError&&!pdfOnly&&<div className="m3-linear-progress viewer-progress" role="progressbar" aria-label={tr('Cargando a páxina','Cargando la página')}/>}</div>
  {pdfOnly&&<PdfOnly path={hit.path} imageId={pages[0]?.imageId} title={hit.title}/>}
