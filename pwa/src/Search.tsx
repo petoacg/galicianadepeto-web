@@ -16,8 +16,8 @@ const moreRecords=(old:SearchResult|undefined,next:SearchResult)=>[...new Map([.
 /** Searches whose results already played their entrance: coming back from the viewer does not replay it. */
 const risen=new Set<string>();
 export default function Search({onRecord,onGuide,preset,onBack,onOpen:openHit,onSubmit,initialForm=false,onHistory,onFilters,pickingStep=false,onPickingStep}:{pickingStep?:boolean;onPickingStep?:(on:boolean)=>void;onHistory?:()=>void;initialForm?:boolean;preset:SearchPreset;onBack:()=>void;onOpen:(hit:Hit)=>void;onSubmit:(preset:SearchPreset,fromForm:boolean)=>void;onFilters?:()=>void;onGuide?:()=>void;onRecord?:(record:CatalogueRecord)=>void}){
- const [allRecords,setAllRecords]=useState(false);
- // Opening a page also hands the viewer the other pages of that document that these exact
+const [allRecords,setAllRecords]=useState(false);
+ const [settled]=useState(()=>{const key=JSON.stringify(preset);const had=risen.has(key);risen.add(key);return had}); // Opening a page also hands the viewer the other pages of that document that these exact
  // results already found, so it can list them without downloading the document.
  const onOpen=(h:SearchHit)=>void withPosition(h,hit=>{lastScroll.current=window.scrollY;leaving.current=true;markVisited(hit.path,hit.position);rememberPages(hit.path,preset.query,[hit,...(data?.hits||[]).filter(resolved).filter(x=>x.path===hit.path)]);openHit(hit)});
 
@@ -122,7 +122,7 @@ onSubmit({...draft,advanced:filtered},form)};
  <p className="search-form-small">{tr('Engade palabras á consulta. Non identifica automaticamente as seccións do xornal.','Añade palabras a la consulta. No identifica automáticamente las secciones del periódico.')}</p>
  <div className="search-theme-chips">{['Sucesos y sociedad','Sucesos','Sociedad','Política','Local','Deportes','Cultura','Esquelas','Anuncios'].map(section=><button type="button" className="native-chip" aria-pressed={draft.section===section} key={section} onClick={()=>update('section',draft.section===section?'':section)}>{section}</button>)}</div>
  <button type="button" className="text-button search-form-toggle" onClick={()=>setPublicationFilters(!publicationFilters)}>{publicationFilters?tr('Ocultar publicación, autor e lugar','Ocultar publicación, autor y lugar'):tr('Publicación, autor e lugar','Publicación, autor y lugar')}</button>
- {publicationFilters&&<div className="search-form-fields">{(['title','author','place'] as const).map((field,i)=><ClearableField key={field} value={draft[field]||''} onChange={v=>update(field,v)} label={['Título','Autor',tr('Lugar de edición/impresión','Lugar edición/impresión')][i]}/></div>)}
+ {publicationFilters&&<div className="search-form-fields">{(['title','author','place'] as const).map((field,i)=><ClearableField key={field} value={draft[field]||''} onChange={v=>update(field,v)} label={['Título','Autor',tr('Lugar de edición/impresión','Lugar edición/impresión')][i]}/>)}</div>}
  <button type="button" className="text-button search-form-toggle" onClick={()=>setPeriodFilters(!periodFilters)}>{periodFilters?tr('Ocultar período','Ocultar periodo'):tr('Período de publicación','Periodo de publicación')}</button>
  {periodFilters&&<div className="search-form-years">{(['yearFrom','yearTo'] as const).map((field,i)=><ClearableField key={field} value={draft[field]||''} onChange={v=>update(field,v.replace(/\D/g,'').slice(0,4))} inputMode="numeric" maxLength={4} label={i?tr('Ano ata','Año hasta'):tr('Ano desde','Año desde')}/>)}</div>}
  <div className="search-form-footer">
@@ -168,3 +168,4 @@ onSubmit({...draft,advanced:filtered},form)};
  {(picking||bulkNotice)&&<div className="pick-bar" role="region" aria-label={tr('Gardar varias páxinas','Guardar varias páginas')}><span aria-live="polite">{bulkNotice||(picked.size?tr(`${picked.size} ${picked.size===1?'páxina seleccionada':'páxinas seleccionadas'}`,`${picked.size} ${picked.size===1?'página seleccionada':'páginas seleccionadas'}`):tr('Toca as páxinas que queres gardar','Toca las páginas que quieres guardar'))}</span>{bulkNotice?<button className="text-button" onClick={()=>setBulkNotice('')}>Entendido</button>:<button className="m3-filled-button pick-save" disabled={!picked.size} onClick={()=>void savePicked()}>{tr('Gardar','Guardar')}</button>}</div>}
  </>})()}</> }</div>{organize&&<FolderSheet hit={organize} onClose={()=>setOrganize(undefined)}/>} {note&&<NoteEditor hit={note} onClose={()=>setNote(undefined)}/>}</>;
 }
+
