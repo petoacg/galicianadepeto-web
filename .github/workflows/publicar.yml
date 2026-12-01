@@ -1,0 +1,67 @@
+name: Publicar
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'pwa/**'
+      - '.github/workflows/publicar.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+concurrency:
+  group: publicar
+  cancel-in-progress: false
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: pwa/package-lock.json
+      - run: npm ci --no-audit --no-fund
+        working-directory: pwa
+      - name: Compilar
+        working-directory: pwa
+        env:
+          GDP_APPS_SCRIPT_URL: https://script.google.com/macros/s/AKfycbzrBzmidtsYA7Eer_-9VeXhNNJJSCA5tLO3aA4SfP54cwUSTJOR8cW49DwNcZtM1-Brlw/exec
+        run: node experiments/apps-script-reference/build.mjs
+      - name: Dejar la web en la raíz
+        run: |
+          set -eu
+          SITE=pwa/experiments/apps-script-reference/build/pages
+          test -f "$SITE/index.html"
+          test -f "$SITE/sw.js"
+          for dir in assets fonts hoxe dias screenshots; do
+            rm -rf "$dir"
+            cp -a "$SITE/$dir" "$dir"
+          done
+          for file in index.html sw.js .nojekyll README.md manifest.webmanifest icon.svg icon-192.png icon-512.png apple-touch-icon.png install-badge.svg compartir.jpg; do
+            cp -a "$SITE/$file" "$file"
+          done
+          js=$(grep -o 'assets/app-[^"]*\.js' index.html)
+          css=$(grep -o 'assets/app-[^"]*\.css' index.html)
+          test -f "$js"
+          test -f "$css"
+          grep -q "$js" sw.js
+          grep -q "$css" sw.js
+      - name: Publicar si cambió
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A -- index.html sw.js .nojekyll README.md manifest.webmanifest icon.svg icon-192.png icon-512.png apple-touch-icon.png install-badge.svg compartir.jpg assets fonts hoxe dias screenshots
+          if git diff --cached --quiet; then
+            echo "La web compilada no cambia."
+            exit 0
+          fi
+          git commit -m "Publicar la web compilada"
+          git pull --rebase origin main
+          git push origin HEAD:main
+          gh api --method POST -H "Accept: application/vnd.github+json" "/repos/${GITHUB_REPOSITORY}/pages/builds"
