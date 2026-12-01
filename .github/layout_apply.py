@@ -59,26 +59,32 @@ html body .catalogue-shell .toolbar .button{min-height:48px}
     print("css2")
 else:
     print("css2 ya")
-# Polish: the empty-result rule was prefixed by four bare "html body" lines, so the
-# browser dropped it. The pinch hint was #f4efe6 on the white page. The stand-in
-# thumbnail rules no longer have an element.
+# Polish. Four bare "html body" lines were glued onto the empty-result rule, so the
+# browser dropped it. The pinch hint was cream (#f4efe6) under the bottom capsule.
+# It now sits on that capsule, in a surface chip, and the stand-in is already gone.
 pol = css_p.read_text()
 blank = "html body \nhtml body \nhtml body \nhtml body \n"
 if blank in pol:
     pol = pol.replace(blank, "", 1)
     print("empty")
-stand = """/* Mentres Galiciana manda a páxina, vese a súa miniatura (30 nov) */
-html body .page-skeleton.with-standin{background:#1b1916}
-html body .page-standin{position:absolute;left:50%;top:50%;width:auto;height:auto;max-width:38%;max-height:32%;transform:translate(-50%,-50%);object-fit:contain;opacity:.9;z-index:1;pointer-events:none}
-html body .viewer-zoom-hint{position:absolute;left:16px;right:16px;bottom:12px;z-index:2;margin:0;text-align:center;color:#f4efe6;font-size:0.875rem;line-height:1.35;pointer-events:none}
+hint_new = """/* A frase de achegar senta enriba da cápsula, sobre o papel. O papel é claro: vai nun recadro da superficie do visor. */
+html body .native-viewer .viewer-bottom>.viewer-zoom-hint{position:absolute;left:50%;bottom:calc(100% + 8px);z-index:2;transform:translateX(-50%);width:max-content;max-width:calc(100% - 32px);margin:0;padding:8px 16px;border-radius:8px;background:var(--surface);color:var(--ink);text-align:center;font-size:var(--sp-14, 0.875rem);line-height:1.35;pointer-events:none;box-shadow:0 2px 8px rgba(0,0,0,.35)}
 """
-hint = """/* The pinch hint sits on the page, which is white paper. A surface chip keeps the sentence readable. */
-html body .viewer-zoom-hint{position:absolute;left:50%;bottom:16px;z-index:2;transform:translateX(-50%);width:max-content;max-width:calc(100% - 32px);margin:0;padding:8px 16px;border-radius:8px;background:var(--surface);color:var(--ink);text-align:center;font-size:0.875rem;line-height:1.35;pointer-events:none}
-"""
-if stand in pol:
-    pol = pol.replace(stand, hint, 1)
+hints_old = [
+"""html body .viewer-zoom-hint{position:absolute;left:16px;right:16px;bottom:12px;z-index:2;margin:0;text-align:center;color:#f4efe6;font-size:var(--sp-14, 0.875rem);line-height:1.35;pointer-events:none}
+""",
+"""html body .viewer-zoom-hint{position:absolute;left:16px;right:16px;bottom:12px;z-index:2;margin:0;text-align:center;color:#f4efe6;font-size:0.875rem;line-height:1.35;pointer-events:none}
+""",
+]
+if hint_new in pol:
+    print("hint ya")
+else:
+    hit = next((h for h in hints_old if h in pol), None)
+    if hit is None or pol.count(hit) != 1:
+        raise SystemExit("polish block drifted")
+    pol = pol.replace(hit, hint_new, 1)
     print("hint")
-elif "page-standin" in pol or "#f4efe6" in pol:
+if "#f4efe6" in pol or "page-standin" in pol:
     raise SystemExit("polish block drifted")
 if pol != css_p.read_text():
     css_p.write_text(pol)
@@ -112,3 +118,19 @@ if "roomBelow" not in tsx:
     print("menu")
 else:
     print("menu ya")
+# The sentence lived inside the page viewport, under the floating capsule (z-index 5
+# over a z-index 0 parent). It belongs on the capsule, 8px above it.
+viewer_p = Path("pwa/src/Viewer.tsx")
+viewer = viewer_p.read_text()
+hint_el = "{zoomHint&&imgReady&&!fineMouse&&!quiet&&!pdfOnly&&<p className=\"viewer-zoom-hint\" role=\"status\">{tr('Pellizca ou toca dúas veces para ler de preto.','Pellizca o toca dos veces para leer de cerca.')}</p>}"
+old_dom = "onDoubleClick={e=>{clearTimeout(tapTimer.current);zoomTo(zoom>1?1:2.5,{x:e.clientX,y:e.clientY})}}>" + hint_el + "<div className=\"facsimile-stage\">"
+new_dom = "onDoubleClick={e=>{clearTimeout(tapTimer.current);zoomTo(zoom>1?1:2.5,{x:e.clientX,y:e.clientY})}}><div className=\"facsimile-stage\">"
+old_bar = "<div className=\"viewer-bottom\" ref={bottomRef}>{marking?"
+new_bar = "<div className=\"viewer-bottom\" ref={bottomRef}>" + hint_el + "{marking?"
+if new_bar in viewer and old_dom not in viewer:
+    print("hint-dom ya")
+elif viewer.count(old_dom) == 1 and viewer.count(old_bar) == 1:
+    viewer_p.write_text(viewer.replace(old_dom, new_dom, 1).replace(old_bar, new_bar, 1))
+    print("hint-dom")
+else:
+    raise SystemExit("hint dom drifted")
