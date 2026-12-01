@@ -366,6 +366,7 @@ Salen de las decisiones del 13–21 nov, de los cuatro cambios hechos con Copilo
 **Esperas (las tripas no se ven nunca)**
 - Ni imagen rota, ni marcas antes que la imagen, ni texto suelto mientras carga.
 - Cada espera tiene forma: pantalla de arranque con la vieira, silueta del papel con rayas en el visor, filas silueta y barra fina en las listas.
+- La pantalla de arranque (`#gdp-splash` en `index.html`) copia a mano `#101A23`, `#F1F5F9`, `#8BCCFF`, `#253D50`, `#D2E5F6` y `#40484F`, y un radio de 2 px. No puede leer los tokens: se pinta antes de `app.css`.
 - Resultados aparece en cuanto llega la respuesta de Galiciana; los números de página del índice (METS) se completan detrás, sin hacer esperar la lista. Abrir o guardar una página cuyo número aún no se sabe espera a ese índice y deja reintentar si falla (Copilot, PR 1).
 - Una búsqueda que sólo cambia en espacios o en comillas equivalentes reutiliza la anterior, también si está en curso. Mayúsculas, tildes y filtros sí cuentan como búsqueda distinta (Copilot, PR 2).
 

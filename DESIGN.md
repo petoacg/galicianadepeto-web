@@ -72,3 +72,7 @@ Map: pwa/src/main.tsx
 Map: pwa/src/layers.ts
 Map: pwa/tests/manifest.test.ts
 Full: .impeccable/design-full.md (read a section when you need its detail)
+
+## Arranque
+
+La pantalla `#gdp-splash` de `index.html` repite a mano el claro y el oscuro (`#101A23`, `#F1F5F9`, `#8BCCFF`, `#253D50`, `#D2E5F6`, `#40484F`) y un radio de 2 px en la barra. Existe antes de `app.css`, así que no puede usar los tokens. El texto de fallo en claro (`#40484F` sobre `#F1F5F9`) pasa 4.5:1.
