@@ -1,11 +1,11 @@
 // Service worker de la web publicada. build.mjs pone los valores de GDP_*.
 const prefix = 'gdp-pages-';
-const key = prefix + "872eb1aafc7f";
+const key = prefix + "699e02b7046e";
 // Lo que hace falta para abrir, y lo que además puede llegar después (PDF).
-const startup = ["./","./index.html","./manifest.webmanifest","./icon-192.png","./icon-512.png","./icon.svg","./apple-touch-icon.png","./assets/app-5LQSMK2N.js","./assets/c-427Z5ASM.js","./assets/app-5F493B40.css","./assets/transport-12e39124.js","./fonts/Roboto-Android-708951ba.woff2","./fonts/MaterialSymbols-AndroidUI-846aab11.ttf","./fonts/MaterialSymbols-AndroidFilled-9d2efe1e.ttf"];
+const startup = ["./","./index.html","./manifest.webmanifest","./icon-192.png","./icon-512.png","./icon.svg","./apple-touch-icon.png","./assets/app-CLIMUNKH.js","./assets/c-427Z5ASM.js","./assets/app-D9842520.css","./assets/transport-12e39124.js","./fonts/Roboto-Android-708951ba.woff2","./fonts/MaterialSymbols-AndroidUI-846aab11.ttf","./fonts/MaterialSymbols-AndroidFilled-9d2efe1e.ttf"];
 const kept = ["./assets/c-4ABTDGTZ.js","./assets/c-MSECQALX.js","./assets/c-UW2PRYP5.js","./fonts/NotoSans-Regular-b85c38ec.ttf"];
 // Sin cualquiera de estos la app no abre o abre sin diseño: la copia sólo vale si están todos.
-const essential = ["./assets/app-5LQSMK2N.js","./assets/c-427Z5ASM.js","./assets/app-5F493B40.css","./assets/transport-12e39124.js"];
+const essential = ["./assets/app-CLIMUNKH.js","./assets/c-427Z5ASM.js","./assets/app-D9842520.css","./assets/transport-12e39124.js"];
 const hashed = url => url.pathname.includes('/assets/') || url.pathname.includes('/fonts/');
 
 // Los archivos con huella no cambian nunca: si la versión anterior ya los tiene, no se vuelven a
@@ -17,8 +17,13 @@ async function fill(cache, path) {
   if (!response.ok) throw Error(path + ': ' + response.status);
   await cache.put(url.href, response);
 }
+// Sólo lo esencial hace fallar la instalación: un icono o una fuente que no llega no debe impedir tener la app sin conexión.
 self.addEventListener('install', event => event.waitUntil(
-  caches.open(key).then(cache => Promise.all(startup.map(path => fill(cache, path))))));
+  caches.open(key).then(async cache => {
+    const results = await Promise.allSettled(startup.map(path => fill(cache, path)));
+    const failed = startup.filter((path, i) => results[i].status === 'rejected' && (essential.includes(path) || path === './' || path === './index.html'));
+    if (failed.length) throw results[startup.indexOf(failed[0])].reason;
+  })));
 
 // The app's "Actualizar" button asks the waiting worker to take over (as the gateway build's sw does).
 self.addEventListener('message', event => { if (event.data && event.data.type === 'ACTIVATE') self.skipWaiting(); });
@@ -79,6 +84,8 @@ self.addEventListener('fetch', event => {
   if (request.method !== 'GET' || url.origin !== self.location.origin || !url.href.startsWith(self.registration.scope)) return;
   if (request.mode === 'navigate') {
     if (url.pathname === home || url.pathname === home + 'index.html') event.respondWith(open(request));
+    // Otra dirección de la web sin red: la app guardada en lugar de la página de error del navegador.
+    else event.respondWith(fetch(request).catch(() => open(request)));
   } else if (hashed(url)) event.respondWith(asset(request));
   else if (url.pathname.startsWith(home + 'hoxe/mini/')) event.respondWith(cover(request));
 });

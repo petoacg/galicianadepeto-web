@@ -1567,7 +1567,7 @@ html body .about-update .m3-filled-button{border-color:var(--primary)}
 /* The fragment framed from the whole page (frameOf): hidden until its place is known, then a fade. */
 html body .house-rec-image img.house-rec-frame{position:absolute;left:0;top:0;width:100%;height:auto;max-width:none;object-fit:fill;opacity:0;transition:opacity .2s var(--ease-out)}
 html body .house-rec-image img.house-rec-frame.framed{opacity:1}
-.house-rec-placeholder{cursor:default}.house-rec-placeholder .house-rec-image{background:var(--md-surface-container-high)}
+.house-rec-placeholder{cursor:default}.house-rec-placeholder .house-rec-note{min-height:calc(1.5*3*var(--sp-14,.875rem))}.house-rec-placeholder .house-rec-image{background:var(--md-surface-container-high)}
 /* Every card the same shape whatever its title: the title on one line, the date always under it. */
 .house-rec-source{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:0}
 .house-rec-source strong{font:var(--md-title-s);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
