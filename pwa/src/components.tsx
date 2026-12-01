@@ -128,12 +128,18 @@ export function DropdownMenu({anchor,label,items,radio=false,align='start',onClo
  });
  useLayoutEffect(()=>{
   const place=()=>{const a=anchor.current?.getBoundingClientRect(),el=box.current;if(!a||!el)return;
+   el.style.maxHeight='none';
    const w=el.offsetWidth,h=el.offsetHeight,vw=document.documentElement.clientWidth,vh=innerHeight,edge=8;
+   const bar=innerWidth<600?document.querySelector('.app:not(.reading) .bottom-nav'):null;
+   const floor=vh-edge-(bar?bar.getBoundingClientRect().height:0);
    const side=align==='end'?a.right:a.left,left=Math.max(edge,Math.min(align==='end'?a.right-w:a.left,vw-w-edge));
    el.style.left=`${left}px`;
-   const below=a.bottom+h<=vh-edge;el.style.top=`${below?a.bottom:Math.max(edge,a.top-h)}px`;
+   const roomBelow=Math.max(0,floor-a.bottom),roomAbove=Math.max(0,a.top-edge);
+   const below=roomBelow>=h||roomBelow>=roomAbove;
+   el.style.maxHeight=`${Math.max(48,below?roomBelow:roomAbove)}px`;
+   el.style.top=`${below?a.bottom:Math.max(edge,a.top-Math.min(h,roomAbove))}px`;
    // It grows out of its button: from the button's side (even when the screen edge pushes the menu over)
-   // and from the edge that touches it.
+   // and from the edge that touches it. On a phone it stops above the tab bar.
    el.style.transformOrigin=`${Math.round(Math.max(0,Math.min(w,side-left)))}px ${below?'top':'bottom'}`};
   place();addEventListener('resize',place);addEventListener('scroll',place,true);
   return()=>{removeEventListener('resize',place);removeEventListener('scroll',place,true)};
