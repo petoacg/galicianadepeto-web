@@ -196,7 +196,8 @@ Por qué: el cristal «funcionaba bien» y Pedro quiere «que funcione como ante
 
 **Las barras son un material, no una franja opaca.** La cabecera fija de cada pantalla y la barra inferior son algo translúcidas (82 %), con lo que pasa por debajo difuminado (16 px). La cabecera muestra una línea finísima sólo cuando hay contenido por debajo; la barra inferior lleva siempre la suya encima, como en Apple. Con «reducir transparencia» o «más contraste» vuelven a ser opacas.
 
-**En el visor, los controles flotan sobre la página**: la cabecera y la barra de abajo son opacas y se ocultan para leer (un toque en la página, o el botón con FullscreenExit los devuelve). Leyendo sin controles, la barra de estado toma el color del escenario.
+<!-- 2026-12-01: el visor daba tirones; «dejamos la barra opaca» -->
+**En el visor, los controles flotan sobre la página**: la cabecera y la barra de abajo son opacas (sin desenfoque: repintaba cada fotograma al arrastrar o hacer zoom) y se ocultan para leer (un toque en la página, o el botón con FullscreenExit los devuelve). Leyendo sin controles, la barra de estado toma el color del escenario.
 
 Hojas y diálogos: superficie del escalón correspondiente, con velo oscuro detrás.
 

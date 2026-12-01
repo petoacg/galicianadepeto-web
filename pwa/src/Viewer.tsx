@@ -231,7 +231,11 @@ export default function Viewer({hit,onBack,onChange,onHome=onBack,quiet=false,on
   const point=client?{x:client.x-rect.left,y:client.y-rect.top}:{x:area.clientWidth/2,y:area.clientHeight/2};
   const anchor=imageAnchor({x:rect.left+point.x,y:rect.top+point.y},image);if(clampZoom(value)===zoom){applyZoom(value,anchor,point);return}pendingSettle.current={before:image,place:()=>applyZoom(value,anchor,point,false)};applyZoom(value,anchor,point);
  }
+ const pinchPending=useRef<(()=>void)|null>(null),pinchFrame=useRef(0);
+ function flushPinch(){cancelAnimationFrame(pinchFrame.current);pinchFrame.current=0;const run=pinchPending.current;pinchPending.current=null;run?.()}
+ useEffect(()=>()=>cancelAnimationFrame(pinchFrame.current),[]);
  function startGesture(area:HTMLDivElement){
+  flushPinch();
   const values=[...pointers.current.values()],first=values[0];if(!first)return;
   const previous=gesture.current,element=area.querySelector<HTMLElement>('.facsimile');element?.getAnimations({subtree:true}).forEach(a=>a.finish());
   if(values.length>=2&&(swiping.current||turn)){swiping.current=false;catchPage();setTurn(null);setDragX(0)}
@@ -248,6 +252,7 @@ export default function Viewer({hit,onBack,onChange,onHome=onBack,quiet=false,on
   animation.onfinish=()=>{setDragX(0);animation.cancel();neighbour?.cancel()};
  }
  function endPointer(area:HTMLDivElement,id:number,cancelled=false){
+  flushPinch();
   const g=gesture.current,point=pointers.current.get(id);if(!point)return;
   // Android ViewerScreen: a turn needs a fifth of the width and a mostly horizontal drag.
   // A quick flick turns too: what counts is where its momentum would carry the page (Apple).
@@ -286,7 +291,9 @@ export default function Viewer({hit,onBack,onChange,onHome=onBack,quiet=false,on
   const values=[...pointers.current.values()],g=gesture.current,area=e.currentTarget;
   if(values.length>=2&&g.distance&&g.anchor){
    const rect=area.getBoundingClientRect(),distance=Math.hypot(values[0].x-values[1].x,values[0].y-values[1].y);
-   applyZoom(g.zoom*distance/g.distance,g.anchor,{x:(values[0].x+values[1].x)/2-rect.left,y:(values[0].y+values[1].y)/2-rect.top},false);
+   // At most one resize per frame, whatever the touch rate: each one re-lays-out the page.
+   const next=g.zoom*distance/g.distance,anchor=g.anchor,point={x:(values[0].x+values[1].x)/2-rect.left,y:(values[0].y+values[1].y)/2-rect.top};
+   pinchPending.current=()=>applyZoom(next,anchor,point,false);if(!pinchFrame.current)pinchFrame.current=requestAnimationFrame(flushPinch);
   }else if(values.length===1){const dx=e.clientX-g.x,dy=e.clientY-g.y;if(Math.hypot(dx,dy)>=6)g.moved=true;
    if(zoomLive.current<=1.02&&(swiping.current||(Math.abs(dx)>8&&Math.abs(dx)>Math.abs(dy)))){if(!swiping.current){swipeBase.current=catchPage();setTurn(null)}swiping.current=true;const now=performance.now();track.current=[...track.current.filter(p=>now-p.t<100),{x:e.clientX,t:now}];const side=dx<0?1:-1,x=swipeBase.current+(canTurn(side)?dx:Math.sign(dx)*rubberband(Math.abs(dx),area.clientWidth));
    // The finger produces this motion, so it follows even with reduced motion; only the release is instant.

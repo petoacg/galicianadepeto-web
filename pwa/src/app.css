@@ -1060,8 +1060,7 @@ html body .tab-root-bar{position:sticky;top:0;z-index:15}
    the top the bar looks as before. The blur stays at 16 px: heavier blur costs frames. */
 @supports (backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px)){
  html body :is(.page-title,.archive>.archive-section-bar,.tab-root-bar){background:color-mix(in srgb,var(--surface) 82%,transparent);-webkit-backdrop-filter:blur(16px) saturate(160%);backdrop-filter:blur(16px) saturate(160%)}
- /* The viewer's bars are the same glass in the dark room: a zoomed page passes under them blurred, not cut off. */
- html body .native-viewer :is(.viewer-top,.viewer-bottom){background:color-mix(in srgb,var(--surface) 80%,transparent);-webkit-backdrop-filter:blur(16px) saturate(140%);backdrop-filter:blur(16px) saturate(140%)}
+ /* The viewer's bars are opaque: a blur over a page that is being dragged or zoomed repaints every frame (Pedro, 1 dec). */
  /* The tab bar is the same material as the top bars, with the hairline Apple draws over it. */
  html body .bottom-nav{background:color-mix(in srgb,var(--surface) 82%,transparent);-webkit-backdrop-filter:blur(16px) saturate(160%);backdrop-filter:blur(16px) saturate(160%);box-shadow:0 -1px 0 var(--native-outline-variant,var(--outline))}
  @media (min-width:600px){html body :is(.page-title,.archive>.archive-section-bar,.tab-root-bar){border-image:linear-gradient(color-mix(in srgb,var(--surface) 82%,transparent) 0 0) fill 0/0/0 100vmax}}
@@ -1246,7 +1245,7 @@ html body .archive-saved .archive-history{margin-top:16px}
 .reading-history-list small{color:var(--muted)}
 /* Visor, rediseño 28 nov 2026 (maqueta «Visor: só deseño»). Sólo aspecto: las transiciones, los gestos,
  * el zoom, el círculo que localiza la palabra y las cargas son los de Copilot y no se tocan aquí. */
-html body .native-viewer .viewer-bottom{left:12px;right:12px;bottom:calc(12px + var(--bottom-inset,0px));border-radius:28px;padding:4px;background:color-mix(in srgb,var(--surface) 86%,transparent);box-shadow:inset 0 0 0 1px rgba(255,255,255,.07),0 10px 28px rgba(0,0,0,.4),0 2px 6px rgba(0,0,0,.25)}
+html body .native-viewer .viewer-bottom{left:12px;right:12px;bottom:calc(12px + var(--bottom-inset,0px));border-radius:28px;padding:4px;background:var(--surface);box-shadow:inset 0 0 0 1px rgba(255,255,255,.07),0 10px 28px rgba(0,0,0,.4),0 2px 6px rgba(0,0,0,.25)}
 html body .native-viewer .viewer-bottom>.viewer-matchbar{border-top:0;min-height:52px;padding:0;border-bottom:1px solid rgba(255,255,255,.07);margin:0 0 0}
 html body .native-viewer .viewer-matchbar .match-query{flex-direction:row;align-items:center;gap:10px;min-height:44px;margin:0 4px;padding:0 14px 0 12px;border-radius:22px;background:rgba(255,255,255,.05);color:var(--muted)}
 html body .native-viewer .viewer-matchbar .match-query>span:not(.sr-only):not(.material-icon){min-width:0;text-align:left;flex:1;font-size:var(--sp-16,1rem);font-weight:500;color:var(--ink)}
