@@ -199,25 +199,16 @@ test('las referencias salen en gallego', async ({web: {page, open}}) => {
 test.describe('sin instalar', () => {
   test.use({instalada: false});
   // DESIGN.md › Como una app instalada: la web se usa sin instalar; instalar se ofrece, no se exige.
-  // 30 nov 2026: instalar copia a actualizar (Pedro): franja arriba desde el principio y el diálogo una vez por apertura,
-  // pero sólo tras la primera acción: un botón, un menú o una busca; no cambiar de pestaña ni el scroll (Pedro, noche).
-  test('sin instalar se entra en Buscar; instalar se ofrece como actualizar: franja arriba y diálogo tras la primera acción', async ({web: {page, open}}) => {
+  // 1 dic 2026: la franja sigue desde el principio. El diálogo ya no se abre solo, ni al actuar ni al volver.
+  test('sin instalar se entra en Buscar; la franja ofrece instalar y el diálogo sólo sale al tocarla', async ({web: {page, open}}) => {
     await open(); await expect(page.getByRole('heading', {name: 'Galiciana de Peto', level: 1})).toBeVisible();
     await expect(page.locator('.install-gate')).toHaveCount(0);
     await expect(page.locator('.update-banner')).toContainText('Instala a aplicación');
     const dialog = page.getByRole('alertdialog', {name: 'Instala a app de Galiciana de Peto'});
     await page.waitForTimeout(1200); await expect(dialog).toHaveCount(0);
-    // Changing tab and scrolling do not count as doing something.
     await page.locator('.bottom-nav').getByRole('button', {name: 'Explorar'}).click();
     await page.evaluate(() => window.scrollBy(0, 300));
-    await page.waitForTimeout(1200); await expect(dialog).toHaveCount(0);
-    // The first button that does something does: the dialog opens once the new screen is there.
     await page.getByRole('button', {name: /Hemeroteca/}).first().click();
-    await expect(dialog).toBeVisible(); await expect(page.locator('.m3-snackbar')).toHaveCount(0);
-    await dialog.getByRole('button', {name: 'Agora non'}).click(); await expect(dialog).toHaveCount(0);
-    await page.goto(page.url().split('#')[0] + '#screen=home');
-    await expect(page.getByRole('heading', {name: 'Galiciana de Peto', level: 1})).toBeVisible();
-    // Once per opening: back in Inicio it does not ask again.
     await page.waitForTimeout(1200); await expect(dialog).toHaveCount(0);
     await expect(page.locator('.update-banner')).toContainText('Instala a aplicación');
     await page.locator('.update-banner').getByRole('button', {name: 'Instalar'}).click();
