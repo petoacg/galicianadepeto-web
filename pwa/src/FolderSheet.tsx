@@ -157,8 +157,17 @@ export function FolderSheet({hit,onClose,onConfirmed}:{hit:Hit;onClose:()=>void;
  * Short lasts 4 s and Long 10 s, as SnackbarDuration.
  */
 export function Snackbar({message,action,onAction,onDismiss,long=false,bottom=0,indefinite=false}:{message:string;action?:string;onAction?:()=>void;onDismiss:()=>void;long?:boolean;bottom?:number;indefinite?:boolean}){
- const dismiss=useRef(onDismiss),bar=useRef<HTMLDivElement>(null);dismiss.current=onDismiss;
+ const dismiss=useRef(onDismiss),bar=useRef<HTMLDivElement>(null),shown=useRef(message);dismiss.current=onDismiss;
  useFadeOut(bar,75);
+ // The first show enters from @starting-style. A later message keeps this node, and a
+ // transition only replays if we snap to the start with the transition turned off.
+ useLayoutEffect(()=>{
+  const el=bar.current;if(!el||shown.current===message)return;
+  shown.current=message;
+  el.setAttribute('data-enter','');
+  void el.offsetWidth;
+  el.removeAttribute('data-enter');
+ },[message]);
  // The clock only runs while the page is seen: a snackbar never runs out behind another app.
  useEffect(()=>{if(indefinite)return;let left=long?10000:4000,start=0,t=0;
   const run=()=>{if(document.hidden)return;start=Date.now();t=window.setTimeout(()=>dismiss.current(),left)};
