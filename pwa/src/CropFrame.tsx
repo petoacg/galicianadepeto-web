@@ -43,6 +43,27 @@ export function CropFrame({imageRef,top,norm,busy,barRef,onChange,onCancel,onDow
    minH:Math.min(1,Math.max(64/shown.height,32/Math.max(1,current.naturalHeight))),
   };
  }
+ /** The crop bar replaces the reader bar and is taller; the bottom edge stays 8px above it. */
+ function roomBottom(){
+  const shown=imageRef.current?.getBoundingClientRect(),bar=barRef.current?.getBoundingClientRect();
+  if(!shown?.height||!bar)return 1;
+  return Math.min(1,(bar.top-8-shown.top)/shown.height);
+ }
+ function fit(next:CropNorm):CropNorm{
+  const {minH}=limits();
+  const limit=roomBottom();
+  let {x,y,w,h}=next;
+  if(y+h>limit){
+   h=Math.min(h,Math.max(minH,limit-y));
+   if(y+h>limit)y=Math.max(0,limit-h);
+   h=Math.min(h,Math.max(0,limit-y));
+  }
+  return {x,y,w,h};
+ }
+ useLayoutEffect(()=>{
+  const next=fit(norm);
+  if(Math.abs(next.y-norm.y)>0.001||Math.abs(next.h-norm.h)>0.001)onChange(next);
+ });
  function move(e:React.PointerEvent){
   const gesture=drag.current,shown=imageRef.current?.getBoundingClientRect();
   if(!gesture||gesture.pointer!==e.pointerId||!shown?.width||!shown.height)return;
@@ -50,35 +71,35 @@ export function CropFrame({imageRef,top,norm,busy,barRef,onChange,onCancel,onDow
   const {minW,minH}=limits();
   const start=gesture.start;
   if(!gesture.handle){
-   onChange({x:clamp(start.x+dx,0,1-start.w),y:clamp(start.y+dy,0,1-start.h),w:start.w,h:start.h});
+   onChange(fit({x:clamp(start.x+dx,0,1-start.w),y:clamp(start.y+dy,0,1-start.h),w:start.w,h:start.h}));
    return;
   }
   const right=start.x+start.w,bottom=start.y+start.h;
   const handle=gesture.handle;
   if(handle==='n'){
    const y=clamp(start.y+dy,0,bottom-minH);
-   onChange({x:start.x,y,w:start.w,h:bottom-y});
+   onChange(fit({x:start.x,y,w:start.w,h:bottom-y}));
   }else if(handle==='s'){
    const edge=clamp(bottom+dy,start.y+minH,1);
-   onChange({x:start.x,y:start.y,w:start.w,h:edge-start.y});
+   onChange(fit({x:start.x,y:start.y,w:start.w,h:edge-start.y}));
   }else if(handle==='w'){
    const x=clamp(start.x+dx,0,right-minW);
-   onChange({x,y:start.y,w:right-x,h:start.h});
+   onChange(fit({x,y:start.y,w:right-x,h:start.h}));
   }else if(handle==='e'){
    const edge=clamp(right+dx,start.x+minW,1);
-   onChange({x:start.x,y:start.y,w:edge-start.x,h:start.h});
+   onChange(fit({x:start.x,y:start.y,w:edge-start.x,h:start.h}));
   }else if(handle==='nw'){
    const x=clamp(start.x+dx,0,right-minW),y=clamp(start.y+dy,0,bottom-minH);
-   onChange({x,y,w:right-x,h:bottom-y});
+   onChange(fit({x,y,w:right-x,h:bottom-y}));
   }else if(handle==='ne'){
    const y=clamp(start.y+dy,0,bottom-minH),edge=clamp(right+dx,start.x+minW,1);
-   onChange({x:start.x,y,w:edge-start.x,h:bottom-y});
+   onChange(fit({x:start.x,y,w:edge-start.x,h:bottom-y}));
   }else if(handle==='sw'){
    const x=clamp(start.x+dx,0,right-minW),edge=clamp(bottom+dy,start.y+minH,1);
-   onChange({x,y:start.y,w:right-x,h:edge-start.y});
+   onChange(fit({x,y:start.y,w:right-x,h:edge-start.y}));
   }else{
    const edgeX=clamp(right+dx,start.x+minW,1),edgeY=clamp(bottom+dy,start.y+minH,1);
-   onChange({x:start.x,y:start.y,w:edgeX-start.x,h:edgeY-start.y});
+   onChange(fit({x:start.x,y:start.y,w:edgeX-start.x,h:edgeY-start.y}));
   }
  }
  function end(e:React.PointerEvent){if(drag.current?.pointer===e.pointerId)drag.current=null}
