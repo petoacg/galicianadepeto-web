@@ -296,8 +296,9 @@
     return { path, title: xml(source, 'title')[0]?.textContent, hasText, ...(pdf ? { pdf } : {}), pages:
       Array.from(images, ([imageId, hasOcr], index) => ({ imageId, hasOcr, position: index + 1, label: 'Pág. ' + (index + 1) })) };
   };
-  const resource = async (name, path, position, imageId, signal) => {
-    const data = await rpc(signal, 'recursoReferencia', name, path, position, imageId);
+  const resource = async (name, path, position, imageId, signal, width) => {
+    // The optional fifth argument is only sent when asked for: older scripts ignore it, and the full size stays the default.
+    const data = await rpc(signal, 'recursoReferencia', name, path, position, imageId, ...(width ? [width] : []));
     if (data.error || !data[name]) throw Error(data.error || 'Galiciana no devolvió el recurso.');
     return decode(data[name]);
   };
@@ -325,14 +326,14 @@
     }
     return { ocrText, matchCount:found.matches.length || countMatches(ocrText, query), alto:found };
   };
-  const image = async (path, position, id, signal) => {
+  const image = async (path, position, id, signal, width) => {
     const imageId = id || (await work(path, signal)).pages.find(p => p.position === Number(position))?.imageId;
     if (!imageId) throw Error('No se ha encontrado la imagen de la página.');
-    return resource('jpeg', path, position, imageId, signal);
+    return resource('jpeg', path, position, imageId, signal, width);
   };
   globalThis.gdpReferenceImage = async url => {
     const params = new URL(url, location.href).searchParams;
-    const bytes = await image(params.get('path'), params.get('position'), params.get('imageId'));
+    const bytes = await image(params.get('path'), params.get('position'), params.get('imageId'), undefined, Number(params.get('width')) || undefined);
     return URL.createObjectURL(new Blob([bytes], { type:'image/jpeg' }));
   };
   // Search normalization and scoring follow Highlight.kt and SearchRanking.kt.
@@ -987,7 +988,7 @@
           const media = await rpc(signal, 'imagenReferencia', p.get('url'));
           return new Response(decode(media.base64), {headers:{'Content-Type':media.mime}});
         }
-        case '/api/image': return new Response(await image(path, position, id, signal), {headers:{'Content-Type':'image/jpeg'}});
+        case '/api/image': return new Response(await image(path, position, id, signal, Number(p.get('width')) || undefined), {headers:{'Content-Type':'image/jpeg'}});
         case '/api/archive/filter': {
           const { hits, query } = JSON.parse(init.body);
           return json({ hits: hits.filter(hit => matches([hit.title, hit.parentTitle, ...hit.snippets, hit.note].join(' '), query)) });
