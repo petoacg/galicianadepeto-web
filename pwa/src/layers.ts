@@ -78,7 +78,7 @@ export function useFadeOut(ref:RefObject<HTMLElement|null>,duration:number){
  useLayoutEffect(()=>()=>{const el=ref.current;if(!el?.isConnected||typeof el.animate!=='function'||keyboardInput())return;
   const r=el.getBoundingClientRect();if(!r.width||!r.height)return;
   const copy=el.cloneNode(true) as HTMLElement;copy.removeAttribute('id');copy.setAttribute('aria-hidden','true');copy.setAttribute('tabindex','-1');copy.querySelectorAll('button,input,textarea,select,a,[tabindex]').forEach(n=>n.setAttribute('tabindex','-1'));
-  Object.assign(copy.style,{position:'fixed',left:`${r.left}px`,top:`${r.top}px`,right:'auto',bottom:'auto',width:`${r.width}px`,height:`${r.height}px`,margin:'0',maxWidth:'none',pointerEvents:'none',zIndex:'200',animation:'none'});
+  Object.assign(copy.style,{position:'fixed',left:`${r.left}px`,top:`${r.top}px`,right:'auto',bottom:'auto',width:`${r.width}px`,height:`${r.height}px`,margin:'0',maxWidth:'none',pointerEvents:'none',zIndex:'200',animation:'none',transition:'none'});
   (document.getElementById('main')??document.body).append(copy);
   copy.animate([{opacity:1},{opacity:0}],{duration,easing:'linear',fill:'forwards'}).finished.finally(()=>copy.remove()).catch(()=>{})},[]);
 }

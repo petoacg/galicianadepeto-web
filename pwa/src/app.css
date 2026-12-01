@@ -618,11 +618,14 @@ html body .m3-dialog h2{margin:0 0 16px;font-size:var(--sp-24,1.5rem);line-heigh
 html body .m3-dialog p{margin:0 0 24px;color:var(--muted);font-size:var(--sp-14,.875rem);line-height:var(--sp-20,1.25rem);letter-spacing:var(--sp-0_25,.015625rem)}
 html body .m3-dialog-actions{display:flex;justify-content:flex-end;gap:8px}
 /* Snackbar. */
-html body .m3-snackbar{position:fixed;left:12px;right:12px;z-index:60;max-width:600px;margin:0 auto;min-height:48px;display:flex;align-items:center;gap:8px;padding:0 8px 0 16px;border-radius:4px;background:var(--ink);color:var(--surface);box-shadow:0 3px 5px rgba(0,0,0,.2),0 6px 10px rgba(0,0,0,.14);font-size:var(--sp-14,.875rem);line-height:var(--sp-20,1.25rem);letter-spacing:var(--sp-0_25,.015625rem);animation:m3-snack-fade .15s linear,m3-snack-rise .25s var(--ease-out)}
+html body .m3-snackbar{position:fixed;left:12px;right:12px;z-index:60;max-width:600px;margin:0 auto;min-height:48px;display:flex;align-items:center;gap:8px;padding:0 8px 0 16px;border-radius:4px;background:var(--ink);color:var(--surface);box-shadow:0 3px 5px rgba(0,0,0,.2),0 6px 10px rgba(0,0,0,.14);font-size:var(--sp-14,.875rem);line-height:var(--sp-20,1.25rem);letter-spacing:var(--sp-0_25,.015625rem);transition:opacity .22s var(--ease-out),transform .22s var(--ease-out)}
 html body .m3-snackbar span{flex:1;min-width:0;padding:14px 0}
 html body .m3-snackbar button{flex:none;min-height:36px;padding:0 8px;border:0;border-radius:18px;background:none;color:var(--container);font-size:var(--sp-14,.875rem);line-height:var(--sp-20,1.25rem);letter-spacing:var(--sp-0_1,.00625rem);font-weight:500}
-@keyframes m3-snack-fade{from{opacity:0}}@keyframes m3-snack-rise{from{transform:translateY(50%)}}
-@media (prefers-reduced-motion:reduce){html body .m3-snackbar{animation:m3-snack-fade .15s linear}html body .native-search-field>span,html body .m3-filled-field span{transition:none}}
+/* Opacity and the rise share one curve, so the ink and the bar arrive together. */
+@starting-style{html body .m3-snackbar{opacity:0;transform:translateY(50%)}}
+/* A later notice snaps here (transition off) and the rule above carries it back in. */
+html body .m3-snackbar[data-enter]{opacity:0;transform:translateY(50%);transition:none}
+@media (prefers-reduced-motion:reduce){html body .m3-snackbar{transition:opacity .15s linear}html body .m3-snackbar[data-enter]{transform:none}@starting-style{html body .m3-snackbar{transform:none}}html body .native-search-field>span,html body .m3-filled-field span{transition:none}}
 html body .folder-action{color:var(--folder-amber)}
 
 /* ClearableField without a label (Resultados: «Modificar busca»). */
@@ -1518,11 +1521,11 @@ html body .folder-sheet-add .m3-outlined-field{margin:4px 0 0}
 html body :is(button,a,[role="button"],.folder-sheet-new,.archive-folder-row):focus:not(:focus-visible){outline:none;box-shadow:none}
 
 /* In the viewer the snackbar sits 8 px above the floating capsule. Rising half its height
- * (the default entry) drags it across the capsule for a quarter second, which reads as
- * overlap (video 30 nov). Here it lifts 6 px, never reaching the capsule. */
-@keyframes m3-snack-lift{from{transform:translateY(6px)}}
-html body .app.reading .m3-snackbar{animation:m3-snack-fade .15s linear,m3-snack-lift .22s cubic-bezier(.23,1,.32,1)}
-@media (prefers-reduced-motion:reduce){html body .app.reading .m3-snackbar{animation:m3-snack-fade .15s linear}}
+ * (the default entry) drags it across the capsule, which reads as overlap (video 30 nov).
+ * Here it lifts 6 px, never reaching the capsule. The fade uses the same 220 ms curve. */
+@starting-style{html body .app.reading .m3-snackbar{transform:translateY(6px)}}
+html body .app.reading .m3-snackbar[data-enter]{transform:translateY(6px)}
+@media (prefers-reduced-motion:reduce){@starting-style{html body .app.reading .m3-snackbar{transform:none}}html body .app.reading .m3-snackbar[data-enter]{transform:none}}
 
 /* Tree arrow: a state layer the instant the finger lands, gone in 0.2 s once it lifts. */
 html body button.archive-tree-toggle{position:relative}
