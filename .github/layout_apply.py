@@ -34,6 +34,31 @@ html body .explore .destination{padding-top:16px;padding-bottom:16px}
     print("css")
 else:
     print("css ya")
+marker2 = "1 dic 2026, layout 2"
+if marker2 not in css_p.read_text():
+    css_p.write_text(css_p.read_text() + """
+/* 1 dic 2026, layout 2. The block above added 16px on top of each screen's own
+   bottom padding, so the air above the bar was 40, 48 or 56px depending on the
+   page. The documented group step is 24px, and it is the same on every phone tab.
+   From 600px the rail rule still sets this padding to 0. */
+@media (max-width:599px){
+ html{scroll-padding-bottom:calc(var(--nav,80px) + 24px)}
+ html body .app:not(.reading){padding-bottom:calc(var(--nav,80px) + var(--bottom-inset,0px))}
+ html body .app:not(.reading) :is(.native-home-content,.content,.archive){padding-bottom:24px}
+}
+/* Home sections use the group step, not 32px. */
+html body .native-home :is(.house-recs,.native-reading,.native-saved){margin-top:24px}
+html body .on-this-day{margin-top:24px}
+/* Two groups on the day page. 36px is not on the scale. */
+html body .day-page section+section{margin-top:24px}
+/* Explorar starts one row under the bar. */
+html body .content.explore{padding-top:16px}
+/* The catalogue toolbar action matches the other 48px buttons. */
+html body .catalogue-shell .toolbar .button{min-height:48px}
+""")
+    print("css2")
+else:
+    print("css2 ya")
 old = """const place=()=>{const a=anchor.current?.getBoundingClientRect(),el=box.current;if(!a||!el)return;
    const w=el.offsetWidth,h=el.offsetHeight,vw=document.documentElement.clientWidth,vh=innerHeight,edge=8;
    const side=align==='end'?a.right:a.left,left=Math.max(edge,Math.min(align==='end'?a.right-w:a.left,vw-w-edge));
