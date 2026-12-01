@@ -1491,10 +1491,6 @@ html body .search-screen .result-controls .text-button{padding:0 10px}
 html body .search-screen .actions-hint p{flex:1;padding:8px 0 8px 12px}
 html body .hit-note{display:inline-flex;align-items:center;gap:4px;min-height:48px;padding:0 10px;font-size:var(--sp-14,.875rem);font-weight:500}
 /* Onboard 29 nov (noche): primeiro uso con buscas de exemplo en Inicio; resultado baleiro que explica o OCR */
-html body 
-html body 
-html body 
-html body 
 html body .search-screen .result-empty{max-width:60ch;line-height:1.5;color:var(--muted)}
 html body .search-screen .result-empty strong{display:inline-block;margin-bottom:4px;color:var(--ink);font-weight:600}
 /* Árbore de cartafoles (30 nov): todo nace do Arquivador xeral; cada nivel despregase co seu chevrón */
@@ -1510,7 +1506,8 @@ html body button.archive-tree-toggle:focus-visible{outline:2px solid var(--prima
 html body .archive-tree-children{transition:opacity .18s var(--ease-out,ease-out),transform .18s var(--ease-out,ease-out)}
 @starting-style{html body .archive-tree-children{opacity:0;transform:translateY(-4px)}}
 @media (prefers-reduced-motion:reduce){html body button.archive-tree-toggle>*,html body .archive-tree-children{transition:none}}
-html body .viewer-zoom-hint{position:absolute;left:16px;right:16px;bottom:12px;z-index:2;margin:0;text-align:center;color:#f4efe6;font-size:var(--sp-14, 0.875rem);line-height:1.35;pointer-events:none}
+/* A frase de achegar senta enriba da cápsula, sobre o papel. O papel é claro: vai nun recadro da superficie do visor. */
+html body .native-viewer .viewer-bottom>.viewer-zoom-hint{position:absolute;left:50%;bottom:calc(100% + 8px);z-index:2;transform:translateX(-50%);width:max-content;max-width:calc(100% - 32px);margin:0;padding:8px 16px;border-radius:8px;background:var(--surface);color:var(--ink);text-align:center;font-size:var(--sp-14, 0.875rem);line-height:1.35;pointer-events:none;box-shadow:0 2px 8px rgba(0,0,0,.35)}
 /* Cartafol novo igual no visor e en Gardados: o oco do erro xa está reservado (30 nov) */
 html body .folder-field-error{min-height:16px;line-height:16px}
 html body .folder-sheet-add .m3-outlined-field{margin:4px 0 0}
