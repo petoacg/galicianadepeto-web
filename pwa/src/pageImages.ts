@@ -49,6 +49,16 @@ function keep(key: string, image: PageImage) {
   }
 }
 
+function firstReady(racers: Promise<PageImage>[]): Promise<PageImage> {
+  return new Promise((resolve, reject) => {
+    let left = racers.length, done = false, reason: unknown = new Error('load');
+    if (!left) { reject(reason); return; }
+    const win = (page: PageImage) => { if (!done) { done = true; resolve(page); } };
+    const lose = (error: unknown) => { reason = error; if (--left === 0 && !done) reject(reason); };
+    for (const race of racers) race.then(win, lose);
+  });
+}
+
 /** The page image, from memory, from a download already on its way, or downloaded now. */
 export function loadPage(path: string, position: number, imageId?: string, full = false): Promise<PageImage> {
   const key = pageKey(path, position, imageId);
@@ -66,17 +76,30 @@ export function loadPage(path: string, position: number, imageId?: string, full 
     return {url, width: image.naturalWidth, height: image.naturalHeight, full: true};
   };
   // Straight from Galiciana, as Android does: 70–170 ms instead of more than 2 s through the
-  // Google script. The script stays as the fallback when the direct image fails.
+  // Google script. On the first view both run together; the script alone is the fallback for the full plate.
   const direct = imageId ? decode(`https://biblioteca.galiciana.gal/es/catalogo_imagenes/imagen_id.do?idImagen=${encodeURIComponent(imageId)}`) : Promise.reject(new Error('no id'));
   const params = new URLSearchParams({path, position: String(position), imageId: imageId || ''});
   if (!full) params.set('width', String(FIRST_WIDTH));
-  const viaScript = () => fetch('/api/image?' + params, {credentials: 'same-origin'})
+  const viaScript = (signal?: AbortSignal) => fetch('/api/image?' + params, {credentials: 'same-origin', signal})
     .then(response => { if (!response.ok) throw new Error(String(response.status)); return response.blob(); })
     .then(async blob => {
       const url = URL.createObjectURL(blob);
       try { return {...await decode(url), full}; } catch { URL.revokeObjectURL(url); throw new Error('decode'); }
     });
-  const request = direct.catch(viaScript)
+  // The first view asks Galiciana directly and, at the same time, the script for 2000 px.
+  // A newspaper plate can take tens of seconds; the reader should see the 2000 px copy
+  // as soon as it arrives. A direct image that wins (a book, usually) is the one kept,
+  // and the 2000 px download is dropped. The full plate is still asked for only on zoom.
+  const sized = new AbortController();
+  const script = viaScript(full || !imageId ? undefined : sized.signal);
+  const raced = !full && imageId
+    ? firstReady([direct, script]).then(page => {
+        if (page.full) sized.abort();
+        else direct.then(plate => { const current = images.get(key); if (!current?.full) keep(key, plate); }).catch(() => {});
+        return page;
+      })
+    : direct.catch(() => script);
+  const request = raced
     .then(page => {
       // A full-size copy already in memory is never replaced by a smaller one.
       const current = images.get(key);
