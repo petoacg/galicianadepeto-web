@@ -3,7 +3,10 @@
  * Going back is instant and pages read ahead are ready when the reader gets there. Kept
  * in memory only, for the session: no document library is stored.
  */
-export interface PageImage {url: string; width: number; height: number}
+export interface PageImage {url: string; width: number; height: number; full?: boolean}
+
+/** Width asked of the script for the first view; the full-size page is asked for only on zoom. */
+export const FIRST_WIDTH = 2000;
 
 const KEEP = 5;
 const images = new Map<string, PageImage>();
@@ -47,11 +50,12 @@ function keep(key: string, image: PageImage) {
 }
 
 /** The page image, from memory, from a download already on its way, or downloaded now. */
-export function loadPage(path: string, position: number, imageId?: string): Promise<PageImage> {
+export function loadPage(path: string, position: number, imageId?: string, full = false): Promise<PageImage> {
   const key = pageKey(path, position, imageId);
   const ready = cachedPage(key);
-  if (ready) return Promise.resolve(ready);
-  const pending = reading.get(key);
+  if (ready && (!full || ready.full)) return Promise.resolve(ready);
+  const slot = full ? key + '|full' : key;
+  const pending = reading.get(slot);
   if (pending) return pending;
   const decode = async (url: string) => {
     const image = new Image();
@@ -59,22 +63,29 @@ export function loadPage(path: string, position: number, imageId?: string): Prom
     // Loaded is enough: decode() also refuses in a background tab, which is not a failure.
     await new Promise<void>((resolve, reject) => { image.onload = () => resolve(); image.onerror = () => reject(new Error('load')); image.src = url; });
     try { await image.decode(); } catch { /* drawn on first paint instead */ }
-    return {url, width: image.naturalWidth, height: image.naturalHeight};
+    return {url, width: image.naturalWidth, height: image.naturalHeight, full: true};
   };
   // Straight from Galiciana, as Android does: 70–170 ms instead of more than 2 s through the
   // Google script. The script stays as the fallback when the direct image fails.
   const direct = imageId ? decode(`https://biblioteca.galiciana.gal/es/catalogo_imagenes/imagen_id.do?idImagen=${encodeURIComponent(imageId)}`) : Promise.reject(new Error('no id'));
   const params = new URLSearchParams({path, position: String(position), imageId: imageId || ''});
+  if (!full) params.set('width', String(FIRST_WIDTH));
   const viaScript = () => fetch('/api/image?' + params, {credentials: 'same-origin'})
     .then(response => { if (!response.ok) throw new Error(String(response.status)); return response.blob(); })
     .then(async blob => {
       const url = URL.createObjectURL(blob);
-      try { return await decode(url); } catch { URL.revokeObjectURL(url); throw new Error('decode'); }
+      try { return {...await decode(url), full}; } catch { URL.revokeObjectURL(url); throw new Error('decode'); }
     });
   const request = direct.catch(viaScript)
-    .then(page => { keep(key, page); return page; })
-    .finally(() => reading.delete(key));
-  reading.set(key, request);
+    .then(page => {
+      // A full-size copy already in memory is never replaced by a smaller one.
+      const current = images.get(key);
+      if (current?.full && !page.full) return current;
+      keep(key, page);
+      return page;
+    })
+    .finally(() => reading.delete(slot));
+  reading.set(slot, request);
   return request;
 }
 
