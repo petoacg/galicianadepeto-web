@@ -82,6 +82,26 @@ test.describe('quien visita', () => {
     await expect(card).toContainText('Aquí, o mestre canteiro.');
     await expect(page.locator('.zone-marks')).toBeVisible();
   });
+  test('en outra páxina do documento, o toque só devolve as barras', async ({app}) => {
+    const {page} = app;
+    await page.goto(app.site.url);
+    await page.getByRole('region', {name: 'Recomendacións da casa'}).getByRole('button').first().click();
+    await expect(page.locator('.guide-card')).toBeVisible();
+    const box = await page.locator('.viewer-viewport').boundingBox();
+    await page.mouse.click(box.x + box.width / 2, box.y + box.height * .4);
+    await expect(page.locator('.native-viewer.quiet')).toHaveCount(1);
+    await page.waitForTimeout(500);
+    await page.mouse.move(box.x + box.width * .8, box.y + box.height * .5);
+    await page.mouse.down(); await page.mouse.move(box.x + box.width * .1, box.y + box.height * .5, {steps: 8}); await page.mouse.up();
+    await page.waitForTimeout(900);
+    await expect(page).toHaveURL(/page=3/);
+    // The tap only brings the bars back: it does not return to the marked page.
+    await page.mouse.click(box.x + box.width / 2, box.y + box.height * .4);
+    await expect(page.locator('.native-viewer.quiet')).toHaveCount(0);
+    await expect(page).toHaveURL(/page=3/);
+    await expect(page.locator('.guide-card')).toHaveCount(0);
+    await expect(page.locator('.zone-marks')).toHaveCount(0);
+  });
 });
 
 test.describe('volver do visor', () => {
@@ -114,7 +134,7 @@ test('sen nada publicado, Inicio non garda sitio nin mostra unha caixa baleira',
 test('o admin activa o modo con sete toques, sinala unha zona e publica', async ({app}) => {
   const {page} = app;
   await page.goto(app.site.url + '#screen=about');
-  const version = page.getByText('Versión web instalable 0.6.2');
+  const version = page.getByText('Versión web instalable 0.6.3');
   for (let i = 0; i < 7; i++) await version.click();
   const dialog = page.getByRole('dialog', {name: 'Modo admin'});
   await dialog.getByLabel('Clave de admin').fill('clave-de-proba');
