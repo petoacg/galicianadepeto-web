@@ -134,7 +134,7 @@ test('sen nada publicado, Inicio non garda sitio nin mostra unha caixa baleira',
 test('o admin activa o modo con sete toques, sinala unha zona e publica', async ({app}) => {
   const {page} = app;
   await page.goto(app.site.url + '#screen=about');
-  const version = page.getByText('Versión web instalable 0.6.4');
+  const version = page.getByText('Versión web instalable 0.6.5');
   for (let i = 0; i < 7; i++) await version.click();
   const dialog = page.getByRole('dialog', {name: 'Modo admin'});
   await dialog.getByLabel('Clave de admin').fill('clave-de-proba');
