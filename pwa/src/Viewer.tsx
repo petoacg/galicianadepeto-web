@@ -120,6 +120,8 @@ export default function Viewer({hit,onBack,onChange,onHome=onBack,quiet=false,on
  useEffect(()=>{let disposed=false,retryTimer:ReturnType<typeof setTimeout>|undefined,finishRetry:(()=>void)|undefined;setImageError('');if(pdfOnly)return;
   void (async()=>{for(let attempt=0;;attempt++){try{const page=await loadPage(hit.path,hit.position,imageId);if(!disposed)setShown({key:currentKey,page});return}catch{if(disposed)return;if(attempt===0){await new Promise<void>(resolve=>{const finish=()=>{retryTimer=undefined;finishRetry=undefined;resolve()};finishRetry=finish;retryTimer=setTimeout(finish,700)});if(disposed)return;continue}setImageError(tr('Non se puido abrir a páxina. Comproba a conexión e téntao de novo.','No se pudo abrir la página. Comprueba la conexión y vuelve a intentarlo.'));return}}})();
   return()=>{disposed=true;if(retryTimer!==undefined){clearTimeout(retryTimer);finishRetry?.()}}},[currentKey,imageRetry,pdfOnly]);
+ // The first view may be a reduced copy: the full-size page is fetched when the reader zooms in, and swapped in without moving anything.
+ useEffect(()=>{if(pdfOnly||zoom<=1||!displayed||displayed.full)return;let disposed=false;loadPage(hit.path,hit.position,imageId,true).then(page=>{if(!disposed)setShown({key:currentKey,page})}).catch(()=>{});return()=>{disposed=true}},[currentKey,zoom>1,displayed?.full,pdfOnly]);
  const imageSource=displayed?.url;
  // Ready means this very source has loaded. A flag reset by an effect lost the race with a
  // page already in memory, whose load event came first: the sheet then waited forever.
