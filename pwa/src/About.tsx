@@ -19,7 +19,7 @@ function UpdateRow() {
   const [state,setState]=useState(updateState);
   useEffect(()=>subscribeUpdate(()=>setState(updateState())),[]);
   const status={
-    idle:tr('Tes a versión 0.6.3. A app tamén mira soa cando volves a ela.','Tienes la versión 0.6.3. La app también mira sola cuando vuelves a ella.'),
+    idle:tr('Tes a versión 0.6.4. A app tamén mira soa cando volves a ela.','Tienes la versión 0.6.4. La app también mira sola cuando vuelves a ella.'),
     checking:tr('Buscando…','Buscando…'),
     latest:tr('Xa tes a última versión.','Ya tienes la última versión.'),
     ready:tr('Hai unha versión nova lista.','Hay una versión nueva lista.'),
@@ -61,7 +61,7 @@ export function About({onBack,onLegal,onHistory}:{onBack:()=>void;onLegal:()=>vo
     <UpdateRow/>
     <AdminSection/>
     <h2 className="about-part">{tr('Acerca de','Acerca de')}</h2>
-    <section className="about-identity"><p className="about-name">Galiciana de Peto</p><p className="about-tagline">{tr('Galiciana, de peto.','Galiciana, de bolsillo.')}</p><p className="about-version" onClick={admin.tap}>{tr('Versión web instalable 0.6.3','Versión web instalable 0.6.3')}</p>{admin.asking&&<Modal title={tr('Modo admin','Modo admin')} onClose={admin.close}><AdminKeyForm onDone={admin.close}/></Modal>}
+    <section className="about-identity"><p className="about-name">Galiciana de Peto</p><p className="about-tagline">{tr('Galiciana, de peto.','Galiciana, de bolsillo.')}</p><p className="about-version" onClick={admin.tap}>{tr('Versión web instalable 0.6.4','Versión web instalable 0.6.4')}</p>{admin.asking&&<Modal title={tr('Modo admin','Modo admin')} onClose={admin.close}><AdminKeyForm onDone={admin.close}/></Modal>}
     <p>{tr('Unha aplicación independente para consultar documentos e organizar os teus achados. Non é unha aplicación oficial da Xunta de Galicia.','Una aplicación independiente para consultar documentos y organizar tus hallazgos. No es una aplicación oficial de la Xunta de Galicia.')}</p></section>
     <button className="about-row about-link" onClick={onLegal}><strong>{tr('Aviso legal e licenza','Aviso legal y licencia')}</strong><MaterialIcon name="chevron_right"/></button>
     <section className="about-group"><h2>{tr('Fontes dos documentos e datos','Fuentes de los documentos y datos')}</h2>
