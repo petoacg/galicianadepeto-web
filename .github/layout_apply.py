@@ -59,6 +59,29 @@ html body .catalogue-shell .toolbar .button{min-height:48px}
     print("css2")
 else:
     print("css2 ya")
+# Polish: the empty-result rule was prefixed by four bare "html body" lines, so the
+# browser dropped it. The pinch hint was #f4efe6 on the white page. The stand-in
+# thumbnail rules no longer have an element.
+pol = css_p.read_text()
+blank = "html body \nhtml body \nhtml body \nhtml body \n"
+if blank in pol:
+    pol = pol.replace(blank, "", 1)
+    print("empty")
+stand = """/* Mentres Galiciana manda a páxina, vese a súa miniatura (30 nov) */
+html body .page-skeleton.with-standin{background:#1b1916}
+html body .page-standin{position:absolute;left:50%;top:50%;width:auto;height:auto;max-width:38%;max-height:32%;transform:translate(-50%,-50%);object-fit:contain;opacity:.9;z-index:1;pointer-events:none}
+html body .viewer-zoom-hint{position:absolute;left:16px;right:16px;bottom:12px;z-index:2;margin:0;text-align:center;color:#f4efe6;font-size:0.875rem;line-height:1.35;pointer-events:none}
+"""
+hint = """/* The pinch hint sits on the page, which is white paper. A surface chip keeps the sentence readable. */
+html body .viewer-zoom-hint{position:absolute;left:50%;bottom:16px;z-index:2;transform:translateX(-50%);width:max-content;max-width:calc(100% - 32px);margin:0;padding:8px 16px;border-radius:8px;background:var(--surface);color:var(--ink);text-align:center;font-size:0.875rem;line-height:1.35;pointer-events:none}
+"""
+if stand in pol:
+    pol = pol.replace(stand, hint, 1)
+    print("hint")
+elif "page-standin" in pol or "#f4efe6" in pol:
+    raise SystemExit("polish block drifted")
+if pol != css_p.read_text():
+    css_p.write_text(pol)
 old = """const place=()=>{const a=anchor.current?.getBoundingClientRect(),el=box.current;if(!a||!el)return;
    const w=el.offsetWidth,h=el.offsetHeight,vw=document.documentElement.clientWidth,vh=innerHeight,edge=8;
    const side=align==='end'?a.right:a.left,left=Math.max(edge,Math.min(align==='end'?a.right-w:a.left,vw-w-edge));
