@@ -1,5 +1,5 @@
 import {tr} from './i18n';
-import {useEffect,useRef,useState,type ReactNode} from 'react';
+import {useEffect,useLayoutEffect,useRef,useState,type ReactNode} from 'react';
 import {store} from './storage';
 import type {Hit} from './types';
 import {MaterialIcon,useBackDismiss} from './components';
@@ -167,4 +167,24 @@ export function Snackbar({message,action,onAction,onDismiss,long=false,bottom=0,
   run();document.addEventListener('visibilitychange',onVis);
   return()=>{clearTimeout(t);document.removeEventListener('visibilitychange',onVis)}},[message,long,indefinite]);
  return <div className="m3-snackbar" ref={bar} role="status" style={{bottom:bottom+12}}><span>{message}</span>{action&&<button type="button" onClick={()=>{onAction?.();dismiss.current()}}>{action}</button>}</div>
+}
+
+/** Phone: sit 12 px above the bottom bar. Wide screen: that bar is a rail on the left, so the aviso stays at the bottom edge. */
+export function useSnackbarBottom(){
+ const [bottom,setBottom]=useState(0);
+ useLayoutEffect(()=>{
+  const measure=()=>{
+   const nav=document.querySelector<HTMLElement>('.bottom-nav');
+   if(!nav){setBottom(0);return}
+   setBottom(nav.offsetHeight>nav.offsetWidth?0:nav.offsetHeight);
+  };
+  measure();
+  const nav=document.querySelector<HTMLElement>('.bottom-nav');
+  if(!nav)return;
+  const observer=new ResizeObserver(measure);
+  observer.observe(nav);
+  window.addEventListener('resize',measure);
+  return()=>{observer.disconnect();window.removeEventListener('resize',measure)};
+ },[]);
+ return bottom;
 }
