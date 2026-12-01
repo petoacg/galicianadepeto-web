@@ -1716,6 +1716,21 @@ html body .crop-handle.sw{left:0;bottom:0}
 html body .crop-handle.sw::before{left:0;bottom:0}
 html body .crop-handle.se{right:0;bottom:0}
 html body .crop-handle.se::before{right:0;bottom:0}
+html body .crop-handle.n,html body .crop-handle.s{left:50%;margin-left:-22px;z-index:1;cursor:ns-resize}
+html body .crop-handle.n{top:0}
+html body .crop-handle.s{bottom:0}
+html body .crop-handle.e,html body .crop-handle.w{top:50%;margin-top:-22px;z-index:1;cursor:ew-resize}
+html body .crop-handle.w{left:0}
+html body .crop-handle.e{right:0}
+html body .crop-handle.n::before,html body .crop-handle.s::before{width:28px;height:12px;left:8px}
+html body .crop-handle.n::before{top:0}
+html body .crop-handle.s::before{bottom:0}
+html body .crop-handle.e::before,html body .crop-handle.w::before{width:12px;height:28px;top:8px}
+html body .crop-handle.w::before{left:0}
+html body .crop-handle.e::before{right:0}
+html body .crop-handle.nw,html body .crop-handle.se{z-index:2;cursor:nwse-resize}
+html body .crop-handle.ne,html body .crop-handle.sw{z-index:2;cursor:nesw-resize}
+html body .crop-handle{touch-action:none}
 html body .crop-bar{position:absolute;left:12px;right:12px;bottom:calc(12px + var(--bottom-inset,0px));z-index:7;display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 8px 8px 16px;border-radius:28px;background:var(--surface);box-shadow:inset 0 0 0 1px rgba(255,255,255,.07),0 10px 28px rgba(0,0,0,.4),0 2px 6px rgba(0,0,0,.25)}
 html body .crop-bar p{flex:1 1 160px;margin:0;color:var(--muted);font:400 var(--sp-14,.875rem)/1.35 var(--md-font,Roboto,sans-serif)}
 html body .crop-bar .text-button{flex:none;min-height:48px}

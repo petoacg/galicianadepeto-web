@@ -9,7 +9,7 @@ import {Modal,Status,ShellIcon,MaterialIcon} from './components';
 import {store,type ArchiveSnapshot} from './storage';
 import {NoteEditor} from './Archive';
 import {FolderSheet,Snackbar,BottomSheet,AlertDialog} from './FolderSheet';
-import {jpegDownload,jpegFragmentDownload,pdfDownload} from './downloads';
+import {imageBytes,jpegDownload,jpegFragmentDownload,pdfDownload} from './downloads';
 import {CropFrame,type CropNorm} from './CropFrame';
 import {anchoredScroll, imageAnchor, clampZoom} from './viewerGeometry';
 import {hintedPages,scanOrder,adjacentMatchPage} from './pageHints';
@@ -327,12 +327,21 @@ export default function Viewer({hit,onBack,onChange,onHome=onBack,quiet=false,on
   const meta=[issueDate,identity.issue,tr(`Páxina ${hit.position}`,`Página ${hit.position}`)].filter(Boolean).join(' · ');
   setBusy(true);setError('');setRetryCrop(false);setUndo(false);setOffer(false);setRetryDownload(undefined);
   setMessage(tr('Gardando o fragmento…','Guardando el fragmento…'));setSnackId(n=>n+1);
+  let bitmap:ImageBitmap|undefined;
   try{
-   await jpegFragmentDownload(fullHit,img,{width:img.naturalWidth,height:img.naturalHeight},{x:crop.x*img.naturalWidth,y:crop.y*img.naturalHeight,width:crop.w*img.naturalWidth,height:crop.h*img.naturalHeight},title,meta);
+   const src=img.currentSrc||img.src;
+   const same=src.startsWith('blob:')||src.startsWith(location.origin);
+   const response=same?await fetch(src):undefined;
+   if(response&&!response.ok)throw Error(tr('Non se puido ler a imaxe da páxina.','No se pudo leer la imagen de la página.'));
+   const bytes=response?new Uint8Array(await response.arrayBuffer()):await imageBytes(fullHit);
+   bitmap=await createImageBitmap(new Blob([bytes as BlobPart]));
+   const decoded=bitmap.width/bitmap.height;
+   if(Math.abs(naturalAspect-decoded)/naturalAspect>0.02)throw Error(tr('Non se puido recortar: a imaxe en pantalla non coincide co orixinal.','No se pudo recortar: la imagen en pantalla no coincide con el original.'));
+   await jpegFragmentDownload(fullHit,bitmap,{width:bitmap.width,height:bitmap.height},{x:crop.x*bitmap.width,y:crop.y*bitmap.height,width:crop.w*bitmap.width,height:crop.h*bitmap.height},title,meta);
    setCropping(false);setCrop(null);
    notify(tr('Fragmento gardado nas descargas do navegador','Fragmento guardado en las descargas del navegador'));
   }catch(e){setRetryCrop(true);notify(tr(`Non se puido recortar o fragmento. ${errorText(e)}`,`No se pudo recortar el fragmento. ${errorText(e)}`))}
-  finally{setBusy(false)}
+  finally{bitmap?.close();setBusy(false)}
  }
  async function runDownload(kind:'JPEG'|'PDF'){setBusy(true);setError('');setMessage(tr(`Gardando a páxina ${hit.position}…`,`Guardando página ${hit.position}…`));setUndo(false);setOffer(false);setRetryDownload(undefined);setSnackId(n=>n+1);try{if(kind==='JPEG')await jpegDownload(fullHit);else await pdfDownload([fullHit]);notify(tr(`Páxina ${hit.position} gardada nas descargas do navegador`,`Página ${hit.position} guardada en las descargas del navegador`))}catch(e){notify(tr(`Non se puido descargar a páxina. ${errorText(e)}`,`No se pudo descargar la página. ${errorText(e)}`));setRetryDownload(kind)}finally{setBusy(false)}}
  const searchStatus=!applied||loading||count||!page?null:noText?tr('Esta páxina non ten texto recoñecido dispoñible.','Esta página no tiene texto reconocido disponible.'):page?.alto.status==='UNAVAILABLE'?tr('Non se puideron consultar as posicións das palabras. Podes tentalo de novo ou ler o texto.','No se pudieron consultar las posiciones de las palabras. Puedes reintentar o leer el texto.'):page?.alto.status==='INVALID'?tr('As posicións desta páxina non permiten un marcado fiable. Podes consultar o texto.','Las posiciones de esta página no permiten un marcado fiable. Puedes consultar el texto.'):page?.ocrFailed?tr('Non se puido consultar o texto desta páxina. Podes tentalo de novo.','No se pudo consultar el texto de esta página. Puedes reintentar.'):page?.matchCount?tr('Hai coincidencias no texto, pero non se localizaron sobre a imaxe. O texto e as súas posicións poden diferir.','Hay coincidencias en el texto, pero no se han localizado sobre la imagen. El texto y sus posiciones pueden diferir.'):page?.alto.status==='EMPTY'?tr('Esta páxina non ten palabras con posicións dispoñibles.','Esta página no tiene palabras con posiciones disponibles.'):null;
