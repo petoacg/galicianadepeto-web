@@ -82,7 +82,7 @@ export function HouseRecs({onOpen}: {onOpen: (hit: Hit, guide: string) => void})
     </div>
     <div ref={row} className={'house-recs-row' + (items.length === 1 ? ' single' : '')}>
       {items.length ? items.map(r => <RecoCard key={recoKey(r)} reco={r} onOpen={() => onOpen(recoHit(r), recoKey(r))}/>)
-        : <span className="house-rec house-rec-placeholder" aria-hidden="true"><span className="house-rec-image"/><span className="house-rec-source"><strong>&nbsp;</strong></span></span>}
+        : <span className="house-rec house-rec-placeholder" aria-hidden="true"><span className="house-rec-image"/><span className="house-rec-source"><strong>&nbsp;</strong><small>&nbsp;</small></span><span className="house-rec-note">&nbsp;</span></span>}
     </div>
   </section>;
 }

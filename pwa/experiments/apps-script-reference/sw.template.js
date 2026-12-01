@@ -17,8 +17,13 @@ async function fill(cache, path) {
   if (!response.ok) throw Error(path + ': ' + response.status);
   await cache.put(url.href, response);
 }
+// Sólo lo esencial hace fallar la instalación: un icono o una fuente que no llega no debe impedir tener la app sin conexión.
 self.addEventListener('install', event => event.waitUntil(
-  caches.open(key).then(cache => Promise.all(startup.map(path => fill(cache, path))))));
+  caches.open(key).then(async cache => {
+    const results = await Promise.allSettled(startup.map(path => fill(cache, path)));
+    const failed = startup.filter((path, i) => results[i].status === 'rejected' && (essential.includes(path) || path === './' || path === './index.html'));
+    if (failed.length) throw results[startup.indexOf(failed[0])].reason;
+  })));
 
 // The app's "Actualizar" button asks the waiting worker to take over (as the gateway build's sw does).
 self.addEventListener('message', event => { if (event.data && event.data.type === 'ACTIVATE') self.skipWaiting(); });
@@ -79,6 +84,8 @@ self.addEventListener('fetch', event => {
   if (request.method !== 'GET' || url.origin !== self.location.origin || !url.href.startsWith(self.registration.scope)) return;
   if (request.mode === 'navigate') {
     if (url.pathname === home || url.pathname === home + 'index.html') event.respondWith(open(request));
+    // Otra dirección de la web sin red: la app guardada en lugar de la página de error del navegador.
+    else event.respondWith(fetch(request).catch(() => open(request)));
   } else if (hashed(url)) event.respondWith(asset(request));
   else if (url.pathname.startsWith(home + 'hoxe/mini/')) event.respondWith(cover(request));
 });
