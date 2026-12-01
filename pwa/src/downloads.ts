@@ -7,3 +7,58 @@ export async function jpegDownload(hit:Hit){const bytes=await imageBytes(hit);if
 export async function pdfDownload(hits:Hit[],progress?:(n:number)=>void,source?:{
  font:()=>Promise<ArrayBuffer>; image:(hit:Hit)=>Promise<Uint8Array>; ocr:(hit:Hit)=>Promise<string>
 }){const [{PDFDocument,rgb},{default:fontkit}]=await Promise.all([import('pdf-lib'),import('@pdf-lib/fontkit')]);const pdf=await PDFDocument.create();pdf.registerFontkit(fontkit);const fontBytes=source?await source.font():await fetch('/fonts/NotoSans-Regular.ttf').then(response=>{if(!response.ok)throw Error(tr('Non se puido cargar a fonte do PDF.','No se pudo cargar la fuente del PDF.'));return response.arrayBuffer()});const font=await pdf.embedFont(fontBytes,{subset:true});let withoutOcr=0;for(const [index,hit] of hits.entries()){const bytes=await (source?.image??imageBytes)(hit);const image=bytes[0]===255?await pdf.embedJpg(bytes):await pdf.embedPng(bytes);const page=pdf.addPage([image.width,image.height]);page.drawImage(image,{x:0,y:0,width:image.width,height:image.height});let text='';try{text=source?await source.ocr(hit):(await api<any>('page?'+new URLSearchParams({path:hit.path,position:String(hit.position),imageId:hit.imageId||'',query:''}))).ocrText||''}catch{/* counted below when no OCR */}if(text){if(text.length>2*1024*1024)throw Error(tr('O OCR é demasiado extenso para incluílo completo neste PDF.','El OCR es demasiado extenso para incluirlo completo en este PDF.'));const lines=text.replaceAll('\0',' ').split(/\r?\n/).flatMap((s:string)=>s.match(/.{1,120}/gu)||[]).filter(Boolean);if(lines.length>20000)throw Error('El OCR contiene demasiadas líneas para incluirlo completo.');if(lines.length){const padding=Math.min(24,image.width*.02,image.height*.02);const maxWidth=Math.max(...lines.map(l=>font.widthOfTextAtSize(l,1)),1);const size=Math.min(10,(image.width-padding*2)/maxWidth,(image.height-padding*2)/(lines.length*1.4+.25));lines.forEach((line,i)=>page.drawText(line,{x:padding,y:image.height-padding-size-i*size*1.4,size,font,opacity:0,color:rgb(0,0,0)}))}}else withoutOcr++;progress?.(index+1)}downloadBytes(await pdf.save(),hits.length===1?`galiciana-${hits[0].path}-${hits[0].position}.pdf`:`galiciana-seleccion-${Date.now()}.pdf`,'application/pdf');return withoutOcr}
+
+const clampNum=(value:number,min:number,max:number)=>Math.min(max,Math.max(min,value));
+
+/** Sizes of the caption added under a crop. The crop width is the only input; nothing else picks these numbers. */
+export function fragmentStripLayout(cropWidth:number){
+ const scale=cropWidth/390;
+ const titleSize=clampNum(Math.round(16*scale),22,72);
+ const metaSize=clampNum(Math.round(13*scale),18,56);
+ const padX=Math.round(16*scale),padY=Math.round(16*scale),gap=Math.round(4*scale);
+ const rule=clampNum(Math.round(2*scale),2,8);
+ const titleLine=Math.round(titleSize*1.25),metaLine=Math.round(metaSize*1.3);
+ const stripHeight=padY+titleLine+gap+metaLine+padY;
+ return {scale,padX,padY,gap,titleSize,metaSize,titleLine,metaLine,rule,stripHeight};
+}
+
+function clipLine(ctx:CanvasRenderingContext2D,text:string,max:number){
+ if(max<=0)return '';
+ if(ctx.measureText(text).width<=max)return text;
+ const ellipsis='…';
+ let low=0,high=text.length;
+ while(low<high){
+  const mid=(low+high+1)>>1;
+  if(ctx.measureText(text.slice(0,mid)+ellipsis).width<=max)low=mid;else high=mid-1;
+ }
+ return (low?text.slice(0,low):'')+ellipsis;
+}
+
+/** JPEG of the chosen rectangle plus the caption strip underneath. Does not store anything in the app. */
+export async function jpegFragmentDownload(hit:Hit,source:CanvasImageSource,image:{width:number;height:number},crop:{x:number;y:number;width:number;height:number},title:string,meta:string){
+ const x=Math.max(0,Math.min(image.width-1,Math.round(crop.x)));
+ const y=Math.max(0,Math.min(image.height-1,Math.round(crop.y)));
+ const width=Math.max(1,Math.min(image.width-x,Math.round(crop.width)));
+ const height=Math.max(1,Math.min(image.height-y,Math.round(crop.height)));
+ const strip=fragmentStripLayout(width);
+ const canvas=document.createElement('canvas');
+ canvas.width=width;canvas.height=height+strip.stripHeight;
+ const ctx=canvas.getContext('2d');
+ if(!ctx)throw Error(tr('Non se puido preparar o fragmento.','No se pudo preparar el fragmento.'));
+ ctx.drawImage(source,x,y,width,height,0,0,width,height);
+ ctx.fillStyle='#15222D';
+ ctx.fillRect(0,height,width,strip.stripHeight);
+ ctx.fillStyle='#8BCCFF';
+ ctx.fillRect(0,height,width,strip.rule);
+ const face='Roboto, system-ui, sans-serif';
+ const max=Math.max(0,width-strip.padX*2);
+ ctx.textBaseline='top';
+ ctx.font=`600 ${strip.titleSize}px ${face}`;
+ ctx.fillStyle='#E5EDF3';
+ ctx.fillText(clipLine(ctx,title,max),strip.padX,height+strip.padY);
+ ctx.font=`500 ${strip.metaSize}px ${face}`;
+ ctx.fillStyle='#B2C3D0';
+ ctx.fillText(clipLine(ctx,meta,max),strip.padX,height+strip.padY+strip.titleLine+strip.gap);
+ const jpeg=await new Promise<Blob>((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(Error(tr('Non se puido converter a JPEG.','No se pudo convertir a JPEG.'))),'image/jpeg',0.95));
+ downloadBytes(jpeg,`galiciana-${hit.path}-${hit.position}-fragmento.jpg`,'image/jpeg');
+}

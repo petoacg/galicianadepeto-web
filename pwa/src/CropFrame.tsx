@@ -1,0 +1,101 @@
+import {useLayoutEffect,useRef,useState} from 'react';
+import type React from 'react';
+import {tr} from './i18n';
+
+export interface CropNorm {x:number;y:number;w:number;h:number}
+type Corner='nw'|'ne'|'sw'|'se';
+
+const clamp=(value:number,min:number,max:number)=>Math.min(max,Math.max(min,value));
+
+/** The rectangle the reader adjusts. The caption is not drawn here; it is added under the file. */
+export function CropFrame({imageRef,top,norm,busy,barRef,onChange,onCancel,onDownload}:{
+ imageRef:React.RefObject<HTMLImageElement|null>
+ top:number
+ norm:CropNorm
+ busy:boolean
+ barRef:React.RefObject<HTMLDivElement|null>
+ onChange:(next:CropNorm)=>void
+ onCancel:()=>void
+ onDownload:()=>void
+}){
+ const layer=useRef<HTMLDivElement>(null),drag=useRef<{corner?:Corner;x:number;y:number;start:CropNorm}|null>(null);
+ const [,setTick]=useState(0);
+ useLayoutEffect(()=>{
+  const img=imageRef.current,view=img?.closest('.viewer-viewport');
+  if(!img)return;
+  const bump=()=>setTick(n=>n+1);
+  const observer=new ResizeObserver(bump);
+  observer.observe(img);
+  view?.addEventListener('scroll',bump,{passive:true});
+  window.addEventListener('resize',bump);
+  return()=>{observer.disconnect();view?.removeEventListener('scroll',bump);window.removeEventListener('resize',bump)};
+ },[imageRef]);
+ const img=imageRef.current,box=layer.current?.getBoundingClientRect(),image=img?.getBoundingClientRect();
+ const place=box&&image&&image.width>0&&image.height>0?{
+  x:image.left-box.left,y:image.top-box.top,w:image.width,h:image.height,
+ }:{x:0,y:0,w:0,h:0};
+ const frame={x:place.x+norm.x*place.w,y:place.y+norm.y*place.h,w:norm.w*place.w,h:norm.h*place.h};
+ function limits(){
+  const current=imageRef.current,shown=current?.getBoundingClientRect();
+  if(!current||!shown||!shown.width||!shown.height)return {minW:1,minH:1};
+  return {
+   minW:Math.min(1,Math.max(64/shown.width,32/Math.max(1,current.naturalWidth))),
+   minH:Math.min(1,Math.max(64/shown.height,32/Math.max(1,current.naturalHeight))),
+  };
+ }
+ function move(e:React.PointerEvent){
+  const gesture=drag.current,shown=imageRef.current?.getBoundingClientRect();
+  if(!gesture||!shown?.width||!shown.height)return;
+  const dx=(e.clientX-gesture.x)/shown.width,dy=(e.clientY-gesture.y)/shown.height;
+  const {minW,minH}=limits();
+  const start=gesture.start;
+  if(!gesture.corner){
+   onChange({x:clamp(start.x+dx,0,1-start.w),y:clamp(start.y+dy,0,1-start.h),w:start.w,h:start.h});
+   return;
+  }
+  const right=start.x+start.w,bottom=start.y+start.h;
+  if(gesture.corner==='nw'){
+   const x=clamp(start.x+dx,0,right-minW),y=clamp(start.y+dy,0,bottom-minH);
+   onChange({x,y,w:right-x,h:bottom-y});
+  }else if(gesture.corner==='ne'){
+   const y=clamp(start.y+dy,0,bottom-minH),edge=clamp(right+dx,start.x+minW,1);
+   onChange({x:start.x,y,w:edge-start.x,h:bottom-y});
+  }else if(gesture.corner==='sw'){
+   const x=clamp(start.x+dx,0,right-minW),edge=clamp(bottom+dy,start.y+minH,1);
+   onChange({x,y:start.y,w:right-x,h:edge-start.y});
+  }else{
+   const edgeX=clamp(right+dx,start.x+minW,1),edgeY=clamp(bottom+dy,start.y+minH,1);
+   onChange({x:start.x,y:start.y,w:edgeX-start.x,h:edgeY-start.y});
+  }
+ }
+ function begin(e:React.PointerEvent,corner?:Corner){
+  if(busy)return;
+  e.stopPropagation();e.preventDefault();
+  e.currentTarget.setPointerCapture(e.pointerId);
+  drag.current={corner,x:e.clientX,y:e.clientY,start:norm};
+ }
+ const corners:{id:Corner;label:string}[]=[
+  {id:'nw',label:tr('Esquina superior esquerda','Esquina superior izquierda')},
+  {id:'ne',label:tr('Esquina superior dereita','Esquina superior derecha')},
+  {id:'sw',label:tr('Esquina inferior esquerda','Esquina inferior izquierda')},
+  {id:'se',label:tr('Esquina inferior dereita','Esquina inferior derecha')},
+ ];
+ return <>
+  <div className="crop-layer" ref={layer} style={{top}}>
+   {place.w>0&&<>
+    <div className="crop-dim" style={{left:place.x,top:place.y,width:place.w,height:Math.max(0,frame.y-place.y)}}/>
+    <div className="crop-dim" style={{left:place.x,top:frame.y+frame.h,width:place.w,height:Math.max(0,place.y+place.h-(frame.y+frame.h))}}/>
+    <div className="crop-dim" style={{left:place.x,top:frame.y,width:Math.max(0,frame.x-place.x),height:frame.h}}/>
+    <div className="crop-dim" style={{left:frame.x+frame.w,top:frame.y,width:Math.max(0,place.x+place.w-(frame.x+frame.w)),height:frame.h}}/>
+    <div className="crop-frame" role="group" aria-label={tr('Fragmento a recortar','Fragmento a recortar')} style={{left:frame.x,top:frame.y,width:frame.w,height:frame.h}} onPointerDown={e=>begin(e)} onPointerMove={move} onPointerUp={()=>{drag.current=null}} onPointerCancel={()=>{drag.current=null}}>
+     {corners.map(corner=><button key={corner.id} type="button" className={'crop-handle '+corner.id} aria-label={corner.label} onPointerDown={e=>begin(e,corner.id)} onPointerMove={move} onPointerUp={()=>{drag.current=null}} onPointerCancel={()=>{drag.current=null}}/>)}
+    </div>
+   </>}
+  </div>
+  <div className="crop-bar" ref={barRef}>
+   <p>{tr('O recadro é o fragmento. A referencia vaise engadir debaixo, sen tapalo.','El recuadro es el fragmento. La referencia se añade debajo, sin taparlo.')}</p>
+   <button type="button" className="text-button" onClick={onCancel}>{tr('Cancelar','Cancelar')}</button>
+   <button type="button" className="m3-filled-button" disabled={busy} aria-busy={busy} onClick={onDownload}>{tr('Descargar','Descargar')}</button>
+  </div>
+ </>;
+}
