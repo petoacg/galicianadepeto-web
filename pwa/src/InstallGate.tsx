@@ -44,8 +44,6 @@ let pushedGate=false;
 const showGate=()=>{pushedGate=true;history.pushState(history.state,'',location.pathname+'?instalar'+location.hash);window.dispatchEvent(new Event('gdpeto-open-install'))};
 // From a dialog, its Back entry goes first, or leaving it would also undo the install screen's entry.
 export const openInstall=()=>{if(!installOfferSupported())return;if(!(history.state as {gdpOverlay?:boolean}|null)?.gdpOverlay){showGate();return}let done=false;const go=()=>{if(done)return;done=true;window.removeEventListener('popstate',later);showGate()},later=()=>setTimeout(go);window.addEventListener('popstate',later);setTimeout(go,400)};
-/** Search announces results with this event; the offer listens for it. */
-export const announceResults=()=>window.dispatchEvent(new Event('gdp-results'));
 export const installWhy=()=>tr('Instalada vai mellor: ábrese ao momento desde a icona e sen barras do navegador.','Instalada va mejor: se abre al momento desde el icono y sin barras del navegador.');
 
 type Platform='android-chrome'|'android-samsung'|'android-firefox'|'ios-safari'|'ios-chrome'|'ios-firefox'|'desktop-safari'|'desktop-chromium'|'desktop-other';
