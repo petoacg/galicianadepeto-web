@@ -8,7 +8,7 @@ web
 
 ## Stack
 
-App principal (desde el 25 nov 2026): web instalable (PWA) en `pwa/`, con React 19, TypeScript y Vite (versión 0.6.2). Se publica en GitHub Pages (`petoacg/galicianadepeto-web`) y llega a Galiciana a través de Google Apps Script (`docs/apps-script/Code.gs`).
+App principal (desde el 25 nov 2026): web instalable (PWA) en `pwa/`, con React 19, TypeScript y Vite (versión 0.6.3). Se publica en GitHub Pages (`petoacg/galicianadepeto-web`) y llega a Galiciana a través de Google Apps Script (`docs/apps-script/Code.gs`).
 
 Segunda versión: APK de Android en Kotlin / Jetpack Compose, Material 3, Navigation Compose, OkHttp, Coil y Jsoup (0.4.5). **La PWA dirige el criterio y la APK se adapta a ella en lo posible:** lo que se decide y funciona en la web se lleva después a la APK, no al revés (ver DESIGN.md, sección 1, «Principios y reglas»).
 
