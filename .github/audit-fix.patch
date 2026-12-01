@@ -1,0 +1,118 @@
+diff --git a/.impeccable/design-full.md b/.impeccable/design-full.md
+index 2202d77..64dc58d 100644
+--- a/.impeccable/design-full.md
++++ b/.impeccable/design-full.md
+@@ -366,6 +366,7 @@ Salen de las decisiones del 13–21 nov, de los cuatro cambios hechos con Copilo
+ **Esperas (las tripas no se ven nunca)**
+ - Ni imagen rota, ni marcas antes que la imagen, ni texto suelto mientras carga.
+ - Cada espera tiene forma: pantalla de arranque con la vieira, silueta del papel con rayas en el visor, filas silueta y barra fina en las listas.
++- La pantalla de arranque (`#gdp-splash` en `index.html`) copia a mano `#101A23`, `#F1F5F9`, `#8BCCFF`, `#253D50`, `#D2E5F6` y `#40484F`, y un radio de 2 px. No puede leer los tokens: se pinta antes de `app.css`.
+ - Resultados aparece en cuanto llega la respuesta de Galiciana; los números de página del índice (METS) se completan detrás, sin hacer esperar la lista. Abrir o guardar una página cuyo número aún no se sabe espera a ese índice y deja reintentar si falla (Copilot, PR 1).
+ - Una búsqueda que sólo cambia en espacios o en comillas equivalentes reutiliza la anterior, también si está en curso. Mayúsculas, tildes y filtros sí cuentan como búsqueda distinta (Copilot, PR 2).
+ 
+diff --git a/DESIGN.md b/DESIGN.md
+index 7842b98..06eea56 100644
+--- a/DESIGN.md
++++ b/DESIGN.md
+@@ -72,3 +72,7 @@ Map: pwa/src/main.tsx
+ Map: pwa/src/layers.ts
+ Map: pwa/tests/manifest.test.ts
+ Full: .impeccable/design-full.md (read a section when you need its detail)
++
++## Arranque
++
++La pantalla `#gdp-splash` de `index.html` repite a mano el claro y el oscuro (`#101A23`, `#F1F5F9`, `#8BCCFF`, `#253D50`, `#D2E5F6`, `#40484F`) y un radio de 2 px en la barra. Existe antes de `app.css`, así que no puede usar los tokens. El texto de fallo en claro (`#40484F` sobre `#F1F5F9`) pasa 4.5:1.
+diff --git a/docs/recomendacions-guia-tipografica.md b/docs/recomendacions-guia-tipografica.md
+index 0381eea..ff3ebac 100644
+--- a/docs/recomendacions-guia-tipografica.md
++++ b/docs/recomendacions-guia-tipografica.md
+@@ -23,7 +23,7 @@ Escrita por impeccable el 30 nov 2026, a petición de Pedro. **Esta guía manda.
+ | Palabras del admin (Inicio, Axustes y visor) | Roboto | 14 px en las tarjetas, 17 px en el visor | 400 | `--reco-voice`: 82 % tinta sobre `--muted`, sólido | interlineado 1,5. **El mismo estilo en todas partes** (Pedro, 30 nov, noche: «unidad y coherencia»); sólo cambia el tamaño según el sitio |
+ | Comentario del visor | Roboto | 17 px | 400 | gris claro: 82 % tinta sobre `--muted`, sólido | interlineado 1,5. **Sólo el texto** de la primera zona (o la Nota): sin etiqueta, sin «×», sin «Fragmento 1 de N» (Pedro, 30 nov, noche). No se quita sola: se va con las barras al tocar para pantalla completa y vuelve con ellas al siguiente toque, con la línea (Pedro, 1 dic) |
+ | Texto de la tarjeta de Inicio | Roboto, letra normal (sin cursiva: Pedro, 30 nov); es el comentario de la primera zona, o la Nota si no hay zonas | 14 px (el nivel del subtítulo y de la fecha de «Tal día»; auditoría del 30 nov, noche) | 400 | `--reco-voice`, el de las palabras del admin | 2 px de aire sobre ella; tres líneas como máximo. El subtítulo de la sección, también sin cursiva |
+-| Línea de enmarque | — | 1,5 px | — | ocre `#BE9236` | **discontinua** (Pedro, 30 nov, noche: le gusta más), rayas de 5 px con huecos de 4 px y extremos redondos, al 100 %; esquinas de 6 px, 4 px de aire alrededor de las letras, sobre un halo color papel `#F4EFE3` de 4 px al 50 %, continuo bajo las rayas, que la separa de la tinta del periódico. En el visor sólo se dibuja la primera zona. Al marcar zonas (admin), la misma línea, el mismo halo y las mismas rayas, sin relleno, con el número en ocre |
++| Línea de enmarque | — | 1,5 px | — | ocre `#A98230` | **discontinua** (Pedro, 30 nov, noche: le gusta más), rayas de 5 px con huecos de 4 px y extremos redondos, al 100 %; esquinas de 6 px, 4 px de aire alrededor de las letras, sobre un halo color papel `#F4EFE3` de 4 px al 50 %, continuo bajo las rayas, que la separa de la tinta del periódico. El ocre se oscureció el 1 dic 2026 (`#BE9236` → `#A98230`) para pasar 3:1 sobre papel blanco (3.55:1) y sobre el halo (3.09:1). En el visor sólo se dibuja la primera zona. Al marcar zonas (admin), la misma línea, el mismo halo y las mismas rayas, sin relleno, con el número en ocre |
+ 
+ ### Por qué así
+ 
+diff --git a/pwa/src/app.css b/pwa/src/app.css
+index 5d547cd..f4826c7 100644
+--- a/pwa/src/app.css
++++ b/pwa/src/app.css
+@@ -43,7 +43,7 @@
+ .catalogue-year-row>span{font-size:var(--sp-12, 0.75rem);line-height:calc(var(--native-lh-proportional, 0) * var(--sp-12, 0.75rem) * 1.333333333333333 + var(--native-lh-independent, 1) * var(--sp-16, 1rem));color:var(--muted)}
+ .catalogue-year{gap:8px}
+ .catalogue-chips{display:flex;align-items:center;gap:8px;overflow-x:auto;white-space:nowrap;scrollbar-width:thin;scrollbar-color:var(--outline) transparent;padding:8px 0}
+-.catalogue-chip{position:relative;flex-shrink:0;min-height:32px;border:1px solid var(--native-outline,var(--outline));border-radius:8px;padding:5px 16px;background:none;color:var(--ink);font-size:var(--sp-14, 0.875rem);line-height:calc(var(--native-lh-proportional, 0) * var(--sp-14, 0.875rem) * 1.428571428571429 + var(--native-lh-independent, 1) * var(--sp-20, 1.25rem));font-weight:500;letter-spacing:var(--sp-0_1, 0.00625rem)}
++.catalogue-chip{position:relative;flex-shrink:0;min-height:44px;border:1px solid var(--native-outline,var(--outline));border-radius:8px;padding:5px 16px;background:none;color:var(--ink);font-size:var(--sp-14, 0.875rem);line-height:calc(var(--native-lh-proportional, 0) * var(--sp-14, 0.875rem) * 1.428571428571429 + var(--native-lh-independent, 1) * var(--sp-20, 1.25rem));font-weight:500;letter-spacing:var(--sp-0_1, 0.00625rem)}
+ .catalogue-chip:before{content:"";position:absolute;inset:-8px 0}
+ .catalogue-chip[aria-pressed=true]{background:var(--selection);border-color:var(--selection)}
+ .catalogue-month h3{font-size:var(--sp-14, 0.875rem);line-height:calc(var(--native-lh-proportional, 0) * var(--sp-14, 0.875rem) * 1.428571428571429 + var(--native-lh-independent, 1) * var(--sp-20, 1.25rem));font-weight:500;letter-spacing:var(--sp-0_1, 0.00625rem);margin:24px 0 8px}
+@@ -162,7 +162,7 @@
+ /* Pages with matches, one scrolling line under the query (Android MatchPagesRow). */
+ .native-viewer .match-pages{display:flex;align-items:center;gap:6px;padding:0 16px 4px;overflow-x:auto;white-space:nowrap;scrollbar-width:none}
+ .native-viewer .match-pages-note{font-size:var(--sp-12,.75rem);color:var(--muted);letter-spacing:var(--sp-0_4,.025rem)}
+-.native-viewer .match-page-chip{flex:none;min-width:42px;min-height:32px;padding:4px 10px;border-radius:8px;border:1px solid var(--native-outline,var(--outline));background:transparent;color:var(--ink);font:inherit;font-size:var(--sp-14,.875rem);font-weight:500;font-feature-settings:"tnum"}
++.native-viewer .match-page-chip{flex:none;min-width:44px;min-height:44px;padding:4px 10px;border-radius:8px;border:1px solid var(--native-outline,var(--outline));background:transparent;color:var(--ink);font:inherit;font-size:var(--sp-14,.875rem);font-weight:500;font-feature-settings:"tnum"}
+ .native-viewer .match-page-chip.selected{background:var(--primary);border-color:var(--primary);color:var(--surface)}
+ .native-viewer .match-pages>.text-button{flex:none;min-height:48px}
+ 
+@@ -185,7 +185,7 @@
+  * weights and tabular figures. Shapes are Shapes(small 8, medium 12, large 16). Motion comes from
+  * GalicianaApp.kt. 1 dp = 1 CSS px; sp follows the root size (--sp-* in styles.css).
+  */
+-:root{--reco-mark:#BE9236;--reco-halo:#F4EFE3;--reco-voice:color-mix(in srgb,var(--ink) 82%,var(--muted));
++:root{--reco-mark:#A98230;--reco-halo:#F4EFE3;--reco-voice:color-mix(in srgb,var(--ink) 82%,var(--muted));
+  /* colour roles */
+  --md-primary:#8BCCFF;--md-on-primary:#003556;
+  --md-primary-container:#12476D;--md-on-primary-container:#D9EEFF;
+@@ -354,7 +354,7 @@
+ .archive.archive-saved>.toolbar.archive-section-bar{height:56px;min-height:56px;padding:0 8px;position:sticky;top:0;z-index:15;flex-wrap:nowrap}
+ .archive.archive-saved>.toolbar.archive-section-bar>.icon-button{width:48px;height:48px;min-width:48px;min-height:48px;padding:12px;color:var(--ink)}
+ .archive.archive-saved>.toolbar.archive-section-bar>h1{font-size:var(--sp-22);line-height:calc(var(--native-lh-proportional,0)*var(--sp-22)*1.2727272727 + var(--native-lh-independent,1)*var(--sp-28));font-weight:600;letter-spacing:0;margin:0;padding:0 8px}
+-.archive.archive-saved .archive-chip{font-size:var(--sp-14);line-height:calc(var(--native-lh-proportional,0)*var(--sp-14)*1.4285714286 + var(--native-lh-independent,1)*var(--sp-20));font-weight:500;min-height:32px;letter-spacing:.1px}
++.archive.archive-saved .archive-chip{font-size:var(--sp-14);line-height:calc(var(--native-lh-proportional,0)*var(--sp-14)*1.4285714286 + var(--native-lh-independent,1)*var(--sp-20));font-weight:500;min-height:44px;letter-spacing:.1px}
+ .archive .archive-tabs{min-height:48px;align-items:center}
+ .archive .archive-folder-chips>.row{flex:none;gap:0}
+ .archive .archive-folder-chip{min-height:48px;max-width:240px;border:1px solid var(--native-outline);background:transparent;color:var(--ink);font-size:var(--sp-12);font-weight:500}
+@@ -770,7 +770,7 @@ html body .catalogue-data .data-search .native-search-field{flex:1}
+ html body .catalogue-data .data-search .m3-filled-button{width:auto;margin:0;padding:10px 24px}
+ html body .catalogue-data .data-label{margin:16px 0 4px;color:var(--muted);font-size:var(--sp-12,.75rem);line-height:var(--sp-16,1rem);font-weight:500;letter-spacing:var(--sp-0_5,.03125rem)}
+ html body .catalogue-data .data-examples{display:flex;flex-wrap:wrap;gap:8px}
+-html body .suggestion-chip{min-height:32px;margin:8px 0;padding:0 16px;border:1px solid var(--outline);border-radius:8px;background:none;color:var(--ink);font-size:var(--sp-14,.875rem);line-height:var(--sp-20,1.25rem);font-weight:500;position:relative}
++html body .suggestion-chip{min-height:44px;margin:8px 0;padding:0 16px;border:1px solid var(--outline);border-radius:8px;background:none;color:var(--ink);font-size:var(--sp-14,.875rem);line-height:var(--sp-20,1.25rem);font-weight:500;position:relative}
+ html body .suggestion-chip::before{content:'';position:absolute;inset:-8px 0}
+ html body .catalogue-data .data-small{margin:0;color:var(--muted);font-size:var(--sp-12,.75rem);line-height:var(--sp-16,1rem)}
+ html body .catalogue-data .data-applied{padding:12px 0}
+@@ -910,11 +910,11 @@ html body .search-screen .list-skeleton>.m3-linear-progress{display:none}
+ 
+ /* The viewer's document title is its h1, drawn as before. */
+ html body .viewer-heading .viewer-title{margin:0;min-width:0;font:inherit;color:inherit;letter-spacing:inherit}
+-/* FilterChip/AssistChip: drawn 32 dp tall, touched over 48 dp, as Compose's minimum interactive size. */
++/* native-chip and select-chip stay short and grow their hit area by 8px. Catalogue, suggestion, archive and page chips are a 44px box (1 Dec 2026), so they no longer add that slop. */
+ html body :is(.match-page-chip,.native-chip,.catalogue-chip,.suggestion-chip,.archive-folder-chip){position:relative}
+ html body :is(.match-page-chip,.native-chip,.catalogue-chip,.suggestion-chip,.archive-folder-chip)::before{content:"";position:absolute;inset:-8px 0}
+-/* Chips de página: 42 visibles + 3 a cada lado (la mitad del hueco de 6) = 48 de ancho para el dedo, sin pisarse */
+-html body .native-viewer .match-page-chip::before{inset:-8px -3px}
++/* Page chips: a 44px box. The row's gap is 4px, so an invisible margin would overlap the next chip. */
++html body .native-viewer .match-page-chip::before{inset:0}
+ /* GalicianaApp.kt: from 600 dp wide the bar becomes a NavigationRail on the left, 80 dp, items from
+    the top after 8 dp, same surface; the reader keeps the whole screen. */
+ @media (min-width:600px){
+@@ -1256,8 +1256,15 @@ html body .native-viewer .viewer-footer>.icon-button{flex:none;color:var(--ink)}
+ html body .native-viewer .viewer-footer>.viewer-page-count{flex:1}
+ html body .native-viewer .viewer-footer>.match-pages+.viewer-page-count{flex:none;padding:0 8px;color:var(--muted)}
+ html body .native-viewer .viewer-footer>.match-pages{flex:1;min-width:0;min-height:48px;padding:0;gap:4px;-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent)}
+-html body .native-viewer .match-page-chip{min-width:40px;border:0;border-radius:16px;color:var(--muted)}
++html body .native-viewer .match-page-chip{min-width:44px;min-height:44px;border:0;border-radius:16px;color:var(--muted)}
+ html body .native-viewer .match-page-chip.selected{background:var(--primary);color:var(--on-primary,#00344F)}
++/* 1 dic 2026: the box is 44px, so the old 8px slop would overlap the next chip. */
++html body :is(.catalogue-chip,.suggestion-chip){min-height:44px}
++html body .archive .archive-chip,
++html body .archive .archive-history .archive-chip{min-height:44px}
++html body :is(.catalogue-chip,.suggestion-chip)::before,
++html body .archive .archive-chip::before,
++html body .archive .archive-history .archive-chip::before{inset:0}
+ html body .native-viewer .match-pages>.match-pages-note:first-child{display:none}
+ html body .native-viewer .match-pages:not(:has(.match-page-chip))>.match-pages-note:first-child{display:inline}
+ /* La palabra atopada: rotulador ámbar sobre o papel, non un recadro azul. */

@@ -52,6 +52,16 @@ jobs:
           p.write_text(t)
           print('visor restaurado')
           PY
+      - name: Contraste del ocre y chips de 44 px
+        run: |
+          set -eu
+          if grep -q -- '--reco-mark:#A98230' pwa/src/app.css; then
+            echo "ya aplicado"
+            exit 0
+          fi
+          patch -p1 --forward --input=.github/audit-fix.patch
+          grep -q -- '--reco-mark:#A98230' pwa/src/app.css
+          grep -q 'min-height:44px' pwa/src/app.css
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -90,7 +100,7 @@ jobs:
           set -eu
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A -- index.html sw.js .nojekyll README.md manifest.webmanifest icon.svg icon-192.png icon-512.png apple-touch-icon.png install-badge.svg compartir.jpg assets fonts hoxe dias screenshots pwa/src/Viewer.tsx
+          git add -A -- index.html sw.js .nojekyll README.md manifest.webmanifest icon.svg icon-192.png icon-512.png apple-touch-icon.png install-badge.svg compartir.jpg assets fonts hoxe dias screenshots pwa/src/Viewer.tsx pwa/src/app.css DESIGN.md docs/recomendacions-guia-tipografica.md .impeccable/design-full.md
           if git diff --cached --quiet; then
             echo "La web compilada no cambia."
             exit 0
