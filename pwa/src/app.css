@@ -1731,6 +1731,8 @@ html body .crop-handle.e::before{right:0}
 html body .crop-handle.nw,html body .crop-handle.se{z-index:2;cursor:nwse-resize}
 html body .crop-handle.ne,html body .crop-handle.sw{z-index:2;cursor:nesw-resize}
 html body .crop-handle{touch-action:none}
+html body .crop-frame{outline:1px solid #1C1A17}
+html body .crop-handle::before{outline:1px solid #1C1A17}
 html body .crop-bar{position:absolute;left:12px;right:12px;bottom:calc(12px + var(--bottom-inset,0px));z-index:7;display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 8px 8px 16px;border-radius:28px;background:var(--surface);box-shadow:inset 0 0 0 1px rgba(255,255,255,.07),0 10px 28px rgba(0,0,0,.4),0 2px 6px rgba(0,0,0,.25)}
 html body .crop-bar p{flex:1 1 160px;margin:0;color:var(--muted);font:400 var(--sp-14,.875rem)/1.35 var(--md-font,Roboto,sans-serif)}
 html body .crop-bar .text-button{flex:none;min-height:48px}
