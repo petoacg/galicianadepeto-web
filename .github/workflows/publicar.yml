@@ -31,29 +31,24 @@ jobs:
           from pathlib import Path
           p = Path('pwa/src/Viewer.tsx')
           t = p.read_text()
+          lines = t.splitlines(keepends=True)
+          hit = [i for i, line in enumerate(lines) if 'im.src=thumb({imageId' in line]
+          if len(hit) != 1:
+              raise SystemExit(f'preload {len(hit)}')
+          del lines[hit[0]]
+          t = ''.join(lines)
           swaps = [
             ('proxy,thumb}', 'proxy}'),
-            ('ends with the stand-in fading over the page', 'ends with the loading animation fading over the page'),
-            (
-              "// While Galiciana is slow (5\u20138 s a page), \u00abLocalizando\u2026\u00bb says so after 4 s, and the nearest\n"
-              "// pages' thumbnails come first: a page still loading shows its own miniature, not grey bars.\n",
-              "// While Galiciana is slow (5\u20138 s a page), \u00abLocalizando\u2026\u00bb says so after 4 s.\n"
-              "// The wait is the page animation, the size of the page. Never a miniature of it.\n",
-            ),
-            (
-              "useEffect(()=>{if(!pages.length)return;for(const step of [1,-1,2,-2]){const p=pages.find((x:any)=>x.position===hit.position+step);if(p?.imageId){const im=new Image();im.decoding='async';im.src=thumb({imageId:p.imageId})||''}}},[hit.position,pages.length]);\n",
-              '',
-            ),
             ("+(imageId?' with-standin':'')", ''),
             ('{imageId&&<img className="page-standin" src={thumb({imageId})} alt="" draggable={false}/>}', ''),
           ]
           for old, new in swaps:
               n = t.count(old)
               if n != 1:
-                  raise SystemExit(f'esperaba 1 vez y hay {n}: {old[:80]!r}')
+                  raise SystemExit(f'esperaba 1 vez y hay {n}: {old[:60]}')
               t = t.replace(old, new, 1)
-          if 'thumb(' in t or 'export default function Viewer' not in t or 'page-standin' in t:
-              raise SystemExit('el visor no quedó entero')
+          if 'thumb(' in t or 'page-standin' in t or 'export default function Viewer' not in t:
+              raise SystemExit('el visor no quedo entero')
           p.write_text(t)
           print('visor restaurado')
           PY
