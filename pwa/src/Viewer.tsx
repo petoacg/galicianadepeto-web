@@ -48,12 +48,11 @@ const index=()=>{try{return JSON.parse(localStorage.getItem(WORKS)||'{}')}catch{
 function cachedWork(path:string):any{const work=index()[path];return work&&typeof work.hasText==='boolean'?work:undefined}
 function rememberWork(path:string,work:any){try{const all=index();delete all[path];all[path]={title:work.title,hasText:!!work.hasText,...(work.pdf?{pdf:true}:{}),pages:(work.pages||[]).map((p:any)=>({position:p.position,imageId:p.imageId,label:p.label}))};const keys=Object.keys(all);for(const k of keys.slice(0,Math.max(0,keys.length-12)))delete all[k];localStorage.setItem(WORKS,JSON.stringify(all))}catch{/* only a shortcut */}}
 /**
- * Read ahead while the results are read: for the first results, their page index, the marks of the
- * searched words and (for the first two) the page image are asked for in silence, so opening one
- * shows the page with the word already found. Each is asked once per visit; a failure is forgotten
- * and the viewer asks again. Not with Data Saver on, nor offline.
+ * While the results are on screen, only the first document's page index is asked for.
+ * A plate, or the marks of a page nobody has opened, takes the line from the miniatures
+ * and from the page that is actually opened. That page starts in the tap, once.
  */
-const AHEAD=3,AHEAD_IMAGES=2,asked=new Set<string>(),workAhead=new Map<string,Promise<any>>();
+const workAhead=new Map<string,Promise<any>>();
 export function workForSearch(path:string):Promise<{pages:{position:number;imageId?:string|null}[]}>{
  const cached=cachedWork(path);
  if(Array.isArray(cached?.pages)&&cached.pages.length)return Promise.resolve(cached);
@@ -65,15 +64,18 @@ export function workForSearch(path:string):Promise<{pages:{position:number;image
  }
  return request;
 }
-export function readAhead(hits:Hit[],query:string){
+export function readAhead(hits:Hit[],_query:string){
+ const conn=(navigator as Navigator&{connection?:{saveData?:boolean}}).connection;
+ if(!navigator.onLine||conn?.saveData||!hits[0])return;
+ void workForSearch(hits[0].path).catch(()=>{});
+}
+/** The result under the finger: its page, its index and its marks, started in the tap and shared with the viewer. */
+export function primeOpen(hit:Hit,query:string){
  const conn=(navigator as Navigator&{connection?:{saveData?:boolean}}).connection;
  if(!navigator.onLine||conn?.saveData)return;
- hits.slice(0,AHEAD).forEach((hit,i)=>{
-  const key=keyOf(hit)+'|'+query;if(asked.has(key))return;asked.add(key);
-  void workForSearch(hit.path).catch(()=>{});
-  if(query.trim())loadMarks(hit.path,hit.position,hit.imageId||undefined,query).catch(()=>asked.delete(key));
-  if(hit.imageId&&i<AHEAD_IMAGES)loadPage(hit.path,hit.position,hit.imageId).catch(()=>{});
- });
+ void workForSearch(hit.path).catch(()=>{});
+ if(query.trim())loadMarks(hit.path,hit.position,hit.imageId||undefined,query).catch(()=>{});
+ if(hit.imageId)loadPage(hit.path,hit.position,hit.imageId).catch(()=>{});
 }
 export default function Viewer({hit,onBack,onChange,onHome=onBack,quiet=false,onQuiet=()=>{},guide}:{hit:Hit;onBack:()=>void;onChange:(hit:Hit)=>void;onHome?:()=>void;quiet?:boolean;onQuiet?:(quiet:boolean)=>void;guide?:string}){
  const [cropping,setCropping]=useState(false),[crop,setCrop]=useState<CropNorm|null>(null),[retryCrop,setRetryCrop]=useState(false);const [work,setWork]=useState<any>(),[pageData,setPage]=useState<(Page&{identity:string})>(),[error,setError]=useState(''),[loading,setLoading]=useState(true),[slow,setSlow]=useState(false),[query,setQuery]=useState(hit.savedQuery||''),[applied,setApplied]=useState(hit.offerQuery?'':hit.savedQuery||''),[searching,setSearching]=useState(false),[actions,setActions]=useState(false),[note,setNote]=useState(false),[folders,setFolders]=useState(false),[text,setText]=useState(false),[info,setInfo]=useState(false),[download,setDownload]=useState(false),[busy,setBusy]=useState(false),[message,setMessage]=useState(''),[offer,setOffer]=useState(false),[goTo,setGoTo]=useState(false),[retryDownload,setRetryDownload]=useState<'JPEG'|'PDF'>(),[goText,setGoText]=useState(''),[snackId,setSnackId]=useState(0),[zoom,setZoom]=useState(1),[natural,setNatural]=useState<[number,number]>(()=>ratioHint(hit.path,hit.imageId||undefined)||[1,1]),[selected,setSelected]=useState(0),[marks,setMarks]=useState(true),[snapshot,setSnapshot]=useState<ArchiveSnapshot>(),[workRetry,setWorkRetry]=useState(0),[workError,setWorkError]=useState(''),[pageError,setPageError]=useState(''),[imageError,setImageError]=useState('');
