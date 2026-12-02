@@ -23,15 +23,36 @@ export function frameOf(z: Zone, W: number, H: number) {
 }
 const pageImage = (id: string) => `https://biblioteca.galiciana.gal/es/catalogo_imagenes/imagen_id.do?idImagen=${encodeURIComponent(id)}`;
 
-/** The fragment, framed from the page image itself (nothing cut on the phone, so it never fails to exist). */
-function FragmentImage({reco, zone}: {reco: Reco; zone: Zone}) {
-  const [size, setSize] = useState<[number, number]>(), [failed, setFailed] = useState(false);
-  if (failed || !reco.imageId) return reco.crop ? <img src={reco.crop} alt="" draggable={false}/> : <Thumbnail src={thumb(reco)}/>;
+/**
+ * Galiciana keeps one JPEG of the page (about 2500 px, around 1.5 MB). Asking the
+ * gateway for a width does not make it smaller: it returns that same file, a few
+ * seconds later. Seven of them at once is what makes Inicio wait. The first card
+ * asks now. Each of the others asks when the row is about to bring it on screen.
+ */
+function FragmentImage({reco, zone, eager}: {reco: Reco; zone: Zone; eager?: boolean}) {
+  const hold = useRef<HTMLSpanElement>(null);
+  const [on, setOn] = useState(!!eager), [size, setSize] = useState<[number, number]>(), [failed, setFailed] = useState(false);
+  useEffect(() => {
+    if (on) return;
+    const box = hold.current?.parentElement;
+    if (!box) return;
+    if (typeof IntersectionObserver !== 'function') { setOn(true); return; }
+    const root = box.closest('.house-recs-row');
+    const io = new IntersectionObserver(entries => {
+      if (entries.some(entry => entry.isIntersecting)) setOn(true);
+    }, {root: root instanceof Element ? root : null, rootMargin: '0px 200px'});
+    io.observe(box);
+    return () => io.disconnect();
+  }, [on]);
+  if (failed || !reco.imageId) return reco.crop ? <img src={reco.crop} alt="" draggable={false}/> : <Thumbnail src={thumb(reco)} eager={eager}/>;
   const f = size && frameOf(zone, size[0], size[1]);
-  // The framing alone says «this fragment»: no marks on the card (Pedro, 30 nov).
-  return <img className={'house-rec-frame' + (f ? ' framed' : '')} src={pageImage(reco.imageId)} alt="" draggable={false} referrerPolicy="no-referrer" loading="lazy" decoding="async"
-    style={f ? {width: `${f.width * 100}%`, left: `${-f.left * 100}%`, top: `${-f.top * 100}%`} : undefined}
-    onLoad={e => {const img = e.currentTarget; if (img.naturalWidth) setSize([img.naturalWidth, img.naturalHeight]); else setFailed(true);}} onError={() => setFailed(true)}/>;
+  return <>
+    <span ref={hold} hidden/>
+    {reco.crop && !f && <img src={reco.crop} alt="" draggable={false}/>}
+    {on && <img className={'house-rec-frame' + (f ? ' framed' : '')} src={pageImage(reco.imageId)} alt="" draggable={false} referrerPolicy="no-referrer" loading="eager" fetchPriority={eager ? 'high' : undefined} decoding="async"
+      style={f ? {width: `${f.width * 100}%`, left: `${-f.left * 100}%`, top: `${-f.top * 100}%`} : undefined}
+      onLoad={e => {const img = e.currentTarget; if (img.naturalWidth) setSize([img.naturalWidth, img.naturalHeight]); else setFailed(true);}} onError={() => setFailed(true)}/>}
+  </>;
 }
 
 const MONTH_NAMES = ['enero|xaneiro','febrero|febreiro','marzo','abril','mayo|maio','junio|xuño','julio|xullo','agosto','septiembre|setiembre|setembro','octubre|outubro','noviembre|novembro','diciembre|decembro'];
@@ -46,13 +67,13 @@ function cardDate(raw?: string) {
 }
 
 /** One recommendation as a card: the marked fragment itself when there is one, the page otherwise. */
-export function RecoCard({reco, onOpen}: {reco: Reco; onOpen?: () => void}) {
+export function RecoCard({reco, onOpen, eager}: {reco: Reco; onOpen?: () => void; eager?: boolean}) {
   const identity = publicationIdentity(reco.title, reco.parentTitle);
   const date = reco.whole ? '' : cardDate(identity.date);
   const zone = reco.whole ? undefined : reco.zones[0];
   const body = <>
     <span className={'house-rec-image' + (zone ? ' fragment' : '')}>
-      {zone ? <FragmentImage key={recoKey(reco) + zone.x + zone.y} reco={reco} zone={zone}/> : <Thumbnail src={thumb(reco)}/>}
+      {zone ? <FragmentImage key={recoKey(reco) + zone.x + zone.y} reco={reco} zone={zone} eager={eager}/> : <Thumbnail src={thumb(reco)} eager={eager}/>}
     </span>
     <span className="house-rec-source"><strong>{identity.shortTitle || reco.title}</strong>{date && <small>{date}</small>}{reco.whole && <small>{tr('Toda a publicación','Toda la publicación')}</small>}</span>
     {(zone?.text || reco.note) && <span className="house-rec-note">{zone?.text || reco.note}</span>}
@@ -81,7 +102,7 @@ export function HouseRecs({onOpen}: {onOpen: (hit: Hit, guide: string) => void})
       <p>{tr('O admin ensínache, ilusionado, a última parvada que atopou e insiste en que a vexas.','El admin te enseña ilusionado la última tontería que encontró e insiste en que la veas.')}</p>
     </div>
     <div ref={row} className={'house-recs-row' + (items.length === 1 ? ' single' : '')}>
-      {items.length ? items.map(r => <RecoCard key={recoKey(r)} reco={r} onOpen={() => onOpen(recoHit(r), recoKey(r))}/>)
+      {items.length ? items.map((r, i) => <RecoCard key={recoKey(r)} reco={r} eager={i === 0} onOpen={() => onOpen(recoHit(r), recoKey(r))}/>)
         : <span className="house-rec house-rec-placeholder" aria-hidden="true"><span className="house-rec-image"/><span className="house-rec-source"><strong>&nbsp;</strong><small>&nbsp;</small></span><span className="house-rec-note">&nbsp;</span></span>}
     </div>
   </section>;
