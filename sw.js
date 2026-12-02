@@ -1,11 +1,11 @@
 // Service worker de la web publicada. build.mjs pone los valores de GDP_*.
 const prefix = 'gdp-pages-';
-const key = prefix + "85dbbe8c21c5";
+const key = prefix + "ade1ee818010";
 // Lo que hace falta para abrir, y lo que además puede llegar después (PDF).
-const startup = ["./","./index.html","./manifest.webmanifest","./icon-192.png","./icon-512.png","./icon.svg","./apple-touch-icon.png","./assets/app-3QEVVOFA.js","./assets/c-427Z5ASM.js","./assets/app-FDEEF00E.css","./assets/transport-dda60d38.js","./fonts/Roboto-Android-708951ba.woff2","./fonts/MaterialSymbols-AndroidUI-846aab11.ttf","./fonts/MaterialSymbols-AndroidFilled-9d2efe1e.ttf"];
+const startup = ["./","./index.html","./manifest.webmanifest","./icon-192.png","./icon-512.png","./icon.svg","./apple-touch-icon.png","./assets/app-LEPFOJN3.js","./assets/c-427Z5ASM.js","./assets/app-B3AE3D8A.css","./assets/transport-dda60d38.js","./fonts/Roboto-Android-708951ba.woff2","./fonts/MaterialSymbols-AndroidUI-846aab11.ttf","./fonts/MaterialSymbols-AndroidFilled-9d2efe1e.ttf"];
 const kept = ["./assets/c-4ABTDGTZ.js","./assets/c-MSECQALX.js","./assets/c-UW2PRYP5.js","./fonts/NotoSans-Regular-b85c38ec.ttf"];
 // Sin cualquiera de estos la app no abre o abre sin diseño: la copia sólo vale si están todos.
-const essential = ["./assets/app-3QEVVOFA.js","./assets/c-427Z5ASM.js","./assets/app-FDEEF00E.css","./assets/transport-dda60d38.js"];
+const essential = ["./assets/app-LEPFOJN3.js","./assets/c-427Z5ASM.js","./assets/app-B3AE3D8A.css","./assets/transport-dda60d38.js"];
 const hashed = url => url.pathname.includes('/assets/') || url.pathname.includes('/fonts/');
 
 // Los archivos con huella no cambian nunca: si la versión anterior ya los tiene, no se vuelven a
