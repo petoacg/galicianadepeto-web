@@ -141,9 +141,9 @@ test('buscar, abrir una página y saltar con un chip', async ({app, context}) =>
   await expect(page.locator('h1.viewer-title')).toContainText(obra.title);
   await expect(page.getByText('Páxina 2 de 6')).toBeVisible();
   await expect(page.locator('.ocr-overlay rect').first()).toBeVisible();
-  // La página y sus vecinas, y la del segundo resultado, que se leyó por adelantado desde la lista. Ninguna más.
+  // La página abierta y sus vecinas. La del segundo resultado no se pide desde la lista.
   await page.waitForTimeout(1600);
-  expect([...new Set(log.filter(x => x.startsWith('imaxe:')))].sort()).toEqual(['imaxe:7001', 'imaxe:7002', 'imaxe:7003', 'imaxe:7005']);
+  expect([...new Set(log.filter(x => x.startsWith('imaxe:')))].sort()).toEqual(['imaxe:7001', 'imaxe:7002', 'imaxe:7003']);
   await page.locator('.match-page-chip', {hasText: '5'}).click();
   await expect(page.getByText('Páxina 5 de 6')).toBeVisible();
   await expect(page.locator('.facsimile img').first()).toBeVisible();
@@ -236,8 +236,8 @@ test('abrir otra página no pide el texto, que se pide al abrirlo; y un fallo no
   await expect(page.locator('.ocr-overlay rect').first()).toBeVisible();
   await page.waitForTimeout(1600);
   expect(log.filter(x => x.startsWith('recursoReferencia:ocr'))).toEqual([]);
-  // Las marcas de la siguiente se leen por adelantado, y las del segundo resultado desde la lista; la abierta, una sola vez.
-  expect(log.filter(x => x.startsWith('recursoReferencia:alto')).sort()).toEqual(['recursoReferencia:alto:2', 'recursoReferencia:alto:3', 'recursoReferencia:alto:5']);
+  // Las marcas de la siguiente se leen por adelantado; las de la abierta, una sola vez. El otro resultado espera a que lo abran.
+  expect(log.filter(x => x.startsWith('recursoReferencia:alto')).sort()).toEqual(['recursoReferencia:alto:2', 'recursoReferencia:alto:3']);
   await page.getByRole('button', {name: 'Seguinte', exact: true}).click();
   await expect(page.getByText('Páxina 3 de 6')).toBeVisible();
   await page.waitForTimeout(700);
