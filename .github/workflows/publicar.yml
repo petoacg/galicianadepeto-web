@@ -66,6 +66,16 @@ jobs:
         run: |
           # Layout, then polish: empty result and the zoom hint. Both idempotent.
           python3 .github/layout_apply.py
+      - name: Subir el número de Axustes
+        working-directory: pwa
+        env:
+          COMMIT_MSG: ${{ github.event.head_commit.message }}
+        run: |
+          set -eu
+          case "$COMMIT_MSG" in
+            "Publicar la web compilada"*) echo "el número ya subió en esta publicación"; exit 0 ;;
+          esac
+          node scripts/subir-version.mjs
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -104,7 +114,7 @@ jobs:
           set -eu
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A -- index.html sw.js .nojekyll README.md manifest.webmanifest icon.svg icon-192.png icon-512.png apple-touch-icon.png install-badge.svg compartir.jpg assets fonts hoxe dias screenshots pwa/src/Viewer.tsx pwa/src/app.css pwa/src/components.tsx DESIGN.md docs/recomendacions-guia-tipografica.md .impeccable/design-full.md
+          git add -A -- index.html sw.js .nojekyll README.md manifest.webmanifest icon.svg icon-192.png icon-512.png apple-touch-icon.png install-badge.svg compartir.jpg assets fonts hoxe dias screenshots pwa/src/Viewer.tsx pwa/src/app.css pwa/src/components.tsx pwa/src/version.ts pwa/package.json pwa/package-lock.json DESIGN.md docs/recomendacions-guia-tipografica.md .impeccable/design-full.md
           if git diff --cached --quiet; then
             echo "La web compilada no cambia."
             exit 0
