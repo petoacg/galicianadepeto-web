@@ -61,6 +61,14 @@ export function CropFrame({imageRef,top,norm,busy,barRef,cite,onChange,onCancel,
   w=clamp(w,Math.min(minW,1),1);
   h=clamp(h,Math.min(minH,1),1);
   x=clamp(x,0,1-w);
+  // The layer ends where the system bar begins. The edge may sit under the card; it may not sit in that bar.
+  const shown=imageRef.current?.getBoundingClientRect(),layerBox=layer.current?.getBoundingClientRect();
+  const maxBottom=shown?.height&&layerBox?clamp((layerBox.bottom-shown.top)/shown.height,0,1):1;
+  if(y+h>maxBottom){
+   const handle=drag.current?.handle;
+   if(handle==='s'||handle==='se'||handle==='sw')h=Math.max(Math.min(minH,1),Math.min(h,maxBottom-y));
+   if(y+h>maxBottom)y=Math.max(0,maxBottom-h);
+  }
   y=clamp(y,0,1-h);
   return {x,y,w,h};
  }
@@ -89,7 +97,7 @@ export function CropFrame({imageRef,top,norm,busy,barRef,cite,onChange,onCancel,
   if(placed.current||drag.current)return;
   const shown=imageRef.current?.getBoundingClientRect(),bar=barRef.current?.getBoundingClientRect(),layerBox=layer.current?.getBoundingClientRect();
   if(!shown?.width||!shown.height||!bar||!layerBox)return;
-  const openTop=Math.max(shown.top,layerBox.top+8),openBottom=Math.min(shown.bottom,bar.top-8);
+  const openTop=Math.max(shown.top,layerBox.top+8),openBottom=Math.min(shown.bottom,bar.top-20);
   if(openBottom-openTop<64){placed.current=true;return}
   const topEdge=shown.top+norm.y*shown.height,bottomEdge=topEdge+norm.h*shown.height;
   placed.current=true;
