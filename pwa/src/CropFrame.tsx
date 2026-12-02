@@ -25,8 +25,9 @@ export function CropFrame({imageRef,top,norm,busy,barRef,onChange,onCancel,onDow
  onWheelZoom?:(x:number,y:number,deltaY:number)=>void
 }){
  const layer=useRef<HTMLDivElement>(null),drag=useRef<{handle?:Handle;pointer:number;x:number;y:number;start:CropNorm}|null>(null);
- const points=useRef(new Map<number,{x:number;y:number}>()),pinching=useRef(false),placed=useRef(false);
+ const points=useRef(new Map<number,{x:number;y:number}>()),pinching=useRef(false);
  const pan=useRef<{x:number;y:number;left:number;top:number}|null>(null);
+ const anchor=useRef<{left:number;top:number;width:number;height:number}|null>(null);
  const [caption,setCaption]=useState(true);
  const [,setTick]=useState(0);
  useLayoutEffect(()=>{
@@ -52,18 +53,26 @@ export function CropFrame({imageRef,top,norm,busy,barRef,onChange,onCancel,onDow
    minH:Math.min(1,Math.max(64/shown.height,32/Math.max(1,current.naturalHeight))),
   };
  }
- /** The crop bar replaces the reader bar. The frame stays 8px above it and 24px inside the screen, so a side handle is not the system back gesture. */
- function room(){
+ /** Where a handle can be grabbed: below the header, above the bar, clear of the back gesture. */
+ function reach(){
   const shown=imageRef.current?.getBoundingClientRect(),bar=barRef.current?.getBoundingClientRect();
   const view=imageRef.current?.closest('.viewer-viewport')?.getBoundingClientRect();
-  if(!shown?.width||!shown?.height)return {x0:0,x1:1,y0:0,y1:1};
-  const left=Math.max(shown.left,(view?.left??0)+EDGE),right=Math.min(shown.right,(view?.right??window.innerWidth)-EDGE);
-  const bottom=Math.min(shown.bottom,bar?bar.top-8:shown.bottom);
+  const layerBox=layer.current?.getBoundingClientRect();
+  if(!shown?.width||!shown?.height||!view)return null;
+  const top=Math.max(shown.top,(layerBox?.top??view.top)+8);
+  const bottom=Math.min(shown.bottom,(bar?.top??view.bottom)-8);
+  const left=Math.max(shown.left,view.left+EDGE),right=Math.min(shown.right,view.right-EDGE);
+  if(right-left<16||bottom-top<16)return null;
+  return {left,top,right,bottom};
+ }
+ function room(){
+  const shown=imageRef.current?.getBoundingClientRect(),area=reach();
+  if(!shown?.width||!shown?.height||!area)return {x0:0,x1:1,y0:0,y1:1};
   return {
-   x0:clamp((left-shown.left)/shown.width,0,1),
-   x1:clamp((right-shown.left)/shown.width,0,1),
-   y0:0,
-   y1:clamp((bottom-shown.top)/shown.height,0,1),
+   x0:clamp((area.left-shown.left)/shown.width,0,1),
+   x1:clamp((area.right-shown.left)/shown.width,0,1),
+   y0:clamp((area.top-shown.top)/shown.height,0,1),
+   y1:clamp((area.bottom-shown.top)/shown.height,0,1),
   };
  }
  function fit(next:CropNorm):CropNorm{
@@ -79,11 +88,40 @@ export function CropFrame({imageRef,top,norm,busy,barRef,onChange,onCancel,onDow
   y=clamp(y,topEdge,Math.max(topEdge,bottomEdge-h));
   return {x,y,w,h};
  }
+ function same(a:CropNorm,b:CropNorm){
+  return Math.abs(a.x-b.x)<0.001&&Math.abs(a.y-b.y)<0.001&&Math.abs(a.w-b.w)<0.001&&Math.abs(a.h-b.h)<0.001;
+ }
+ function screenOf(next:CropNorm,shown:DOMRect){
+  return {left:shown.left+next.x*shown.width,top:shown.top+next.y*shown.height,width:next.w*shown.width,height:next.h*shown.height};
+ }
+ /** Keeps the frame on the screen. Zoom and pan move the page underneath; they do not carry the handles away. */
+ function park(box:{left:number;top:number;width:number;height:number}){
+  const area=reach();
+  if(!area)return box;
+  let {left,top,width,height}=box;
+  const maxW=area.right-area.left,maxH=area.bottom-area.top;
+  if(width>maxW){left=area.left;width=maxW}
+  if(height>maxH){top=area.top;height=maxH}
+  if(left<area.left)left=area.left;
+  if(top<area.top)top=area.top;
+  if(left+width>area.right)left=Math.max(area.left,area.right-width);
+  if(top+height>area.bottom)top=Math.max(area.top,area.bottom-height);
+  return {left,top,width,height};
+ }
+ function apply(next:CropNorm){
+  const fitted=fit(next);
+  const shown=imageRef.current?.getBoundingClientRect();
+  if(shown?.width)anchor.current=screenOf(fitted,shown);
+  if(!same(fitted,norm))onChange(fitted);
+ }
  useLayoutEffect(()=>{
-  if(placed.current)return;
-  const next=fit(norm);
-  const moved=Math.abs(next.x-norm.x)>0.001||Math.abs(next.y-norm.y)>0.001||Math.abs(next.w-norm.w)>0.001||Math.abs(next.h-norm.h)>0.001;
-  if(moved)onChange(next);else placed.current=true;
+  const shown=imageRef.current?.getBoundingClientRect();
+  if(!shown?.width||drag.current)return;
+  if(!anchor.current)anchor.current=screenOf(norm,shown);
+  const parked=park(anchor.current);
+  const next=fit({x:(parked.left-shown.left)/shown.width,y:(parked.top-shown.top)/shown.height,w:parked.width/shown.width,h:parked.height/shown.height});
+  anchor.current=screenOf(next,shown);
+  if(!same(next,norm))onChange(next);
  });
  function move(e:React.PointerEvent){
   const gesture=drag.current,shown=imageRef.current?.getBoundingClientRect();
@@ -92,35 +130,35 @@ export function CropFrame({imageRef,top,norm,busy,barRef,onChange,onCancel,onDow
   const {minW,minH}=limits();
   const start=gesture.start;
   if(!gesture.handle){
-   onChange(fit({x:clamp(start.x+dx,0,1-start.w),y:clamp(start.y+dy,0,1-start.h),w:start.w,h:start.h}));
+   apply({x:clamp(start.x+dx,0,1-start.w),y:clamp(start.y+dy,0,1-start.h),w:start.w,h:start.h});
    return;
   }
   const right=start.x+start.w,bottom=start.y+start.h;
   const handle=gesture.handle;
   if(handle==='n'){
    const y=clamp(start.y+dy,0,bottom-minH);
-   onChange(fit({x:start.x,y,w:start.w,h:bottom-y}));
+   apply({x:start.x,y,w:start.w,h:bottom-y});
   }else if(handle==='s'){
    const edge=clamp(bottom+dy,start.y+minH,1);
-   onChange(fit({x:start.x,y:start.y,w:start.w,h:edge-start.y}));
+   apply({x:start.x,y:start.y,w:start.w,h:edge-start.y});
   }else if(handle==='w'){
    const x=clamp(start.x+dx,0,right-minW);
-   onChange(fit({x,y:start.y,w:right-x,h:start.h}));
+   apply({x,y:start.y,w:right-x,h:start.h});
   }else if(handle==='e'){
    const edge=clamp(right+dx,start.x+minW,1);
-   onChange(fit({x:start.x,y:start.y,w:edge-start.x,h:start.h}));
+   apply({x:start.x,y:start.y,w:edge-start.x,h:start.h});
   }else if(handle==='nw'){
    const x=clamp(start.x+dx,0,right-minW),y=clamp(start.y+dy,0,bottom-minH);
-   onChange(fit({x,y,w:right-x,h:bottom-y}));
+   apply({x,y,w:right-x,h:bottom-y});
   }else if(handle==='ne'){
    const y=clamp(start.y+dy,0,bottom-minH),edge=clamp(right+dx,start.x+minW,1);
-   onChange(fit({x:start.x,y,w:edge-start.x,h:bottom-y}));
+   apply({x:start.x,y,w:edge-start.x,h:bottom-y});
   }else if(handle==='sw'){
    const x=clamp(start.x+dx,0,right-minW),edge=clamp(bottom+dy,start.y+minH,1);
-   onChange(fit({x,y:start.y,w:right-x,h:edge-start.y}));
+   apply({x,y:start.y,w:right-x,h:edge-start.y});
   }else{
    const edgeX=clamp(right+dx,start.x+minW,1),edgeY=clamp(bottom+dy,start.y+minH,1);
-   onChange(fit({x:start.x,y:start.y,w:edgeX-start.x,h:edgeY-start.y}));
+   apply({x:start.x,y:start.y,w:edgeX-start.x,h:edgeY-start.y});
   }
  }
  function end(e:React.PointerEvent){if(drag.current?.pointer===e.pointerId)drag.current=null}
