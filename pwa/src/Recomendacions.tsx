@@ -24,10 +24,11 @@ export function frameOf(z: Zone, W: number, H: number) {
 const pageImage = (id: string) => `https://biblioteca.galiciana.gal/es/catalogo_imagenes/imagen_id.do?idImagen=${encodeURIComponent(id)}`;
 
 /**
- * Galiciana keeps one JPEG of the page. The published list (measured: 7 cards, 3 KB, no
- * pre-cut picture) does not carry a smaller one, so the card frames that file. The first
- * card asks now. Another asks only once most of it is inside the row: a peek is not a
- * reason to start another plate.
+ * Galiciana keeps one JPEG of the page. The published list (7 cards, 3 KB, no
+ * pre-cut picture) does not carry a smaller one, so the card frames that file.
+ * The one on screen asks first. The next, the one already peeking, asks too,
+ * but behind it: waiting until the card is mostly in view left a blank box
+ * after the swipe. The rest wait until the row brings them in.
  */
 function FragmentImage({reco, zone, eager}: {reco: Reco; zone: Zone; eager?: boolean}) {
   const hold = useRef<HTMLSpanElement>(null);
@@ -40,7 +41,7 @@ function FragmentImage({reco, zone, eager}: {reco: Reco; zone: Zone; eager?: boo
     const root = box.closest('.house-recs-row');
     const io = new IntersectionObserver(entries => {
       if (entries.some(entry => entry.isIntersecting)) setOn(true);
-    }, {root: root instanceof Element ? root : null, threshold: 0.6});
+    }, {root: root instanceof Element ? root : null, rootMargin: '0px 200px'});
     io.observe(box);
     return () => io.disconnect();
   }, [on]);
