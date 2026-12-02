@@ -11,12 +11,13 @@ const clamp=(value:number,min:number,max:number)=>Math.min(max,Math.max(min,valu
 const EDGE=24;
 
 /** The rectangle the reader adjusts. The caption is not drawn here; it is added under the file. */
-export function CropFrame({imageRef,top,norm,busy,barRef,onChange,onCancel,onDownload,onPinch,onZoomAt,onWheelZoom}:{
+export function CropFrame({imageRef,top,norm,busy,barRef,cite,onChange,onCancel,onDownload,onPinch,onZoomAt,onWheelZoom}:{
  imageRef:React.RefObject<HTMLImageElement|null>
  top:number
  norm:CropNorm
  busy:boolean
  barRef:React.RefObject<HTMLDivElement|null>
+ cite:string
  onChange:(next:CropNorm)=>void
  onCancel:()=>void
  onDownload:(caption:boolean)=>void
@@ -27,7 +28,7 @@ export function CropFrame({imageRef,top,norm,busy,barRef,onChange,onCancel,onDow
  const layer=useRef<HTMLDivElement>(null),drag=useRef<{handle?:Handle;pointer:number;x:number;y:number;start:CropNorm}|null>(null);
  const points=useRef(new Map<number,{x:number;y:number}>()),pinching=useRef(false);
  const pan=useRef<{x:number;y:number;left:number;top:number}|null>(null);
- const anchor=useRef<{left:number;top:number;width:number;height:number}|null>(null);
+ const seenW=useRef(0);
  const [caption,setCaption]=useState(true);
  const [,setTick]=useState(0);
  useLayoutEffect(()=>{
@@ -79,49 +80,41 @@ export function CropFrame({imageRef,top,norm,busy,barRef,onChange,onCancel,onDow
   const {minW,minH}=limits();
   const box=room();
   let {x,y,w,h}=next;
+  w=clamp(w,Math.min(minW,1),1);
+  h=clamp(h,Math.min(minH,1),1);
   const spanW=box.x1-box.x0,spanH=box.y1-box.y0;
-  const left=spanW>=minW?box.x0:0,right=spanW>=minW?box.x1:1;
-  const topEdge=spanH>=minH?box.y0:0,bottomEdge=spanH>=minH?box.y1:1;
-  w=clamp(w,Math.min(minW,right-left),Math.max(minW,right-left));
-  h=clamp(h,Math.min(minH,bottomEdge-topEdge),Math.max(minH,bottomEdge-topEdge));
-  x=clamp(x,left,Math.max(left,right-w));
-  y=clamp(y,topEdge,Math.max(topEdge,bottomEdge-h));
+  // A selection bigger than the screen stays that size: you pan to the other edge. A small one cannot be dragged under the header or into the back gesture.
+  if(w<=spanW)x=clamp(x,box.x0,Math.max(box.x0,box.x1-w));
+  else x=clamp(x,0,1-w);
+  if(h<=spanH)y=clamp(y,box.y0,Math.max(box.y0,box.y1-h));
+  else y=clamp(y,0,1-h);
   return {x,y,w,h};
  }
  function same(a:CropNorm,b:CropNorm){
   return Math.abs(a.x-b.x)<0.001&&Math.abs(a.y-b.y)<0.001&&Math.abs(a.w-b.w)<0.001&&Math.abs(a.h-b.h)<0.001;
  }
- function screenOf(next:CropNorm,shown:DOMRect){
-  return {left:shown.left+next.x*shown.width,top:shown.top+next.y*shown.height,width:next.w*shown.width,height:next.h*shown.height};
- }
- /** Keeps the frame on the screen. Zoom and pan move the page underneath; they do not carry the handles away. */
- function park(box:{left:number;top:number;width:number;height:number}){
-  const area=reach();
-  if(!area)return box;
-  let {left,top,width,height}=box;
-  const maxW=area.right-area.left,maxH=area.bottom-area.top;
-  if(width>maxW){left=area.left;width=maxW}
-  if(height>maxH){top=area.top;height=maxH}
-  if(left<area.left)left=area.left;
-  if(top<area.top)top=area.top;
-  if(left+width>area.right)left=Math.max(area.left,area.right-width);
-  if(top+height>area.bottom)top=Math.max(area.top,area.bottom-height);
-  return {left,top,width,height};
- }
  function apply(next:CropNorm){
   const fitted=fit(next);
-  const shown=imageRef.current?.getBoundingClientRect();
-  if(shown?.width)anchor.current=screenOf(fitted,shown);
   if(!same(fitted,norm))onChange(fitted);
  }
+ /** Zoom keeps the paragraph. If an edge left the hand's reach, scroll the page back to it. */
  useLayoutEffect(()=>{
   const shown=imageRef.current?.getBoundingClientRect();
-  if(!shown?.width||drag.current)return;
-  if(!anchor.current)anchor.current=screenOf(norm,shown);
-  const parked=park(anchor.current);
-  const next=fit({x:(parked.left-shown.left)/shown.width,y:(parked.top-shown.top)/shown.height,w:parked.width/shown.width,h:parked.height/shown.height});
-  anchor.current=screenOf(next,shown);
-  if(!same(next,norm))onChange(next);
+  const host=imageRef.current?.closest('.viewer-viewport') as HTMLElement|null;
+  if(!shown?.width||!host||drag.current||pinching.current)return;
+  const width=Math.round(shown.width);
+  if(seenW.current===width)return;
+  const opening=seenW.current===0;
+  seenW.current=width;
+  if(opening)return;
+  const area=reach();
+  if(!area)return;
+  const topEdge=shown.top+norm.y*shown.height,bottomEdge=topEdge+norm.h*shown.height;
+  const leftEdge=shown.left+norm.x*shown.width,rightEdge=leftEdge+norm.w*shown.width;
+  if(topEdge<area.top-1)host.scrollTop+=topEdge-area.top;
+  else if(bottomEdge>area.bottom+1)host.scrollTop+=bottomEdge-area.bottom;
+  if(leftEdge<area.left-1)host.scrollLeft+=leftEdge-area.left;
+  else if(rightEdge>area.right+1)host.scrollLeft+=rightEdge-area.right;
  });
  function move(e:React.PointerEvent){
   const gesture=drag.current,shown=imageRef.current?.getBoundingClientRect();
@@ -235,6 +228,7 @@ export function CropFrame({imageRef,top,norm,busy,barRef,onChange,onCancel,onDow
     <button type="button" aria-pressed={caption} disabled={busy} onClick={()=>setCaption(true)}>{tr('Con referencia','Con referencia')}</button>
     <button type="button" aria-pressed={!caption} disabled={busy} onClick={()=>setCaption(false)}>{tr('Sen referencia','Sin referencia')}</button>
    </div>
+   {caption&&cite&&<p className="crop-cite">{cite}</p>}
    <button type="button" className="text-button" onClick={onCancel}>{tr('Cancelar','Cancelar')}</button>
    <button type="button" className="m3-filled-button" disabled={busy} aria-busy={busy} onClick={()=>onDownload(caption)}>{tr('Recortar e descargar','Recortar y descargar')}</button>
   </div>
