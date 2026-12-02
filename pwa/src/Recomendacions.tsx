@@ -24,10 +24,10 @@ export function frameOf(z: Zone, W: number, H: number) {
 const pageImage = (id: string) => `https://biblioteca.galiciana.gal/es/catalogo_imagenes/imagen_id.do?idImagen=${encodeURIComponent(id)}`;
 
 /**
- * Galiciana keeps one JPEG of the page (about 2500 px, around 1.5 MB). Asking the
- * gateway for a width does not make it smaller: it returns that same file, a few
- * seconds later. Seven of them at once is what makes Inicio wait. The first card
- * asks now. Each of the others asks when the row is about to bring it on screen.
+ * Galiciana keeps one JPEG of the page. The published list (measured: 7 cards, 3 KB, no
+ * pre-cut picture) does not carry a smaller one, so the card frames that file. The first
+ * card asks now. Another asks only once most of it is inside the row: a peek is not a
+ * reason to start another plate.
  */
 function FragmentImage({reco, zone, eager}: {reco: Reco; zone: Zone; eager?: boolean}) {
   const hold = useRef<HTMLSpanElement>(null);
@@ -40,16 +40,16 @@ function FragmentImage({reco, zone, eager}: {reco: Reco; zone: Zone; eager?: boo
     const root = box.closest('.house-recs-row');
     const io = new IntersectionObserver(entries => {
       if (entries.some(entry => entry.isIntersecting)) setOn(true);
-    }, {root: root instanceof Element ? root : null, rootMargin: '0px 200px'});
+    }, {root: root instanceof Element ? root : null, threshold: 0.6});
     io.observe(box);
     return () => io.disconnect();
   }, [on]);
-  if (failed || !reco.imageId) return reco.crop ? <img src={reco.crop} alt="" draggable={false}/> : <Thumbnail src={thumb(reco)} eager={eager}/>;
+  if (reco.crop) return <img src={reco.crop} alt="" draggable={false} decoding="async" fetchPriority={eager ? 'high' : 'low'}/>;
+  if (failed || !reco.imageId) return <Thumbnail src={thumb(reco)} eager={eager}/>;
   const f = size && frameOf(zone, size[0], size[1]);
   return <>
     <span ref={hold} hidden/>
-    {reco.crop && !f && <img src={reco.crop} alt="" draggable={false}/>}
-    {on && <img className={'house-rec-frame' + (f ? ' framed' : '')} src={pageImage(reco.imageId)} alt="" draggable={false} referrerPolicy="no-referrer" loading="eager" fetchPriority={eager ? 'high' : undefined} decoding="async"
+    {on && <img className={'house-rec-frame' + (f ? ' framed' : '')} src={pageImage(reco.imageId)} alt="" draggable={false} referrerPolicy="no-referrer" loading="eager" fetchPriority={eager ? 'high' : 'low'} decoding="async"
       style={f ? {width: `${f.width * 100}%`, left: `${-f.left * 100}%`, top: `${-f.top * 100}%`} : undefined}
       onLoad={e => {const img = e.currentTarget; if (img.naturalWidth) setSize([img.naturalWidth, img.naturalHeight]); else setFailed(true);}} onError={() => setFailed(true)}/>}
   </>;
