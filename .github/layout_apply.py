@@ -84,7 +84,9 @@ else:
         raise SystemExit("polish block drifted")
     pol = pol.replace(hit, hint_new, 1)
     print("hint")
-if "#f4efe6" in pol or "page-standin" in pol:
+# The cream hint must not return. The miniature that waits in the page frame
+# (3 dic 2026) is the only stand-in: three rules, no more.
+if "#f4efe6" in pol or pol.count("page-standin") != 3:
     raise SystemExit("polish block drifted")
 if pol != css_p.read_text():
     css_p.write_text(pol)
