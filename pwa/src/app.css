@@ -1708,7 +1708,7 @@ html body .catalogue-shell .toolbar .button{min-height:48px}
 /* Recorte (1 dic 2026): el recuadro es el fragmento. La referencia no se pinta aquí. */
 html body .native-viewer.cropping :is(.viewer-bottom,.ocr-overlay,.zone-marks,.zone-draw){display:none}
 html body .native-viewer.cropping .facsimile-stage{padding-bottom:var(--crop-clearance,var(--frame-bottom))}
-html body .crop-layer{position:absolute;left:0;right:0;bottom:var(--crop-clearance,0px);z-index:6;overflow:hidden;touch-action:none}
+html body .crop-layer{position:absolute;left:0;right:0;bottom:0;z-index:6;overflow:hidden;touch-action:none}
 html body .crop-dim{position:absolute;background:rgba(28,26,23,.55)}
 html body .crop-frame{position:absolute;box-sizing:border-box;border:3px solid var(--md-primary);cursor:move;touch-action:none}
 html body .crop-handle{position:absolute;width:44px;height:44px;padding:0;border:0;background:transparent}
@@ -1738,11 +1738,12 @@ html body .crop-handle.ne,html body .crop-handle.sw{z-index:2;cursor:nesw-resize
 html body .crop-handle{touch-action:none}
 html body .crop-frame{outline:1px solid #1C1A17}
 html body .crop-handle::before{outline:1px solid #1C1A17}
-html body .crop-bar{position:absolute;left:24px;right:24px;bottom:calc(20px + var(--bottom-inset,0px));z-index:7;display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 8px 8px 16px;border-radius:28px;background:var(--surface);box-shadow:inset 0 0 0 1px rgba(255,255,255,.07),0 10px 28px rgba(0,0,0,.4),0 2px 6px rgba(0,0,0,.25)}
+html body .crop-bar{position:absolute;left:24px;right:24px;bottom:calc(20px + var(--bottom-inset,0px));z-index:7;display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 8px 8px 16px;border-radius:28px;background:var(--surface);box-shadow:inset 0 0 0 1px rgba(255,255,255,.07),0 10px 28px rgba(0,0,0,.4),0 2px 6px rgba(0,0,0,.25);pointer-events:none}
 html body .native-viewer.cropping .viewer-aside{display:none}
 html body .crop-cite{flex:1 1 100%;margin:0;color:var(--muted);font:400 var(--sp-14,.875rem)/1.35 var(--md-font,Roboto,sans-serif)}
 html body .crop-ref{flex:1 1 100%;display:flex;gap:4px;padding:4px;border-radius:24px;background:rgba(255,255,255,.06)}
-html body .crop-ref button{flex:1;min-height:44px;border:0;border-radius:20px;background:transparent;color:var(--muted);font:500 var(--sp-14,.875rem)/1.2 var(--md-font,Roboto,sans-serif)}
+html body .crop-ref button{flex:1;min-height:44px;border:0;border-radius:20px;background:transparent;color:var(--muted);font:500 var(--sp-14,.875rem)/1.2 var(--md-font,Roboto,sans-serif);pointer-events:auto}
+html body .crop-bar .text-button,html body .crop-bar .m3-filled-button{pointer-events:auto}
 html body .crop-ref button[aria-pressed=true]{background:var(--md-primary);color:var(--md-on-primary)}
 html body .crop-bar .text-button{flex:none;min-height:48px}
 html body .crop-bar .m3-filled-button{flex:none;width:auto;min-height:48px;margin:0;padding:0 24px}

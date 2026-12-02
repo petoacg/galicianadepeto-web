@@ -1,14 +1,13 @@
-import {useLayoutEffect,useRef,useState} from 'react';
+import {useEffect,useLayoutEffect,useRef,useState} from 'react';
 import type React from 'react';
 import {tr} from './i18n';
+import {project,springFrames} from './spring';
 
 export interface CropNorm {x:number;y:number;w:number;h:number}
 export interface CropPinch {phase:'start'|'move'|'end';distance:number;x:number;y:number}
 type Handle='nw'|'ne'|'sw'|'se'|'n'|'e'|'s'|'w';
 
 const clamp=(value:number,min:number,max:number)=>Math.min(max,Math.max(min,value));
-/** Clear of the system back gesture. The rectangle never sits in that strip. */
-const EDGE=24;
 
 /** The rectangle the reader adjusts. The caption is not drawn here; it is added under the file. */
 export function CropFrame({imageRef,top,norm,busy,barRef,cite,onChange,onCancel,onDownload,onPinch,onZoomAt,onWheelZoom}:{
@@ -27,6 +26,8 @@ export function CropFrame({imageRef,top,norm,busy,barRef,cite,onChange,onCancel,
 }){
  const layer=useRef<HTMLDivElement>(null),drag=useRef<{handle?:Handle;pointer:number;x:number;y:number;start:CropNorm}|null>(null);
  const points=useRef(new Map<number,{x:number;y:number}>()),pinching=useRef(false);
+ const pan=useRef<{pointer:number;x:number;y:number;left:number;top:number;samples:{x:number;y:number;t:number}[]}|null>(null);
+ const coast=useRef(0);
  const placed=useRef(false);
  const [caption,setCaption]=useState(true);
  const [,setTick]=useState(0);
@@ -53,41 +54,21 @@ export function CropFrame({imageRef,top,norm,busy,barRef,cite,onChange,onCancel,
    minH:Math.min(1,Math.max(64/shown.height,32/Math.max(1,current.naturalHeight))),
   };
  }
- /** A frame that fits stays where a finger can still grab it. A larger one is the paragraph, and the zoom keeps it in view. */
- function room(){
-  const shown=imageRef.current?.getBoundingClientRect();
-  const view=imageRef.current?.closest('.viewer-viewport')?.getBoundingClientRect();
-  const bar=barRef.current?.getBoundingClientRect();
-  const layerBox=layer.current?.getBoundingClientRect();
-  if(!shown?.width||!shown?.height||!view)return {x0:0,x1:1,y0:0,y1:1};
-  const left=Math.max(shown.left,view.left+EDGE),right=Math.min(shown.right,view.right-EDGE);
-  const top=Math.max(shown.top,(layerBox?.top??view.top)+8);
-  const bottom=Math.min(shown.bottom,(bar?.top??view.bottom)-8);
-  return {
-   x0:right-left<16?0:clamp((left-shown.left)/shown.width,0,1),
-   x1:right-left<16?1:clamp((right-shown.left)/shown.width,0,1),
-   y0:bottom-top<16?0:clamp((top-shown.top)/shown.height,0,1),
-   y1:bottom-top<16?1:clamp((bottom-shown.top)/shown.height,0,1),
-  };
- }
- function fit(next:CropNorm,within:boolean):CropNorm{
+ /** The frame may sit under the card. The page is what moves it back into the hand. */
+ function fit(next:CropNorm):CropNorm{
   const {minW,minH}=limits();
-  const box=room();
   let {x,y,w,h}=next;
   w=clamp(w,Math.min(minW,1),1);
   h=clamp(h,Math.min(minH,1),1);
-  const spanW=box.x1-box.x0,spanH=box.y1-box.y0;
-  if(w<=spanW)x=clamp(x,box.x0,Math.max(box.x0,box.x1-w));
-  else x=clamp(x,0,1-w);
-  if(within&&h<=spanH)y=clamp(y,box.y0,Math.max(box.y0,box.y1-h));
-  else y=clamp(y,0,1-h);
+  x=clamp(x,0,1-w);
+  y=clamp(y,0,1-h);
   return {x,y,w,h};
  }
  function same(a:CropNorm,b:CropNorm){
   return Math.abs(a.x-b.x)<0.001&&Math.abs(a.y-b.y)<0.001&&Math.abs(a.w-b.w)<0.001&&Math.abs(a.h-b.h)<0.001;
  }
  function apply(next:CropNorm){
-  const fitted=fit(next,!drag.current?.handle);
+  const fitted=fit(next);
   if(!same(fitted,norm))onChange(fitted);
  }
  /** The card floats on top. The page scrolls behind it, the same way it scrolls while reading. */
@@ -156,6 +137,50 @@ export function CropFrame({imageRef,top,norm,busy,barRef,cite,onChange,onCancel,
   }
  }
  function end(e:React.PointerEvent){if(drag.current?.pointer===e.pointerId)drag.current=null}
+ function page(){return layer.current?.closest('.native-viewer')?.querySelector<HTMLElement>('.viewer-viewport')??null}
+ function stopCoast(){cancelAnimationFrame(coast.current);coast.current=0}
+ useEffect(()=>()=>cancelAnimationFrame(coast.current),[]);
+ /** One finger on the paper. The page is the finger; the card does not get a say. */
+ function startPan(e:React.PointerEvent){
+  const view=page();if(!view)return;
+  stopCoast();
+  layer.current?.setPointerCapture(e.pointerId);
+  pan.current={pointer:e.pointerId,x:e.clientX,y:e.clientY,left:view.scrollLeft,top:view.scrollTop,samples:[{x:e.clientX,y:e.clientY,t:performance.now()}]};
+ }
+ function movePan(e:React.PointerEvent){
+  const gesture=pan.current,view=page();
+  if(!gesture||gesture.pointer!==e.pointerId||!view)return;
+  const now=performance.now();
+  gesture.samples=[...gesture.samples.filter(sample=>now-sample.t<100),{x:e.clientX,y:e.clientY,t:now}];
+  view.scrollLeft=gesture.left-(e.clientX-gesture.x);
+  view.scrollTop=gesture.top-(e.clientY-gesture.y);
+ }
+ function endPan(e:React.PointerEvent,cancelled:boolean){
+  const gesture=pan.current;if(!gesture||gesture.pointer!==e.pointerId)return;
+  pan.current=null;
+  const view=page();if(!view||cancelled)return;
+  if(Math.hypot(e.clientX-gesture.x,e.clientY-gesture.y)<6)return;
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const now=performance.now(),recent=gesture.samples.filter(sample=>now-sample.t<100);
+  const a=recent[0],b=recent[recent.length-1];
+  if(!a||!b||b.t<=a.t)return;
+  const vx=(b.x-a.x)/(b.t-a.t),vy=(b.y-a.y)/(b.t-a.t);
+  const maxLeft=Math.max(0,view.scrollWidth-view.clientWidth),maxTop=Math.max(0,view.scrollHeight-view.clientHeight);
+  const toLeft=clamp(view.scrollLeft+project(-vx),0,maxLeft),toTop=clamp(view.scrollTop+project(-vy),0,maxTop);
+  if(Math.abs(toLeft-view.scrollLeft)<1&&Math.abs(toTop-view.scrollTop)<1)return;
+  const alongX=springFrames(view.scrollLeft,toLeft,-vx,{damping:1,response:.3});
+  const alongY=springFrames(view.scrollTop,toTop,-vy,{damping:1,response:.3});
+  const frames=Math.max(alongX.values.length,alongY.values.length),duration=Math.max(alongX.duration,alongY.duration);
+  const started=performance.now();
+  const step=(time:number)=>{
+   const at=duration<=0?1:Math.min(1,(time-started)/duration),index=Math.min(frames-1,Math.round(at*(frames-1)));
+   view.scrollLeft=alongX.values[Math.min(index,alongX.values.length-1)];
+   view.scrollTop=alongY.values[Math.min(index,alongY.values.length-1)];
+   coast.current=at<1?requestAnimationFrame(step):0;
+  };
+  coast.current=requestAnimationFrame(step);
+ }
+ function onFrame(target:EventTarget|null){return target instanceof Element&&!!target.closest('.crop-frame,.crop-handle')}
  function fingers(){
   const all=[...points.current.values()];
   if(all.length<2)return;
@@ -166,12 +191,11 @@ export function CropFrame({imageRef,top,norm,busy,barRef,cite,onChange,onCancel,
   if(e.type==='pointerdown'){
    points.current.set(e.pointerId,{x:e.clientX,y:e.clientY});
    if(points.current.size===2){
-    drag.current=null;pinching.current=true;
+    drag.current=null;pan.current=null;stopCoast();pinching.current=true;
     const host=layer.current;if(host)for(const id of points.current.keys())host.setPointerCapture(id);
     const pair=fingers();if(pair)onPinch?.({phase:'start',...pair});
-   }else if(!busy&&!(e.target as HTMLElement).closest('.crop-handle')){
-    const host=layer.current;if(host)host.setPointerCapture(e.pointerId);
-    drag.current={pointer:e.pointerId,x:e.clientX,y:e.clientY,start:norm};
+   }else if(!busy&&!onFrame(e.target)){
+    startPan(e);
    }
    return;
   }
@@ -179,18 +203,25 @@ export function CropFrame({imageRef,top,norm,busy,barRef,cite,onChange,onCancel,
    points.current.set(e.pointerId,{x:e.clientX,y:e.clientY});
    if(pinching.current){const pair=fingers();if(pair)onPinch?.({phase:'move',...pair});return}
    if(drag.current?.pointer===e.pointerId)move(e);
+   else if(pan.current?.pointer===e.pointerId)movePan(e);
    return;
   }
   if(e.type==='pointerup'||e.type==='pointercancel'){
-   const was=pinching.current;
+   const was=pinching.current,cancelled=e.type==='pointercancel';
    points.current.delete(e.pointerId);
-   if(was&&points.current.size<2){pinching.current=false;onPinch?.({phase:'end',distance:0,x:e.clientX,y:e.clientY});}
+   if(was&&points.current.size<2){
+    pinching.current=false;onPinch?.({phase:'end',distance:0,x:e.clientX,y:e.clientY});
+    const left=[...points.current][0],view=page();
+    if(left&&view&&!onFrame(e.target))pan.current={pointer:left[0],x:left[1].x,y:left[1].y,left:view.scrollLeft,top:view.scrollTop,samples:[{x:left[1].x,y:left[1].y,t:performance.now()}]};
+   }
    if(drag.current?.pointer===e.pointerId)drag.current=null;
+   endPan(e,cancelled);
   }
  }
  function begin(e:React.PointerEvent,handle?:Handle){
   if(busy||drag.current||points.current.size>=2)return;
   e.stopPropagation();e.preventDefault();
+  stopCoast();pan.current=null;
   e.currentTarget.setPointerCapture(e.pointerId);
   drag.current={handle,pointer:e.pointerId,x:e.clientX,y:e.clientY,start:norm};
  }
@@ -207,7 +238,7 @@ export function CropFrame({imageRef,top,norm,busy,barRef,cite,onChange,onCancel,
   {id:'se',label:tr('Esquina inferior dereita','Esquina inferior derecha')},
  ];
  return <>
-  <div className="crop-layer" ref={layer} style={{top}} onPointerDownCapture={watch} onPointerMoveCapture={watch} onPointerUpCapture={watch} onPointerCancelCapture={watch} onDoubleClick={e=>{if(busy||(e.target as HTMLElement).closest('.crop-frame'))return;onZoomAt?.(e.clientX,e.clientY)}} onWheel={e=>{if(!e.ctrlKey)return;e.preventDefault();onWheelZoom?.(e.clientX,e.clientY,e.deltaY)}}>
+  <div className="crop-layer" ref={layer} style={{top}} onPointerDownCapture={watch} onPointerMoveCapture={watch} onPointerUpCapture={watch} onPointerCancelCapture={watch} onDoubleClick={e=>{if(busy||(e.target as HTMLElement).closest('.crop-frame'))return;onZoomAt?.(e.clientX,e.clientY)}} onWheel={e=>{const view=page();if(e.ctrlKey){e.preventDefault();onWheelZoom?.(e.clientX,e.clientY,e.deltaY);return}if(!view)return;e.preventDefault();stopCoast();view.scrollLeft+=e.deltaX;view.scrollTop+=e.deltaY}}>
    {place.w>0&&<>
     <div className="crop-dim" style={{left:place.x,top:place.y,width:place.w,height:Math.max(0,frame.y-place.y)}}/>
     <div className="crop-dim" style={{left:place.x,top:frame.y+frame.h,width:place.w,height:Math.max(0,place.y+place.h-(frame.y+frame.h))}}/>
