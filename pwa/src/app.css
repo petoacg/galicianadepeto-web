@@ -888,7 +888,7 @@ html body .page-skeleton::before{content:'';position:absolute;inset:8% 9%;backgr
 html body .page-skeleton::after{content:'';position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.06) 50%,transparent 70%);transform:translateX(-100%);animation:gdp-shimmer 1.4s var(--ease-loop) infinite}
 @keyframes gdp-shimmer{to{transform:translateX(100%)}}
 html body .native-viewer .ocr-overlay{animation:gdp-fade-in .2s linear both}
-html body .native-viewer .viewer-progress{position:absolute;top:auto;left:0;right:0;bottom:0;height:2px;border-radius:0;background:transparent;z-index:7}
+html body .native-viewer .viewer-progress{position:absolute;top:auto;left:0;right:0;bottom:0;height:4px;border-radius:0;background:var(--selection);z-index:7}
 html body .native-viewer .viewer-top{position:absolute}
 @media (prefers-reduced-motion:reduce){html body .page-skeleton::after,html body .m3-linear-progress::after{animation-duration:3s}html body .native-viewer .facsimile>img{transition:none}html body .native-viewer .facsimile>img.page-standin.leaving{animation:none}}
 /* Bottom panel: without page chips the note may take two short lines; the action never gets cut. */
