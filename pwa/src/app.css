@@ -897,7 +897,7 @@ html body .native-viewer .match-pages:not(:has(.match-page-chip))>.text-button{f
 /* Designed waits in lists: a fine bar, then rows shaped like the coming content, breathing softly. */
 html body .list-skeleton{display:flex;flex-direction:column;gap:0;padding:0 0 8px}
 html body .list-skeleton>.m3-linear-progress{margin:0 0 8px;height:2px}
-html body .skeleton-row{display:flex;align-items:center;gap:14px;min-height:72px;padding:12px 0;border-bottom:1px solid var(--muted-surface);animation:gdp-breathe 1.6s ease-in-out infinite;animation-delay:var(--d,0ms)}
+html body .skeleton-row{display:flex;align-items:center;gap:14px;min-height:72px;padding:12px 0;border-bottom:1px solid var(--muted-surface);animation:gdp-breathe 1.6s ease-in-out infinite}
 html body .skeleton-row.with-thumb{min-height:116px}
 html body .skeleton-thumb{width:60px;height:84px;flex:none;border-radius:8px;background:var(--muted-surface)}
 html body .skeleton-lines{flex:1;display:flex;flex-direction:column;gap:10px}
@@ -1012,20 +1012,19 @@ html body .m3-snackbar button::before{content:"";position:absolute;inset:-6px 0}
 }
 /* Archive: marker that brings the next batch of works before the reader reaches it. */
 .archive-more{height:1px}
-/* Entrances as in Android: menus grow from their button (scale .8, 120 ms) and fade in 30 ms;
-   dialogs fade in and settle from .95. Exits are a fading copy (layers.ts useFadeOut). */
+/* Menu and dialog: the fade and the settle share one clock and one curve, and so does the shade.
+   Exits are a fading copy (layers.ts useFadeOut). */
 @keyframes m3-fade-in{from{opacity:0}}
 @keyframes m3-menu-in{from{transform:scale(.95)}}
 @keyframes m3-dialog-in{from{transform:scale(.95)}}
-@keyframes gdp-rise{from{opacity:0;transform:translateY(8px)}}
-html body .m3-menu{animation:m3-menu-in .12s var(--ease-out),m3-fade-in .08s linear}
+html body .m3-menu{animation:m3-menu-in .12s var(--ease-out),m3-fade-in .12s var(--ease-out)}
 /* The catalogue's own dialogs (letter, year, image) arrive like the others: centred, from .95, never from nothing. */
-html body .modal-backdrop{animation:m3-fade-in .15s linear}
-html body .modal{animation:m3-dialog-in .15s var(--ease-out),m3-fade-in .1s linear}
-html body .m3-dialog-scrim{animation:m3-fade-in .15s linear}
-html body .m3-dialog{animation:m3-dialog-in .15s var(--ease-out),m3-fade-in .1s linear}
-@media (prefers-reduced-motion:reduce){html body .m3-menu{animation:m3-fade-in .1s linear}html body :is(.m3-dialog,.modal){animation:m3-fade-in .15s linear}}
-/* Press feedback and the first results arriving in a short cascade (Emil), only with motion on. */
+html body .modal-backdrop{animation:m3-fade-in .15s var(--ease-out)}
+html body .modal{animation:m3-dialog-in .15s var(--ease-out),m3-fade-in .15s var(--ease-out)}
+html body .m3-dialog-scrim{animation:m3-fade-in .15s var(--ease-out)}
+html body .m3-dialog{animation:m3-dialog-in .15s var(--ease-out),m3-fade-in .15s var(--ease-out)}
+@media (prefers-reduced-motion:reduce){html body .m3-menu{animation:m3-fade-in .1s linear}html body :is(.m3-dialog,.modal,.m3-dialog-scrim,.modal-backdrop){animation:m3-fade-in .15s linear}}
+/* Press feedback, only with motion on. Results appear together: the list is opened many times a day. */
 @media (prefers-reduced-motion:no-preference){
 html body :is(.m3-filled-button,.m3-outlined-button,.m3-text-button,.text-button,.icon-button,.select-chip,.archive-chip,.archive-folder-chip,.catalogue-chip,.button,.load-more,.match-query){transition:transform .16s var(--ease-out),background .15s,border-color .15s}
 html body :is(.m3-filled-button,.m3-outlined-button,.m3-text-button,.text-button,.icon-button,.select-chip,.archive-chip,.archive-folder-chip,.catalogue-chip,.button,.load-more,.match-query):active:not(:disabled){transform:scale(.97)}
@@ -1033,13 +1032,6 @@ html body :is(.m3-filled-button,.m3-outlined-button,.m3-text-button,.text-button
    the width (results, lists, menus, the bottom bar) only light up: they are pressed many times in a row. */
 html body :is(.native-continue,.native-featured-item,.section-tile){transition:transform .16s var(--ease-out)}
 html body :is(.native-continue,.native-featured-item,.section-tile):active{transform:scale(.98)}
-html body .search-screen:not(.settled) article.work{animation:gdp-rise .2s var(--ease-out) both}
-/* Gaps that shrink (40, 30, 20 ms) read as one wave; equal gaps read as a metronome. Ends by 290 ms. */
-html body .search-screen article.work:nth-of-type(2){animation-delay:40ms}
-html body .search-screen article.work:nth-of-type(3){animation-delay:70ms}
-html body .search-screen article.work:nth-of-type(4){animation-delay:90ms}
-/* The wave is the first four. From the fifth on, arriving with the first would finish before the second. */
-html body .search-screen:not(.settled) article.work:nth-of-type(n+5){animation:none}
 }
 @media (pointer:coarse){html body .search-screen :is(.text-button,.icon-button,.select-chip,.button,.load-more):active:not(:disabled){transform:none}}
 
@@ -1363,7 +1355,12 @@ html body .search-help-section>summary:active{background:var(--md-state-pressed)
 html body .search-help-section>summary:focus-visible{outline:2px solid var(--primary);outline-offset:-2px}
 html body .search-help-section>summary .material-icon,html body .search-help-section>summary svg{flex:none;color:var(--muted);transition:transform .2s var(--ease-out)}
 html body .search-help-section[open]>summary .material-icon,html body .search-help-section[open]>summary svg{transform:rotate(180deg)}
-html body .search-help-body{padding:0 0 20px;font-size:15px;line-height:22px;color:var(--ink)}
+/* The chevron and the text are one gesture: height and fade share 200 ms. Closed, the text takes no
+   space and cannot be focused. The UA hides a closed <details> body; this display wins so the height can move. */
+html body .search-help-section>.search-help-body{display:grid;grid-template-rows:0fr;opacity:0;visibility:hidden;padding:0;transition:grid-template-rows .2s var(--ease-out),opacity .2s var(--ease-out),visibility 0s .2s}
+html body .search-help-section[open]>.search-help-body{grid-template-rows:1fr;opacity:1;visibility:visible;transition:grid-template-rows .2s var(--ease-out),opacity .2s var(--ease-out),visibility 0s}
+html body .search-help-section>.search-help-body>div{min-height:0;overflow:hidden;padding:0 0 20px;font-size:15px;line-height:22px;color:var(--ink)}
+html body .search-help-section::details-content{content-visibility:visible;height:auto;overflow:visible}
 html body .search-help-body p{margin:0 0 12px}
 html body .search-help-body ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:10px}
 html body .search-help-example{margin:4px 0 16px}
@@ -1372,7 +1369,7 @@ html body .search-help-query span{overflow-wrap:anywhere;text-align:left}
 html body .search-help-query .material-icon{flex:none;color:var(--primary)}
 html body .search-help-query:active{transform:scale(.97)}
 html body .search-help-example p{margin:6px 0 0;color:var(--muted);font-size:14px;line-height:20px}
-@media (prefers-reduced-motion:reduce){html body .search-help-section>summary .material-icon,html body .search-help-section>summary svg,html body .search-help-query{transition:none}}
+@media (prefers-reduced-motion:reduce){html body .search-help-section>summary .material-icon,html body .search-help-section>summary svg,html body .search-help-query{transition:none}html body .search-help-section>.search-help-body,html body .search-help-section[open]>.search-help-body{transition:opacity .1s linear,visibility 0s}}
 /* Teclado: el campo de busca enseña dónde está el foco, como el resto de controles. Con el dedo no: ya sube el teclado. */
 html[data-input=keyboard] body .native-search-field:focus-within{outline:2px solid var(--primary);outline-offset:2px}
 /* Los ejemplos de «Como buscar» miden 40 a la vista y 48 al dedo, como los botones Material. */

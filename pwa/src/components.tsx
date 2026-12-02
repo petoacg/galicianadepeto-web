@@ -166,7 +166,7 @@ export function SortMenu({label,items,disabled,align}:{label:ReactNode;disabled?
 export function ListSkeleton({rows=4,thumbs=false}:{rows?:number;thumbs?:boolean}){
  return <div className="list-skeleton" role="status" aria-label={tr('Consultando Galiciana…','Consultando Galiciana…')}>
   <div className="m3-linear-progress"/>
-  {Array.from({length:rows},(_,i)=><div className={'skeleton-row'+(thumbs?' with-thumb':'')} key={i} style={{'--d':`${i*90}ms`} as React.CSSProperties}>{thumbs&&<span className="skeleton-thumb"/>}<span className="skeleton-lines"><span className="skeleton-line" style={{width:`${[78,64,86,58][i%4]}%`}}/><span className="skeleton-line short" style={{width:`${[44,36,50,30][i%4]}%`}}/></span></div>)}
+  {Array.from({length:rows},(_,i)=><div className={'skeleton-row'+(thumbs?' with-thumb':'')} key={i}>{thumbs&&<span className="skeleton-thumb"/>}<span className="skeleton-lines"><span className="skeleton-line" style={{width:`${[78,64,86,58][i%4]}%`}}/><span className="skeleton-line short" style={{width:`${[44,36,50,30][i%4]}%`}}/></span></div>)}
  </div>
 }
 
