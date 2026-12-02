@@ -149,14 +149,14 @@
 .native-viewer.quiet .viewer-top,.native-viewer.quiet .viewer-bottom{opacity:0;pointer-events:none;visibility:hidden;transition:opacity .12s var(--ease-out),visibility 0s .12s}
 
 /* Marks and locator as in Android: one amber for matches, a deeper one for the current
-   match, outlines that stay readable on grey paper, and a halo that pulses three times
-   when the reader arrives at a match. */
+   match, outlines that stay readable on grey paper, and a halo that points at the
+   match once, briefly, then gets out of the way. */
 .native-viewer .ocr-overlay .match{fill:#FFE36D40;stroke:#996700;stroke-width:1px;vector-effect:non-scaling-stroke}
 .native-viewer .ocr-overlay .match.active{fill:#FFC54D66;stroke:#075A9C;stroke-width:2.5px}
 .native-viewer .ocr-overlay .locator circle{fill:none;vector-effect:non-scaling-stroke;transform-box:fill-box;transform-origin:center}
 .native-viewer .ocr-overlay .locator-ring{stroke:#FFC54DB3;stroke-width:2px}
-.native-viewer .ocr-overlay .locator-pulse{stroke:#FFC54DD9;stroke-width:3px;opacity:0;animation:locator-pulse .7s var(--ease-out) 3}
-@keyframes locator-pulse{from{transform:scale(1);opacity:.85}to{transform:scale(var(--grow,1.6));opacity:0}}
+.native-viewer .ocr-overlay .locator-pulse{stroke:#FFC54DD9;stroke-width:3px;opacity:0;animation:locator-pulse .2s var(--ease-out)}
+@keyframes locator-pulse{from{transform:scale(1);opacity:.85}to{transform:scale(1.12);opacity:0}}
 @media (prefers-reduced-motion:reduce){.native-viewer .ocr-overlay .locator-pulse{animation:none}}
 
 /* Pages with matches, one scrolling line under the query (Android MatchPagesRow). */
@@ -235,7 +235,7 @@
  --ease-out:cubic-bezier(.23,1,.32,1);--ease-drawer:cubic-bezier(.32,.72,0,1);--ease-loop:cubic-bezier(.4,0,.2,1);
 
  --md-enter:260ms;--md-enter-fade:220ms;--md-exit-fade:160ms;--md-back-fade:200ms;--md-back-slide:240ms;
- --md-turn:300ms;--md-halo:700ms;--md-sheet:200ms;
+ --md-turn:300ms;--md-halo:200ms;--md-sheet:200ms;
 }
 /* Figures: proportional in running text, where tabular ones look spaced out ("1911" in a
    sentence); tabular only where numbers change in place or line up (counters, page numbers,
@@ -1027,8 +1027,8 @@ html body .m3-dialog{animation:m3-dialog-in .15s var(--ease-out),m3-fade-in .1s 
 @media (prefers-reduced-motion:reduce){html body .m3-menu{animation:m3-fade-in .1s linear}html body :is(.m3-dialog,.modal){animation:m3-fade-in .15s linear}}
 /* Press feedback and the first results arriving in a short cascade (Emil), only with motion on. */
 @media (prefers-reduced-motion:no-preference){
-html body :is(.m3-filled-button,.m3-outlined-button,.m3-text-button,.text-button,.icon-button,.select-chip,.archive-chip,.archive-folder-chip,.catalogue-chip,.letter-chip,.match-page-chip,.button,.load-more,.match-query){transition:transform .16s var(--ease-out),background .15s,border-color .15s}
-html body :is(.m3-filled-button,.m3-outlined-button,.m3-text-button,.text-button,.icon-button,.select-chip,.archive-chip,.archive-folder-chip,.catalogue-chip,.letter-chip,.match-page-chip,.button,.load-more,.match-query):active:not(:disabled){transform:scale(.97)}
+html body :is(.m3-filled-button,.m3-outlined-button,.m3-text-button,.text-button,.icon-button,.select-chip,.archive-chip,.archive-folder-chip,.catalogue-chip,.button,.load-more,.match-query){transition:transform .16s var(--ease-out),background .15s,border-color .15s}
+html body :is(.m3-filled-button,.m3-outlined-button,.m3-text-button,.text-button,.icon-button,.select-chip,.archive-chip,.archive-folder-chip,.catalogue-chip,.button,.load-more,.match-query):active:not(:disabled){transform:scale(.97)}
 /* Cards that open something sink a touch less: a big surface moving 3 % reads as a lurch. Rows that fill
    the width (results, lists, menus, the bottom bar) only light up: they are pressed many times in a row. */
 html body :is(.native-continue,.native-featured-item,.section-tile){transition:transform .16s var(--ease-out)}
@@ -1038,6 +1038,8 @@ html body .search-screen:not(.settled) article.work{animation:gdp-rise .2s var(-
 html body .search-screen article.work:nth-of-type(2){animation-delay:40ms}
 html body .search-screen article.work:nth-of-type(3){animation-delay:70ms}
 html body .search-screen article.work:nth-of-type(4){animation-delay:90ms}
+/* The wave is the first four. From the fifth on, arriving with the first would finish before the second. */
+html body .search-screen:not(.settled) article.work:nth-of-type(n+5){animation:none}
 }
 @media (pointer:coarse){html body .search-screen :is(.text-button,.icon-button,.select-chip,.button,.load-more):active:not(:disabled){transform:none}}
 
@@ -1588,9 +1590,9 @@ button.house-rec{transition:transform 160ms var(--ease-out)}button.house-rec:act
 /* The zone in the viewer: dashed (Pedro, 30 nov, night), full ochre since gaps thin the line out, over a
  * whole paper halo that lifts each dash off the print. Marking zones (admin) uses the very same line,
  * halo and dashes, no fill (Pedro, 30 nov), and the number: one mark for the whole feature. */
-.native-viewer .zone-marks .zone-line{fill:none;stroke:var(--reco-mark);stroke-opacity:1;stroke-linecap:round;stroke-linejoin:round;animation:zone-line-in .4s var(--ease-out) both}
+.native-viewer .zone-marks .zone-line{fill:none;stroke:var(--reco-mark);stroke-opacity:1;stroke-linecap:round;stroke-linejoin:round;animation:zone-line-in .2s var(--ease-out) both}
 @keyframes zone-line-in{from{opacity:0}}
-.native-viewer .zone-marks .zone-halo{fill:none;stroke:var(--reco-halo);stroke-opacity:.5;animation:zone-line-in .4s var(--ease-out) both}
+.native-viewer .zone-marks .zone-halo{fill:none;stroke:var(--reco-halo);stroke-opacity:.5;animation:zone-line-in .2s var(--ease-out) both}
 /* Changing zone with ‹ ›: the marks fade over 0.2 s instead of switching (Emil, 30 nov). A fade, so it stays with reduced motion. */
 .native-viewer .zone-marks .zone-line,.native-viewer .zone-marks .zone-halo{transition:stroke-opacity .2s var(--ease-out)}
 .native-viewer .zone-marks .zone:not(.active) .zone-line{stroke-opacity:.4}.native-viewer .zone-marks .zone:not(.active) .zone-halo{stroke-opacity:.2}
@@ -1641,16 +1643,21 @@ html body :is(.zone-panel-actions,.admin-recos-actions)>*{flex:none;width:auto;m
 .admin-key{display:grid;gap:12px}.admin-key p{margin:0;font:var(--md-body-m);color:var(--muted)}
 
 /* «Actualizar»: same size and shape as before; only the inside changes. The colour of the app's own
-   accent, a dot that says «new» (it breathes a moment when it appears, opacity only) and the button filled, so it reads
+   accent, a dot that dips once when it appears (opacity only) and the button filled, so it reads
    at a glance without moving anything. */
 html body .update-banner{background:var(--md-primary-container);color:var(--md-on-primary-container)}
 html body .update-banner>span{display:flex;align-items:center;gap:10px;font-weight:600}
-html body .update-banner>span::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:var(--primary);animation:update-dot .9s ease-in-out .3s 4 alternate}
-@keyframes update-dot{to{opacity:.25}}
+html body .update-banner>span::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:var(--primary);animation:update-dot .2s cubic-bezier(.23,1,.32,1)}
+@keyframes update-dot{50%{opacity:.25}}
 html body .update-banner .text-button{background:var(--primary);color:var(--on-primary);transition:transform 160ms var(--ease-out)}
 html body .update-banner .text-button:active{transform:scale(.97)}
 @media (hover:hover) and (pointer:fine){html body .update-banner .text-button:hover{background:color-mix(in srgb,var(--primary) 88%,var(--md-on-primary-container))}}
-@media (prefers-reduced-motion:reduce){html body .update-banner>span::before{animation:none}}
+@media (prefers-reduced-motion:reduce){html body .update-banner>span::before{animation:none}
+ /* Colour may still change. The press scale is movement, so it does not. */
+ html body :is(.on-this-day-card,.day-page-issue,.viewer-action-tile,.archive-segment,.reading-history-list button,.about-link,.archive-folder-row,.archive-found-with,.history-open){transition:background .15s}
+ html body :is(.on-this-day-card,.day-page-issue,.viewer-action-tile,.archive-segment,.reading-history-list button,.about-link,.archive-folder-row,.archive-found-with,.history-open):active{transform:none}
+ html body button.house-rec,html body .update-banner .text-button{transition:none}
+ html body button.house-rec:active,html body .update-banner .text-button:active{transform:none}}
 
 /* Recomendacións: text and colours follow docs/recomendacions-guia-tipografica.md exactly. */
 /* Full screen: the zone line goes and comes back exactly as the bars and the note do. */

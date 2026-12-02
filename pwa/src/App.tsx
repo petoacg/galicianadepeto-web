@@ -22,10 +22,11 @@ import {describeOrigin,screenKey,screenTitle,settleFocus} from './screenFocus';
  * arrives with a subtle fade (220 ms) and 1/18 of the width of travel (260 ms), from the right going
  * forward and from the left going back, except when returning to search results. No view transition: while one plays, the page is a picture
  * and every tap is lost (Apple: never lock out input). A new change interrupts the arrival.
- * Reduced motion keeps a short fade; the keyboard, nothing. Steps within a screen do not move.
+ * Reduced motion keeps a short fade; the keyboard, nothing. A tab change does not move.
+ * Steps within a screen do not move.
  */
 let lastIndex=0,lastScreen='',arriving:Animation[]=[],viaTab=false,backFromViewer=false;
-/** The bottom bar asks for the next change: tabs are siblings, so they cross-fade in place. */
+/** The bottom bar asks for the next change: tabs are siblings, so they do not move. */
 const markTabChange=()=>{viaTab=true;setTimeout(()=>{viaTab=false},400)};
 const EASE_OUT='cubic-bezier(.23,1,.32,1)';
 function withTransition(next:{screen:string},apply:()=>void){
@@ -39,9 +40,9 @@ function withTransition(next:{screen:string},apply:()=>void){
  const navBefore=!!document.querySelector('.bottom-nav');
  flushSync(apply);
  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
- // Tabs (video 30 nov): the old 21 px slide with a .92 fade read as a jolt, and sliding implied
- // «forward» between siblings. A tab now fades in place from nothing, quick enough not to wait on.
- if(tab){arriving.push(main.animate([{opacity:0},{opacity:1}],reduce?{duration:120,easing:'linear'}:{duration:160,easing:EASE_OUT}));return}
+ // Tabs are pressed many times a day. The screen is already there and already takes the tap,
+ // so it does not fade in from nothing and it does not slide.
+ if(tab)return;
  arriving.push(main.animate([{opacity:.92},{opacity:1}],reduce?{duration:150,easing:'linear'}:{duration:back?200:220,easing:EASE_OUT}));
  if(!reduce&&!(back&&next.screen==='search'))arriving.push(main.animate([{transform:`translateX(${(back?-1:1)*innerWidth/18}px)`},{transform:'none'}],{duration:back?240:260,easing:EASE_OUT}));
  // The bottom bar stays put between tabs; coming back from the viewer (which has none) it fades in

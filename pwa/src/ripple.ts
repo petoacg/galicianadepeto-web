@@ -80,7 +80,7 @@ function draw(host: HTMLElement) {
       // Whatever happens to the animation (a hidden tab draws no frames), the layer goes.
       window.setTimeout(() => layer.remove(), FADE_OUT + 400);
       if (!host.isConnected) { layer.remove(); return; }
-      layer.animate([{opacity: 1}, {opacity: 0}], {duration: FADE_OUT, easing: 'ease-out', fill: 'forwards'})
+      layer.animate([{opacity: 1}, {opacity: 0}], {duration: FADE_OUT, easing: 'cubic-bezier(.23, 1, .32, 1)', fill: 'forwards'})
         .finished.then(() => layer.remove(), () => layer.remove());
     },
   };
