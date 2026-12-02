@@ -881,6 +881,8 @@ html body .install-gate-language .select-chip{min-height:32px;margin:8px 0}
 html body .native-viewer .facsimile>img{opacity:0}
 html body .native-viewer .facsimile>img.ready{opacity:1}
 html body .native-viewer .facsimile>img:not(.ready){color:transparent}
+html body .native-viewer .facsimile>img.page-standin{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;opacity:1;pointer-events:none}
+html body .native-viewer .facsimile>img.page-standin.leaving{animation:gdp-standin-out .16s cubic-bezier(.23,1,.32,1) forwards}
 html body .page-skeleton{position:absolute;inset:0;border-radius:2px;background:#26231F;overflow:hidden}
 html body .page-skeleton::before{content:'';position:absolute;inset:8% 9%;background:repeating-linear-gradient(#2E2A25 0 6px,transparent 6px 14px);opacity:.55}
 html body .page-skeleton::after{content:'';position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.06) 50%,transparent 70%);transform:translateX(-100%);animation:gdp-shimmer 1.4s var(--ease-loop) infinite}
@@ -888,7 +890,7 @@ html body .page-skeleton::after{content:'';position:absolute;inset:0;background:
 html body .native-viewer .ocr-overlay{animation:gdp-fade-in .2s linear both}
 html body .native-viewer .viewer-progress{position:absolute;top:auto;left:0;right:0;bottom:0;height:2px;border-radius:0;background:transparent;z-index:7}
 html body .native-viewer .viewer-top{position:absolute}
-@media (prefers-reduced-motion:reduce){html body .page-skeleton::after,html body .m3-linear-progress::after{animation-duration:3s}html body .native-viewer .facsimile>img{transition:none}}
+@media (prefers-reduced-motion:reduce){html body .page-skeleton::after,html body .m3-linear-progress::after{animation-duration:3s}html body .native-viewer .facsimile>img{transition:none}html body .native-viewer .facsimile>img.page-standin.leaving{animation:none}}
 /* Bottom panel: without page chips the note may take two short lines; the action never gets cut. */
 html body .native-viewer .match-pages:not(:has(.match-page-chip)){overflow:visible}
 html body .native-viewer .match-pages:not(:has(.match-page-chip)) .match-pages-note{flex:1 1 auto;min-width:0;white-space:normal;line-height:1.3}
