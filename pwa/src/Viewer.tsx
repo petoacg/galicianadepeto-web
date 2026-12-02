@@ -266,7 +266,7 @@ export default function Viewer({hit,onBack,onChange,onHome=onBack,quiet=false,on
   const point=client?{x:client.x-rect.left,y:client.y-rect.top}:{x:area.clientWidth/2,y:area.clientHeight/2};
   const anchor=imageAnchor({x:rect.left+point.x,y:rect.top+point.y},image);if(clampZoom(value)===zoom){applyZoom(value,anchor,point);return}pendingSettle.current={before:image,place:()=>applyZoom(value,anchor,point,false)};applyZoom(value,anchor,point);
  }
- const pinchPending=useRef<(()=>void)|null>(null),pinchFrame=useRef(0);
+ const pinchPending=useRef<(()=>void)|null>(null),pinchFrame=useRef(0),holdStill=useRef(false);
  function flushPinch(){cancelAnimationFrame(pinchFrame.current);pinchFrame.current=0;const run=pinchPending.current;pinchPending.current=null;run?.()}
  useEffect(()=>()=>cancelAnimationFrame(pinchFrame.current),[]);
  function startGesture(area:HTMLDivElement){
@@ -288,6 +288,7 @@ export default function Viewer({hit,onBack,onChange,onHome=onBack,quiet=false,on
  }
  function endPointer(area:HTMLDivElement,id:number,cancelled=false){
   flushPinch();
+  if(holdStill.current){const g=gesture.current,point=pointers.current.get(id);if(!point)return;const tap=!cancelled&&pointers.current.size===1&&!g.moved&&Math.hypot(point.x-g.x,point.y-g.y)<6;pointers.current.delete(id);if(tap){clearTimeout(tapTimer.current);tapTimer.current=setTimeout(()=>onQuiet(!quiet),300)}if(!pointers.current.size){holdStill.current=false;gesture.current={x:0,y:0,left:0,top:0,zoom:1}}return}
   const g=gesture.current,point=pointers.current.get(id);if(!point)return;
   // Android ViewerScreen: a turn needs a fifth of the width and a mostly horizontal drag.
   // A quick flick turns too: what counts is where its momentum would carry the page (Apple).
@@ -392,10 +393,11 @@ export default function Viewer({hit,onBack,onChange,onHome=onBack,quiet=false,on
  function onCropZoomAt(){const focus=cropFocus();if(focus)applyZoom(zoomLive.current>1?1:2.5,focus.anchor,focus.point)}
  function onCropWheel(_x:number,_y:number,deltaY:number){const focus=cropFocus();if(focus)applyZoom(zoom*Math.exp(-deltaY*.01),focus.anchor,focus.point)}
  return <div className={'viewer native-viewer '+(quiet?'quiet':'')+(cropping?' cropping':'')} style={{'--frame-pad':`${framePad}px`,'--frame-bottom':`${frameBottom}px`} as React.CSSProperties}>
- <div className="viewer-viewport" ref={viewport} tabIndex={0} role="group" aria-label={fineMouse?tr('Imaxe dixitalizada. Usa os controis de zoom ou arrastra para desprazarte.','Imagen digitalizada. Usa los controles de zoom o arrastra para desplazarte.'):tr('Imaxe dixitalizada. Pellizca ou toca dúas veces para achegar; arrastra para desprazarte.','Imagen digitalizada. Pellizca o toca dos veces para acercar; arrastra para desplazarte.')} onKeyDown={e=>{if(cropping){if(e.key==='Escape'){e.preventDefault();setCropping(false);setCrop(null)}else if(e.key==='+'||e.key==='='){e.preventDefault();zoomTo(zoom*1.3)}else if(e.key==='-'){e.preventDefault();zoomTo(zoom/1.3)}return}if(e.key==='Enter'){e.preventDefault();onQuiet(!quiet)}if(e.key==='+'){e.preventDefault();zoomTo(zoom*1.3)}if(e.key==='-'){e.preventDefault();zoomTo(zoom/1.3)}}} onWheel={e=>{if(e.ctrlKey){e.preventDefault();zoomTo(zoom*Math.exp(-e.deltaY*.01),{x:e.clientX,y:e.clientY});return}if(cropping)return}} onPointerDown={e=>{if(cropping)return;clearTimeout(tapTimer.current);const area=e.currentTarget;area.setPointerCapture(e.pointerId);if(!pointers.current.size){track.current=[{x:e.clientX,t:performance.now()}];if(!turn&&dragRef.current)setDragX(catchPage())}pointers.current.set(e.pointerId,{x:e.clientX,y:e.clientY});startGesture(area)}} onPointerMove={e=>{
+ <div className="viewer-viewport" ref={viewport} style={{touchAction:imgReady?undefined:'none'}} tabIndex={0} role="group" aria-label={fineMouse?tr('Imaxe dixitalizada. Usa os controis de zoom ou arrastra para desprazarte.','Imagen digitalizada. Usa los controles de zoom o arrastra para desplazarte.'):tr('Imaxe dixitalizada. Pellizca ou toca dúas veces para achegar; arrastra para desprazarte.','Imagen digitalizada. Pellizca o toca dos veces para acercar; arrastra para desplazarte.')} onKeyDown={e=>{if(cropping){if(e.key==='Escape'){e.preventDefault();setCropping(false);setCrop(null)}else if(e.key==='+'||e.key==='='){e.preventDefault();zoomTo(zoom*1.3)}else if(e.key==='-'){e.preventDefault();zoomTo(zoom/1.3)}return}if(e.key==='Enter'){e.preventDefault();onQuiet(!quiet)}if(e.key==='+'){e.preventDefault();zoomTo(zoom*1.3)}if(e.key==='-'){e.preventDefault();zoomTo(zoom/1.3)}}} onWheel={e=>{if(e.ctrlKey){e.preventDefault();zoomTo(zoom*Math.exp(-e.deltaY*.01),{x:e.clientX,y:e.clientY});return}if(cropping)return}} onPointerDown={e=>{if(cropping)return;clearTimeout(tapTimer.current);const area=e.currentTarget;area.setPointerCapture(e.pointerId);if(!pointers.current.size)holdStill.current=!imgReady;if(holdStill.current){pointers.current.set(e.pointerId,{x:e.clientX,y:e.clientY});gesture.current={x:e.clientX,y:e.clientY,left:area.scrollLeft,top:area.scrollTop,zoom:zoomLive.current,moved:false};return}if(!pointers.current.size){track.current=[{x:e.clientX,t:performance.now()}];if(!turn&&dragRef.current)setDragX(catchPage())}pointers.current.set(e.pointerId,{x:e.clientX,y:e.clientY});startGesture(area)}} onPointerMove={e=>{
   if(cropping)return;
   if(!pointers.current.has(e.pointerId))return;
   pointers.current.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(holdStill.current){const g=gesture.current;if(Math.hypot(e.clientX-g.x,e.clientY-g.y)>=6)g.moved=true;return}
   const values=[...pointers.current.values()],g=gesture.current,area=e.currentTarget;
   if(values.length>=2&&g.distance&&g.anchor&&imgReady){dismissZoomHint();
    const rect=area.getBoundingClientRect(),distance=Math.hypot(values[0].x-values[1].x,values[0].y-values[1].y);
