@@ -34,6 +34,31 @@ function clipLine(ctx:CanvasRenderingContext2D,text:string,max:number){
  return (low?text.slice(0,low):'')+ellipsis;
 }
 
+/** The publication name is never cut. Words move to the next line; a word wider than the strip shrinks the type until it fits. */
+function titleLines(ctx:CanvasRenderingContext2D,text:string,max:number,size:number,face:string){
+ const words=text.trim().split(/\s+/).filter(Boolean);
+ let next=size;
+ if(max>0&&words.length){
+  while(next>16){
+   ctx.font=`600 ${next}px ${face}`;
+   if(words.every(word=>ctx.measureText(word).width<=max))break;
+   next-=1;
+  }
+ }
+ ctx.font=`600 ${next}px ${face}`;
+ if(!words.length||max<=0)return {size:next,lines:words.length?[text.trim()]:['']};
+ const lines:string[]=[];
+ let line='';
+ for(const word of words){
+  const candidate=line?`${line} ${word}`:word;
+  if(ctx.measureText(candidate).width<=max){line=candidate;continue}
+  if(line)lines.push(line);
+  line=word;
+ }
+ if(line)lines.push(line);
+ return {size:next,lines};
+}
+
 /** JPEG of the chosen rectangle. The caption, when asked for, is a light paper strip under the crop: it is only for the file, not the dark reader. */
 export async function jpegFragmentDownload(hit:Hit,source:CanvasImageSource,image:{width:number;height:number},crop:{x:number;y:number;width:number;height:number},title:string,meta:string,caption=true){
  const x=Math.max(0,Math.min(image.width-1,Math.round(crop.x)));
@@ -42,24 +67,27 @@ export async function jpegFragmentDownload(hit:Hit,source:CanvasImageSource,imag
  const height=Math.max(1,Math.min(image.height-y,Math.round(crop.height)));
  const strip=caption?fragmentStripLayout(width):undefined;
  const canvas=document.createElement('canvas');
- canvas.width=width;canvas.height=height+(strip?.stripHeight??0);
  const ctx=canvas.getContext('2d');
  if(!ctx)throw Error(tr('Non se puido preparar o fragmento.','No se pudo preparar el fragmento.'));
+ const face='Roboto, system-ui, sans-serif';
+ const max=strip?Math.max(0,width-strip.padX*2):0;
+ const titleBlock=strip?titleLines(ctx,title,max,strip.titleSize,face):undefined;
+ const titleLine=titleBlock?Math.round(titleBlock.size*1.25):0;
+ const extra=titleBlock?Math.max(0,titleBlock.lines.length-1)*titleLine:0;
+ canvas.width=width;canvas.height=height+(strip?.stripHeight??0)+extra;
  ctx.drawImage(source,x,y,width,height,0,0,width,height);
- if(strip){
+ if(strip&&titleBlock){
   ctx.fillStyle='#F7F4EE';
-  ctx.fillRect(0,height,width,strip.stripHeight);
+  ctx.fillRect(0,height,width,strip.stripHeight+extra);
   ctx.fillStyle='#E0D8CC';
   ctx.fillRect(0,height,width,strip.rule);
-  const face='Roboto, system-ui, sans-serif';
-  const max=Math.max(0,width-strip.padX*2);
   ctx.textBaseline='top';
-  ctx.font=`600 ${strip.titleSize}px ${face}`;
+  ctx.font=`600 ${titleBlock.size}px ${face}`;
   ctx.fillStyle='#1C1915';
-  ctx.fillText(clipLine(ctx,title,max),strip.padX,height+strip.padY);
+  titleBlock.lines.forEach((line,i)=>ctx.fillText(line,strip.padX,height+strip.padY+i*titleLine));
   ctx.font=`500 ${strip.metaSize}px ${face}`;
   ctx.fillStyle='#4A453E';
-  ctx.fillText(clipLine(ctx,meta,max),strip.padX,height+strip.padY+strip.titleLine+strip.gap);
+  ctx.fillText(clipLine(ctx,meta,max),strip.padX,height+strip.padY+titleBlock.lines.length*titleLine+strip.gap);
  }
  const jpeg=await new Promise<Blob>((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(Error(tr('Non se puido converter a JPEG.','No se pudo convertir a JPEG.'))),'image/jpeg',0.95));
  downloadBytes(jpeg,`galiciana-${hit.path}-${hit.position}-fragmento.jpg`,'image/jpeg');
