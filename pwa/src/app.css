@@ -1703,7 +1703,8 @@ html body .catalogue-shell .toolbar .button{min-height:48px}
 
 /* Recorte (1 dic 2026): el recuadro es el fragmento. La referencia no se pinta aquí. */
 html body .native-viewer.cropping :is(.viewer-bottom,.ocr-overlay,.zone-marks,.zone-draw){display:none}
-html body .crop-layer{position:absolute;left:0;right:0;bottom:0;z-index:6;overflow:hidden;touch-action:none}
+html body .native-viewer.cropping .facsimile-stage{padding-bottom:var(--crop-clearance,var(--frame-bottom))}
+html body .crop-layer{position:absolute;left:0;right:0;bottom:var(--crop-clearance,0px);z-index:6;overflow:hidden;touch-action:none}
 html body .crop-dim{position:absolute;background:rgba(28,26,23,.55)}
 html body .crop-frame{position:absolute;box-sizing:border-box;border:3px solid var(--md-primary);cursor:move;touch-action:none}
 html body .crop-handle{position:absolute;width:44px;height:44px;padding:0;border:0;background:transparent}

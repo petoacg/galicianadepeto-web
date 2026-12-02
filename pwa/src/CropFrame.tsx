@@ -28,7 +28,7 @@ export function CropFrame({imageRef,top,norm,busy,barRef,cite,onChange,onCancel,
  const layer=useRef<HTMLDivElement>(null),drag=useRef<{handle?:Handle;pointer:number;x:number;y:number;start:CropNorm}|null>(null);
  const points=useRef(new Map<number,{x:number;y:number}>()),pinching=useRef(false);
  const pan=useRef<{x:number;y:number;left:number;top:number}|null>(null);
- const seenW=useRef(0);
+ const placed=useRef(false);
  const [caption,setCaption]=useState(true);
  const [,setTick]=useState(0);
  useLayoutEffect(()=>{
@@ -54,40 +54,25 @@ export function CropFrame({imageRef,top,norm,busy,barRef,cite,onChange,onCancel,
    minH:Math.min(1,Math.max(64/shown.height,32/Math.max(1,current.naturalHeight))),
   };
  }
- /** Where a handle can be grabbed: below the header, above the bar, clear of the back gesture. */
- function reach(){
-  const shown=imageRef.current?.getBoundingClientRect(),bar=barRef.current?.getBoundingClientRect();
-  const view=imageRef.current?.closest('.viewer-viewport')?.getBoundingClientRect();
-  const layerBox=layer.current?.getBoundingClientRect();
-  if(!shown?.width||!shown?.height||!view)return null;
-  const top=Math.max(shown.top,(layerBox?.top??view.top)+8);
-  const bottom=Math.min(shown.bottom,(bar?.top??view.bottom)-8);
-  const left=Math.max(shown.left,view.left+EDGE),right=Math.min(shown.right,view.right-EDGE);
-  if(right-left<16||bottom-top<16)return null;
-  return {left,top,right,bottom};
- }
+ /** Sides stay clear of the system back gesture. The card is not an edge of the selection. */
  function room(){
-  const shown=imageRef.current?.getBoundingClientRect(),area=reach();
-  if(!shown?.width||!shown?.height||!area)return {x0:0,x1:1,y0:0,y1:1};
-  return {
-   x0:clamp((area.left-shown.left)/shown.width,0,1),
-   x1:clamp((area.right-shown.left)/shown.width,0,1),
-   y0:clamp((area.top-shown.top)/shown.height,0,1),
-   y1:clamp((area.bottom-shown.top)/shown.height,0,1),
-  };
+  const shown=imageRef.current?.getBoundingClientRect();
+  const view=imageRef.current?.closest('.viewer-viewport')?.getBoundingClientRect();
+  if(!shown?.width||!shown?.height||!view)return {x0:0,x1:1};
+  const left=Math.max(shown.left,view.left+EDGE),right=Math.min(shown.right,view.right-EDGE);
+  if(right-left<16)return {x0:0,x1:1};
+  return {x0:clamp((left-shown.left)/shown.width,0,1),x1:clamp((right-shown.left)/shown.width,0,1)};
  }
  function fit(next:CropNorm):CropNorm{
   const {minW,minH}=limits();
-  const box=room();
+  const sides=room();
   let {x,y,w,h}=next;
   w=clamp(w,Math.min(minW,1),1);
   h=clamp(h,Math.min(minH,1),1);
-  const spanW=box.x1-box.x0,spanH=box.y1-box.y0;
-  // A selection bigger than the screen stays that size: you pan to the other edge. A small one cannot be dragged under the header or into the back gesture.
-  if(w<=spanW)x=clamp(x,box.x0,Math.max(box.x0,box.x1-w));
+  y=clamp(y,0,1-h);
+  const spanW=sides.x1-sides.x0;
+  if(w<=spanW)x=clamp(x,sides.x0,Math.max(sides.x0,sides.x1-w));
   else x=clamp(x,0,1-w);
-  if(h<=spanH)y=clamp(y,box.y0,Math.max(box.y0,box.y1-h));
-  else y=clamp(y,0,1-h);
   return {x,y,w,h};
  }
  function same(a:CropNorm,b:CropNorm){
@@ -97,24 +82,32 @@ export function CropFrame({imageRef,top,norm,busy,barRef,cite,onChange,onCancel,
   const fitted=fit(next);
   if(!same(fitted,norm))onChange(fitted);
  }
- /** Zoom keeps the paragraph. If an edge left the hand's reach, scroll the page back to it. */
+ /** The card floats on top. The page scrolls behind it, the same way it scrolls while reading. */
  useLayoutEffect(()=>{
-  const shown=imageRef.current?.getBoundingClientRect();
-  const host=imageRef.current?.closest('.viewer-viewport') as HTMLElement|null;
-  if(!shown?.width||!host||drag.current||pinching.current)return;
-  const width=Math.round(shown.width);
-  if(seenW.current===width)return;
-  const opening=seenW.current===0;
-  seenW.current=width;
-  if(opening)return;
-  const area=reach();
-  if(!area)return;
+  const bar=barRef.current,viewer=bar?.closest('.native-viewer') as HTMLElement|null;
+  if(!bar||!viewer)return;
+  const apply=()=>{
+   const gap=viewer.getBoundingClientRect().bottom-bar.getBoundingClientRect().top+8;
+   viewer.style.setProperty('--crop-clearance',`${Math.max(0,Math.round(gap))}px`);
+  };
+  apply();
+  const observer=new ResizeObserver(apply);
+  observer.observe(bar);
+  return()=>{observer.disconnect();viewer.style.removeProperty('--crop-clearance')};
+ },[barRef,caption]);
+ /** Once, so the frame opens in the clear. After that the card never pulls it back. */
+ useLayoutEffect(()=>{
+  if(placed.current||drag.current)return;
+  const shown=imageRef.current?.getBoundingClientRect(),bar=barRef.current?.getBoundingClientRect(),layerBox=layer.current?.getBoundingClientRect();
+  if(!shown?.width||!shown.height||!bar||!layerBox)return;
+  const openTop=Math.max(shown.top,layerBox.top+8),openBottom=Math.min(shown.bottom,bar.top-8);
+  if(openBottom-openTop<64){placed.current=true;return}
   const topEdge=shown.top+norm.y*shown.height,bottomEdge=topEdge+norm.h*shown.height;
-  const leftEdge=shown.left+norm.x*shown.width,rightEdge=leftEdge+norm.w*shown.width;
-  if(topEdge<area.top-1)host.scrollTop+=topEdge-area.top;
-  else if(bottomEdge>area.bottom+1)host.scrollTop+=bottomEdge-area.bottom;
-  if(leftEdge<area.left-1)host.scrollLeft+=leftEdge-area.left;
-  else if(rightEdge>area.right+1)host.scrollLeft+=rightEdge-area.right;
+  placed.current=true;
+  if(topEdge>=openTop-1&&bottomEdge<=openBottom+1)return;
+  const y=clamp((openTop-shown.top)/shown.height,0,1);
+  const h=clamp((openBottom-openTop)/shown.height,0.05,1-y);
+  onChange({...norm,y,h});
  });
  function move(e:React.PointerEvent){
   const gesture=drag.current,shown=imageRef.current?.getBoundingClientRect();
@@ -169,7 +162,7 @@ export function CropFrame({imageRef,top,norm,busy,barRef,cite,onChange,onCancel,
     drag.current=null;pan.current=null;pinching.current=true;
     const host=layer.current;if(host)for(const id of points.current.keys())host.setPointerCapture(id);
     const pair=fingers();if(pair)onPinch?.({phase:'start',...pair});
-   }else{
+   }else if(!(e.target as HTMLElement).closest('.crop-frame')){
     const host=view();
     if(host)pan.current={x:e.clientX,y:e.clientY,left:host.scrollLeft,top:host.scrollTop};
    }
