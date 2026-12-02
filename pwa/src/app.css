@@ -1705,9 +1705,9 @@ html body .catalogue-shell .toolbar .button{min-height:48px}
 html body .native-viewer.cropping :is(.viewer-bottom,.ocr-overlay,.zone-marks,.zone-draw){display:none}
 html body .crop-layer{position:absolute;left:0;right:0;bottom:0;z-index:6;overflow:hidden;touch-action:none}
 html body .crop-dim{position:absolute;background:rgba(28,26,23,.55)}
-html body .crop-frame{position:absolute;box-sizing:border-box;border:2px solid #E5EDF3;cursor:move;touch-action:none}
+html body .crop-frame{position:absolute;box-sizing:border-box;border:3px solid var(--md-primary);cursor:move;touch-action:none}
 html body .crop-handle{position:absolute;width:44px;height:44px;padding:0;border:0;background:transparent}
-html body .crop-handle::before{content:"";position:absolute;width:12px;height:12px;background:#E5EDF3}
+html body .crop-handle::before{content:"";position:absolute;width:12px;height:12px;background:var(--md-primary)}
 html body .crop-handle.nw{left:0;top:0}
 html body .crop-handle.nw::before{left:0;top:0}
 html body .crop-handle.ne{right:0;top:0}
@@ -1733,7 +1733,7 @@ html body .crop-handle.ne,html body .crop-handle.sw{z-index:2;cursor:nesw-resize
 html body .crop-handle{touch-action:none}
 html body .crop-frame{outline:1px solid #1C1A17}
 html body .crop-handle::before{outline:1px solid #1C1A17}
-html body .crop-bar{position:absolute;left:12px;right:12px;bottom:calc(12px + var(--bottom-inset,0px));z-index:7;display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 8px 8px 16px;border-radius:28px;background:var(--surface);box-shadow:inset 0 0 0 1px rgba(255,255,255,.07),0 10px 28px rgba(0,0,0,.4),0 2px 6px rgba(0,0,0,.25)}
+html body .crop-bar{position:absolute;left:24px;right:24px;bottom:calc(20px + var(--bottom-inset,0px));z-index:7;display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 8px 8px 16px;border-radius:28px;background:var(--surface);box-shadow:inset 0 0 0 1px rgba(255,255,255,.07),0 10px 28px rgba(0,0,0,.4),0 2px 6px rgba(0,0,0,.25)}
 html body .crop-bar p{flex:1 1 160px;margin:0;color:var(--muted);font:400 var(--sp-14,.875rem)/1.35 var(--md-font,Roboto,sans-serif)}
 html body .crop-bar .text-button{flex:none;min-height:48px}
 html body .crop-bar .m3-filled-button{flex:none;width:auto;min-height:48px;margin:0;padding:0 24px}

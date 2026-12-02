@@ -49,6 +49,22 @@ function keep(key: string, image: PageImage) {
   }
 }
 
+function loadImage(url: string, signal?: AbortSignal): Promise<{url: string; width: number; height: number}> {
+  return new Promise((resolve, reject) => {
+    if (signal?.aborted) { reject(new Error('load')); return; }
+    const image = new Image();
+    image.referrerPolicy = 'no-referrer';
+    const fail = () => reject(new Error('load'));
+    const stop = () => { image.onload = null; image.onerror = null; image.src = ''; fail(); };
+    signal?.addEventListener('abort', stop, {once: true});
+    // onload is enough to draw. decode() waits again on the main thread and, in a
+    // background tab, rejects for a reason that is not a failed download.
+    image.onload = () => resolve({url, width: image.naturalWidth, height: image.naturalHeight});
+    image.onerror = fail;
+    image.src = url;
+  });
+}
+
 function firstReady(racers: Promise<PageImage>[]): Promise<PageImage> {
   return new Promise((resolve, reject) => {
     let left = racers.length, done = false, reason: unknown = new Error('load');
@@ -67,17 +83,14 @@ export function loadPage(path: string, position: number, imageId?: string, full 
   const slot = full ? key + '|full' : key;
   const pending = reading.get(slot);
   if (pending) return pending;
-  const decode = async (url: string) => {
-    const image = new Image();
-    image.referrerPolicy = 'no-referrer';
-    // Loaded is enough: decode() also refuses in a background tab, which is not a failure.
-    await new Promise<void>((resolve, reject) => { image.onload = () => resolve(); image.onerror = () => reject(new Error('load')); image.src = url; });
-    try { await image.decode(); } catch { /* drawn on first paint instead */ }
-    return {url, width: image.naturalWidth, height: image.naturalHeight, full: true};
-  };
-  // Straight from Galiciana, as Android does: 70–170 ms instead of more than 2 s through the
-  // Google script. On the first view both run together; the script alone is the fallback for the full plate.
-  const direct = imageId ? decode(`https://biblioteca.galiciana.gal/es/catalogo_imagenes/imagen_id.do?idImagen=${encodeURIComponent(imageId)}`) : Promise.reject(new Error('no id'));
+  const decode = (url: string, signal?: AbortSignal) => loadImage(url, signal);
+  // Straight from Galiciana, as Android does: usually 70–170 ms, against the script.
+  // Both start together. Whichever paints first is the one shown, and the other is
+  // cancelled. A newspaper plate is tens of megabytes; leaving it running after the
+  // 2000 px copy has won is what made the next page wait. The full plate is asked
+  // for again only when the reader zooms.
+  const plate = new AbortController();
+  const direct = imageId ? decode(`https://biblioteca.galiciana.gal/es/catalogo_imagenes/imagen_id.do?idImagen=${encodeURIComponent(imageId)}`, plate.signal).then(image => ({...image, full: true})) : Promise.reject(new Error('no id'));
   const params = new URLSearchParams({path, position: String(position), imageId: imageId || ''});
   if (!full) params.set('width', String(FIRST_WIDTH));
   const viaScript = (signal?: AbortSignal) => fetch('/api/image?' + params, {credentials: 'same-origin', signal})
@@ -95,7 +108,7 @@ export function loadPage(path: string, position: number, imageId?: string, full 
   const raced = !full && imageId
     ? firstReady([direct, script]).then(page => {
         if (page.full) sized.abort();
-        else direct.then(plate => { const current = images.get(key); if (!current?.full) keep(key, plate); }).catch(() => {});
+        else plate.abort();
         return page;
       })
     : direct.catch(() => script);
