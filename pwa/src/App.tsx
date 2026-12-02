@@ -19,7 +19,7 @@ import {AlertDialog} from './FolderSheet';
 import {describeOrigin,screenKey,screenTitle,settleFocus} from './screenFocus';
 /**
  * Changing screen: the new screen is there at once and takes taps from the first frame; it only
- * arrives with a subtle fade (220 ms) and 1/18 of the width of travel (260 ms), from the right going
+ * arrives with a subtle fade and 1/18 of the width of travel, both 220 ms on the same curve, from the right going
  * forward and from the left going back, except when returning to search results. No view transition: while one plays, the page is a picture
  * and every tap is lost (Apple: never lock out input). A new change interrupts the arrival.
  * Reduced motion keeps a short fade; the keyboard, nothing. A tab change does not move.
@@ -43,12 +43,12 @@ function withTransition(next:{screen:string},apply:()=>void){
  // Tabs are pressed many times a day. The screen is already there and already takes the tap,
  // so it does not fade in from nothing and it does not slide.
  if(tab)return;
- arriving.push(main.animate([{opacity:.92},{opacity:1}],reduce?{duration:150,easing:'linear'}:{duration:back?200:220,easing:EASE_OUT}));
- if(!reduce&&!(back&&next.screen==='search'))arriving.push(main.animate([{transform:`translateX(${(back?-1:1)*innerWidth/18}px)`},{transform:'none'}],{duration:back?240:260,easing:EASE_OUT}));
+ arriving.push(main.animate([{opacity:.92},{opacity:1}],reduce?{duration:150,easing:'linear'}:{duration:220,easing:EASE_OUT}));
+ if(!reduce&&!(back&&next.screen==='search'))arriving.push(main.animate([{transform:`translateX(${(back?-1:1)*innerWidth/18}px)`},{transform:'none'}],{duration:220,easing:EASE_OUT}));
  // The bottom bar stays put between tabs; coming back from the viewer (which has none) it fades in
  // with the screen, same curve and length, so both land on the same frame.
  const nav=document.querySelector<HTMLElement>('.bottom-nav');
- if(nav&&!navBefore)arriving.push(nav.animate([{opacity:0},{opacity:1}],reduce?{duration:150,easing:'linear'}:{duration:back?200:220,easing:EASE_OUT}));
+ if(nav&&!navBefore)arriving.push(nav.animate([{opacity:0},{opacity:1}],reduce?{duration:150,easing:'linear'}:{duration:220,easing:EASE_OUT}));
 }
 import {store,type ArchiveSnapshot} from './storage';
 import legal from './legal.json';
