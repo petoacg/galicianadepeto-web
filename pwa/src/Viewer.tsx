@@ -359,16 +359,27 @@ export default function Viewer({hit,onBack,onChange,onHome=onBack,quiet=false,on
  useEffect(()=>{if(imgReady&&zoomHint)zoomHintShown.current=true},[imgReady,zoomHint]);
  useEffect(()=>{if(zoomHintPage.current===hit.position)return;zoomHintPage.current=hit.position;if(zoomHintShown.current)dismissZoomHint()},[hit.position]);
  const wanted=Number(goText),goValid=!!goText&&Number.isInteger(wanted)&&wanted>=1&&wanted<=pages.length;
- const cropPinch=useRef<{distance:number;zoom:number;anchor:{x:number;y:number}}|null>(null);
+ const cropPinch=useRef<{distance:number;zoom:number;anchor:{x:number;y:number};point:{x:number;y:number}}|null>(null);
+ function cropFocus(){
+  const area=viewport.current,img=imgRef.current;
+  if(!area||!img||!crop)return;
+  const view=area.getBoundingClientRect(),shown=img.getBoundingClientRect();
+  const anchor={x:crop.x+crop.w/2,y:crop.y+crop.h/2};
+  const cx=shown.left+anchor.x*shown.width,cy=shown.top+anchor.y*shown.height;
+  const top=(headerRef.current?.getBoundingClientRect().bottom??view.top)+8;
+  const bottom=(cropBarRef.current?.getBoundingClientRect().top??view.bottom)-8;
+  const left=view.left+24,right=view.right-24;
+  return {anchor,point:{x:Math.min(right,Math.max(left,cx))-view.left,y:Math.min(bottom,Math.max(top,cy))-view.top}};
+ }
  function onCropPinch(gesture:{phase:'start'|'move'|'end';distance:number;x:number;y:number}){
   const area=viewport.current,element=area?.querySelector<HTMLElement>('.facsimile');if(!area||!element||!fitWidth)return;
-  if(gesture.phase==='start'){cropPinch.current={distance:Math.max(1,gesture.distance),zoom:zoomLive.current,anchor:imageAnchor({x:gesture.x,y:gesture.y},element.getBoundingClientRect())};return}
+  if(gesture.phase==='start'){const focus=cropFocus();if(!focus)return;cropPinch.current={distance:Math.max(1,gesture.distance),zoom:zoomLive.current,...focus};return}
   if(gesture.phase==='end'){cropPinch.current=null;if(zoomLive.current!==zoom)setZoom(zoomLive.current);return}
-  const g=cropPinch.current;if(!g)return;const rect=area.getBoundingClientRect();
-  applyZoom(g.zoom*gesture.distance/g.distance,g.anchor,{x:gesture.x-rect.left,y:gesture.y-rect.top},false);
+  const g=cropPinch.current;if(!g)return;
+  applyZoom(g.zoom*gesture.distance/g.distance,g.anchor,g.point,false);
  }
- function onCropZoomAt(x:number,y:number){zoomTo(zoomLive.current>1?1:2.5,{x,y})}
- function onCropWheel(x:number,y:number,deltaY:number){zoomTo(zoom*Math.exp(-deltaY*.01),{x,y})}
+ function onCropZoomAt(){const focus=cropFocus();if(focus)applyZoom(zoomLive.current>1?1:2.5,focus.anchor,focus.point)}
+ function onCropWheel(_x:number,_y:number,deltaY:number){const focus=cropFocus();if(focus)applyZoom(zoom*Math.exp(-deltaY*.01),focus.anchor,focus.point)}
  return <div className={'viewer native-viewer '+(quiet?'quiet':'')+(cropping?' cropping':'')} style={{'--frame-pad':`${framePad}px`,'--frame-bottom':`${frameBottom}px`} as React.CSSProperties}>
  <div className="viewer-viewport" ref={viewport} tabIndex={0} role="group" aria-label={fineMouse?tr('Imaxe dixitalizada. Usa os controis de zoom ou arrastra para desprazarte.','Imagen digitalizada. Usa los controles de zoom o arrastra para desplazarte.'):tr('Imaxe dixitalizada. Pellizca ou toca dúas veces para achegar; arrastra para desprazarte.','Imagen digitalizada. Pellizca o toca dos veces para acercar; arrastra para desplazarte.')} onKeyDown={e=>{if(cropping){if(e.key==='Escape'){e.preventDefault();setCropping(false);setCrop(null)}else if(e.key==='+'||e.key==='='){e.preventDefault();zoomTo(zoom*1.3)}else if(e.key==='-'){e.preventDefault();zoomTo(zoom/1.3)}return}if(e.key==='Enter'){e.preventDefault();onQuiet(!quiet)}if(e.key==='+'){e.preventDefault();zoomTo(zoom*1.3)}if(e.key==='-'){e.preventDefault();zoomTo(zoom/1.3)}}} onWheel={e=>{if(e.ctrlKey){e.preventDefault();zoomTo(zoom*Math.exp(-e.deltaY*.01),{x:e.clientX,y:e.clientY});return}if(cropping)return}} onPointerDown={e=>{if(cropping)return;clearTimeout(tapTimer.current);const area=e.currentTarget;area.setPointerCapture(e.pointerId);if(!pointers.current.size){track.current=[{x:e.clientX,t:performance.now()}];if(!turn&&dragRef.current)setDragX(catchPage())}pointers.current.set(e.pointerId,{x:e.clientX,y:e.clientY});startGesture(area)}} onPointerMove={e=>{
   if(cropping)return;
