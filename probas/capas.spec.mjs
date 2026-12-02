@@ -252,6 +252,7 @@ test('con reducir movimiento la página sigue al dedo', async ({web: {page, open
   test.skip(browserName !== 'chromium', 'los toques simulados van por CDP');
   await page.emulateMedia({reducedMotion: 'reduce'});
   await open(visor); await expect(page).toHaveTitle(`${obra.title}, páx. 2 · Galiciana de Peto`);
+  await expect(page.locator('.facsimile img.ready')).toBeVisible();
   const cdp = await page.context().newCDPSession(page), box = await page.locator('.viewer-viewport').boundingBox(), y = box.y + box.height / 2;
   const touch = (type, x) => cdp.send('Input.dispatchTouchEvent', {type, touchPoints: x === undefined ? [] : [{x, y, id: 0}]});
   await touch('touchStart', 330); for (let x = 320; x >= 230; x -= 10) await touch('touchMove', x);
