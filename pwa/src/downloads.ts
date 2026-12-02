@@ -34,31 +34,33 @@ function clipLine(ctx:CanvasRenderingContext2D,text:string,max:number){
  return (low?text.slice(0,low):'')+ellipsis;
 }
 
-/** JPEG of the chosen rectangle plus the caption strip underneath. Does not store anything in the app. */
-export async function jpegFragmentDownload(hit:Hit,source:CanvasImageSource,image:{width:number;height:number},crop:{x:number;y:number;width:number;height:number},title:string,meta:string){
+/** JPEG of the chosen rectangle. The caption, when asked for, is a light paper strip under the crop: it is only for the file, not the dark reader. */
+export async function jpegFragmentDownload(hit:Hit,source:CanvasImageSource,image:{width:number;height:number},crop:{x:number;y:number;width:number;height:number},title:string,meta:string,caption=true){
  const x=Math.max(0,Math.min(image.width-1,Math.round(crop.x)));
  const y=Math.max(0,Math.min(image.height-1,Math.round(crop.y)));
  const width=Math.max(1,Math.min(image.width-x,Math.round(crop.width)));
  const height=Math.max(1,Math.min(image.height-y,Math.round(crop.height)));
- const strip=fragmentStripLayout(width);
+ const strip=caption?fragmentStripLayout(width):undefined;
  const canvas=document.createElement('canvas');
- canvas.width=width;canvas.height=height+strip.stripHeight;
+ canvas.width=width;canvas.height=height+(strip?.stripHeight??0);
  const ctx=canvas.getContext('2d');
  if(!ctx)throw Error(tr('Non se puido preparar o fragmento.','No se pudo preparar el fragmento.'));
  ctx.drawImage(source,x,y,width,height,0,0,width,height);
- ctx.fillStyle='#15222D';
- ctx.fillRect(0,height,width,strip.stripHeight);
- ctx.fillStyle='#8BCCFF';
- ctx.fillRect(0,height,width,strip.rule);
- const face='Roboto, system-ui, sans-serif';
- const max=Math.max(0,width-strip.padX*2);
- ctx.textBaseline='top';
- ctx.font=`600 ${strip.titleSize}px ${face}`;
- ctx.fillStyle='#E5EDF3';
- ctx.fillText(clipLine(ctx,title,max),strip.padX,height+strip.padY);
- ctx.font=`500 ${strip.metaSize}px ${face}`;
- ctx.fillStyle='#B2C3D0';
- ctx.fillText(clipLine(ctx,meta,max),strip.padX,height+strip.padY+strip.titleLine+strip.gap);
+ if(strip){
+  ctx.fillStyle='#F7F4EE';
+  ctx.fillRect(0,height,width,strip.stripHeight);
+  ctx.fillStyle='#E0D8CC';
+  ctx.fillRect(0,height,width,strip.rule);
+  const face='Roboto, system-ui, sans-serif';
+  const max=Math.max(0,width-strip.padX*2);
+  ctx.textBaseline='top';
+  ctx.font=`600 ${strip.titleSize}px ${face}`;
+  ctx.fillStyle='#1C1915';
+  ctx.fillText(clipLine(ctx,title,max),strip.padX,height+strip.padY);
+  ctx.font=`500 ${strip.metaSize}px ${face}`;
+  ctx.fillStyle='#4A453E';
+  ctx.fillText(clipLine(ctx,meta,max),strip.padX,height+strip.padY+strip.titleLine+strip.gap);
+ }
  const jpeg=await new Promise<Blob>((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(Error(tr('Non se puido converter a JPEG.','No se pudo convertir a JPEG.'))),'image/jpeg',0.95));
  downloadBytes(jpeg,`galiciana-${hit.path}-${hit.position}-fragmento.jpg`,'image/jpeg');
 }

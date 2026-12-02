@@ -19,13 +19,15 @@ export function CropFrame({imageRef,top,norm,busy,barRef,onChange,onCancel,onDow
  barRef:React.RefObject<HTMLDivElement|null>
  onChange:(next:CropNorm)=>void
  onCancel:()=>void
- onDownload:()=>void
+ onDownload:(caption:boolean)=>void
  onPinch?:(gesture:CropPinch)=>void
  onZoomAt?:(x:number,y:number)=>void
  onWheelZoom?:(x:number,y:number,deltaY:number)=>void
 }){
  const layer=useRef<HTMLDivElement>(null),drag=useRef<{handle?:Handle;pointer:number;x:number;y:number;start:CropNorm}|null>(null);
- const points=useRef(new Map<number,{x:number;y:number}>()),pinching=useRef(false);
+ const points=useRef(new Map<number,{x:number;y:number}>()),pinching=useRef(false),placed=useRef(false);
+ const pan=useRef<{x:number;y:number;left:number;top:number}|null>(null);
+ const [caption,setCaption]=useState(true);
  const [,setTick]=useState(0);
  useLayoutEffect(()=>{
   const img=imageRef.current,view=img?.closest('.viewer-viewport');
@@ -78,8 +80,10 @@ export function CropFrame({imageRef,top,norm,busy,barRef,onChange,onCancel,onDow
   return {x,y,w,h};
  }
  useLayoutEffect(()=>{
+  if(placed.current)return;
   const next=fit(norm);
-  if(Math.abs(next.x-norm.x)>0.001||Math.abs(next.y-norm.y)>0.001||Math.abs(next.w-norm.w)>0.001||Math.abs(next.h-norm.h)>0.001)onChange(next);
+  const moved=Math.abs(next.x-norm.x)>0.001||Math.abs(next.y-norm.y)>0.001||Math.abs(next.w-norm.w)>0.001||Math.abs(next.h-norm.h)>0.001;
+  if(moved)onChange(next);else placed.current=true;
  });
  function move(e:React.PointerEvent){
   const gesture=drag.current,shown=imageRef.current?.getBoundingClientRect();
@@ -127,24 +131,34 @@ export function CropFrame({imageRef,top,norm,busy,barRef,onChange,onCancel,onDow
   return {distance:Math.max(1,Math.hypot(a.x-b.x,a.y-b.y)),x:(a.x+b.x)/2,y:(a.y+b.y)/2};
  }
  function watch(e:React.PointerEvent){
+  const view=()=>imageRef.current?.closest('.viewer-viewport') as HTMLElement|null;
   if(e.type==='pointerdown'){
    points.current.set(e.pointerId,{x:e.clientX,y:e.clientY});
    if(points.current.size===2){
-    drag.current=null;pinching.current=true;
+    drag.current=null;pan.current=null;pinching.current=true;
     const host=layer.current;if(host)for(const id of points.current.keys())host.setPointerCapture(id);
     const pair=fingers();if(pair)onPinch?.({phase:'start',...pair});
+   }else{
+    const host=view();
+    if(host)pan.current={x:e.clientX,y:e.clientY,left:host.scrollLeft,top:host.scrollTop};
    }
    return;
   }
   if(e.type==='pointermove'&&points.current.has(e.pointerId)){
    points.current.set(e.pointerId,{x:e.clientX,y:e.clientY});
-   if(pinching.current){const pair=fingers();if(pair)onPinch?.({phase:'move',...pair});}
+   if(pinching.current){const pair=fingers();if(pair)onPinch?.({phase:'move',...pair});return}
+   if(drag.current||!pan.current)return;
+   const host=view();
+   if(!host||host.scrollWidth<=host.clientWidth+1&&host.scrollHeight<=host.clientHeight+1)return;
+   host.scrollLeft=pan.current.left-(e.clientX-pan.current.x);
+   host.scrollTop=pan.current.top-(e.clientY-pan.current.y);
    return;
   }
   if(e.type==='pointerup'||e.type==='pointercancel'){
    const was=pinching.current;
    points.current.delete(e.pointerId);
    if(was&&points.current.size<2){pinching.current=false;onPinch?.({phase:'end',distance:0,x:e.clientX,y:e.clientY});}
+   if(!points.current.size)pan.current=null;
    if(drag.current?.pointer===e.pointerId)drag.current=null;
   }
  }
@@ -167,7 +181,7 @@ export function CropFrame({imageRef,top,norm,busy,barRef,onChange,onCancel,onDow
   {id:'se',label:tr('Esquina inferior dereita','Esquina inferior derecha')},
  ];
  return <>
-  <div className="crop-layer" ref={layer} style={{top}} onPointerDownCapture={watch} onPointerMoveCapture={watch} onPointerUpCapture={watch} onPointerCancelCapture={watch} onDoubleClick={e=>{if(!busy)onZoomAt?.(e.clientX,e.clientY)}} onWheel={e=>{if(!e.ctrlKey)return;e.preventDefault();onWheelZoom?.(e.clientX,e.clientY,e.deltaY)}}>
+  <div className="crop-layer" ref={layer} style={{top}} onPointerDownCapture={watch} onPointerMoveCapture={watch} onPointerUpCapture={watch} onPointerCancelCapture={watch} onDoubleClick={e=>{if(busy||(e.target as HTMLElement).closest('.crop-frame'))return;onZoomAt?.(e.clientX,e.clientY)}} onWheel={e=>{if(!e.ctrlKey)return;e.preventDefault();onWheelZoom?.(e.clientX,e.clientY,e.deltaY)}}>
    {place.w>0&&<>
     <div className="crop-dim" style={{left:place.x,top:place.y,width:place.w,height:Math.max(0,frame.y-place.y)}}/>
     <div className="crop-dim" style={{left:place.x,top:frame.y+frame.h,width:place.w,height:Math.max(0,place.y+place.h-(frame.y+frame.h))}}/>
@@ -179,9 +193,12 @@ export function CropFrame({imageRef,top,norm,busy,barRef,onChange,onCancel,onDow
    </>}
   </div>
   <div className="crop-bar" ref={barRef}>
-   <p>{tr('O recadro é o fragmento. A referencia vaise engadir debaixo, sen tapalo.','El recuadro es el fragmento. La referencia se añade debajo, sin taparlo.')}</p>
+   <div className="crop-ref" role="group" aria-label={tr('Referencia no ficheiro','Referencia en el archivo')}>
+    <button type="button" aria-pressed={caption} disabled={busy} onClick={()=>setCaption(true)}>{tr('Con referencia','Con referencia')}</button>
+    <button type="button" aria-pressed={!caption} disabled={busy} onClick={()=>setCaption(false)}>{tr('Sen referencia','Sin referencia')}</button>
+   </div>
    <button type="button" className="text-button" onClick={onCancel}>{tr('Cancelar','Cancelar')}</button>
-   <button type="button" className="m3-filled-button" disabled={busy} aria-busy={busy} onClick={onDownload}>{tr('Recortar e descargar','Recortar y descargar')}</button>
+   <button type="button" className="m3-filled-button" disabled={busy} aria-busy={busy} onClick={()=>onDownload(caption)}>{tr('Recortar e descargar','Recortar y descargar')}</button>
   </div>
  </>;
 }
