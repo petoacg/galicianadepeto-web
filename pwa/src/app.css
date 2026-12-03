@@ -1265,7 +1265,7 @@ html body .native-viewer .match-page-chip.selected{background:var(--primary);col
 /* 1 dic 2026: the box is 44px, so the old 8px slop would overlap the next chip. */
 html body :is(.catalogue-chip,.suggestion-chip){min-height:44px}
 html body .archive .archive-chip,
-html body .archive .archive-history .archive-chip{min-height:44px}
+html body .archive .archive-history .archive-chip{min-height:48px}
 html body :is(.catalogue-chip,.suggestion-chip)::before,
 html body .archive .archive-chip::before,
 html body .archive .archive-history .archive-chip::before{inset:0}
