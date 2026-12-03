@@ -250,7 +250,7 @@
    what tells the reader something is happening (the loading bars) keeps going, only slower. */
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
 .archive{max-width:760px;padding:24px 20px 40px;margin:auto}.archive>.toolbar:first-child{margin-bottom:24px;gap:16px}.archive>.toolbar:first-child>.button{background:transparent;color:var(--primary);padding:8px}.archive>.toolbar:first-child h1{font-size:var(--sp-24, 1.5rem);margin:0}.archive>input{margin-bottom:16px}.archive .toolbar .button[aria-pressed]{background:none;color:var(--muted);border:1px solid var(--outline);border-radius:10px}.archive .toolbar .button[aria-pressed=true]{color:var(--primary);background:var(--selection);border-color:var(--selection)}.archive>section{padding:16px 0}.catalogue-shell>section{max-width:760px;margin:auto;padding:0 20px 40px}.catalogue-shell .page-title{padding:12px 16px;margin:0 -20px 24px}.catalogue-shell .toolbar{gap:8px;margin:12px 0}.catalogue-shell .toolbar .button{font-size:var(--sp-14, 0.875rem);min-height:42px;padding:8px 12px}.catalogue-shell dl{margin:16px 0}.catalogue-shell dt{color:var(--muted);font-size:var(--sp-13_6, 0.85rem);padding-top:16px}.catalogue-shell dd{margin:4px 0 12px;white-space:pre-wrap}.catalogue-shell form{margin:20px 0}.catalogue-shell>section>img{max-width:100%;max-height:340px;object-fit:contain}.viewer-search .field{min-height:44px}.app main:focus{outline:none}
-.storage-safety{padding-top:0}.storage-safety .storage-label{margin:24px 0 0;font-size:var(--sp-14,.875rem);line-height:var(--sp-20,1.25rem);font-weight:500;color:var(--muted)}.field:invalid:not(:placeholder-shown){border-color:var(--danger)}.viewer .modal .button{margin-top:12px}
+.storage-safety{padding-top:0}.field:invalid:not(:placeholder-shown){border-color:var(--danger)}.viewer .modal .button{margin-top:12px}
 .restore-controls{position:absolute;z-index:8;bottom:calc(16px + env(safe-area-inset-bottom));right:16px;display:flex;align-items:center;gap:8px;background:#15222DEB;border:1px solid var(--outline);color:var(--primary);padding:10px 14px;border-radius:10px;min-height:44px;font-size:var(--sp-14, 0.875rem)}
 
 /* Archive: reading references stay ahead of batch tools. */
@@ -815,6 +815,11 @@ html body .backup-label{font-size:var(--sp-14,.875rem);font-weight:500;margin:8p
 html body .backup-version{margin:4px 0 0!important;white-space:pre-wrap;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden;user-select:text}
 html body .backup-version.open{display:block}
 html body .backup-report .m3-filled-button,html body .backup-preview>.m3-filled-button{margin-top:16px;min-height:48px}
+/* The archive keeps 40px under its last button for the tab bar. This block is the next group, so it gives 16 back and the step stays 24. */
+html body .archive+.storage-safety{margin-top:-16px}
+html body .storage-safety .storage-label{margin:0;font-size:var(--sp-14,.875rem);line-height:var(--sp-20,1.25rem);font-weight:500;color:var(--ink)}
+html body .storage-safety p.muted{margin:8px 0 0}
+html body .storage-safety .text-button{justify-content:flex-start;margin:4px 0 0 -8px;max-width:calc(100% + 8px);height:auto;white-space:normal;text-align:left}
 
 /* Screen transitions: App.tsx withTransition (the new screen arrives; nothing blocks taps). */
 /* The arriving screen travels a few pixels sideways: that must not widen the page, or a phone
