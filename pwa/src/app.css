@@ -1678,9 +1678,10 @@ html body .on-this-day{margin-top:32px}
 /* A result heading uses the same step as a saved work, not 36px. */
 html body .search-screen .work-title{padding-top:24px}
 /* The publication name is the label of the page under it. Two lines, then the page. */
-html body .archive-saved .archive-work-head h2{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+html body .archive-saved .archive-work-head h2{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:500;color:var(--muted)}
 /* The note belongs to that page: it starts with the text column, not as a second block lower down. */
 html body .archive-saved .archive-native-note{margin-top:8px}
+html body .archive-saved .archive-native-note span{font-size:var(--sp-16,1rem);line-height:1.35}
 /* The one native dropdown, same row as the sheet's other controls. */
 html body .folder-sheet-parent select{min-height:48px}
 /* Explorar was the only tab floating in the middle. The hole under the title weighed as much as the list, and the first row started late. It now starts under the bar, like the others; the free space stays below. */
