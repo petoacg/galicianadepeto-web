@@ -291,7 +291,7 @@
 .search-screen.content{max-width:840px;padding:12px 20px 32px}
 .search-screen .search-form-links{justify-content:space-between;margin-bottom:0}
 .search-form .search-theme-chips{padding:4px 0 8px;white-space:nowrap}
-.search-form .native-chip,.archive .archive-history .archive-chip{background:transparent;color:var(--ink);border:1px solid var(--outline);border-radius:6px;padding:6px 12px;min-height:48px;font-size:var(--sp-14, 0.875rem);font-weight:500;flex:none}
+.search-form .native-chip,.archive .archive-history .archive-chip{background:transparent;color:var(--ink);border:1px solid var(--outline);border-radius:20px;padding:6px 12px;min-height:48px;font-size:var(--sp-14, 0.875rem);font-weight:500;flex:none}
 .search-form .native-chip[aria-pressed="true"],.archive .archive-history .archive-chip[aria-pressed="true"]{background:var(--container);border-color:var(--container);color:var(--primary)}
 .search-screen .query-row{gap:8px}
 .search-screen .query-row .field{flex:1}
@@ -606,7 +606,7 @@ html body .m3-filled-field:focus-within span{color:var(--primary)}
 html body .m3-text-button{min-height:48px;min-width:48px;padding:0 12px;border:0;background:none;border-radius:20px;color:var(--primary);font-size:var(--sp-14,.875rem);line-height:var(--sp-20,1.25rem);letter-spacing:var(--sp-0_1,.00625rem);font-weight:500;background-clip:content-box}
 html body .m3-text-button:disabled{color:color-mix(in srgb,var(--md-on-surface) 38%,transparent);opacity:1}
 html body .m3-text-button.danger{color:var(--danger)}
-html body .m3-filled-button{display:block;width:100%;min-height:48px;margin:16px 0 4px;border:0;border-radius:20px;background:var(--primary);color:var(--on-primary);font-size:var(--sp-14,.875rem);line-height:var(--sp-20,1.25rem);letter-spacing:var(--sp-0_1,.00625rem);font-weight:500;padding:10px 24px}
+html body .m3-filled-button{display:block;width:100%;min-height:48px;margin:16px 0 8px;border:0;border-radius:20px;background:var(--primary);color:var(--on-primary);font-size:var(--sp-14,.875rem);line-height:var(--sp-20,1.25rem);letter-spacing:var(--sp-0_1,.00625rem);font-weight:500;padding:10px 24px}
 html body .m3-filled-button:active,html body .m3-text-button:active{filter:brightness(1.1)}
 /* AlertDialog. */
 html body .m3-dialog-scrim{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.32);display:flex;align-items:center;justify-content:center;padding:24px}
@@ -764,7 +764,7 @@ html body .catalogue-grid-heading{margin:0;padding:12px 20px;font-size:var(--sp-
 html body .catalogue-data .data-intro{padding:12px 20px 0}
 html body .catalogue-data .data-intro>p{margin:0 0 12px;color:var(--muted);font-size:var(--sp-14,.875rem);line-height:var(--sp-20,1.25rem)}
 html body .catalogue-data .data-tabs{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-html body .catalogue-data .data-tabs .select-chip{min-height:48px}
+html body .catalogue-data .data-tabs .select-chip{min-height:48px;border-radius:20px}
 html body .catalogue-data .data-content{padding:8px 20px}
 html body .catalogue-data .data-search{display:flex;align-items:center;gap:8px;margin-top:8px}
 html body .catalogue-data .data-search .native-search-field{flex:1}
@@ -878,7 +878,7 @@ html body .install-guide-note{margin:12px 0 0;color:var(--muted);font-size:var(-
 html body .install-guide .m3-filled-button{margin-top:20px}
 html body .native-about .about-install{margin:0 0 12px;min-height:48px}
 html body .install-gate-language{display:flex;justify-content:flex-end;gap:8px;width:100%;max-width:480px;margin:0 auto}
-html body .install-gate-language .select-chip{min-height:48px;margin:8px 0}
+html body .install-gate-language .select-chip{min-height:48px;margin:8px 0;border-radius:20px}
 
 /* Fluid loading (audit 2026-11-20): nothing half-made is ever drawn. */
 html body .native-viewer .facsimile>img{opacity:0}
