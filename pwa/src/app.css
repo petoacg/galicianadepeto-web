@@ -280,7 +280,6 @@
 .archive-saved .archive-native-hit-text{min-width:0;flex:1}
 .archive-saved .archive-saved-query{margin-bottom:8px}
 .archive-saved .archive-native-note{display:block;width:100%;text-align:left;padding:12px;border:0;border-radius:8px;background:var(--muted-surface);color:var(--ink);margin:0 0 10px}
-.archive-saved .archive-native-note strong{display:block;color:var(--primary);margin-bottom:4px}
 .archive-saved .archive-native-note span{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-wrap;overflow-wrap:anywhere}
 .archive-saved .archive-snippet{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;text-align:left;width:100%;background:transparent;color:var(--ink);padding:0;margin:0 0 6px;border:0;line-height:1.5}
 .archive-saved .archive-excerpts>summary{color:var(--primary);font-size:var(--sp-14, 0.875rem);min-height:44px;align-content:center}
@@ -344,7 +343,6 @@
 .search-screen .scope{font-size:var(--sp-12, 0.75rem);line-height:calc(var(--native-lh-proportional, 0) * var(--sp-12, 0.75rem) * 1.333333333333333 + var(--native-lh-independent, 1) * var(--sp-16, 1rem))}
 .archive-saved .archive-work-head h2{font-size:var(--sp-16, 1rem);line-height:calc(var(--native-lh-proportional, 0) * var(--sp-16, 1rem) * 1.5 + var(--native-lh-independent, 1) * var(--sp-24, 1.5rem))}
 .archive-saved .archive-work-head .small,.archive-saved .archive-saved-query{font-size:var(--sp-12, 0.75rem);line-height:calc(var(--native-lh-proportional, 0) * var(--sp-12, 0.75rem) * 1.333333333333333 + var(--native-lh-independent, 1) * var(--sp-16, 1rem))}
-.archive-saved .archive-native-note strong{font-size:var(--sp-12, 0.75rem);line-height:calc(var(--native-lh-proportional, 0) * var(--sp-12, 0.75rem) * 1.333333333333333 + var(--native-lh-independent, 1) * var(--sp-16, 1rem))}
 .archive-saved .archive-native-note span,.archive-saved .archive-snippet{font-size:var(--sp-14, 0.875rem);line-height:calc(var(--native-lh-proportional, 0) * var(--sp-14, 0.875rem) * 1.428571428571429 + var(--native-lh-independent, 1) * var(--sp-20, 1.25rem))}
 .archive-saved .archive-sort-row .small{font-size:var(--sp-12, 0.75rem);line-height:calc(var(--native-lh-proportional, 0) * var(--sp-12, 0.75rem) * 1.333333333333333 + var(--native-lh-independent, 1) * var(--sp-16, 1rem))}
 .archive .archive-history>.small{font-size:var(--sp-12, 0.75rem);line-height:calc(var(--native-lh-proportional, 0) * var(--sp-12, 0.75rem) * 1.333333333333333 + var(--native-lh-independent, 1) * var(--sp-16, 1rem))}
@@ -799,7 +797,7 @@ html body .note-editor .m3-dialog-scrim{position:fixed}
 /* Copia dos teus datos (BackupScreen): 20 dp margins, 16 dp rhythm. */
 html body .backup-screen{padding:24px 0}
 html body .backup-screen p{margin:12px 0 0}
-html body .backup-title{margin:0;font-size:var(--sp-24,1.5rem);line-height:var(--sp-32,2rem);font-weight:400}
+html body .backup-screen>p:first-child{margin-top:0}
 html body .backup-small{color:var(--muted);font-size:var(--sp-12,.75rem);line-height:var(--sp-16,1rem)}
 html body .backup-actions{margin-top:16px}
 html body .backup-actions .m3-filled-button{margin:0;min-height:48px}
@@ -1424,7 +1422,7 @@ html body .archive-folder-row.main .archive-folder-row-name>span{font-weight:600
 html body .archive-folder-row.new{min-height:48px;color:var(--primary);font-weight:600}
 html body .archive-folder-row.new>.material-icon,html body .archive-folder-row.new>.svg-icon{color:var(--primary)}
 html body .archive-folder-row.new .archive-folder-row-name>span{font-size:var(--sp-14,.875rem)}
-html body .archive-saved .archive-all-title{margin:24px 0 0;font-size:var(--sp-14,.875rem);line-height:var(--sp-20,1.25rem);font-weight:600;color:var(--muted)}
+html body .archive-saved .archive-folders+ :is(.archive-sort-row,.archive-empty,.archive-groups){margin-top:24px}
 html body .archive-folder-trail{display:flex;align-items:center;gap:4px;margin:0 0 8px;font-size:var(--sp-12,.75rem);color:var(--muted);overflow-wrap:anywhere}
 html body .archive-folder-trail>.material-icon{color:var(--folder-amber)}
 html body .archive-found-with{display:inline-flex;align-items:center;gap:8px;max-width:100%;min-height:40px;margin:0 0 4px;padding:0;border:0;background:none;color:var(--primary);font:inherit;font-size:var(--sp-14,.875rem);text-align:left;cursor:pointer}
