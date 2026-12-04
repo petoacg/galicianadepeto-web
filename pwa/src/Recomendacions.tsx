@@ -77,7 +77,7 @@ export function RecoCard({reco, onOpen, eager}: {reco: Reco; onOpen?: () => void
       {zone ? <FragmentImage key={recoKey(reco) + zone.x + zone.y} reco={reco} zone={zone} eager={eager}/> : <Thumbnail src={thumb(reco)} eager={eager}/>}
     </span>
     <span className="house-rec-source"><strong>{identity.shortTitle || reco.title}</strong>{date && <small>{date}</small>}{reco.whole && <small>{tr('Toda a publicación','Toda la publicación')}</small>}</span>
-    {(zone?.text || reco.note) && <span className="house-rec-note">{zone?.text || reco.note}</span>}
+    {reco.note && <span className="house-rec-note">{reco.note}</span>}
   </>;
   return onOpen ? <button type="button" className="house-rec" onClick={onOpen}>{body}</button> : <div className="house-rec">{body}</div>;
 }
@@ -145,8 +145,8 @@ export function ZoneMarks({zones, active, size, screen, editing = false}: {zones
  * the words and the line away and leaves the page clean to read; a screen reader still finds a close
  * button. The first zone is the one shown.
  */
-export function GuideCard({reco, onClose}: {reco: Reco; onClose: () => void}) {
-  const text = reco.zones[0]?.text || reco.note;
+export function GuideCard({reco, zone = 0, onClose}: {reco: Reco; zone?: number; onClose: () => void}) {
+  const text = reco.zones[zone]?.text ?? '';
   // It does not go on a tap: it leaves and comes back with the bars (full screen), as the line does.
   return <div className="guide-card" role="note" aria-label={tr('Comentario do admin','Comentario del admin')}>
     {text && <p className="guide-card-text">{text}</p>}
@@ -200,7 +200,7 @@ export function ZonePanel({note, zones, selected, whole, onChange, onSelect, onW
       {zone && <button type="button" className="text-button" onClick={() => {onChange(zones.filter((_, i) => i !== selected)); onSelect(Math.max(0, selected - 1));}}>{tr('Borrar','Borrar')}</button>}
     </div>}
     {!whole && zone && <label className="zone-comment"><span className="sr-only">{tr(`Comentario da zona ${selected + 1}`,`Comentario de la zona ${selected + 1}`)}</span>
-      <textarea rows={2} maxLength={MAX_COMMENT} value={zone.text} placeholder={tr(`Comentario da zona ${selected + 1} (se o deixas baleiro, sae a Nota)`,`Comentario de la zona ${selected + 1} (si lo dejas vacío, sale la Nota)`)} onChange={e => setText(e.target.value)}/></label>}
+      <textarea rows={2} maxLength={MAX_COMMENT} value={zone.text} placeholder={tr(`Comentario da zona ${selected + 1}`,`Comentario de la zona ${selected + 1}`)} onChange={e => setText(e.target.value)}/></label>}
     {!whole && zone && <label className="zone-whole zone-use-note"><input type="checkbox" checked={usesNote} disabled={!note.trim()} onChange={e => setText(e.target.checked ? note.slice(0, MAX_COMMENT) : '')}/>{note.trim() ? tr('Copiar a Nota de referencia','Copiar la Nota de referencia') : tr('Copiar a Nota de referencia (esta páxina non ten)','Copiar la Nota de referencia (esta página no tiene)')}</label>}
     {error && <p className="zone-panel-error" role="alert">{error}</p>}
     <div className="zone-panel-row">
