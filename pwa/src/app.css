@@ -652,13 +652,18 @@ html body .m3-linear-progress::after{content:'';position:absolute;top:0;bottom:0
 @keyframes m3-linear{from{transform:translateX(-100%)}to{transform:translateX(250%)}}
 html body .search-screen .tier-heading{margin:16px 0 4px;font-size:var(--sp-16,1rem);line-height:var(--sp-24,1.5rem);font-weight:500;letter-spacing:var(--sp-0_15,.009375rem)}
 html body .search-screen .tier-heading+.result-note{margin-bottom:8px}
-html body .search-screen .actions-hint{display:flex;align-items:center;margin-top:16px;padding:4px;background:var(--muted-surface);border-radius:12px}
-html body .search-screen .actions-hint div{flex:1;padding:8px 0 8px 12px}
-html body .search-screen .actions-hint p{margin:0;font-size:var(--sp-14,.875rem);line-height:var(--sp-20,1.25rem)}
 html body .search-screen .work-title.visited{color:var(--md-tertiary)}
 html body .search-screen .hit-page{flex:1;color:var(--primary);font-size:var(--sp-14,.875rem);line-height:var(--sp-20,1.25rem);font-weight:500;letter-spacing:var(--sp-0_1,.00625rem)}
 html body .search-screen .hit-page.visited{color:var(--md-tertiary)}
 html body .search-screen .hit>.row{align-items:center}
+/* Consello da vieira (4 dec): un globo sobre a primeira vieira que flota sobre a lista en vez de empuxala. Sae unha vez; vaise con «Entendido» ou ao tocar a vieira. */
+html body .search-screen .hit>.row{position:relative}
+html body .search-screen .actions-tip{position:absolute;inset-inline-end:0;bottom:calc(100% + 10px);z-index:5;display:flex;align-items:center;gap:4px;width:min(320px,100%);padding:4px 4px 4px 16px;border-radius:12px;background:var(--ink);color:var(--surface);box-shadow:0 3px 5px rgba(0,0,0,.2),0 6px 10px rgba(0,0,0,.14);transform-origin:var(--arrow-x,85%) 100%;transition:opacity .16s var(--ease-out),transform .16s var(--ease-out)}
+html body .search-screen .actions-tip::after{content:"";position:absolute;bottom:-5px;left:var(--arrow-x,85%);width:12px;height:12px;margin-left:-6px;background:inherit;border-radius:2px;transform:rotate(45deg)}
+html body .search-screen .actions-tip p{flex:1;margin:0;padding:8px 0;font-size:var(--sp-14,.875rem);line-height:var(--sp-20,1.25rem)}
+html body .search-screen .actions-tip .text-button{flex:none;color:var(--md-inverse-primary)}
+@starting-style{html body .search-screen .actions-tip{opacity:0;transform:translateY(4px) scale(.97)}}
+@media (prefers-reduced-motion:reduce){html body .search-screen .actions-tip{transition:opacity .12s linear}@starting-style{html body .search-screen .actions-tip{transform:none}}}
 html body .search-screen .load-more{display:block;width:100%;margin:12px 0;min-height:40px;border:0;border-radius:20px;background:var(--primary);color:var(--on-primary);font-size:var(--sp-14,.875rem);font-weight:500}
 html body .search-screen .pick-bar{position:sticky;bottom:var(--nav);display:flex;align-items:center;min-height:56px;margin:0 -20px;padding:4px 20px 0;background:var(--canvas);border-top:1px solid var(--outline)}
 html body .search-screen .pick-bar .pick-save{width:auto;margin:0;flex:none}
@@ -1494,7 +1499,6 @@ html body .search-screen .result-controls{display:flex;flex-wrap:nowrap;align-it
 html body .search-screen .result-controls .m3-menu-anchor>.text-button{min-width:0}
 html body .search-screen .result-controls .result-pick{margin-left:auto;min-width:0}
 html body .search-screen .result-controls .text-button{padding:0 10px}
-html body .search-screen .actions-hint p{flex:1;padding:8px 0 8px 12px}
 html body .hit-note{display:inline-flex;align-items:center;gap:4px;min-height:48px;padding:0 10px;font-size:var(--sp-14,.875rem);font-weight:500}
 /* Onboard 29 nov (noche): primeiro uso con buscas de exemplo en Inicio; resultado baleiro que explica o OCR */
 html body .search-screen .result-empty{max-width:60ch;line-height:1.5;color:var(--muted)}
