@@ -369,6 +369,10 @@ Una sola hoja de estilo, `pwa/src/app.css`. Empieza con los tokens: nacieron cop
 
   Ver `.native-viewer .viewer-bottom` en `pwa/src/app.css`.
   <!-- 2026-12-06: «Me gusta mucho cómo soluciona en el visor que se vea la barra de navegación abajo… yendo a juego con la tarjeta» -->
+  Por qué, en palabras de Pedro: «ahora hay sentido y armonía teniendo el mismo color para el usuario abajo». Siempre lo prueba en Chrome.
+  - Los valores de esta zona no cambian en el código desde el 29 nov (cápsula del 28 nov, `theme_color` del 29).
+  - Si antes se veía peor, lo más probable es que fuera Chrome: aplica el `theme_color` nuevo a la app instalada cuando la actualiza por su cuenta, no al momento. Esto no está comprobado.
+  <!-- 2026-12-06: «antes no quedaba tan bien resuelto esa parte baja. Ahora hay sentido y armonía teniendo el mismo color para el usuario abajo» -->
 - **Nunca `user_preferences` en el manifiesto.** Chrome 158 lo ignora y pinta la franja de gestos con el color claro aunque la app esté en oscuro.
   Por qué: se vio en el Pixel el 29 nov 2026.
   <!-- 2026-11-29: «Ahora estoy viendo el modo oscuro con la barra de abajo blanca, cuidado» -->
