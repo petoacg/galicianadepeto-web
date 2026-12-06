@@ -128,6 +128,37 @@ Lo que más importa en esta app es la **agilidad**: todo responde al instante y 
 
 ### Color
 
+**Paleta fijada (6 dic 2026, Pedro: «me gusta mucho esta paleta, fíjala»). No se cambia sin preguntar.** Vale tal como está en la versión 0.6.53, en los dos temas, y abarca los valores y el reparto.
+
+- **Valores en oscuro:**
+  - azul de acción #8BCCFF;
+  - lienzo #101A23;
+  - superficie #15222D;
+  - superficie apagada #20313F;
+  - selección #253D50;
+  - tinta #E5EDF3;
+  - gris de textos secundarios #B2C3D0;
+  - filete #354B5C;
+  - vieira celeste #7EC8E3.
+- **Valores en claro:**
+  - azul de acción #1F6394;
+  - lienzo #F1F5F9;
+  - superficie #FBFDFF;
+  - tinta #161C22.
+- **Visor:**
+  - escenario #1C1A17 y fondo #080F15;
+  - barras #15222D;
+  - papel #E9E4D8.
+- **Reparto:**
+  - **Azul sólo para lo que se toca.** Títulos, etiquetas y números van en tinta o en gris.
+  - **El azul relleno, una vez por pantalla**, en la acción de esa pantalla. Lo demás es tonal: fondo `--selection` o azul al 8 %, con el texto en azul.
+  - **Las franjas y los avisos van en gris neutro** (`--muted-surface`), sin fondo azul.
+  - **El visor, sus hojas y sus menús siempre van en oscuro.**
+  - **El color de verdad lo pone el archivo:** portadas, cabeceras y recortes sobre papel. La interfaz se queda en azul, gris y tinta para no competir con él.
+
+Por qué: desde el 5 dic no cambió ningún valor de la paleta; cambió el reparto. Antes había azul en títulos, etiquetas, la franja de instalar y varios botones rellenos por pantalla. Ahora hay menos azul y cada uno señala algo que se toca, el oscuro descansa más y las imágenes del archivo destacan.
+<!-- 2026-12-06: «Me gusta mucho esta paleta de colores actual de la app, fíjala en criterios de diseño» (capturas en oscuro: visor e Inicio) -->
+
 **El tema se elige en Axustes: «Como o teléfono» (lo predeterminado), «Claro» o «Escuro»** (`pwa/src/theme.ts`, atributo `data-theme` en `<html>`). Los colores viven como roles en `pwa/src/app.css` (`--md-*`): el oscuro es el de siempre, que salió de las capturas del Pixel, y el claro, su pareja con el mismo azul. Ningún rol queda en la paleta violácea por defecto de Material. Ningún color de interfaz se escribe a mano fuera de los roles: así cambiar de modo es cambiar un solo bloque.
 <!-- 2026-11-25: antes era siempre oscura; Pedro aceptó seguir al sistema tras la revisión con ask-emil -->
 
