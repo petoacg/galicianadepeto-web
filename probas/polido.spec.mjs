@@ -42,6 +42,8 @@ test('Explorar: ao volver segue o mesmo día e non pide outra plancha; «Outro d
   await page.setViewportSize({width: 412, height: 900});
   await page.goto(site.url + '#screen=explore');
   const date = page.locator('.explore-day');
+  // Once its plate is on screen the day is settled: a plate that fails gives way to another day, on purpose.
+  await page.locator('.explore-masthead.loaded').waitFor({timeout: 60000});
   const first = await date.textContent();
   const plates = [];
   page.on('request', r => { if (/imagen_id\.do|\/api\/image/.test(r.url())) plates.push(r.url()); });
@@ -53,4 +55,29 @@ test('Explorar: ao volver segue o mesmo día e non pide outra plancha; «Outro d
   await expect(date).toHaveText(first);
   await page.getByRole('button', {name: /Outro día/}).click();
   await expect(date).not.toHaveText(first);
+});
+
+// Crítica do 6 dec: as obras sen texto recoñecido van ao final, pregadas; as que teñen texto van diante.
+test('Resultados: as obras sen texto recoñecido quedan pregadas ao final', async ({page, context}) => {
+  await context.addInitScript(() => localStorage.setItem('gdp_hint_result_actions', '1'));
+  await page.setViewportSize({width: 390, height: 844});
+  await page.goto(site.url + '#screen=search&preset=' + encodeURIComponent(JSON.stringify({query: 'Vigo'})));
+  await expect(page.locator('.work').first()).toBeVisible({timeout: 60000});
+  const toggle = page.locator('.silent-toggle');
+  if (!await toggle.count()) test.skip(true, 'Galiciana deu só obras con texto');
+  const before = await page.locator('.work').count();
+  expect(await page.locator('.work').evaluateAll(works => works.every(w => w.querySelector('.snippet')))).toBe(true);
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  await toggle.click();
+  await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+  expect(await page.locator('.work').count()).toBeGreaterThan(before);
+});
+
+test('Índices: o modo é unha elección segmentada e os chips só afinan o índice', async ({page}) => {
+  await page.setViewportSize({width: 390, height: 844});
+  await page.goto(site.url + '#screen=data');
+  const modes = page.locator('.data-modes .archive-segment');
+  await expect(modes).toHaveCount(2);
+  await expect(modes.first()).toHaveAttribute('aria-pressed', 'true');
+  for (const box of await modes.evaluateAll(b => b.map(e => e.getBoundingClientRect().height))) expect(box).toBeGreaterThanOrEqual(46);
 });
