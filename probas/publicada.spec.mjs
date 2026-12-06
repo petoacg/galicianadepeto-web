@@ -53,7 +53,7 @@ test('la primera carga no trae las piezas del PDF', async ({app}) => {
   expect(app.site.state.requests.filter(path => /NotoSans/.test(path))).toEqual([]);
   const scripts = app.site.state.requests.filter(path => path.endsWith('.js'));
   const sizes = await Promise.all([...new Set(scripts)].map(async path => (await stat(root + path.slice(scope.length))).size));
-  expect(sizes.reduce((a, b) => a + b, 0)).toBeLessThan(700_000); // sin pdf-lib ni fontkit (1,3 MB)
+  expect(sizes.reduce((a, b) => a + b, 0)).toBeLessThan(710_000); // sin pdf-lib ni fontkit (1,3 MB); 710 KB desde Gardados por cartafoles (6 dec)
 });
 test('abre sin conexión', async ({app, context}) => {
   await app.page.goto(app.site.url); await app.ready(); await app.controlled();
