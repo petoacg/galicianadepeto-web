@@ -114,8 +114,8 @@ export default function Home({onOpen, onOpenReco, onSearch, navigate}: Props) {
             return <button className="native-saved-item" key={`${hit.path}|${hit.position}`} onClick={() => onOpen(hit)}>
               <Thumbnail src={thumb(hit)}/>
               <strong>{identity.shortTitle || 'Documento'}</strong>
-              {identity.date && <small>{identity.date}</small>}
-              <small>{[identity.issue, tr(`Páxina ${hit.position}`,`Página ${hit.position}`)].filter(Boolean).join(' · ')}</small>
+              {identity.dateLabel && <small>{identity.dateLabel}</small>}
+              <small>{[identity.issue, tr(`Páxina\u00a0${hit.position}`,`Página\u00a0${hit.position}`)].filter(Boolean).join(' · ')}</small>
             </button>;
           })}
         </div>

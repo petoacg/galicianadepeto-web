@@ -1,5 +1,5 @@
 import {useEffect, useRef, useState} from 'react';
-import {tr, dateText} from './i18n';
+import {tr} from './i18n';
 import {errorText, thumb} from './api';
 import {MaterialIcon, Thumbnail, useRowPlace} from './components';
 import {publicationIdentity} from './publication';
@@ -56,21 +56,10 @@ function FragmentImage({reco, zone, eager}: {reco: Reco; zone: Zone; eager?: boo
   </>;
 }
 
-const MONTH_NAMES = ['enero|xaneiro','febrero|febreiro','marzo','abril','mayo|maio','junio|xuño','julio|xullo','agosto','septiembre|setiembre|setembro','octubre|outubro','noviembre|novembro','diciembre|decembro'];
-/** Galiciana writes the date its own way («1934 agosto 12», «12/08/1934»); the card says it as Tal día does. */
-function cardDate(raw?: string) {
-  if (!raw) return '';
-  let y = 0, m = -1, d = 0, g: RegExpMatchArray | null;
-  if ((g = raw.match(/^(\d{4})\s+(\p{L}+)\s+(\d{1,2})$/u))) {y = +g[1]; d = +g[3]; m = MONTH_NAMES.findIndex(n => new RegExp(`^(?:${n})$`, 'i').test(g![2]));}
-  else if ((g = raw.match(/^(\d{4})-(\d{2})-(\d{2})$/))) {y = +g[1]; m = +g[2] - 1; d = +g[3];}
-  else if ((g = raw.match(/^(\d{1,2})[/-](\d{1,2})[/-](\d{4})$/))) {d = +g[1]; m = +g[2] - 1; y = +g[3];}
-  return m >= 0 && m < 12 && d > 0 && d < 32 ? dateText(new Date(Date.UTC(y, m, d, 12)), {year: true, utc: true}) : raw;
-}
-
 /** One recommendation as a card: the marked fragment itself when there is one, the page otherwise. */
 export function RecoCard({reco, onOpen, eager}: {reco: Reco; onOpen?: () => void; eager?: boolean}) {
   const identity = publicationIdentity(reco.title, reco.parentTitle);
-  const date = reco.whole ? '' : cardDate(identity.date);
+  const date = reco.whole ? '' : identity.dateLabel;
   const zone = reco.whole ? undefined : reco.zones[0];
   const body = <>
     <span className={'house-rec-image' + (zone ? ' fragment' : '')}>

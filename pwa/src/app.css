@@ -186,7 +186,7 @@
  * weights and tabular figures. Shapes are Shapes(small 8, medium 12, large 16). Motion comes from
  * GalicianaApp.kt. 1 dp = 1 CSS px; sp follows the root size (--sp-* in styles.css).
  */
-:root{--reco-mark:#A98230;--reco-halo:#F4EFE3;--reco-voice:color-mix(in srgb,var(--ink) 82%,var(--muted));
+:root{--shell-fill:#7EC8E3;--reco-mark:#A98230;--reco-halo:#F4EFE3;--reco-voice:color-mix(in srgb,var(--ink) 82%,var(--muted));
  /* colour roles */
  --md-primary:#8BCCFF;--md-on-primary:#003556;
  --md-primary-container:#12476D;--md-on-primary-container:#D9EEFF;
@@ -1795,3 +1795,12 @@ p{text-wrap:pretty}
 .search-screen .snippets>.snippet{min-height:48px}
 /* Clarify (critique 6 dec): how to explore is a segmented choice, as in Gardados; the chips below only narrow the index. */
 .data-tabs>.data-modes{flex:1 1 220px;grid-template-columns:repeat(2,minmax(0,1fr));margin:0}
+/* Auditoría 6 dec: a text button that starts or ends a line sits on the 20px gutter; its padding stays as touch area, outside the column. */
+.native-search-links>.text-button:first-child{margin-inline-start:-12px}
+.native-search-links>.text-button:last-child{margin-inline-end:-12px}
+.search-form .search-form-links>.text-button:first-child{margin-inline-start:-8px}
+.search-form .search-form-links>.text-button:last-child{margin-inline-end:-8px}
+.search-form .search-form-body+.text-button{margin-inline-start:-8px}
+.search-form .search-form-toggle{margin-inline-start:-12px;gap:8px}
+/* Auditoría 6 dec: one radius per control type. Every chip (filter, suggestion, choice) is the M3 8px; pills stay for buttons. */
+.search-form .native-chip,.catalogue-data .data-tabs .select-chip,html body .install-gate-language .select-chip{border-radius:8px}
