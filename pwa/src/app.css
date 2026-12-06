@@ -163,7 +163,6 @@
 
 /* Pages with matches, one scrolling line under the query (Android MatchPagesRow). */
 .native-viewer .match-pages{display:flex;align-items:center;gap:6px;padding:0 16px 4px;overflow-x:auto;white-space:nowrap;scrollbar-width:none}
-.native-viewer .match-pages-note{font-size:var(--sp-12,.75rem);color:var(--muted);letter-spacing:var(--sp-0_4,.025rem)}
 .native-viewer .match-page-chip{flex:none;min-width:44px;min-height:44px;padding:4px 10px;border-radius:8px;border:1px solid var(--native-outline,var(--outline));background:transparent;color:var(--ink);font:inherit;font-size:var(--sp-14,.875rem);font-weight:500;font-feature-settings:"tnum"}
 .native-viewer .match-page-chip.selected{background:var(--primary);border-color:var(--primary);color:var(--surface)}
 .native-viewer .match-pages>.text-button{flex:none;min-height:48px}
@@ -267,9 +266,6 @@
 .archive-saved .archive-section-bar{background:var(--surface);min-height:64px;padding:8px;gap:8px;margin:0}
 .archive-saved .archive-section-bar h1{font-size:var(--sp-22, 1.375rem);margin:0}
 .archive-saved .archive-native-content{padding:16px 20px}
-.archive-saved .archive-tabs{gap:8px;margin-top:12px}
-.archive-saved .archive-chip{padding:5px 12px;border-radius:8px;border:1px solid var(--muted);background:transparent;color:var(--muted);min-height:36px;font-weight:600}
-.archive-saved .archive-chip[aria-pressed="true"]{background:var(--selection);border-color:var(--selection);color:var(--ink)}
 .archive-saved .archive-sort-row{justify-content:space-between;gap:4px;min-height:48px}
 .archive-saved .archive-sort-row>span{flex:1}
 .archive-saved .archive-bulk{flex-wrap:wrap}
@@ -280,7 +276,6 @@
 .archive-saved .archive-native-hit-content{display:flex;gap:14px;align-items:flex-start}
 .archive-saved .archive-preview .thumbnail{width:60px;height:84px;border-radius:8px;object-fit:cover}
 .archive-saved .archive-native-hit-text{min-width:0;flex:1}
-.archive-saved .archive-saved-query{margin-bottom:8px}
 .archive-saved .archive-native-note{display:block;width:100%;text-align:left;padding:12px;border:0;border-radius:8px;background:var(--muted-surface);color:var(--ink);margin:0 0 10px}
 .archive-saved .archive-native-note span{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-wrap;overflow-wrap:anywhere}
 .archive-saved .archive-snippet{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;text-align:left;width:100%;background:transparent;color:var(--ink);padding:0;margin:0 0 6px;border:0;line-height:1.5}
@@ -293,8 +288,8 @@
 .search-screen.content{max-width:840px;padding:12px 20px 32px}
 .search-screen .search-form-links{justify-content:space-between;margin-bottom:0}
 .search-form .search-theme-chips{padding:4px 0 8px;white-space:nowrap}
-.search-form .native-chip,.archive .archive-history .archive-chip{background:transparent;color:var(--ink);border:1px solid var(--outline);border-radius:20px;padding:6px 12px;min-height:48px;font-size:var(--sp-14, 0.875rem);font-weight:500;flex:none}
-.search-form .native-chip[aria-pressed="true"],.archive .archive-history .archive-chip[aria-pressed="true"]{background:var(--container);border-color:var(--container);color:var(--primary)}
+.search-form .native-chip{background:transparent;color:var(--ink);border:1px solid var(--outline);border-radius:20px;padding:6px 12px;min-height:48px;font-size:var(--sp-14, 0.875rem);font-weight:500;flex:none}
+.search-form .native-chip[aria-pressed="true"]{background:var(--container);border-color:var(--container);color:var(--primary)}
 .search-screen .query-row{gap:8px}
 .search-screen .query-row .field{flex:1}
 .search-screen .toolbar{gap:8px;margin:0;min-height:48px}
@@ -317,7 +312,6 @@
 .archive:not(.archive-saved)>.archive-section-bar h1{font-size:var(--sp-22, 1.375rem);margin:0}
 .archive:not(.archive-saved)>:not(.archive-section-bar){margin-left:20px;margin-right:20px}
 .archive .archive-history{padding-top:24px}
-.archive .archive-history-tabs{gap:8px;padding:12px 0}
 .archive .archive-history-empty{padding:24px 0}
 .archive .archive-history-item{padding:8px 16px;min-height:72px;border-bottom:1px solid var(--outline);gap:8px;background:var(--surface)}
 .archive .archive-history-item>.row{gap:0;flex:none}
@@ -336,7 +330,7 @@
 .search-screen .work-count,.search-screen .work-parent{font-size:var(--sp-12, 0.75rem);line-height:calc(var(--native-lh-proportional, 0) * var(--sp-12, 0.75rem) * 1.333333333333333 + var(--native-lh-independent, 1) * var(--sp-16, 1rem))}
 .search-screen .snippet{font-size:var(--sp-14, 0.875rem);line-height:calc(var(--native-lh-proportional, 0) * var(--sp-14, 0.875rem) * 1.428571428571429 + var(--native-lh-independent, 1) * var(--sp-20, 1.25rem))}
 .search-screen .hit .thumbnail{width:92px;height:132px}
-.archive .archive-chip,.search-form .native-chip{border-color:var(--native-outline)}
+.search-form .native-chip{border-color:var(--native-outline)}
 .note-editor textarea.field{border-color:var(--native-outline)}
 .archive:not(.archive-saved)>h2{font-size:var(--sp-24, 1.5rem);line-height:calc(var(--native-lh-proportional, 0) * var(--sp-24, 1.5rem) * 1.333333333333333 + var(--native-lh-independent, 1) * var(--sp-32, 2rem));font-weight:400;margin-top:24px}
 .archive .archive-history-open span{font-size:var(--sp-16, 1rem);line-height:calc(var(--native-lh-proportional, 0) * var(--sp-16, 1rem) * 1.5 + var(--native-lh-independent, 1) * var(--sp-24, 1.5rem))}
@@ -344,7 +338,7 @@
 .search-form>p.small,.search-form .search-theme-title{font-size:var(--sp-12, 0.75rem);line-height:calc(var(--native-lh-proportional, 0) * var(--sp-12, 0.75rem) * 1.333333333333333 + var(--native-lh-independent, 1) * var(--sp-16, 1rem))}
 .search-screen .scope{font-size:var(--sp-12, 0.75rem);line-height:calc(var(--native-lh-proportional, 0) * var(--sp-12, 0.75rem) * 1.333333333333333 + var(--native-lh-independent, 1) * var(--sp-16, 1rem))}
 .archive-saved .archive-work-head h2{font-size:var(--sp-16, 1rem);line-height:calc(var(--native-lh-proportional, 0) * var(--sp-16, 1rem) * 1.5 + var(--native-lh-independent, 1) * var(--sp-24, 1.5rem))}
-.archive-saved .archive-work-head .small,.archive-saved .archive-saved-query{font-size:var(--sp-12, 0.75rem);line-height:calc(var(--native-lh-proportional, 0) * var(--sp-12, 0.75rem) * 1.333333333333333 + var(--native-lh-independent, 1) * var(--sp-16, 1rem))}
+.archive-saved .archive-work-head .small{font-size:var(--sp-12, 0.75rem);line-height:calc(var(--native-lh-proportional, 0) * var(--sp-12, 0.75rem) * 1.333333333333333 + var(--native-lh-independent, 1) * var(--sp-16, 1rem))}
 .archive-saved .archive-native-note span,.archive-saved .archive-snippet{font-size:var(--sp-14, 0.875rem);line-height:calc(var(--native-lh-proportional, 0) * var(--sp-14, 0.875rem) * 1.428571428571429 + var(--native-lh-independent, 1) * var(--sp-20, 1.25rem))}
 .archive-saved .archive-sort-row .small{font-size:var(--sp-12, 0.75rem);line-height:calc(var(--native-lh-proportional, 0) * var(--sp-12, 0.75rem) * 1.333333333333333 + var(--native-lh-independent, 1) * var(--sp-16, 1rem))}
 .archive .archive-history>.small{font-size:var(--sp-12, 0.75rem);line-height:calc(var(--native-lh-proportional, 0) * var(--sp-12, 0.75rem) * 1.333333333333333 + var(--native-lh-independent, 1) * var(--sp-16, 1rem))}
@@ -354,18 +348,10 @@
 .archive.archive-saved>.toolbar.archive-section-bar{height:56px;min-height:56px;padding:0 8px;position:sticky;top:0;z-index:15;flex-wrap:nowrap}
 .archive.archive-saved>.toolbar.archive-section-bar>.icon-button{width:48px;height:48px;min-width:48px;min-height:48px;padding:12px;color:var(--ink)}
 .archive.archive-saved>.toolbar.archive-section-bar>h1{font-size:var(--sp-22);line-height:calc(var(--native-lh-proportional,0)*var(--sp-22)*1.2727272727 + var(--native-lh-independent,1)*var(--sp-28));font-weight:600;letter-spacing:0;margin:0;padding:0 8px}
-.archive.archive-saved .archive-chip{font-size:var(--sp-14);line-height:calc(var(--native-lh-proportional,0)*var(--sp-14)*1.4285714286 + var(--native-lh-independent,1)*var(--sp-20));font-weight:500;min-height:44px;letter-spacing:.1px}
-.archive .archive-tabs{min-height:48px;align-items:center}
-.archive .archive-folder-chips>.row{flex:none;gap:0}
-.archive .archive-folder-chip{min-height:48px;max-width:240px;border:1px solid var(--native-outline);background:transparent;color:var(--ink);font-size:var(--sp-12);font-weight:500}
-.archive .archive-folder-chip .material-icon{color:var(--folder-amber)}
-.archive .archive-folder-chip[aria-pressed="true"]{border-color:var(--primary);border-width:1.6px}
 .note-editor .note-reference p{font-size:var(--sp-12);line-height:calc(var(--native-lh-proportional,0)*var(--sp-12)*1.3333333333 + var(--native-lh-independent,1)*var(--sp-16))}
 .archive:not(.archive-saved)>p.small.muted{font-size:var(--sp-12);line-height:calc(var(--native-lh-proportional,0)*var(--sp-12)*1.3333333333 + var(--native-lh-independent,1)*var(--sp-16))}
 .archive-saved .archive-snippet.expanded{display:block;-webkit-line-clamp:unset;overflow:visible}
 .archive-saved .archive-excerpts-toggle{font-size:var(--sp-14);min-height:48px}
-.archive.archive-saved .archive-chip{position:relative}
-.archive.archive-saved .archive-chip::before{content:"";position:absolute;inset:-8px 0}
 /* Native note body and Scaffold bars, independent of generic field defaults. */
 .note-editor textarea.field{font-size:var(--sp-16,1rem);line-height:calc(var(--native-lh-proportional,0)*var(--sp-16,1rem)*1.5 + var(--native-lh-independent,1)*var(--sp-24,1.5rem))}
 .archive:not(.archive-saved)>.archive-section-bar{position:sticky;top:0;z-index:15;flex-wrap:nowrap;gap:0}
@@ -395,12 +381,7 @@
 .pick-bar>span{flex:1;min-width:0}
 /* Saved pages (Android 0.4.4): folders are the navigator itself, one scrolling row always in
    view; the open folder's own chip carries rename and delete. */
-.archive .archive-folder-chips{display:flex;gap:8px;overflow-x:auto;align-items:center;padding:6px 0 8px;scrollbar-width:none}
-.archive .archive-folder-item{position:relative;flex:none;display:inline-flex}
-.archive .archive-folder-chip{flex:none;display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
 /* FavScreen FolderChip: the name takes up to two lines and ends in an ellipsis; the icons stay whole. */
-.archive .archive-folder-chip>*{flex-shrink:0}.archive .archive-folder-chip>.archive-folder-chip-name{flex-shrink:1;min-width:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;white-space:normal;overflow-wrap:anywhere;text-align:left}
-.archive .archive-folder-chip svg{color:var(--folder-amber)}
 
 /* ==== home.css ==== */
 /* Android HomeScreen/BrandHeader dimensions. dp -> layout px; text uses rem for browser scale. */
@@ -420,7 +401,6 @@
 .native-search-field:focus-within input::placeholder{opacity:1}
 .native-search-field:focus-within{outline-offset:1px}
 .native-search-field>.icon-button{color:var(--muted);margin-right:-12px}
-.native-home .home-submit{display:flex;gap:8px;min-height:48px;width:100%;margin:12px 0 0;border:0;background:var(--primary);color:var(--on-primary);border-radius:12px;font-size:var(--sp-14, 0.875rem);line-height:calc(var(--native-lh-proportional, 0) * var(--sp-14, 0.875rem) * 1.428571428571429 + var(--native-lh-independent, 1) * var(--sp-20, 1.25rem));letter-spacing:var(--sp-0_1, 0.00625rem);font-weight:500;padding:10px 24px}
 
 .native-search-links{display:flex;align-items:center;justify-content:space-between;min-height:48px}
 .native-home .text-button{font-size:var(--sp-14, 0.875rem);line-height:calc(var(--native-lh-proportional, 0) * var(--sp-14, 0.875rem) * 1.428571428571429 + var(--native-lh-independent, 1) * var(--sp-20, 1.25rem));letter-spacing:var(--sp-0_1, 0.00625rem);font-weight:500;padding:10px 12px;min-height:48px;color:var(--primary)}
@@ -439,21 +419,14 @@
 .native-saved-heading>div{flex:1;min-width:0;margin-left:8px}
 .native-saved-heading p{font-size:var(--sp-12, 0.75rem);line-height:calc(var(--native-lh-proportional, 0) * var(--sp-12, 0.75rem) * 1.333333333333333 + var(--native-lh-independent, 1) * var(--sp-16, 1rem));color:var(--muted);letter-spacing:var(--sp-0_4, 0.025rem);margin:0}
 .native-saved-heading>.text-button{flex:none}
-.native-saved-gallery,.native-featured-gallery{display:flex;overflow-x:auto;scrollbar-width:none;align-items:flex-start;scroll-snap-type:x proximity}
-.native-saved-gallery::-webkit-scrollbar,.native-featured-gallery::-webkit-scrollbar{display:none}
+.native-saved-gallery{display:flex;overflow-x:auto;scrollbar-width:none;align-items:flex-start;scroll-snap-type:x proximity}
+.native-saved-gallery::-webkit-scrollbar{display:none}
 .native-saved-gallery{gap:12px;margin-top:12px;overscroll-behavior-x:contain}
-.native-saved-item,.native-featured-item{background:none;border:0;padding:0;text-align:left;color:var(--ink);flex:none;scroll-snap-align:start;overflow:hidden;border-radius:12px;font-weight:400}
+.native-saved-item{background:none;border:0;padding:0;text-align:left;color:var(--ink);flex:none;scroll-snap-align:start;overflow:hidden;border-radius:12px;font-weight:400}
 .native-saved-item{width:144px}
 .native-saved-item .thumbnail{height:80px;width:144px;object-fit:cover}
 .native-saved-item strong{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;margin-top:6px;font-size:var(--sp-12, 0.75rem);line-height:calc(var(--native-lh-proportional, 0) * var(--sp-12, 0.75rem) * 1.333333333333333 + var(--native-lh-independent, 1) * var(--sp-16, 1rem));font-weight:500;letter-spacing:var(--sp-0_5, 0.03125rem)}
 .native-saved-item small{display:block;font-size:var(--sp-11, 0.6875rem);line-height:calc(var(--native-lh-proportional, 0) * var(--sp-11, 0.6875rem) * 1.454545454545455 + var(--native-lh-independent, 1) * var(--sp-16, 1rem));letter-spacing:var(--sp-0_5, 0.03125rem);font-weight:500}
-.native-featured{margin-top:28px}
-.native-featured h2{font-size:var(--sp-22, 1.375rem);line-height:calc(var(--native-lh-proportional, 0) * var(--sp-22, 1.375rem) * 1.272727272727273 + var(--native-lh-independent, 1) * var(--sp-28, 1.75rem));font-weight:600;margin-bottom:12px;letter-spacing:0}
-.native-featured-gallery{gap:14px}
-.native-featured-item{width:148px}
-.native-featured-item .thumbnail{width:148px;height:168px;object-fit:cover}
-.native-featured-item strong{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;margin-top:8px;font-size:var(--sp-14, 0.875rem);line-height:calc(var(--native-lh-proportional, 0) * var(--sp-14, 0.875rem) * 1.428571428571429 + var(--native-lh-independent, 1) * var(--sp-20, 1.25rem));font-weight:500;letter-spacing:var(--sp-0_1, 0.00625rem)}
-.native-featured-item small{display:block;margin-top:4px;font-size:var(--sp-12, 0.75rem);line-height:calc(var(--native-lh-proportional, 0) * var(--sp-12, 0.75rem) * 1.333333333333333 + var(--native-lh-independent, 1) * var(--sp-16, 1rem));color:var(--muted);font-weight:400;letter-spacing:var(--sp-0_4, 0.025rem)}
 .explore{font-family:var(--app-font);max-width:none;padding:24px}
 .explore h1{line-height:calc(var(--native-lh-proportional, 0) * var(--sp-34, 2.125rem) * 1.176470588235294 + var(--native-lh-independent, 1) * var(--sp-40, 2.5rem));font-weight:700;letter-spacing:0;margin:0 0 8px}
 .explore>p{font-size:var(--sp-16, 1rem);line-height:calc(var(--native-lh-proportional, 0) * var(--sp-16, 1rem) * 1.5 + var(--native-lh-independent, 1) * var(--sp-24, 1.5rem));letter-spacing:var(--sp-0_1, 0.00625rem);margin:0 0 32px}
@@ -490,8 +463,6 @@ body{font-family:var(--app-font);font-optical-sizing:none}
 .native-about .about-version,.native-about .about-source-note{font-size:var(--sp-12, 0.75rem);line-height:calc(var(--native-lh-proportional, 0) * var(--sp-12, 0.75rem) * 1.333333333333333 + var(--native-lh-independent, 1) * var(--sp-16, 1rem));letter-spacing:var(--sp-0_4, 0.025rem);color:var(--muted)}
 .native-about .about-version{margin-top:8px}
 .native-about .full{margin:0;min-height:48px}
-.about-source-heading hr{margin:0;border:0;border-top:1px solid var(--native-outline-variant)}
-.about-source-heading h2{font-size:var(--sp-16, 1rem);line-height:calc(var(--native-lh-proportional, 0) * var(--sp-16, 1rem) * 1.5 + var(--native-lh-independent, 1) * var(--sp-24, 1.5rem));letter-spacing:var(--sp-0_15, 0.009375rem);font-weight:500;margin:24px 0 0}
 .native-source{display:flex;align-items:center;gap:12px;min-height:48px;padding:8px 0;color:var(--primary);font-size:var(--sp-16, 1rem);line-height:calc(var(--native-lh-proportional, 0) * var(--sp-16, 1rem) * 1.5 + var(--native-lh-independent, 1) * var(--sp-24, 1.5rem));letter-spacing:var(--sp-0_1, 0.00625rem);text-decoration:none}
 .native-source>span:first-child{flex:1}
 .native-about>.text-button{align-self:flex-start;padding:10px 12px;min-height:40px}
@@ -511,8 +482,6 @@ body{font-size:var(--sp-16,1rem);line-height:calc(var(--native-lh-proportional, 
 .native-search-field.has-value input,.native-search-field:focus-within input{padding-top:0;padding-right:40px}
 .native-search-field>.icon-button{position:absolute;right:16px;top:50%;transform:translateY(-50%);margin:0;width:48px;height:48px;min-width:48px;min-height:48px;padding:12px}
 .native-legal-screen>.page-title{min-height:64px;height:64px}
-.native-home .home-fullscreen{display:inline-flex;align-items:center;gap:8px;min-height:44px;max-width:100%;padding:4px 8px;font-size:var(--sp-14, .875rem);text-align:left}
-.home-fullscreen svg{flex-shrink:0}
 html:fullscreen .app{--fullscreen-top:max(24px,env(safe-area-inset-top,0px));padding-top:var(--fullscreen-top)}
 html:fullscreen .app.reading .viewer{height:calc(var(--visible-height,100dvh) - var(--fullscreen-top))}
 
@@ -530,7 +499,6 @@ html body .tab-root-bar{display:flex;align-items:center;min-height:64px;padding:
 .tab-root-bar h1,.tab-root-bar .tab-root-title{flex:1;min-width:0;margin:0;padding:0 8px 0 4px;font-size:var(--sp-22,1.375rem);line-height:var(--sp-28,1.75rem);font-weight:600;letter-spacing:0;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tab-root-bar .icon-button{width:48px;height:48px;min-width:48px;min-height:48px;padding:12px;color:var(--muted)}
 html body .tab-root-menu{position:relative;display:inline-flex}
-.explore-intro{margin:16px 0 8px;font-size:var(--sp-16,1rem);color:var(--muted)}
 .content.explore{padding-left:20px;padding-right:20px}
 
 /* Section bars (Resultados, Hemeroteca, Copia…) are 64 dp as Android's TopAppBar. */
@@ -540,8 +508,6 @@ html body .tab-root-menu{position:relative;display:inline-flex}
 .text-button{min-height:48px}
 
 /* Home: Buscar shows only with text; the field carries its own search icon. */
-.native-field-search{color:var(--primary)}
-html body .home-fullscreen-error{margin:8px 20px 0;color:var(--muted)}
 
 /* Search form and results. */
 .search-form .search-scope .select-chip{min-height:48px}
@@ -554,10 +520,6 @@ html body .home-fullscreen-error{margin:8px 20px 0;color:var(--muted)}
 
 /* Gardados: SelectChip tabs with a tick, folders as Android's chips, 56 dp field, sort as a
    14/500 text button. */
-.archive-saved .archive-chip{display:inline-flex;align-items:center;gap:4px}
-.archive .archive-folder-chip{border-radius:8px;padding:6px 10px}
-.archive .archive-folder-chip[aria-pressed="true"]{border:2px solid var(--primary);background:color-mix(in srgb,var(--md-primary) 16%,transparent)}
-.archive .archive-folder-chip .svg-icon{color:var(--primary)}
 .archive-saved .archive-native-content>.field{min-height:56px}
 
 /* Viewer: title 600; bottom panel rows 56 + 48 + 56 as Android. */
@@ -598,12 +560,6 @@ html body .folder-sheet-error{color:var(--danger);font-size:var(--sp-14,.875rem)
 .m3-checkbox:checked{background:var(--primary);border-color:var(--primary)}
 .m3-checkbox:checked::after{content:'';width:10px;height:5px;border:solid var(--on-primary);border-width:0 0 2px 2px;transform:translateY(-1px) rotate(-45deg)}
 /* Filled TextField: var(--md-surface-container-highest), 4 dp top corners, 1 dp indicator (2 dp primary when focused), floating label. */
-.m3-filled-field{position:relative;display:block;min-height:56px;margin:0;background:var(--md-surface-container-highest);border-radius:4px 4px 0 0;box-shadow:inset 0 -1px 0 var(--muted);cursor:text}
-.m3-filled-field:focus-within{box-shadow:inset 0 -2px 0 var(--primary)}
-.m3-filled-field input{width:100%;min-height:56px;padding:24px 16px 8px;border:0;background:none;color:var(--ink);font-size:var(--sp-16,1rem);line-height:var(--sp-24,1.5rem);letter-spacing:var(--sp-0_1, 0.00625rem);outline:0;caret-color:var(--primary)}
-.m3-filled-field span{position:absolute;left:16px;top:50%;transform:translateY(-50%);transform-origin:left center;color:var(--muted);font-size:var(--sp-16,1rem);line-height:var(--sp-24,1.5rem);pointer-events:none;transition:transform .15s var(--ease-out)}
-.m3-filled-field:focus-within span,.m3-filled-field.filled span{transform:translateY(calc(-50% - (12px - var(--sp-16,1rem) / 2))) scale(.75)}
-.m3-filled-field:focus-within span{color:var(--primary)}
 .m3-text-button{min-height:48px;min-width:48px;padding:0 12px;border:0;background:none;border-radius:20px;color:var(--primary);font-size:var(--sp-14,.875rem);line-height:var(--sp-20,1.25rem);letter-spacing:var(--sp-0_1,.00625rem);font-weight:500;background-clip:content-box}
 .m3-text-button:disabled{color:color-mix(in srgb,var(--md-on-surface) 38%,transparent);opacity:1}
 .m3-text-button.danger{color:var(--danger)}
@@ -626,7 +582,7 @@ html body .m3-snackbar button{flex:none;min-height:36px;padding:0 8px;border:0;b
 @starting-style{html body .m3-snackbar{opacity:0;transform:translateY(50%)}}
 /* A later notice snaps here (transition off) and the rule above carries it back in. */
 html body .m3-snackbar[data-enter]{opacity:0;transform:translateY(50%);transition:none}
-@media (prefers-reduced-motion:reduce){html body .m3-snackbar{transition:opacity .15s linear}html body .m3-snackbar[data-enter]{transform:none}@starting-style{html body .m3-snackbar{transform:none}}.native-search-field>span,.m3-filled-field span{transition:none}}
+@media (prefers-reduced-motion:reduce){html body .m3-snackbar{transition:opacity .15s linear}html body .m3-snackbar[data-enter]{transform:none}@starting-style{html body .m3-snackbar{transform:none}}.native-search-field>span{transition:none}}
 .folder-action{color:var(--folder-amber)}
 
 /* ClearableField without a label (Resultados: «Modificar busca»). */
@@ -646,8 +602,8 @@ html body .m3-menu:focus{outline:0}
 @media (hover:hover) and (pointer:fine){html body .m3-menu button:hover{background:color-mix(in srgb,var(--md-on-surface) 8%,transparent)}}
 /* Resultados as SearchScreen: status line, controls row, progress bar, tiers and hint. */
 .search-screen .result-status{margin:8px 0 0;font-size:var(--sp-14,.875rem);line-height:var(--sp-20,1.25rem);letter-spacing:var(--sp-0_25,.015625rem)}
-.search-screen .result-controls{display:flex;flex-wrap:wrap;column-gap:8px}
-.search-screen .result-controls .text-button{padding:0 12px;min-height:48px;font-size:var(--sp-14,.875rem);font-weight:500}
+.search-screen .result-controls{display:flex;flex-wrap:nowrap;align-items:center;column-gap:4px}
+.search-screen .result-controls .text-button{padding:0 10px;min-height:48px;font-size:var(--sp-14,.875rem);font-weight:500}
 .search-screen .result-note{margin:0;color:var(--muted);font-size:var(--sp-12,.75rem);line-height:var(--sp-16,1rem);letter-spacing:var(--sp-0_4,.025rem)}
 html body .m3-linear-progress{position:relative;height:4px;overflow:hidden;background:var(--selection);border-radius:2px}
 html body .m3-linear-progress::after{content:'';position:absolute;top:0;bottom:0;left:0;width:40%;background:var(--primary);border-radius:2px;animation:m3-linear 1.5s var(--ease-loop) infinite}
@@ -698,12 +654,9 @@ mark{background:var(--match);color:var(--on-match);font-weight:700}
 /* As túas buscas (SearchHistoryScreen): 20 dp margins, SelectChip tabs with ✓. */
 .archive-history{padding:24px 20px}
 .archive-history>p:first-child{font-size:var(--sp-16,1rem);line-height:var(--sp-24,1.5rem);letter-spacing:var(--sp-0_1, 0.00625rem)}
-.archive-history .archive-history-tabs{gap:8px;margin:12px 0}
-.archive-history .archive-chip{display:inline-flex;align-items:center;gap:4px}
-.archive-history .archive-chip[aria-pressed="true"]{background:var(--selection);border-color:var(--selection);color:var(--on-selection)}
 .archive-history .archive-history-form{margin-top:8px;border-radius:20px;min-height:48px}
 /* SelectChip (FilterChip): selected in secondaryContainer var(--selection) with var(--on-selection) and a ✓. */
-.select-chip.selected,.archive-saved .archive-chip[aria-pressed="true"]{background:var(--selection);border-color:var(--selection);color:var(--on-selection)}
+.select-chip.selected{background:var(--selection);border-color:var(--selection);color:var(--on-selection)}
 
 /* Viewer page actions as ViewerScreen's ModalBottomSheet: «Páxina N» headlineSmall, publication below. */
 .viewer-actions-title{margin:0;font-size:var(--sp-24,1.5rem);line-height:var(--sp-32,2rem);font-weight:400;color:var(--ink)}
@@ -758,8 +711,7 @@ html body .m3-linear-progress.determinate::after{animation:none;left:0;width:100
 .archive-page-label{flex:1;color:var(--primary);font-size:var(--sp-14,.875rem);line-height:var(--sp-20,1.25rem);font-weight:500}
 html body .m3-dialog-actions.stacked{flex-direction:column;align-items:flex-end;gap:0}
 html body .m3-dialog-actions.stacked>button:first-child{order:9}
-html body .m3-dialog .m3-filled-field,html body .m3-dialog .m3-outlined-field{margin-bottom:8px}
-html body .m3-dialog .m3-filled-field span{background:none}
+html body .m3-dialog .m3-outlined-field{margin-bottom:8px}
 .m3-field-error{margin:0 0 8px 16px!important;color:var(--danger)!important;font-size:var(--sp-12,.75rem)!important}
 
 /* Coleccións (ColeccionesScreen.Tile): equal 88 dp tiles, outline, symbol box and name side by side. */
@@ -838,8 +790,6 @@ html body .note-editor .m3-dialog-scrim{position:fixed}
 @keyframes gdp-fade-in{from{opacity:0}}
 
 /* Pantalla completa: the Acerca de section and its M3 Switch (52 × 32 track, 16 → 24 dp thumb). */
-html body .native-about .about-fullscreen{display:grid;gap:4px;margin:0 0 16px}
-html body .native-about .about-fullscreen h2{margin:0;font-size:var(--sp-16,1rem);font-weight:600}
 html body .m3-switch-row{display:flex;align-items:center;gap:16px;min-height:56px;margin:0;cursor:pointer}
 html body .m3-switch-row>span{flex:1;min-width:0}
 html body .m3-switch-row strong{display:block;font-weight:400;font-size:var(--sp-16,1rem);line-height:var(--sp-24,1.5rem);letter-spacing:var(--sp-0_1, 0.00625rem)}
@@ -886,7 +836,6 @@ html body .install-guide-text{flex:1;font-size:var(--sp-16,1rem);line-height:var
 html body .install-guide-text strong{color:var(--primary);font-weight:500}
 html body .install-guide-note{margin:12px 0 0;color:var(--muted);font-size:var(--sp-14,.875rem)}
 html body .install-guide .m3-filled-button{margin-top:20px}
-html body .native-about .about-install{margin:0 0 12px;min-height:48px}
 html body .install-gate-language{display:flex;justify-content:flex-end;gap:8px;width:100%;max-width:480px;margin:0 auto}
 html body .install-gate-language .select-chip{min-height:48px;margin:8px 0;border-radius:20px}
 
@@ -906,11 +855,12 @@ html body .install-gate-language .select-chip{min-height:48px;margin:8px 0;borde
 @media (prefers-reduced-motion:reduce){html body .page-skeleton::after,html body .m3-linear-progress::after{animation-duration:3s}.native-viewer .facsimile>img{transition:none}.native-viewer .facsimile>img.page-standin.leaving{animation:none}}
 /* Bottom panel: without page chips the note may take two short lines; the action never gets cut. */
 .native-viewer .match-pages:not(:has(.match-page-chip)){overflow:visible}
-.native-viewer .match-pages:not(:has(.match-page-chip)) .match-pages-note{flex:1 1 auto;min-width:0;white-space:normal;line-height:1.3}
 .native-viewer .match-pages:not(:has(.match-page-chip))>.text-button{flex:none;margin-left:auto}
 
 /* Designed waits in lists: a fine bar, then rows shaped like the coming content, breathing softly. */
 .list-skeleton{display:flex;flex-direction:column;gap:0;padding:0 0 8px}
+/* Under a search form the silhouette keeps the 16 px a group gets from its neighbour (polish 6 dec). */
+.catalogue-search~.list-skeleton{margin-top:16px}
 html body .list-skeleton>.m3-linear-progress{margin:0 0 8px;height:2px}
 .skeleton-row{display:flex;align-items:center;gap:14px;min-height:72px;padding:12px 0;border-bottom:1px solid var(--muted-surface);animation:gdp-breathe 1.6s ease-in-out infinite}
 .skeleton-row.with-thumb{min-height:132px}
@@ -929,8 +879,8 @@ html body .search-screen .list-skeleton>.m3-linear-progress{display:none}
 /* The viewer's document title is its h1, drawn as before. */
 .viewer-heading .viewer-title{margin:0;min-width:0;font:inherit;color:inherit;letter-spacing:inherit}
 /* native-chip is a 48px control. select-chip, catalogue, suggestion, archive and page chips keep their own box. The short ones grow their hit area by 8px. */
-:is(.match-page-chip,.catalogue-chip,.suggestion-chip,.archive-folder-chip){position:relative}
-:is(.match-page-chip,.catalogue-chip,.suggestion-chip,.archive-folder-chip)::before{content:"";position:absolute;inset:-8px 0}
+:is(.match-page-chip,.catalogue-chip,.suggestion-chip){position:relative}
+:is(.match-page-chip,.catalogue-chip,.suggestion-chip)::before{content:"";position:absolute;inset:-8px 0}
 /* Page chips: a 44px box. The row's gap is 4px, so an invisible margin would overlap the next chip. */
 .native-viewer .match-page-chip::before{inset:0}
 /* GalicianaApp.kt: from 600 dp wide the bar becomes a NavigationRail on the left, 80 dp, items from
@@ -945,7 +895,6 @@ html body .search-screen .list-skeleton>.m3-linear-progress{display:none}
 /* Rows that scroll sideways clip what sticks out: 8 px of room above and below the chips, the
    same height as before (the room comes out of the margin). */
 .search-form .search-theme-chips{margin-top:0;padding-top:8px}
-.archive .archive-folder-chips{margin-top:-2px;padding-top:8px}
 
 /* ── Touch like the APK ─────────────────────────────────────────────────────────────────────
    Theme.kt: RippleConfiguration(color = primary at 16 %). Every control answers the finger with
@@ -960,7 +909,7 @@ html body :where(button,[role=button],[role=tab],a[href],summary,label:has(>inpu
 /* The pressed layer belongs to the pill in the bar and the rail, as NavigationBarItem draws it. */
 @media (hover:hover) and (pointer:fine){.bottom-nav button:hover{background-image:none}.bottom-nav button:hover>span{background-image:linear-gradient(var(--md-state-hover),var(--md-state-hover))}}
 /* Text the reader may want to copy stays selectable. */
-:where(.note-body,.ocr-text,textarea,input,[contenteditable]){-webkit-user-select:text;user-select:text}
+:where(.ocr-text,textarea,input,[contenteditable]){-webkit-user-select:text;user-select:text}
 @media (pointer:coarse){:where(input:not([type=checkbox]):not([type=radio]),textarea,select){font-size:max(16px,1em)}}
 html body .m3-sheet-body,html body .match-pages,html body .catalogue-chips{overscroll-behavior:contain}
 html:not(:fullscreen) body .app{--bottom-inset:env(safe-area-inset-bottom,0px)}
@@ -993,8 +942,8 @@ html body .m3-sheet-body{padding-left:max(20px,env(safe-area-inset-left,0px));pa
 /* A work title is a heading; its drawing belongs to the button inside. */
 .work-heading{margin:0;font:inherit;letter-spacing:inherit}
 /* Chips and links drawn under 48 dp answer the finger over 48 dp, like the rest. */
-:is(.select-chip,.archive-history .archive-chip,.catalogue-provenance .external,.catalogue-data .data-search .m3-filled-button,.native-about>.text-button){position:relative}
-:is(.select-chip,.archive-history .archive-chip)::before{content:"";position:absolute;inset:-8px 0}
+:is(.select-chip,.catalogue-provenance .external,.catalogue-data .data-search .m3-filled-button,.native-about>.text-button){position:relative}
+:is(.select-chip)::before{content:"";position:absolute;inset:-8px 0}
 :is(.catalogue-provenance .external,.catalogue-data .data-search .m3-filled-button)::before{content:"";position:absolute;inset:-4px 0}
 .native-about>.text-button{min-height:48px}
 /* On a wide screen every title bar runs edge to edge, and what it holds stays over its column.
@@ -1021,8 +970,8 @@ html body .m3-snackbar button::before{content:"";position:absolute;inset:-6px 0}
 /* High contrast: what colour alone was saying gets an edge. */
 @media (forced-colors:active){
  :is(.page-title,.archive-section-bar,.tab-root-bar){border-image:none}
- html body :is(.field,.native-search-field,.m3-filled-field,.catalogue-query-field,.m3-menu,.m3-sheet,.m3-dialog,.modal,.m3-snackbar,.m3-filled-button,.button,.select-chip,.archive-chip,.archive-folder-chip,.catalogue-chip,.letter-chip){border:1px solid CanvasText}
- :is(.select-chip.selected,.archive-chip[aria-pressed="true"],.archive-folder-chip[aria-pressed="true"],.catalogue-chip[aria-pressed="true"],.letter-chip.selected,.bottom-nav button.active>span){outline:2px solid Highlight;outline-offset:-2px}
+ html body :is(.field,.native-search-field,.catalogue-query-field,.m3-menu,.m3-sheet,.m3-dialog,.modal,.m3-snackbar,.m3-filled-button,.button,.select-chip,.catalogue-chip,.letter-chip){border:1px solid CanvasText}
+ :is(.select-chip.selected,.catalogue-chip[aria-pressed="true"],.letter-chip.selected,.bottom-nav button.active>span){outline:2px solid Highlight;outline-offset:-2px}
 }
 /* Archive: marker that brings the next batch of works before the reader reaches it. */
 .archive-more{height:1px}
@@ -1040,12 +989,12 @@ html body .m3-dialog{animation:m3-dialog-in .15s var(--ease-out),m3-fade-in .15s
 @media (prefers-reduced-motion:reduce){html body .m3-menu{animation:m3-fade-in .1s linear}html body :is(.m3-dialog,.modal,.m3-dialog-scrim,.modal-backdrop){animation:m3-fade-in .15s linear}}
 /* Press feedback, only with motion on. Results appear together: the list is opened many times a day. */
 @media (prefers-reduced-motion:no-preference){
-:is(.m3-filled-button,.m3-outlined-button,.m3-text-button,.text-button,.icon-button,.select-chip,.archive-chip,.archive-folder-chip,.catalogue-chip,.button,.load-more,.match-query,.crop-ref button){transition:transform .16s var(--ease-out),background .15s,border-color .15s}
-:is(.m3-filled-button,.m3-outlined-button,.m3-text-button,.text-button,.icon-button,.select-chip,.archive-chip,.archive-folder-chip,.catalogue-chip,.button,.load-more,.match-query,.crop-ref button):active:not(:disabled){transform:scale(.97)}
+:is(.m3-filled-button,.m3-outlined-button,.m3-text-button,.text-button,.icon-button,.select-chip,.catalogue-chip,.button,.load-more,.match-query,.crop-ref button){transition:transform .16s var(--ease-out),background .15s,border-color .15s}
+:is(.m3-filled-button,.m3-outlined-button,.m3-text-button,.text-button,.icon-button,.select-chip,.catalogue-chip,.button,.load-more,.match-query,.crop-ref button):active:not(:disabled){transform:scale(.97)}
 /* Cards that open something sink a touch less: a big surface moving 3 % reads as a lurch. Rows that fill
    the width (results, lists, menus, the bottom bar) only light up: they are pressed many times in a row. */
-html body :is(.native-continue,.native-featured-item,.section-tile){transition:transform .16s var(--ease-out)}
-:is(.native-continue,.native-featured-item,.section-tile):active{transform:scale(.98)}
+html body :is(.native-continue,.section-tile){transition:transform .16s var(--ease-out)}
+:is(.native-continue,.section-tile):active{transform:scale(.98)}
 }
 @media (pointer:coarse){.search-screen :is(.text-button,.icon-button,.select-chip,.button,.load-more):active:not(:disabled){transform:none}}
 
@@ -1170,7 +1119,7 @@ html.apple{--app-font:-apple-system,system-ui,'Native Roboto',Roboto,Arial,sans-
    carries Apple's own tracking for every size, so nothing is added there: every letter-spacing
    goes back to normal, including the Material values of the small text. */
 :is(.native-home-search h1,.about-name,.hemeroteca-content>h2){letter-spacing:-.022em;line-height:1.2}
-:is(.tab-root-bar h1,.tab-root-bar .tab-root-title,.page-title h1,.archive-section-bar h1,.native-featured>h2){letter-spacing:-.012em}
+:is(.tab-root-bar h1,.tab-root-bar .tab-root-title,.page-title h1,.archive-section-bar h1){letter-spacing:-.012em}
 html.apple body *{letter-spacing:normal!important}
 /* Escritorio con barras de desprazamento clásicas (Windows, Linux): reservar o oco sempre para que a páxina non brinque ao cambiar entre pantallas curtas e longas. O visor ocupa a pantalla enteira e non o necesita. En móbil e Mac as barras flotan e isto non cambia nada. */
 html:not(:has(.native-viewer)){scrollbar-gutter:stable}
@@ -1222,7 +1171,6 @@ html:not(:has(.native-viewer)){scrollbar-gutter:stable}
 .archive-segment:focus-visible{outline:2px solid var(--primary);outline-offset:-2px}
 .archive-segment-count{font-variant-numeric:tabular-nums;opacity:.8}
 .archive-saved .archive-native-content>.field{margin-bottom:12px}
-.archive-saved .archive-folder-chips{margin-top:8px}
 .archive-saved .archive-work-head{padding:24px 0 8px}
 .archive-saved .archive-native-hit{padding:16px 0;border-bottom:1px solid var(--md-outline-variant)}
 .archive-saved .archive-native-hit-content{gap:16px}
@@ -1249,12 +1197,6 @@ html:not(:has(.native-viewer)){scrollbar-gutter:stable}
 .native-about .about-identity .about-name{font-size:1.25rem;line-height:1.4}
 .native-about .about-tagline,.native-about .about-version{margin:0;color:var(--muted)}
 .native-about .about-note{margin:8px 0 0;color:var(--muted);font-size:.875rem;line-height:1.45}
-.reading-history-list{list-style:none;margin:0 0 16px;padding:0}
-.reading-history-list li button{display:flex;gap:16px;align-items:center;width:100%;min-height:96px;padding:12px 0;border:0;border-bottom:1px solid var(--md-outline-variant,#253746);background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
-.reading-history-list .thumbnail{flex:0 0 56px;width:56px;height:80px}
-.reading-history-list span{display:flex;flex-direction:column;gap:2px;min-width:0}
-.reading-history-list strong{font-weight:500;overflow-wrap:anywhere}
-.reading-history-list small{color:var(--muted)}
 /* Visor, rediseño 28 nov 2026 (maqueta «Visor: só deseño»). Sólo aspecto: las transiciones, los gestos,
  * el zoom, el círculo que localiza la palabra y las cargas son los de Copilot y no se tocan aquí. */
 .native-viewer .viewer-bottom{left:12px;right:12px;bottom:calc(12px + var(--bottom-inset,0px));border-radius:28px;padding:4px;background:var(--surface);box-shadow:inset 0 0 0 1px rgba(255,255,255,.07),0 10px 28px rgba(0,0,0,.4),0 2px 6px rgba(0,0,0,.25)}
@@ -1272,13 +1214,7 @@ html:fullscreen body .native-viewer .viewer-footer{padding-bottom:0}
 .native-viewer .match-page-chip.selected{background:var(--primary);color:var(--on-primary,#00344F)}
 /* 1 dic 2026: the box is 44px, so the old 8px slop would overlap the next chip. */
 :is(.catalogue-chip,.suggestion-chip){min-height:44px}
-.archive .archive-chip,
-.archive .archive-history .archive-chip{min-height:48px}
-:is(.catalogue-chip,.suggestion-chip)::before,
-.archive .archive-chip::before,
-.archive .archive-history .archive-chip::before{inset:0}
-.native-viewer .match-pages>.match-pages-note:first-child{display:none}
-.native-viewer .match-pages:not(:has(.match-page-chip))>.match-pages-note:first-child{display:inline}
+:is(.catalogue-chip,.suggestion-chip)::before{inset:0}
 /* La palabra atopada: rotulador ámbar sobre o papel, non un recadro azul. */
 .native-viewer .ocr-overlay{mix-blend-mode:multiply}
 .native-viewer .ocr-overlay .match{fill:var(--ocr-fill);stroke:none}
@@ -1292,8 +1228,8 @@ html:fullscreen body .native-viewer .viewer-footer{padding-bottom:0}
 .viewer-switch-row>span:nth-child(2){flex:1;min-width:0}
 .viewer-switch-row>.m3-switch{flex:none;margin-left:auto}
 /* Auditoría emil 28 nov: as pezas novas responden ao dedo como o resto (mesmo .97 e mesma curva). */
-:is(.on-this-day-card,.day-page-issue,.viewer-action-tile,.archive-segment,.reading-history-list button,.about-link){transition:transform .16s var(--ease-out),background .15s}
-:is(.on-this-day-card,.day-page-issue,.viewer-action-tile,.archive-segment,.reading-history-list button,.about-link):active:not(:disabled){transform:scale(.97)}
+:is(.on-this-day-card,.day-page-issue,.viewer-action-tile,.archive-segment,.about-link){transition:transform .16s var(--ease-out),background .15s}
+:is(.on-this-day-card,.day-page-issue,.viewer-action-tile,.archive-segment,.about-link):active:not(:disabled){transform:scale(.97)}
 .on-this-day-placeholder .thumbnail{animation:gdp-breathe 1.6s ease-in-out infinite}
 :is(.on-this-day-year strong,.archive-segment,.day-page-issue small){font-variant-numeric:tabular-nums}
 /* «Un día na hemeroteca»: o campo de data enche a fila; «Ver» ten o seu tamaño. Android pinta
@@ -1316,18 +1252,9 @@ html:fullscreen body .native-viewer .viewer-footer{padding-bottom:0}
 .native-empty-thumb{display:flex;align-items:center;justify-content:center;box-sizing:border-box;height:80px;width:144px;border:1px solid var(--outline);border-radius:12px;background:none}
 .native-empty-thumb .native-empty-icon{width:40px;height:40px}
 .native-saved-item.native-empty small{font:var(--md-body-s);letter-spacing:normal;color:var(--muted);text-wrap:balance}
-.native-empty-ghost .native-empty-thumb{border-style:dashed;opacity:.6}
 /* Obras destacadas: irmá de «Tal día como hoxe» (as dúas son documentos, non cousas túas). A mesma
  * banda, o mesmo título e o mesmo papel nas portadas; tarxetas algo máis pequenas, para que «Tal día»
  * siga mandando. Pecha Inicio debaixo de «Continuar lendo» e «Gardado hai pouco». */
-.native-featured{margin:28px -20px 0;padding:20px 0 24px;background:var(--md-surface-container-low)}
-.native-featured>h2{margin:0;padding:0 20px;font:var(--md-title-l);letter-spacing:normal;color:var(--ink)}
-.native-featured-gallery{gap:14px;padding:16px 20px 4px;scroll-snap-type:x mandatory;scroll-padding-inline:20px;overscroll-behavior-x:contain}
-.native-featured-item{display:flex;flex-direction:column;gap:8px;flex:0 0 min(148px,40vw);width:auto;border-radius:0;overflow:visible}
-.native-featured-item .thumbnail{display:block;width:100%;height:auto;aspect-ratio:2/2.9;object-fit:cover;object-position:top;border-radius:4px;background:var(--paper)}
-.native-featured-item strong{margin:0;font:500 var(--sp-14,.875rem)/var(--sp-20,1.25rem) var(--md-font);-webkit-line-clamp:2}
-.native-featured-item small{margin:-4px 0 0;font:var(--md-body-m);color:var(--muted);font-variant-numeric:tabular-nums}
-.native-featured-item:focus-visible{outline:2px solid var(--primary);outline-offset:4px;border-radius:6px}
 /* Visor: o que se revisou e «Revisar todo» van nunha liña propia enriba do pé. Entre as frechas só
  * caben as páxinas; o texto partíase en cinco liñas e o botón saía polo bordo. */
 .native-viewer .match-scope{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 8px 0 20px;border-bottom:1px solid rgba(255,255,255,.07)}
@@ -1338,18 +1265,10 @@ html:fullscreen body .native-viewer .viewer-footer{padding-bottom:0}
 .native-search-field{height:calc(16px + var(--sp-12,.75rem) * 1.3333333333 + var(--sp-16,1rem) * 1.5);min-height:0;box-sizing:border-box}
 /* Inicio: o que vén despois da banda de «Tal día» respira igual que as outras seccións. */
 .on-this-day~.native-reading{margin-top:24px}
-/* Resultados: os botóns que cambian de texto («Orde: Relevancia» → «Orde: Data», «Detalles» → «Menos»)
- * gardan o ancho do seu texto máis longo, para que a fila non salte de liña ao tocalos. */
-html body .search-screen .result-controls .m3-menu-anchor>.text-button{min-width:calc(var(--sp-14,.875rem) * 11.5);justify-content:flex-start}
-.search-screen .result-controls .result-details{min-width:calc(var(--sp-14,.875rem) * 5.5)}
-/* Two fixed pairs: when the row runs out of room it breaks between them, never leaving one button alone. */
-/* Two columns on a phone, so Seleccionar sits under Orde and Detalles under Filtros; one row of four once it fits.
-   The pairs are kept in the markup for meaning and order; the grid draws the columns. */
-.search-screen .result-controls{display:grid;grid-template-columns:repeat(2,max-content);column-gap:8px}
+/* Resultados (29 nov, noche): one row, Filtros and Orde, Seleccionar at the end. The pairs stay in the markup for meaning and order. */
+html body .search-screen .result-controls .m3-menu-anchor>.text-button{min-width:0;justify-content:flex-start}
 .search-screen .result-controls-group{display:contents}
 .search-screen .result-controls .text-button{justify-content:flex-start;white-space:nowrap}
-@media (min-width:540px){.search-screen .result-controls{grid-template-columns:repeat(4,max-content)}}
-.search-screen .result-controls .result-pick{min-width:calc(var(--sp-14,.875rem) * 7.5)}
 /* «Continuar lendo»: os datos do número caben en dúas liñas como moito; a tarxeta non medra co título. */
 .native-continue small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 /* Teléfonos de 320 px: co botón de pantalla completa, o nome da app non debe cortarse. */
@@ -1369,10 +1288,12 @@ html[data-theme-switching] *,html[data-theme-switching] *::before,html[data-them
 .search-help-section>summary:focus-visible{outline:2px solid var(--primary);outline-offset:-2px}
 .search-help-section>summary .material-icon,.search-help-section>summary svg{flex:none;color:var(--muted);transition:transform .2s var(--ease-out)}
 .search-help-section[open]>summary .material-icon,.search-help-section[open]>summary svg{transform:rotate(180deg)}
-/* The chevron and the text are one gesture: height and fade share 200 ms. Closed, the text takes no
-   space and cannot be focused. The UA hides a closed <details> body; this display wins so the height can move. */
-.search-help-section>.search-help-body{display:grid;grid-template-rows:0fr;opacity:0;visibility:hidden;padding:0;transition:grid-template-rows .2s var(--ease-out),opacity .2s var(--ease-out),visibility 0s .2s}
-.search-help-section[open]>.search-help-body{grid-template-rows:1fr;opacity:1;visibility:visible;transition:grid-template-rows .2s var(--ease-out),opacity .2s var(--ease-out),visibility 0s}
+/* The chevron and the text are one gesture: turn and fade share 200 ms. Closed, the text takes no
+   space and cannot be focused. The UA hides a closed <details> body; this display wins so the fade can play. */
+.search-help-section>.search-help-body{display:grid;grid-template-rows:0fr;opacity:0;visibility:hidden;padding:0;transition:opacity .2s var(--ease-out),visibility 0s .2s}
+.search-help-section[open]>.search-help-body{grid-template-rows:1fr;opacity:1;visibility:visible;transition:opacity .2s var(--ease-out),visibility 0s}
+/* Polish 6 dec: only the fade moves (DESIGN: transform and opacity; the height drawer is the bibliography's alone), and with the keyboard nothing does. */
+html[data-input=keyboard] body .search-help-section>.search-help-body,html[data-input=keyboard] body .search-help-section>summary :is(.material-icon,svg){transition:none}
 .search-help-section>.search-help-body>div{min-height:0;overflow:hidden;padding:0 0 20px;font-size:15px;line-height:22px;color:var(--ink)}
 .search-help-section::details-content{content-visibility:visible;height:auto;overflow:visible}
 .search-help-body p{margin:0 0 12px}
@@ -1414,8 +1335,6 @@ html body .folder-sheet-row.main .folder-sheet-name>span{font-weight:600}
 html body .folder-sheet-list{max-height:min(280px,40dvh);overflow:auto}
 html body .folder-sheet-new{display:flex;align-items:center;gap:16px;width:100%;min-height:48px;margin:0;padding:0;border:0;background:none;color:var(--primary);font-size:var(--sp-14,.875rem);font-weight:600;cursor:pointer;text-align:left}
 html body .folder-sheet-add{display:flex;flex-direction:column;gap:8px;margin:8px 0 0}
-html body .folder-sheet-field{width:100%;min-height:48px;padding:0 16px;border:1px solid var(--md-outline-variant);border-radius:12px;background:var(--surface-variant,transparent);color:var(--ink);font:inherit;font-size:var(--sp-16,1rem)}
-html body .folder-sheet-field:focus{outline:2px solid var(--primary);outline-offset:-1px;border-color:transparent}
 html body .folder-sheet-parent{display:flex;align-items:center;gap:8px;min-height:48px;font-size:var(--sp-14,.875rem);color:var(--muted)}
 html body .folder-sheet-parent select{flex:1;min-width:0;min-height:40px;border:1px solid var(--md-outline-variant);border-radius:8px;background:transparent;color:var(--ink);font:inherit;padding:0 8px}
 html body .folder-sheet-add-actions{display:flex;justify-content:flex-end;gap:8px}
@@ -1482,7 +1401,7 @@ html:fullscreen body :is(.page-title,.tab-root-bar,.archive.archive-saved>.toolb
 .native-saved-item{overflow:visible;border-radius:0}
 .native-saved-item .thumbnail{border-radius:12px;overflow:hidden}
 /* A cover that could not load keeps its paper tone with the image-off mark centred, not stuck in a corner. */
-:is(.native-featured-item,.on-this-day-card,.house-rec-image) .thumbnail.no-image{display:flex;align-items:center;justify-content:center}
+:is(.on-this-day-card,.house-rec-image) .thumbnail.no-image{display:flex;align-items:center;justify-content:center}
 /* «Outros recursos» lines up with the links above it: the button's padding hangs outside the text column. */
 .about-group>.text-button{margin-left:-8px}
 
@@ -1496,10 +1415,11 @@ html body .m3-sheet-scrim.leaving,html body .m3-sheet-scrim.leaving>*{pointer-ev
 /* Auditoría 29 nov (noche): Resultados en una fila, recuento que abre los detalles, «Nota» con nombre */
 .search-screen .query-row>.clearable-field{flex:1 1 auto;width:auto;max-width:none}
 .search-screen .result-status-toggle{display:inline-flex;align-items:center;gap:2px;min-height:44px;margin:4px 0 0;padding:0;background:none;border:0;color:var(--muted);font:inherit;font-size:var(--sp-14,.875rem);cursor:pointer}
-.search-screen .result-controls{display:flex;flex-wrap:nowrap;align-items:center;column-gap:4px}
-html body .search-screen .result-controls .m3-menu-anchor>.text-button{min-width:0}
 .search-screen .result-controls .result-pick{margin-left:auto;min-width:0}
-.search-screen .result-controls .text-button{padding:0 10px}
+/* Polish 6 dec: the row's ends sit on the text margin (optical alignment, as in Inicio), and under 360 px the padding tightens so «Seleccionar» stays inside at 320 px in both languages. */
+.search-screen .result-controls>:first-child>:first-child{margin-left:-10px}
+.search-screen .result-controls .result-pick{margin-right:-10px}
+@media (max-width:359px){.search-screen .result-controls{column-gap:0}.search-screen .result-controls .text-button{padding:0 6px;gap:4px}.search-screen .result-controls>:first-child>:first-child{margin-left:-6px}.search-screen .result-controls .result-pick{margin-right:-6px}}
 .hit-note{display:inline-flex;align-items:center;gap:4px;min-height:48px;padding:0 10px;font-size:var(--sp-14,.875rem);font-weight:500}
 /* Onboard 29 nov (noche): primeiro uso con buscas de exemplo en Inicio; resultado baleiro que explica o OCR */
 .search-screen .result-empty{max-width:60ch;line-height:1.5;color:var(--muted)}
@@ -1638,8 +1558,7 @@ button.house-rec{transition:transform 160ms var(--ease-out)}button.house-rec:act
 .native-viewer .zone-panel .m3-filled-button{min-height:48px;padding:0 24px;border-radius:24px}
 
 /* Axustes, admin only: the list exactly as Inicio will show it, then Publicar. */
-.admin-recos-help,.admin-recos-empty,.admin-recos-warn{margin:4px 0 0;font:var(--md-body-m);color:var(--muted)}
-.admin-recos-warn{color:var(--danger)}
+.admin-recos-help,.admin-recos-empty{margin:4px 0 0;font:var(--md-body-m);color:var(--muted)}
 .admin-recos-preview{display:flex;gap:12px;overflow-x:auto;margin:12px -20px 0;padding:0 20px 4px;scrollbar-width:none;overscroll-behavior-x:contain}
 .admin-reco{flex:0 0 min(264px,calc(100vw - 88px));display:grid;gap:6px;align-content:start}
 .admin-reco .house-rec{cursor:default}
@@ -1660,11 +1579,13 @@ button.house-rec{transition:transform 160ms var(--ease-out)}button.house-rec:act
 @keyframes update-dot{50%{opacity:.25}}
 .update-banner .text-button{background:var(--primary);color:var(--on-primary);transition:transform 160ms var(--ease-out)}
 .update-banner .text-button:active{transform:scale(.97)}
+/* Polish 6 dec: the button keeps its 40 px drawing inside the slim band but answers at 48 px, like the chips. */
+.update-banner .text-button{position:relative}.update-banner .text-button::before{content:"";position:absolute;inset:-4px 0}
 @media (hover:hover) and (pointer:fine){.update-banner .text-button:hover{background:color-mix(in srgb,var(--primary) 88%,var(--md-on-primary-container))}}
 @media (prefers-reduced-motion:reduce){.update-banner>span::before{animation:none}
  /* Colour may still change. The press scale is movement, so it does not. */
- :is(.on-this-day-card,.day-page-issue,.viewer-action-tile,.archive-segment,.reading-history-list button,.about-link,.archive-folder-row,.archive-found-with,.history-open){transition:background .15s}
- :is(.on-this-day-card,.day-page-issue,.viewer-action-tile,.archive-segment,.reading-history-list button,.about-link,.archive-folder-row,.archive-found-with,.history-open):active{transform:none}
+ :is(.on-this-day-card,.day-page-issue,.viewer-action-tile,.archive-segment,.about-link,.archive-folder-row,.archive-found-with,.history-open){transition:background .15s}
+ :is(.on-this-day-card,.day-page-issue,.viewer-action-tile,.archive-segment,.about-link,.archive-folder-row,.archive-found-with,.history-open):active{transform:none}
  button.house-rec,.update-banner .text-button{transition:none}
  button.house-rec:active,.update-banner .text-button:active{transform:none}}
 
