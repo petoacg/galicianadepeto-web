@@ -148,6 +148,7 @@ Lo que más importa en esta app es la **agilidad**: todo responde al instante y 
 - **Visor:**
   - escenario #1C1A17 y fondo #080F15;
   - barras #15222D;
+  - franja de gestos de la app instalada #13212D (`theme_color`), a juego con la cápsula de abajo (ver «Como una app instalada»);
   - papel #E9E4D8.
 - **Reparto:**
   - **Azul sólo para lo que se toca.** Títulos, etiquetas y números van en tinta o en gris.
@@ -356,6 +357,18 @@ Una sola hoja de estilo, `pwa/src/app.css`. Empieza con los tokens: nacieron cop
   <!-- 2026-11-29: «Pero deja el degradado de la barra que queda bien en oscuro» -->
 - **El manifiesto lleva siempre `theme_color: #13212D`.** Sin color, Chrome pinta la franja de gestos casi negra y el pie fundido de la barra (que va a #13212D) se ve cortado. Lo vigila `pwa/tests/manifest.test.ts`.
   <!-- 2026-11-29: «Has quitado el degradado y se ve todavía peor» (prueba sin theme_color) -->
+- **Visor instalado: la cápsula de abajo va a juego con la franja de gestos (fijado el 6 dic 2026, Pedro: «me parece inteligente»). No se cambia sin preguntar.**
+  - La franja de gestos la pinta Chrome con el `theme_color` (#13212D).
+  - La cápsula de navegación del visor flota 12 px por encima del borde seguro. Es de radio 28 y lleva la superficie del visor (#15222D), que es casi el mismo tono.
+  - Así la franja del sistema se lee como la base de la cápsula, no como una barra ajena pegada debajo, y la página queda entera entre las dos piezas oscuras.
+  - Para que no se rompa, tienen que mantenerse a la vez:
+    - el `theme_color` #13212D;
+    - la superficie del visor #15222D;
+    - la cápsula flotante, no una barra pegada al borde;
+    - el hueco de 12 px sobre `--bottom-inset`.
+
+  Ver `.native-viewer .viewer-bottom` en `pwa/src/app.css`.
+  <!-- 2026-12-06: «Me gusta mucho cómo soluciona en el visor que se vea la barra de navegación abajo… yendo a juego con la tarjeta» -->
 - **Nunca `user_preferences` en el manifiesto.** Chrome 158 lo ignora y pinta la franja de gestos con el color claro aunque la app esté en oscuro.
   Por qué: se vio en el Pixel el 29 nov 2026.
   <!-- 2026-11-29: «Ahora estoy viendo el modo oscuro con la barra de abajo blanca, cuidado» -->
