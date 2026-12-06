@@ -667,3 +667,28 @@ Sustituye a «Obras destacadas» (una lista fija de ocho obras, casi todas progr
 - **Explorar, para lector de pantalla:** cada sección es un título con un botón dentro; el botón cubre la fila entera y el anillo de foco rodea la fila. La línea de debajo es su descripción. El estante de Coleccións es una lista de botones, cada uno con el nombre de la sección.
 - **Calendario de Explorar:** si el navegador no lo abre, se va a Tal día de esa fecha, que tiene su propio campo. El foco nunca va al campo oculto.
 - **Buscar, visor, Gardados y Coleccións llegan aparte.** Al abrir sólo se ejecuta Inicio (140 KB comprimidos frente a 191). Las cuatro se piden en cuanto la app queda libre y `sw.js` las guarda al instalarse, así que funcionan sin conexión y tras actualizar. Una vez aquí se pintan al momento. Si se tocan antes de que lleguen, el foco espera al título de la pantalla nueva (2 s como mucho).
+
+### Pulido global (6 dic 2026, `/impeccable polish`)
+
+Recorrido entero, con todas las pantallas a 320, 360, 412 y 768 px y en claro y oscuro. Se midió:
+- contraste, zona de toque real, desbordes, nombres y saltos de maquetación;
+- consola y lo que se pide a la red;
+- los estados de vacío, error, sin conexión y red lenta;
+- Atrás con scroll y foco.
+
+Todo pasaba salvo lo que sigue.
+
+- **La silueta de carga va donde irá la lista.** En Hemeroteca y en una colección, el título y el buscador ya están desde el primer momento, así que las filas silueta van debajo de ellos, a 16 px del buscador. Antes iban encima y, al llegar la lista, todo saltaba hacia arriba (un salto de 0,32; lo aceptable es menos de 0,1).
+  - «Cargar máis obras» muestra su silueta y su error al pie, junto al botón, que es donde está quien lo tocó.
+  - Lo vigila `probas/polido.spec.mjs`.
+- **Fila de Resultados a 320 px:** sigue siendo una sola fila. Sus dos extremos se alinean con el margen del texto, como en Inicio, y con menos de 360 px de ancho el relleno se estrecha. Así «Seleccionar» cabe en gallego y en español. Antes se salía 32–40 px por la derecha.
+- **«Instalar» de la franja** sigue dibujándose a 40 px, para que la franja no crezca, pero responde a 48 px con una capa invisible, como los chips.
+- **Como buscar:** las secciones se abren con un fundido de 200 ms y ya no animan la altura, que sólo puede animar el cajón de «Datos da publicación». Con el teclado no se anima nada.
+- **Limpieza:**
+  - Se borraron las reglas de 27 clases que ya no usa ningún componente: chips y pestañas viejas de Gardados, Obras destacadas, campos rellenos M3, pantalla completa de Inicio y Axustes, e historial antiguo, entre otras. Unos 10 KB menos de CSS.
+  - La fila de Resultados pasó de tres capas de reglas que se pisaban a una sola.
+  - Comprobado con estilos calculados antes y después en todas las pantallas, claro y oscuro, a 320 y 412 px: no cambia nada.
+- **Lo que se dejó como está, con su porqué:**
+  - Las miniaturas que no cargan en las pruebas automáticas son cosa de Galiciana, que responde con error al navegador sin ventana («HeadlessChrome»). Con un navegador normal llegan.
+  - Las flechas ▸ de los desplegables nativos (por ejemplo, «Controis de ampliación») son lo que el usuario ya conoce.
+  - Los cambios de color al pulsar duran 150 ms: son cambios de estado, no movimiento.
