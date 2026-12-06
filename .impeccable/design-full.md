@@ -631,3 +631,13 @@ Sustituye a «Obras destacadas» (una lista fija de ocho obras, casi todas progr
 - **Pie del visor:** las flechas de coincidencias llevan el tono de la píldora de la busca; las de página quedan desnudas.
 - **Gardados vacío:** vieira grande, qué aparecerá aquí y «Ir a buscar». Sin nada que filtrar, la lupa no está; el ⋮ sí, porque desde él se restaura una copia.
 - **Párrafos:** `text-wrap: pretty` en todos, para que ninguno termine con una palabra sola.
+
+### Explorar como estante (6 dic 2026, frontend-design; Pedro: «A y B», «Todo, capas incluidas»)
+
+- **Explorar enseña el propio archivo.** Arriba, un día al azar del mes incluido en la app (nunca el de hoy, que ya está en Inicio): la cabecera impresa de ese número, recortada por arriba (16:7, radio 12, fondo `--reader-paper` mientras llega), la fecha (22/600), el periódico y su número, «Ver ese día» y «Outro día». El calendario junto a la fecha elige cualquier otro día de 1800 a 2021. Si la portada no llega, prueba otro día dos veces como mucho; sin red no insiste.
+- **Debajo, tres partes separadas por una línea** (no tarjetas): Hemeroteca dice lo que guarda (789 xornais e revistas, 390.899 números, de 1800 a 2021); Coleccións enseña sus secciones reales en un estante que se desliza en horizontal (miniatura de 112 × 148, radio 8); Índices son tres puertas: Materias, Persoas, Lugares. Cada cabecera de parte lleva el chevrón y abre su pantalla.
+- **La propuesta B (folio impreso del periódico en vez de «Páx. N») se descarta:** Galiciana sólo da «Pág. N», que es el orden de la imagen; el número impreso no está en los datos.
+- **Visor:** sus colores fijos pasan a variables (`--reader-viewport`, `--reader-controls`, `--reader-skeleton`, `--reader-paper`, `--reader-snackbar`, `--reader-snackbar-ink`, `--reader-snackbar-action`). Mismos valores; sigue siempre oscuro.
+- **«Buscar» de Explorar nunca está gris:** se puede pulsar mientras carga la lista; cambiar de pantalla cancela lo que estuviera en curso.
+- **Resultados:** el aviso de otras grafías dice «Reintentar» también en gallego, como el error principal.
+- **Arranque más ligero:** Axustes, Aviso legal y Como buscar llegan en su propio archivo (sw.js los guarda; sin red se abren igual). Los trozos que el arranque necesita se piden a la vez que la app (`modulepreload`).
