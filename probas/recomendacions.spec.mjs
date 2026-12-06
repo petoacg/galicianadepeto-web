@@ -32,9 +32,9 @@ test.describe('quien visita', () => {
     const section = page.getByRole('region', {name: 'Recomendacións da casa'});
     await expect(section).toBeVisible();
     await expect(section).toContainText('O admin ensínache, ilusionado, a última parvada que atopou e insiste en que a vexas.');
-    // The card speaks with the admin's comment on the fragment, not with the dry note.
-    await expect(section).toContainText('Aquí, o mestre canteiro.');
-    await expect(section).not.toContainText('Mirade o que fai o canteiro.');
+    // The card says the Nota de referencia; the admin's comment on the zone waits in the viewer (4 dec 2026).
+    await expect(section).toContainText('Mirade o que fai o canteiro.');
+    await expect(section).not.toContainText('Aquí, o mestre canteiro.');
     // First of Inicio's sections after the search.
     expect(await page.evaluate(() => document.querySelector('.native-home-search')?.nextElementSibling?.className)).toBe('house-recs');
     // The card shows the marked fragment, framed from the page itself, filling its 4:3 window.
@@ -58,10 +58,10 @@ test.describe('quien visita', () => {
     // A fine line round the zones, no mount nor dimming over the rest of the page.
     await expect(page.locator('.zone-marks .zone-mount, .zone-marks .zone-bevel')).toHaveCount(0);
     await expect(page.locator('.zone-marks .zone.active .zone-line')).toHaveCount(1);
-    // The line Pedro chose: ochre, 1.5 px, dashes of 5 and gaps of 4 (DESIGN.md › Recomendacións).
+    // The line Pedro chose: ochre #A98230 (guía tipográfica, 1 dic), 1.5 px, dashes of 5 and gaps of 4 (DESIGN.md › Recomendacións).
     // The SVG scales with the zoom, so it is compared in proportion: dash/width = 5/1.5, gap/width = 4/1.5.
     const line = await page.locator('.zone-marks .zone.active .zone-line').evaluate(el => { const c = getComputedStyle(el); const w = parseFloat(c.strokeWidth) / 1.5; const [d, g] = c.strokeDasharray.split(/[ ,]+/).map(parseFloat); return {dash: Math.round(d / w * 10) / 10, gap: Math.round(g / w * 10) / 10, color: c.stroke}; });
-    expect(line).toEqual({dash: 5, gap: 4, color: 'rgb(190, 146, 54)'});
+    expect(line).toEqual({dash: 5, gap: 4, color: 'rgb(169, 130, 48)'});
     // The first zoom is closer than the whole page, and the zone sits above the card.
     await expect.poll(() => page.evaluate(() => document.querySelector('.facsimile').getBoundingClientRect().width / document.querySelector('.viewer-viewport').clientWidth)).toBeGreaterThan(1.3);
     // No line and no point: the marks and the zoom say where to look.
@@ -180,6 +180,8 @@ test('o admin activa o modo con sete toques, sinala unha zona e publica', async 
   const admin = page.getByRole('region', {name: 'Admin · Recomendacións da casa'});
   await expect(admin.locator('.admin-reco')).toHaveCount(1);
   await expect(admin).toContainText('1 zona');
+  // The picture only loads in view (2 dec 2026): in Axustes it sits further down.
+  await admin.locator('.admin-reco').first().scrollIntoViewIfNeeded();
   await expect(admin.locator('img.house-rec-frame.framed')).toBeVisible();
   // A second page in the folder comes first (the newest saved); the arrows put it second.
   await page.goto(app.site.url + `#screen=viewer&path=${obra.path}&page=3&title=${encodeURIComponent(obra.title)}`);
