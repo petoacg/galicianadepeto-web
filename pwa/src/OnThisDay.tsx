@@ -100,12 +100,12 @@ const RANGE=range as {from:string;to:string;publications:number;issues:number};
 const yearOf=(iso:string)=>+iso.slice(0,4);
 
 /** Explorar: a field for any date, which opens everything the Hemeroteca has from that day. */
-export function DayPicker({onPick}:{onPick:(date:string)=>void}){
+export function DayPicker({onPick,titled=true}:{onPick:(date:string)=>void;titled?:boolean}){
  const [value,setValue]=useState(''),field=useRef<HTMLInputElement>(null);
  const complete=/^\d{4}-\d{2}-\d{2}$/.test(value),valid=complete&&value>=RANGE.from&&value<=RANGE.to;
  const from=yearOf(RANGE.from),to=yearOf(RANGE.to);
  return <form className="day-picker" onSubmit={e=>{e.preventDefault();if(valid)onPick(value);else if(!complete){/* «Ver» with no date yet opens the calendar instead of sitting grey */try{field.current?.showPicker()}catch{field.current?.focus()}}}}>
-  <strong>{tr('Un día na hemeroteca','Un día en la hemeroteca')}</strong>
+  {titled&&<strong>{tr('Un día na hemeroteca','Un día en la hemeroteca')}</strong>}
   {/* Out of range, the description itself says why Ver stays off: no empty line kept in reserve, and about as long so the field does not move. */}
   <span id="day-picker-range" className={'day-picker-desc'+(complete&&!valid?' invalid':'')} role="status">{complete&&!valid?tr(`Esa data non está na hemeroteca: escolle unha entre ${from} e ${to} para ver o que saíu.`,`Esa fecha no está en la hemeroteca: elige una entre ${from} y ${to} para ver qué salió.`):tr(`Escolle unha data entre ${from} e ${to} e mira que xornais e revistas saíron ese día.`,`Elige una fecha entre ${from} y ${to} y mira qué periódicos y revistas salieron ese día.`)}</span>
   <div className="day-picker-row"><label className={'day-picker-field'+(value?' filled':'')}><input ref={field} type="date" min={RANGE.from} max={RANGE.to} value={value} onChange={e=>setValue(e.target.value)} aria-label={tr('Data','Fecha')} aria-describedby={complete&&!valid?'day-picker-range':undefined}/>{/* Android shows an empty date field as a bare arrow */}{!value&&<span aria-hidden="true">{tr('Escoller data','Elegir fecha')}</span>}<MaterialIcon name="calendar_month" size={20}/></label><button className="m3-filled-button inline" disabled={complete&&!valid}>{tr('Ver','Ver')}</button></div>
@@ -168,7 +168,7 @@ function IssueCard({issue,year,onOpen}:{issue:Found;year:string;onOpen:(hit:Hit)
 }
 
 /** Everything the Hemeroteca has from one day: what came out, then what was still in circulation. */
-export function DayPage({date,onBack,onOpen}:{date:string;onBack:()=>void;onOpen:(hit:Hit)=>void}){
+export function DayPage({date,onBack,onOpen,onPick}:{date:string;onBack:()=>void;onOpen:(hit:Hit)=>void;onPick:(date:string)=>void}){
  const [data,setData]=useState<Found[]>(),[error,setError]=useState(''),[retry,setRetry]=useState(0);
  const valid=/^\d{4}-\d{2}-\d{2}$/.test(date);
  useEffect(()=>{if(!valid)return;let live=true;setData(undefined);setError('');void dayContents(date).then(d=>{if(live)setData(d)}).catch(e=>{if(live)setError(errorText(e))});return()=>{live=false}},[date,retry]);
@@ -176,7 +176,7 @@ export function DayPage({date,onBack,onOpen}:{date:string;onBack:()=>void;onOpen
  const exact=data?.filter(i=>i.exact)??[],before=data?.filter(i=>!i.exact)??[];
  const grid=(items:Found[])=><div className="day-page-grid">{items.map(issue=><IssueCard key={issue.path} issue={issue} year={date.slice(0,4)} onOpen={onOpen}/>)}</div>;
  return <><PageTitle title={title} onBack={onBack}/><div className="content day-page">
-  {!valid?<p>{tr('Esa data non é válida.','Esa fecha no es válida.')}</p>
+  {!valid?<DayPicker onPick={onPick} titled={false}/>
   :error?<p role="alert">{error} <button className="text-button" onClick={()=>setRetry(n=>n+1)}>{tr('Reintentar','Reintentar')}</button></p>
   :!data?<p className="muted" role="status">{tr('Buscando o que saíu ese día…','Buscando lo que salió ese día…')}</p>
   :!data.length?<p>{tr('A hemeroteca de Galiciana non ten ningún número dese día nin dos anteriores.','La hemeroteca de Galiciana no tiene ningún número de ese día ni de los anteriores.')}</p>

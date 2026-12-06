@@ -617,7 +617,7 @@ html body .m3-linear-progress::after{content:'';position:absolute;top:0;bottom:0
 .search-screen .hit>.row{align-items:center}
 /* Consello da vieira (4 dec): un globo sobre a primeira vieira que flota sobre a lista en vez de empuxala. Sae unha vez; vaise con «Entendido» ou ao tocar a vieira. */
 .search-screen .hit>.row{position:relative}
-.search-screen .actions-tip{position:absolute;inset-inline:106px 0;top:calc(100% + 10px);z-index:5;display:flex;align-items:center;gap:4px;padding:4px 4px 4px 16px;border-radius:12px;background:var(--ink);color:var(--surface);box-shadow:0 3px 5px rgba(0,0,0,.2),0 6px 10px rgba(0,0,0,.14);transform-origin:var(--arrow-x,85%) 0;transition:opacity .16s var(--ease-out),transform .16s var(--ease-out)}
+.search-screen .actions-tip{position:absolute;inset-inline:max(0px,min(106px,100% - 288px)) 0;top:calc(100% + 10px);z-index:5;display:flex;align-items:center;gap:4px;padding:4px 4px 4px 16px;border-radius:12px;background:var(--ink);color:var(--surface);box-shadow:0 3px 5px rgba(0,0,0,.2),0 6px 10px rgba(0,0,0,.14);transform-origin:var(--arrow-x,85%) 0;transition:opacity .16s var(--ease-out),transform .16s var(--ease-out)}
 /* Onboard (critique 6 dec): the tip hangs below the action row, so it never covers the extracts it explains. */
 .search-screen .actions-tip::after{content:"";position:absolute;top:-5px;left:var(--arrow-x,85%);width:12px;height:12px;margin-left:-6px;background:inherit;border-radius:2px;transform:rotate(45deg)}
 .search-screen .actions-tip p{flex:1;margin:0;padding:8px 0;font-size:var(--sp-14,.875rem);line-height:var(--sp-20,1.25rem)}
