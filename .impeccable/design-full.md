@@ -363,21 +363,23 @@ Una sola hoja de estilo, `pwa/src/app.css`. Empieza con los tokens: nacieron cop
   - Así la franja del sistema se lee como la base de la cápsula, no como una barra ajena pegada debajo, y la página queda entera entre las dos piezas oscuras.
   - Para que no se rompa, tienen que mantenerse a la vez:
     - el `theme_color` #13212D;
-    - la superficie del visor #15222D;
+    - la superficie del visor #15222D, opaca;
     - la cápsula flotante, no una barra pegada al borde;
     - el hueco de 12 px sobre `--bottom-inset`.
 
   Ver `.native-viewer .viewer-bottom` en `pwa/src/app.css`.
   <!-- 2026-12-06: «Me gusta mucho cómo soluciona en el visor que se vea la barra de navegación abajo… yendo a juego con la tarjeta» -->
   Por qué, en palabras de Pedro: «ahora hay sentido y armonía teniendo el mismo color para el usuario abajo». Siempre lo prueba en Chrome.
-  - Los valores de esta zona no cambian en el código desde el 29 nov (cápsula del 28 nov, `theme_color` del 29). Comprobado el 6 dic con estilos calculados en modo instalado: el CSS del 4 dic, el de antes y después de la auditoría y el de la 0.6.53 dan lo mismo.
-  - Tampoco cambió Chrome. `chrome://webapks` en el Pixel (6 dic) da:
-    - Theme color: rgba(19,33,45), es decir, #13212D;
-    - Version code: 1;
-    - Last Update Completion: nunca.
-
-    La app instalada tiene ese color desde que se instaló.
-  - Lo que se percibe mejor no sale de esta zona. Lo más probable, aunque sin comprobar, es que sea el reparto del azul del 6 dic: con menos azul en el resto de la pantalla, el azul noche de abajo se lee como el color de la app.
+  - **La causa: la cápsula pasó de translúcida a opaca.** Lo dice la foto de Pedro que envió el 6 dic, hecha unos días antes, y el código actual. La primera explicación del 6 dic (que esta zona no había cambiado y que la mejora venía del reparto del azul) era falsa.
+    - **En la foto**, la tarjeta de abajo lleva «OBSERVACIÓNS» en ocre y mayúsculas, una X, el comentario y debajo ‹ 10/14 ›. Es gris pizarra (#2D3539) y la franja de gestos de debajo es azul noche (#13212D). Son dos piezas de colores distintos, una encima de la otra.
+    - **Por qué era gris:** era `color-mix(in srgb, var(--surface) 86%, transparent)` con `blur(16px) saturate(140%)`. El 14 % que dejaba pasar era el papel beige del periódico (#D0C1A0), y la mezcla da #2F383D, lo mismo que se mide en la foto. El color de la tarjeta dependía de la página que hubiera debajo, así que nunca podía casar con la franja, que es fija.
+    - **Qué la cambió:** la 0.6.2 del 1 dic (commit 263cd47, de Copilot), «barras do visor opacas», para que el zoom con pellizco fuera más fluido. Fue un cambio de rendimiento, no de color. Desde entonces la cápsula es `background:var(--surface)` opaca: #15222D sobre cualquier página, a dos puntos de la franja.
+    - **También cambió el contenido** (49dc24a, 30 nov): la tarjeta ya no tiene título ni X. Es sólo el comentario, en `--reco-voice`, dentro de la misma cápsula, separado de ‹ 10/14 › por una línea de 1 px (`rgba(255,255,255,.07)`). Un toque fuera la quita. Lo de la foto (título, X y tarjeta gris) es de antes, o de una versión guardada antigua.
+    - **La idea vigente:** la cápsula es un objeto del sistema, no una ventana al papel. Opaca, del mismo azul noche que Chrome pinta debajo, flota 12 px sobre la franja con radio 28, sombra y un borde interior de luz de 1 px. Lo único con color dentro es la voz de la recomendación y la zona ocre discontinua sobre la página. El papel queda arriba, entero. Lo oscuro de abajo se lee como una sola base.
+    - **Lo que no cambió:** el `theme_color` #13212D. En `chrome://webapks` del Pixel (6 dic) sale Theme color rgba(19,33,45), Version code 1 y Last Update Completion: nunca.
+  - **Regla: la cápsula del visor y todo lo que va dentro (comentario, coincidencias, ‹ n/N ›) son opacos.** Nada de `color-mix(... transparent)` ni `backdrop-filter`. Esto no se aplica a la barra de pestañas de Inicio, que sí es de cristal y se funde con la franja.
+    Por qué: translúcida, toma el color del papel y deja de casar con la franja. Pedro, 6 dic: «la tarjeta de abajo no va a juego con el botón de gestos del pixel».
+    <!-- 2026-12-06: foto de antes del 1 dic con la tarjeta gris #2D3539 sobre la franja #13212D; «Te pido que seas serio… A esto me refería» -->
 - **Con las barras ocultas, el escenario cálido (#1C1A17) toca la franja azul de Chrome (#13212D).** Se ve una línea horizontal entre los dos oscuros. Se deja así.
   Por qué: Pedro, 6 dic: «Déjalo así, prefiero no tocar algo que funciona».
 - **Fijado tal como se ve en las capturas de Pedro del 6 dic (app instalada, tema oscuro):**
