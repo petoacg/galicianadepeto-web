@@ -1808,3 +1808,22 @@ html body .update-banner .text-button{background:color-mix(in srgb,var(--primary
 html body .pdf-only>.m3-filled-button.inline{margin-top:12px;text-decoration:none}
 /* Adapt (audit 6 dec): the 40 px search square keeps its look but answers a 48 px touch. */
 html body .native-search-field>.icon-button.home-search-go::before{content:"";position:absolute;inset:-4px}
+/* Harden (critique 6 dec, 0.6.46): the first document's page number keeps its place, empty, until the work's own index says which page it is. */
+html body .hit-page-wait{visibility:hidden;font-variant-numeric:tabular-nums}
+/* Quieter + contrast (critique 6 dec): the install strip is a quiet neutral band, lower, and its tonal button reads at AA on it. */
+html body .update-banner{background:var(--muted-surface);color:var(--ink);min-height:52px;padding-block:6px}
+html body .update-banner>span{font-weight:500}
+html body .update-banner .text-button{background:color-mix(in srgb,var(--primary) 8%,var(--muted-surface));color:var(--primary);min-height:40px}
+@media (hover:hover) and (pointer:fine){html body .update-banner .text-button:hover{background:color-mix(in srgb,var(--primary) 10%,var(--muted-surface))}}
+/* Distill (critique 6 dec): the viewer sheet keeps only what the header does not already do; the tiles share the row whatever their number. */
+html body .viewer-action-tiles{grid-template-columns:repeat(auto-fit,minmax(0,1fr))}
+/* Polish (critique 6 dec): the match arrows wear the search pill's tone, so they read as the search's, and the page arrows stay bare. */
+html body .native-viewer .viewer-matchbar>.icon-button.match-step{background:rgba(255,255,255,.05);width:44px;height:44px;margin-inline:2px}
+/* Onboard (critique 6 dec): an empty Gardados says what lands here and where to start. */
+html body .archive-first{display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px;padding:48px 24px 32px;color:var(--muted)}
+html body .archive-first>svg,html body .archive-first>.shell-icon{color:var(--primary)}
+html body .archive-first>h2{margin:4px 0 0;color:var(--ink);font-size:var(--sp-20,1.25rem);font-weight:600}
+html body .archive-first>p{margin:0;max-width:34ch;text-wrap:pretty}
+html body .archive-first>.m3-filled-button{margin-top:8px}
+/* Typeset (critique 6 dec): paragraphs never leave a single word on their last line. */
+html body p{text-wrap:pretty}

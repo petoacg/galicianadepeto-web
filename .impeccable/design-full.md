@@ -622,3 +622,12 @@ Sustituye a «Obras destacadas» (una lista fija de ocho obras, casi todas progr
 - **Zona de toque:** la lupa de Inicio se ve de 40 px y responde a 48 px.
 - **Colores del visor en variables** (`--reader-stage`, `--reader-wait`, `--ocr-fill`, `--ocr-stroke`, `--ocr-fill-active`, `--ocr-stroke-active`, `--ocr-ring`, `--ocr-pulse`), con los valores que ya se veían. Sin variante clara: el visor es siempre oscuro.
 
+
+### Tercera crítica (6 dic 2026, sobre la 0.6.46; Pedro: «Todo el informe»)
+
+- **El número de página de un resultado no cambia a la vista.** Mientras llega el índice de la primera obra, su número queda como un hueco del mismo ancho (como mucho 4 s; luego se pinta el del buscador). La etiqueta para lector de pantalla dice siempre el mismo número que se ve.
+- **Franja de instalar:** banda neutra (`--muted-surface`) de 52 px, sin azul de fondo, y botón tonal al 8 % que pasa AA en los dos temas (4,6:1 en claro). Sigue fuera de Axustes. Sustituye a la franja azul del 6 dic.
+- **Hoja ⋮ del visor:** sólo lo que la cabecera no hace ya. Las baldosas son Nota, Cartafol, Descargar y, si el sistema sabe compartir, Compartir; «Gardar» vive en la vieira de la cabecera. Desaparece «Volver ao inicio» (lo hacen Atrás y las pestañas). «Datos da publicación» y «Abrir orixinal» van bajo el título «Fonte».
+- **Pie del visor:** las flechas de coincidencias llevan el tono de la píldora de la busca; las de página quedan desnudas.
+- **Gardados vacío:** vieira grande, qué aparecerá aquí y «Ir a buscar». Sin nada que filtrar, la lupa no está; el ⋮ sí, porque desde él se restaura una copia.
+- **Párrafos:** `text-wrap: pretty` en todos, para que ninguno termine con una palabra sola.
