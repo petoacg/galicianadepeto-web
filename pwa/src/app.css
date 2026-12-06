@@ -1792,7 +1792,10 @@ html body .native-viewer .viewer-footer>.match-pages{padding-inline-end:24px}
 html body .search-go{flex:none;min-height:56px;margin:0;padding-inline:24px}
 /* Typeset (critique 6 dec): blue only for text that does something; the catalogue link reads as one. */
 html body .collection-work>small.record-link{color:var(--primary);font-weight:500}
-/* Inicio (6 dec): the search key is a filled magnifier inside the field, so the field stays one full-width bar and the main action is never only the keyboard key. */
-html body .native-search-field>.icon-button.home-search-go{right:12px;width:40px;height:40px;min-width:40px;min-height:40px;padding:8px;background:var(--primary);color:var(--on-primary)}
-html body .native-search-field>.icon-button.home-search-go:active{transform:translateY(-50%) scale(.94)}
-html body .native-search-field:has(> .home-search-go) input{padding-right:108px!important}
+/* Inicio (6 dec, Emil): the search key is a tonal rounded square at the end of the field, radius 8 inside the field's 12 (concentric), the same tone as the active tab below; the field stays one full-width bar. */
+html body .native-search-field>.icon-button.home-search-go{right:8px;width:40px;height:40px;min-width:40px;min-height:40px;padding:8px;border-radius:8px;background:var(--selection);color:var(--primary);transition:transform .12s var(--ease-out)}
+html body .native-search-field>.icon-button.home-search-go:active{transform:translateY(-50%) scale(.97)}
+html body .native-search-field:has(> .home-search-go) input{padding-right:104px!important}
+html body .native-search-field>.icon-button:has(+ .home-search-go){right:52px}
+/* Secondary links under the field: small icon first and 14 px, so they read as shortcuts, not as blue headings next to the search. */
+html body .native-search-links>.text-button{font-size:var(--sp-14,.875rem);gap:6px}

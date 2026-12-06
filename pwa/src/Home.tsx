@@ -69,13 +69,13 @@ export default function Home({onOpen, onOpenReco, onSearch, navigate}: Props) {
             </button> : <button type="button" className="icon-button" aria-label={tr('Como buscar','Cómo buscar')} title={tr('Como buscar','Cómo buscar')} onClick={() => navigate({screen: 'searchhelp'})}>
               <MaterialIcon name="help_outline"/>
             </button>}
-            {/* The main action is visible, not only the keyboard key (Pedro, 6 dec): a filled magnifier at the end of the field, one bar; empty, it goes to the field. */}
+            {/* The main action is visible, not only the keyboard key (Pedro, 6 dec): a tonal rounded square with the magnifier at the end of the field, one bar; empty, it goes to the field. */}
             <button type="submit" className="icon-button home-search-go" aria-label={tr('Buscar','Buscar')} title={tr('Buscar','Buscar')}><MaterialIcon name="search"/></button>
           </label>
         </form>
         <div className="native-search-links">
-          <button className="text-button" onClick={() => navigate({screen: 'history'})}>{tr('Historial','Historial')}</button>
-          <button className="text-button" onClick={() => navigate({screen: 'search', preset: {...emptyPreset, query: query.trim(), advanced: true}, form: true})}>{tr('Buscar con filtros','Buscar con filtros')}</button>
+          <button className="text-button" onClick={() => navigate({screen: 'history'})}><MaterialIcon name="history" size={18}/>{tr('Historial','Historial')}</button>
+          <button className="text-button" onClick={() => navigate({screen: 'search', preset: {...emptyPreset, query: query.trim(), advanced: true}, form: true})}><MaterialIcon name="tune" size={18}/>{tr('Buscar con filtros','Buscar con filtros')}</button>
         </div>
       </section>
       {/* What the house recommends comes first, after the search: chosen by hand, Tal día follows. */}
