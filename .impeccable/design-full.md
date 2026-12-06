@@ -73,7 +73,7 @@ Criterios que deciden cualquier pantalla nueva o rehecha, en las dos (se llaman 
 2. **Texto que cambia y acciones fijas, cada uno en su sitio.** El texto dinámico ocupa el hueco que sobra y se corta con «…»; las acciones tienen sitio y ancho fijos (el de su texto más largo, en los dos idiomas) y nunca encogen ni saltan al cambiar el texto de al lado.
 3. **Filas de botones previsibles.** Si no caben en una línea, se parten siempre por el mismo sitio y en columnas alineadas; nunca queda un botón suelto en otra línea según el ancho del teléfono.
 4. **Un control dice lo que hace.** Nada de opciones que cambian de sentido al tocarlas otra vez: cada elección es su propia fila (p. ej. «Máis recentes» / «Máis antigos»), y la marca ✓ sólo indica cuál está puesta. Un texto en azul de acción es siempre algo que se toca.
-   - **La acción principal de una pantalla nunca está muerta.** El «Buscar» de Inicio está siempre activo, en azul a plena fuerza; con el campo vacío lleva al campo y abre el teclado. El aspecto desactivado (fondo y texto grises de Material) queda para botones secundarios, como «Ver» o «Buscar» en Explorar e Índices; nunca el azul de marca descolorido. Por qué: un botón principal apagado parece roto y no explica qué falta. <!-- 2026-11-29: «El que tú creas mejor con el criterio de emil» -->
+   - **La acción principal de una pantalla nunca está muerta.** El «Buscar» de Inicio está siempre activo, en azul a plena fuerza; con el campo vacío lleva al campo y abre el teclado. Lo mismo vale para «Buscar» en Explorar (colección, Hemeroteca, Índices) y para «Ver» en «Un día na hemeroteca»: sin texto o sin fecha, llevan al campo (o abren el calendario). El gris de desactivado (fondo y texto grises de Material) queda sólo para lo que no puede hacerse, como una fecha fuera de rango o una espera en curso; nunca el azul de marca descolorido. Por qué: un botón principal apagado parece roto y no explica qué falta. <!-- 2026-11-29: «El que tú creas mejor con el criterio de emil» · 2026-12-06: ampliado a Explorar e Índices tras /impeccable critique («actualiza los criterios de Design.md si contradice a impeccable») -->
    - **El botón final nunca pierde lo escrito.** Si en «Gardar en» queda un nombre en el campo de cartafol nuevo, «Feito» lo crea (o marca el que ya se llama así) y guarda la página en él. Por qué: «Feito» es el botón grande que dice «ya está»; si ignora lo escrito, uno se va creyendo que está guardado. <!-- 2026-11-29: «Instintivamente siempre le doy al crear el nuevo cartafol y entonces me voy creyendo que está guardado y creado y no es verdad» -->
 5. **Agrupar por cercanía.** Lo que va junto, cerca (8 px entre un título y su campo); grupos distintos, separados (24 px); la acción final («Feito», «Gardar»), aparte del formulario (24 px).
 6. **Toque mínimo de 48 × 48**, también en iconos y en botones de texto.
@@ -589,4 +589,17 @@ Sustituye a «Obras destacadas» (una lista fija de ocho obras, casi todas progr
 <!-- 2026-11-30: «Lo dejamos así» -->
 - **La línea de la zona es fija:** ocre `--reco-mark`, 1,5 px, rayas de 5 y huecos de 4, halo de papel debajo. No se toca sin preguntar; la vigila `probas/recomendacions.spec.mjs`.
 <!-- 2026-11-30: «Haz la línea discontinua, me gusta más» · «la línea de enmarcar perfecta» -->
+
+### 6 dic 2026 · crítica de impeccable aplicada (0.6.41)
+
+<!-- 2026-12-06: «Ejecuta todo lo pedido y con la ejecución de cada una de las skills que pide /impeccable critique, cada una por separado y actualiza los criterios de Design.md si es necesario o si contradice a impeccable» -->
+- **Una sola forma de buscar en Explorar.** Colección, Hemeroteca e Índices usan lo mismo: campo y, a su lado, un «Buscar» relleno en azul de acción, de 56 px, la altura del campo (`.search-go`). Nada de lupa suelta en una pantalla y botón tonal en otra. Por qué: tres formas para la misma acción obligan a aprender tres veces.
+- **Azul sólo para lo que se toca** (regla 4, ahora también en la letra pequeña). «Ver ficha do catálogo» va en azul de acción cuando abre algo; «Sen ficha dispoñible», en gris.
+- **Iconos de destino en Explorar:** baldosa tonal de 48 px, radio 12, fondo `--muted-surface` e icono en azul de acción. Por qué: el icono suelto flotaba y no se leía como parte de la fila.
+- **Espaciado de letra:** de 16 px para arriba, como mucho `--sp-0_1`; el espaciado ancho de Material (0,4–0,5) queda para 12–14 px.
+- **Número de página en Resultados:** si la app ya tiene el índice de la obra, enseña el número que mostrará el visor (`knownPosition`); si no, el de Galiciana, que puede diferir en una o dos páginas. Por qué: el visor manda («la imagen es la página»), y el número de la lista debe coincidir con el que se abre.
+- **Páginas sin extracto en Resultados:** una sola fila compacta, miniatura de 48 × 68 junto a su etiqueta y sus acciones; no una tarjeta alta y vacía.
+- **Consejo de la vieira:** cuelga debajo de la fila de acciones, con la flecha arriba, para no tapar los extractos que explica.
+- **Pie del visor:** «Revisar todo» va al final de la tira de páginas con coincidencias, dentro de ella, con 24 px de aire al final para que la máscara no lo corte.
+- **Gardados:** «Novo cartafol» sólo aparece dentro de un cartafol, cuando aún no hay ninguno o con el Arquivador abierto; no compite con las páginas en la vista general.
 

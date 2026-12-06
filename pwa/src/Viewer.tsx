@@ -46,6 +46,8 @@ const WORKS='gdp-works';
 const index=()=>{try{return JSON.parse(localStorage.getItem(WORKS)||'{}')}catch{return {}}};
 /** Entries from earlier versions do not say whether the work has text, so they are read again. */
 function cachedWork(path:string):any{const work=index()[path];return work&&typeof work.hasText==='boolean'?work:undefined}
+/** Clarify (critique 6 dec): the number the viewer will show for a result's image, once its index is known, so results and viewer agree. */
+export function knownPosition(path:string,imageId?:string|null):number|undefined{if(!imageId)return;const p=cachedWork(path)?.pages?.find((x:any)=>x.imageId===imageId);return typeof p?.position==='number'?p.position:undefined}
 function rememberWork(path:string,work:any){try{const all=index();delete all[path];all[path]={title:work.title,hasText:!!work.hasText,...(work.pdf?{pdf:true}:{}),pages:(work.pages||[]).map((p:any)=>({position:p.position,imageId:p.imageId,label:p.label}))};const keys=Object.keys(all);for(const k of keys.slice(0,Math.max(0,keys.length-12)))delete all[k];localStorage.setItem(WORKS,JSON.stringify(all))}catch{/* only a shortcut */}}
 /**
  * While the results are on screen, only the first document's page index is asked for.
@@ -435,10 +437,10 @@ export default function Viewer({hit,onBack,onChange,onHome=onBack,quiet=false,on
 function MatchPagesRow({part,status='',pages,current,scanned,state,pageCount,onOpen,onScanAll}:{part:'chips'|'scope';status?:string;pages:Map<number,number>;current:number;scanned:boolean;state:{checked:number;toCheck:number;failed:number};pageCount:number;onOpen:(page:number)=>void;onScanAll:()=>void}){
  const scanning=scanned&&state.checked<state.toCheck,keys=[...pages.keys()].sort((a,b)=>a-b),onlyHere=keys.every(k=>k===current);
  const chips=keys.length>0&&!(onlyHere&&!scanning);
- // Distil (critique 6 dec): before any review, «Revisar todo» sits in the footer and the scope line is not drawn, so the capsule is two rows.
+ // Layout (critique 6 dec, 2nd): the chips own the footer line; «Revisar todo» closes the chip strip, or stands alone when there are no chips.
  const scanBtn=!scanned&&pageCount>1?<button type="button" className="text-button match-scan" onClick={onScanAll} aria-label={tr('Revisar todo o documento','Revisar todo el documento')}>{tr('Revisar todo','Revisar todo')}</button>:null;
  if(part==='chips')return chips?<><div className="match-pages" role="group" aria-label={tr('Páxinas con coincidencias','Páginas con coincidencias')}>{keys.map(p=>{const n=pages.get(p)||0,here=p===current;return <button key={p} type="button" className={'match-page-chip'+(here?' selected':'')} aria-current={here?'page':undefined}
-    aria-label={n===0?tr(`Páxina ${p}`,`Página ${p}`):n===1?tr(`Páxina ${p}, 1 coincidencia`,`Página ${p}, 1 coincidencia`):tr(`Páxina ${p}, ${n} coincidencias`,`Página ${p}, ${n} coincidencias`)} onClick={()=>{if(!here)onOpen(p)}}>{p}</button>})}</div>{scanBtn}</>:<><div className="match-pages" aria-hidden="true"/>{scanBtn}</>;
+    aria-label={n===0?tr(`Páxina ${p}`,`Página ${p}`):n===1?tr(`Páxina ${p}, 1 coincidencia`,`Página ${p}, 1 coincidencia`):tr(`Páxina ${p}, ${n} coincidencias`,`Página ${p}, ${n} coincidencias`)} onClick={()=>{if(!here)onOpen(p)}}>{p}</button>})}{scanBtn}</div></>:<><div className="match-pages" aria-hidden="true"/>{scanBtn}</>;
  const note=status||(keys.length>0&&onlyHere&&!scanning?(scanned?tr('Só nesta páxina','Solo en esta página'):tr('Nos resultados, só esta páxina','En los resultados, solo esta página'))
   :keys.length===0?(scanning?tr(`Buscando noutras páxinas… ${state.checked} de ${state.toCheck}`,`Buscando en otras páginas… ${state.checked} de ${state.toCheck}`):!scanned?tr('Outras páxinas sen revisar','Otras páginas sin revisar'):state.failed===state.toCheck?tr('Non se puideron revisar as outras páxinas','No se pudieron revisar las otras páginas'):tr('Non aparece no texto doutras páxinas','No aparece en el texto de otras páginas'))
   :scanning?tr(`Revisando ${state.checked} de ${state.toCheck}`,`Revisando ${state.checked} de ${state.toCheck}`)
