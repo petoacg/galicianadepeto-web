@@ -20,7 +20,7 @@ function UpdateRow() {
   const [state,setState]=useState(updateState);
   useEffect(()=>subscribeUpdate(()=>setState(updateState())),[]);
   const status={
-    idle:tr(`Tes a versión ${APP_VERSION}. A app tamén mira soa cando volves a ela.`,`Tienes la versión ${APP_VERSION}. La app también mira sola cuando vuelves a ella.`),
+    idle:tr(`A app tamén mira soa cando volves a ela.`,`La app también mira sola cuando vuelves a ella.`),
     checking:tr('Buscando…','Buscando…'),
     latest:tr('Xa tes a última versión.','Ya tienes la última versión.'),
     ready:tr('Hai unha versión nova lista.','Hay una versión nueva lista.'),

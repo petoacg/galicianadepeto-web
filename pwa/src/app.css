@@ -658,7 +658,7 @@ html body .search-screen .hit-page.visited{color:var(--md-tertiary)}
 html body .search-screen .hit>.row{align-items:center}
 /* Consello da vieira (4 dec): un globo sobre a primeira vieira que flota sobre a lista en vez de empuxala. Sae unha vez; vaise con «Entendido» ou ao tocar a vieira. */
 html body .search-screen .hit>.row{position:relative}
-html body .search-screen .actions-tip{position:absolute;inset-inline-end:0;bottom:calc(100% + 10px);z-index:5;display:flex;align-items:center;gap:4px;width:min(320px,100%);padding:4px 4px 4px 16px;border-radius:12px;background:var(--ink);color:var(--surface);box-shadow:0 3px 5px rgba(0,0,0,.2),0 6px 10px rgba(0,0,0,.14);transform-origin:var(--arrow-x,85%) 100%;transition:opacity .16s var(--ease-out),transform .16s var(--ease-out)}
+html body .search-screen .actions-tip{position:absolute;inset-inline:106px 0;bottom:calc(100% + 10px);z-index:5;display:flex;align-items:center;gap:4px;padding:4px 4px 4px 16px;border-radius:12px;background:var(--ink);color:var(--surface);box-shadow:0 3px 5px rgba(0,0,0,.2),0 6px 10px rgba(0,0,0,.14);transform-origin:var(--arrow-x,85%) 100%;transition:opacity .16s var(--ease-out),transform .16s var(--ease-out)}
 html body .search-screen .actions-tip::after{content:"";position:absolute;bottom:-5px;left:var(--arrow-x,85%);width:12px;height:12px;margin-left:-6px;background:inherit;border-radius:2px;transform:rotate(45deg)}
 html body .search-screen .actions-tip p{flex:1;margin:0;padding:8px 0;font-size:var(--sp-14,.875rem);line-height:var(--sp-20,1.25rem)}
 html body .search-screen .actions-tip .text-button{flex:none;color:var(--md-inverse-primary)}
@@ -1759,3 +1759,10 @@ html body .crop-bar .text-button,html body .crop-bar .m3-filled-button{pointer-e
 html body .crop-ref button[aria-pressed=true]{background:var(--md-primary);color:var(--md-on-primary)}
 html body .crop-bar .text-button{flex:none;min-height:48px}
 html body .crop-bar .m3-filled-button{flex:none;width:auto;min-height:48px;margin:0;padding:0 24px}
+
+html body .native-viewer .viewer-footer>.match-scan{flex:none;min-height:44px;padding:0 8px;white-space:nowrap}
+/* Explorar (critique 6 dec): each entry's icon sits on a newsprint tile, the same paper as the «Tal día» covers. */
+html body .explore .destination>:first-child{flex:none;display:grid;place-items:center;width:48px;height:48px;border-radius:8px;background:var(--paper);color:#3b3328}
+/* A result with no OCR text has nothing to read beside it: a smaller thumbnail keeps the row compact. */
+html body .search-screen .hit-content:not(:has(.snippet)) .thumbnail{width:64px;height:92px}
+html body .explore .destination>svg:first-child{box-sizing:border-box;padding:11px}

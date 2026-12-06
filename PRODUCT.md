@@ -16,7 +16,7 @@ Segunda versión: APK de Android en Kotlin / Jetpack Compose, Material 3, Naviga
 
 Consultar los documentos de Galiciana, investigar en su hemeroteca, leer páginas digitalizadas con búsqueda OCR y organizar hallazgos mediante páginas guardadas, carpetas (anidadas, como los marcadores del navegador) y notas de referencia.
 
-Desde el 3 dic 2026, Gardados se abre por cartafoles. Las páginas que no están en ningún cartafol se dicen delante («N sen cartafol»). No hay pestanas Páxinas / Notas / Buscas ni la lista «Todas as páxinas». Un cartafol puede seguir teniendo subcartafoles.
+Desde el 3 dic 2026 por la mañana («O Archivador volve»), Gardados se abre con los segmentos Páxinas / Notas / Buscas. En Páxinas, el Arquivador xeral va primero y guarda todo; los cartafoles y subcartafoles cuelgan debajo. Esto sustituye a la prueba de esa madrugada, en la que Gardados se abría sólo por cartafoles.
 
 ## Operating Context
 

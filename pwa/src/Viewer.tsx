@@ -369,6 +369,8 @@ export default function Viewer({hit,onBack,onChange,onHome=onBack,quiet=false,on
  const dismissZoomHint=()=>setZoomHint(shown=>{if(!shown)return shown;try{localStorage.setItem('gdp_zoom_hint','1')}catch{}return false});
  const zoomHintPage=useRef(hit.position),zoomHintShown=useRef(false);
  useEffect(()=>{if(imgReady&&zoomHint)zoomHintShown.current=true},[imgReady,zoomHint]);
+ // Shown once and briefly: it leaves on its own after five seconds.
+ useEffect(()=>{if(!(imgReady&&zoomHint))return;const t=setTimeout(dismissZoomHint,5000);return()=>clearTimeout(t)},[imgReady,zoomHint]);
  useEffect(()=>{if(zoomHintPage.current===hit.position)return;zoomHintPage.current=hit.position;if(zoomHintShown.current)dismissZoomHint()},[hit.position]);
  const wanted=Number(goText),goValid=!!goText&&Number.isInteger(wanted)&&wanted>=1&&wanted<=pages.length;
  const cropPinch=useRef<{distance:number;zoom:number;anchor:{x:number;y:number};point:{x:number;y:number}}|null>(null);
@@ -433,15 +435,17 @@ export default function Viewer({hit,onBack,onChange,onHome=onBack,quiet=false,on
 function MatchPagesRow({part,status='',pages,current,scanned,state,pageCount,onOpen,onScanAll}:{part:'chips'|'scope';status?:string;pages:Map<number,number>;current:number;scanned:boolean;state:{checked:number;toCheck:number;failed:number};pageCount:number;onOpen:(page:number)=>void;onScanAll:()=>void}){
  const scanning=scanned&&state.checked<state.toCheck,keys=[...pages.keys()].sort((a,b)=>a-b),onlyHere=keys.every(k=>k===current);
  const chips=keys.length>0&&!(onlyHere&&!scanning);
- if(part==='chips')return chips?<div className="match-pages" role="group" aria-label={tr('Páxinas con coincidencias','Páginas con coincidencias')}>{keys.map(p=>{const n=pages.get(p)||0,here=p===current;return <button key={p} type="button" className={'match-page-chip'+(here?' selected':'')} aria-current={here?'page':undefined}
-    aria-label={n===0?tr(`Páxina ${p}`,`Página ${p}`):n===1?tr(`Páxina ${p}, 1 coincidencia`,`Página ${p}, 1 coincidencia`):tr(`Páxina ${p}, ${n} coincidencias`,`Página ${p}, ${n} coincidencias`)} onClick={()=>{if(!here)onOpen(p)}}>{p}</button>})}</div>:<div className="match-pages" aria-hidden="true"/>;
+ // Distil (critique 6 dec): before any review, «Revisar todo» sits in the footer and the scope line is not drawn, so the capsule is two rows.
+ const scanBtn=!scanned&&pageCount>1?<button type="button" className="text-button match-scan" onClick={onScanAll} aria-label={tr('Revisar todo o documento','Revisar todo el documento')}>{tr('Revisar todo','Revisar todo')}</button>:null;
+ if(part==='chips')return chips?<><div className="match-pages" role="group" aria-label={tr('Páxinas con coincidencias','Páginas con coincidencias')}>{keys.map(p=>{const n=pages.get(p)||0,here=p===current;return <button key={p} type="button" className={'match-page-chip'+(here?' selected':'')} aria-current={here?'page':undefined}
+    aria-label={n===0?tr(`Páxina ${p}`,`Página ${p}`):n===1?tr(`Páxina ${p}, 1 coincidencia`,`Página ${p}, 1 coincidencia`):tr(`Páxina ${p}, ${n} coincidencias`,`Página ${p}, ${n} coincidencias`)} onClick={()=>{if(!here)onOpen(p)}}>{p}</button>})}</div>{scanBtn}</>:<><div className="match-pages" aria-hidden="true"/>{scanBtn}</>;
  const note=status||(keys.length>0&&onlyHere&&!scanning?(scanned?tr('Só nesta páxina','Solo en esta página'):tr('Nos resultados, só esta páxina','En los resultados, solo esta página'))
   :keys.length===0?(scanning?tr(`Buscando noutras páxinas… ${state.checked} de ${state.toCheck}`,`Buscando en otras páginas… ${state.checked} de ${state.toCheck}`):!scanned?tr('Outras páxinas sen revisar','Otras páginas sin revisar'):state.failed===state.toCheck?tr('Non se puideron revisar as outras páxinas','No se pudieron revisar las otras páginas'):tr('Non aparece no texto doutras páxinas','No aparece en el texto de otras páginas'))
   :scanning?tr(`Revisando ${state.checked} de ${state.toCheck}`,`Revisando ${state.checked} de ${state.toCheck}`)
   :scanned&&state.failed===0&&state.toCheck<pageCount-1?tr(`Revisadas ${state.toCheck+1} de ${pageCount}`,`Revisadas ${state.toCheck+1} de ${pageCount}`)
   :!scanned?tr('Páxinas dos resultados','Páginas de los resultados'):'');
- const scan=!scanned&&pageCount>1,retry=scanned&&!scanning&&state.failed>0;
- // The line keeps its place while the search settles, so the capsule never changes height.
+ const scan=false,retry=scanned&&!scanning&&state.failed>0;
+ if(!scanned&&!status)return null;
  if(!note&&!scan&&!retry)return <div className="match-scope" aria-hidden="true"/>;
  return <div className="match-scope">
   {note&&<span className="match-scope-note" title={note} aria-live="polite">{note}</span>}
