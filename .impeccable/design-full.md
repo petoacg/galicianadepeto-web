@@ -812,3 +812,11 @@ Pedro vuelve a Gardados para retomar una investigación, así que la portada son
   - La portada es sólo texto, sin miniaturas (decisión de Pedro).
   - El icono de «Todo o gardado» sigue en azul, como el Arquivador en «Gardar en», que está fijado: el Arquivador es azul y los cartafoles, ámbar.
 - **Fuera de alcance:** la APK, abandonada por ahora. Lo seleccionado se ve todavía de dos maneras (punto 5 de la auditoría), a la espera de Pedro.
+- **Arreglos del /break-ui (6 dic, noche):**
+  - El filtro «Con nota» vale sólo para la vista donde se pone: otro cartafol, o la app al volver a abrirse, empiezan sin filtro. «Atrás» lo recupera. Los subcartafoles se ven siempre, también con el filtro puesto.
+  - Un recuento nunca se corta: si no cabe, la fila salta de línea, y los botones de orden y de selección también.
+  - Cada página dice sólo su último cartafol, en una línea. La ruta completa queda para el lector de pantalla y para el `title`.
+  - Las filas de cartafol cuentan lo que hay dentro sin bajar de nivel: «1 páxina · 1 cartafol», igual que al entrar.
+  - Un nombre de cartafol largo ocupa como mucho 2 líneas en la cabecera; la ruta de debajo lo da entero.
+  - La letra grande de Android escala con `androidTextScale.ts`. Una prueba que sólo cambie la letra raíz tiene que avisar con `resize`, o parecerá que media pantalla no crece.
+  - La prueba de rotura está en `probas/rotura-gardados.mjs`, con los estados demo, peor, baleiro, un y mil. Es sólo para desarrollo.
