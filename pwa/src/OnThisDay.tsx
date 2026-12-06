@@ -100,14 +100,14 @@ const yearOf=(iso:string)=>+iso.slice(0,4);
 
 /** Explorar: a field for any date, which opens everything the Hemeroteca has from that day. */
 export function DayPicker({onPick}:{onPick:(date:string)=>void}){
- const [value,setValue]=useState('');
+ const [value,setValue]=useState(''),field=useRef<HTMLInputElement>(null);
  const complete=/^\d{4}-\d{2}-\d{2}$/.test(value),valid=complete&&value>=RANGE.from&&value<=RANGE.to;
  const from=yearOf(RANGE.from),to=yearOf(RANGE.to);
- return <form className="day-picker" onSubmit={e=>{e.preventDefault();if(valid)onPick(value)}}>
+ return <form className="day-picker" onSubmit={e=>{e.preventDefault();if(valid)onPick(value);else if(!complete){/* «Ver» with no date yet opens the calendar instead of sitting grey */try{field.current?.showPicker()}catch{field.current?.focus()}}}}>
   <strong>{tr('Un día na hemeroteca','Un día en la hemeroteca')}</strong>
   {/* Out of range, the description itself says why Ver stays off: no empty line kept in reserve, and about as long so the field does not move. */}
   <span id="day-picker-range" className={'day-picker-desc'+(complete&&!valid?' invalid':'')} role="status">{complete&&!valid?tr(`Esa data non está na hemeroteca: escolle unha entre ${from} e ${to} para ver o que saíu.`,`Esa fecha no está en la hemeroteca: elige una entre ${from} y ${to} para ver qué salió.`):tr(`Escolle unha data entre ${from} e ${to} e mira que xornais e revistas saíron ese día.`,`Elige una fecha entre ${from} y ${to} y mira qué periódicos y revistas salieron ese día.`)}</span>
-  <div className="day-picker-row"><label className={'day-picker-field'+(value?' filled':'')}><input type="date" min={RANGE.from} max={RANGE.to} value={value} onChange={e=>setValue(e.target.value)} aria-label={tr('Data','Fecha')} aria-describedby={complete&&!valid?'day-picker-range':undefined}/>{/* Android shows an empty date field as a bare arrow */}{!value&&<span aria-hidden="true">{tr('Escoller data','Elegir fecha')}</span>}<MaterialIcon name="calendar_month" size={20}/></label><button className="m3-filled-button" disabled={!valid}>{tr('Ver','Ver')}</button></div>
+  <div className="day-picker-row"><label className={'day-picker-field'+(value?' filled':'')}><input ref={field} type="date" min={RANGE.from} max={RANGE.to} value={value} onChange={e=>setValue(e.target.value)} aria-label={tr('Data','Fecha')} aria-describedby={complete&&!valid?'day-picker-range':undefined}/>{/* Android shows an empty date field as a bare arrow */}{!value&&<span aria-hidden="true">{tr('Escoller data','Elegir fecha')}</span>}<MaterialIcon name="calendar_month" size={20}/></label><button className="m3-filled-button" disabled={complete&&!valid}>{tr('Ver','Ver')}</button></div>
  </form>;
 }
 
