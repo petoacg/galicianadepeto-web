@@ -1,4 +1,5 @@
 import {tr,dateText} from './i18n';
+import {paperName} from './publication';
 import {useEffect,useRef,useState} from 'react';
 import type {Hit} from './types';
 import {api,errorText,identity,thumb} from './api';
@@ -161,7 +162,7 @@ function IssueCard({issue,year,onOpen}:{issue:Found;year:string;onOpen:(hit:Hit)
  const hit:Hit={path:issue.path,position:1,imageId,title:`${issue.paper} · ${[number,issue.monthOnly?full:issue.day.split('-').reverse().join('/')].filter(Boolean).join(' · ')}`,parentTitle:issue.paper,snippets:[]};
  return <button ref={ref} className="day-page-issue" onClick={()=>{void store.rememberReading(hit).catch(()=>{});onOpen(hit)}}>
   <Thumbnail src={thumb({imageId})} title={tr(`Portada de ${issue.paper}`,`Portada de ${issue.paper}`)}/>
-  <strong title={issue.paper}>{issue.paper}</strong>
+  <strong title={issue.paper}>{paperName(issue.paper)}</strong>
   <small>{label}</small>
  </button>;
 }

@@ -778,3 +778,15 @@ Todo pasaba salvo lo que sigue.
   - Las miniaturas que no cargan en las pruebas automáticas son cosa de Galiciana, que responde con error al navegador sin ventana («HeadlessChrome»). Con un navegador normal llegan.
   - Las flechas ▸ de los desplegables nativos (por ejemplo, «Controis de ampliación») son lo que el usuario ya conoce.
   - Los cambios de color al pulsar duran 150 ms: son cambios de estado, no movimiento.
+
+## Arreglos de la auditoría del 6 dic (capturas del Pixel)
+
+- **Desplegables de Buscar con filtros:** «Publicación, autor e lugar» y «Período de publicación» llevan `aria-expanded` y un chevron (`expand_more`/`expand_less`), como «N obras máis sen texto». Así no se confunden con los enlaces.
+- **Botones de texto al principio o al final de una línea:** el texto cae sobre el margen de 20 px. El relleno sigue siendo área táctil, pero queda fuera de la columna, con un margen negativo igual al relleno. Afecta a «Historial» y «Buscar con filtros» en Inicio, y a «As túas buscas», «Gardar busca», «Como buscar mellor» y los desplegables.
+- **Datos de Galiciana con un solo formato** (`publication.ts`):
+  - fechas siempre largas, «6 de decembro de 1926», con `longDate`;
+  - «Número» siempre entero, con `issueText`;
+  - un título sin mayúsculas después de la primera letra se escribe como nombre: «El Pueblo Gallego» (`paperName`). Los títulos que ya traen mayúsculas no se tocan. La ficha y el texto de compartir conservan el título original.
+- **Chips:** todos con el radio M3 de 8 px (filtro, sugerencia, elección). Las píldoras quedan para los botones.
+- **Concha guardada:** el relleno es el token `--shell-fill` (mismo valor, #7EC8E3). «Páxina» y su número van unidos por un espacio duro.
+- **Sin tocar:** los dos tonos de lo seleccionado (`--container` en los segmentos frente a `--selection` en los chips). Afecta a la paleta fijada y lo decide Pedro.

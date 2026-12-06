@@ -1,10 +1,11 @@
-import {tr} from './i18n';
+import {tr, dateText} from './i18n';
 import type {Hit} from './types';
 
+const MONTHS = ['enero|xaneiro','febrero|febreiro','marzo','abril','mayo|maio','junio|xuño','julio|xullo','agosto','septiembre|setiembre|setembro','octubre|outubro','noviembre|novembro','diciembre|decembro'];
 /** Same presentation rules as Android PublicationIdentity.kt; original text stays intact. */
 export function publicationIdentity(title: string, parentTitle?: string | null) {
   const fullTitle = title.trim();
-  const months = 'enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|setiembre|octubre|noviembre|diciembre|xaneiro|febreiro|maio|xuño|xullo|setembro|outubro|novembro|decembro';
+  const months = MONTHS.join('|');
   const date = fullTitle.match(new RegExp(`\\b\\d{4}\\s+(?:${months})\\s+\\d{1,2}\\b`, 'i'))?.[0]
     ?? fullTitle.match(/\b\d{1,2}[/-]\d{1,2}[/-]\d{4}\b|\b\d{4}-\d{2}-\d{2}\b/)?.[0];
   const issue = fullTitle.match(/(?:Número|N[uú]m\.?|N[º°])\s*\d+(?:[-/]\d+)?/i)?.[0];
@@ -15,9 +16,29 @@ export function publicationIdentity(title: string, parentTitle?: string | null) 
   const short = shorten(fullTitle);
   const shortTitle = short && !/^(?:p[áa]gina|documento)\s*\d*$/i.test(short)
     ? short : (parentTitle && shorten(parentTitle)) || fullTitle;
-  return {fullTitle, shortTitle, date, issue};
+  return {fullTitle, shortTitle: paperName(shortTitle), date, dateLabel: longDate(date), issue: issueText(issue)};
+}
+
+/** Galiciana writes dates three ways («1974 abril 2», «06/12/1926», ISO): the app shows one, «6 de decembro de 1926». */
+export function longDate(raw?: string) {
+  const g = raw?.match(/^(\d{4})\s+(\p{L}+)\s+(\d{1,2})$|^(\d{4})-(\d\d)-(\d\d)$|^(\d{1,2})[/-](\d{1,2})[/-](\d{4})$/u);
+  if (!g) return raw || '';
+  const m = g[2] ? MONTHS.findIndex(n => n.split('|').includes(g[2].toLowerCase())) : +(g[5] || g[8]) - 1;
+  return m >= 0 && m < 12 ? dateText(new Date(Date.UTC(+(g[1] || g[4] || g[9]), m, +(g[3] || g[6] || g[7]), 12)), {year: true, utc: true}) : raw!;
+}
+/** «Num. 14909», «Nº 7» and «Número 7» are the same thing: always «Número» in full. */
+export function issueText(raw?: string) {
+  const n = raw?.match(/\d+(?:[-/]\d+)?/)?.[0];
+  return n ? `Número ${n}` : undefined;
+}
+const SMALL = /^(?:de|del|da|do|das|dos|la|las|lo|los|el|e|y|o|a|en|para|por|con|sen|sin)$/i;
+/** The catalogue writes some titles in sentence case («El pueblo gallego») and others as names («El Pueblo Gallego»):
+ *  a title with no capitals after its first letter is written as a name. Titles that already carry capitals are left alone. */
+export function paperName(title: string) {
+  if (!title || /\p{Lu}/u.test(title.slice(1))) return title;
+  return title.split(/(\s+)/).map((w, i) => /^\s+$/.test(w) || (i > 0 && SMALL.test(w)) ? w : w.charAt(0).toLocaleUpperCase() + w.slice(1)).join('');
 }
 export function publicationDetails(hit: Hit) {
   const identity = publicationIdentity(hit.title, hit.parentTitle);
-  return [identity.date, identity.issue, tr(`Páxina ${hit.position}`,`Página ${hit.position}`)].filter(Boolean).join(' · ');
+  return [identity.dateLabel, identity.issue, tr(`Páxina\u00a0${hit.position}`,`Página\u00a0${hit.position}`)].filter(Boolean).join(' · ');
 }

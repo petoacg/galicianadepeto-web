@@ -3,6 +3,8 @@ import {test as base, expect} from '@playwright/test';
 import {fileURLToPath} from 'node:url';
 import {serve} from './servidor.mjs';
 import {obra, simulate} from './galiciana.mjs';
+// The catalogue writes this title in sentence case; the app writes a title with no capitals as a name (auditoría 6 dec).
+const nome = 'Boletín de Proba';
 // WebKit en el Mac, como Safari, sólo pasa por botones y enlaces con Opción+Tab (Tab va de campo en campo).
 let TAB = 'Tab', SHIFT_TAB = 'Shift+Tab';
 base.beforeEach(({browserName}) => { if (browserName === 'webkit' && process.platform === 'darwin') { TAB = 'Alt+Tab'; SHIFT_TAB = 'Alt+Shift+Tab'; } });
@@ -173,10 +175,10 @@ test('cambiar de pantalla dice cuál es y lleva el foco; volver lo devuelve', as
   await open(resultados); await page.reload(); await expect(page.locator('.hit')).toHaveCount(2);
   await expect(page).toHaveTitle('Resultados: mestre canteiro · Galiciana de Peto');
   const thumb = page.getByRole('button', {name: 'Abrir a páxina 5'}); await thumb.press('Enter');
-  await expect(page).toHaveTitle(`${obra.title}, páx. 5 · Galiciana de Peto`); await expect(page.locator('h1')).toBeFocused();
+  await expect(page).toHaveTitle(`${nome}, páx. 5 · Galiciana de Peto`); await expect(page.locator('h1')).toBeFocused();
   await expect(page.getByRole('button', {name: 'Anterior', exact: true})).toBeEnabled();
   await page.getByRole('button', {name: 'Anterior', exact: true}).press('Enter');
-  await expect(page).toHaveTitle(`${obra.title}, páx. 4 · Galiciana de Peto`);
+  await expect(page).toHaveTitle(`${nome}, páx. 4 · Galiciana de Peto`);
   await expect(page.getByRole('button', {name: 'Anterior', exact: true})).toBeFocused();
   await page.getByRole('button', {name: 'Volver'}).press('Enter');
   await expect(page).toHaveTitle('Resultados: mestre canteiro · Galiciana de Peto'); await expect(thumb).toBeFocused();
@@ -241,21 +243,21 @@ test.describe('sin instalar', () => {
 
 // DESIGN.md › Movimiento (web): con el teclado nada se anima, y dos Intro seguidos pasan dos páginas.
 test('con el teclado no se anima nada y no se pierde ninguna tecla', async ({web: {page, open}}) => {
-  await open(visor); await expect(page).toHaveTitle(`${obra.title}, páx. 2 · Galiciana de Peto`);
+  await open(visor); await expect(page).toHaveTitle(`${nome}, páx. 2 · Galiciana de Peto`);
   await page.getByRole('button', {name: /Accións desta páxina/}).press('Enter');
   const sheet = page.locator('.m3-sheet'); await expect(sheet).toBeVisible();
   expect(await sheet.evaluate(el => el.getAnimations().length)).toBe(0);
   await page.keyboard.press('Escape'); await expect(sheet).toHaveCount(0);
   const next = page.getByRole('button', {name: /^Seguinte/}).first();
   await next.focus(); await page.keyboard.press('Enter'); await page.keyboard.press('Enter');
-  await expect(page).toHaveTitle(`${obra.title}, páx. 4 · Galiciana de Peto`);
+  await expect(page).toHaveTitle(`${nome}, páx. 4 · Galiciana de Peto`);
 });
 
 // DESIGN.md › Movimiento (web): con «reducir movimiento» la página sigue al dedo; sólo el final no se anima.
 test('con reducir movimiento la página sigue al dedo', async ({web: {page, open}, browserName}) => {
   test.skip(browserName !== 'chromium', 'los toques simulados van por CDP');
   await page.emulateMedia({reducedMotion: 'reduce'});
-  await open(visor); await expect(page).toHaveTitle(`${obra.title}, páx. 2 · Galiciana de Peto`);
+  await open(visor); await expect(page).toHaveTitle(`${nome}, páx. 2 · Galiciana de Peto`);
   await expect(page.locator('.facsimile img.ready')).toBeVisible();
   const cdp = await page.context().newCDPSession(page), box = await page.locator('.viewer-viewport').boundingBox(), y = box.y + box.height / 2;
   const touch = (type, x) => cdp.send('Input.dispatchTouchEvent', {type, touchPoints: x === undefined ? [] : [{x, y, id: 0}]});
@@ -265,7 +267,7 @@ test('con reducir movimiento la página sigue al dedo', async ({web: {page, open
 });
 // DESIGN.md › Movimiento (web): reducir movimiento es más suave, no nada; la barra de carga no se para, pero respira en vez de deslizarse.
 test('con reducir movimiento la barra de carga respira sin deslizarse y la hoja aparece con un fundido', async ({web: {page, open}}) => {
-  await open(visor); await expect(page).toHaveTitle(`${obra.title}, páx. 2 · Galiciana de Peto`);
+  await open(visor); await expect(page).toHaveTitle(`${nome}, páx. 2 · Galiciana de Peto`);
   expect(await page.evaluate(() => { const bar = document.createElement('div'); bar.className = 'm3-linear-progress'; document.body.append(bar);
     const name = getComputedStyle(bar, '::after').animationName; bar.remove(); return name; })).toBe('gdp-breathe');
   await page.getByRole('button', {name: /Accións desta páxina/}).click();
@@ -295,7 +297,7 @@ test('al cambiar de pantalla, un toque durante la llegada no se pierde', async (
 // la página se comparte con el menú del sistema y, leyendo sin controles, la barra de estado es la página.
 test('compartir hacia la app busca; compartir una página usa el menú del sistema', async ({web: {page, open}}) => {
   await page.addInitScript(() => { window.shared = []; navigator.share = data => { window.shared.push(data); return Promise.resolve(); }; });
-  await open(visor); await expect(page).toHaveTitle(`${obra.title}, páx. 2 · Galiciana de Peto`);
+  await open(visor); await expect(page).toHaveTitle(`${nome}, páx. 2 · Galiciana de Peto`);
   await expect(page.locator('meta[name=theme-color]')).toHaveAttribute('content', '#162029');
   await page.getByRole('button', {name: 'Accións desta páxina'}).click();
   await page.getByRole('button', {name: /Compartir páxina/}).click();
