@@ -820,3 +820,11 @@ Pedro vuelve a Gardados para retomar una investigación, así que la portada son
   - Un nombre de cartafol largo ocupa como mucho 2 líneas en la cabecera; la ruta de debajo lo da entero.
   - La letra grande de Android escala con `androidTextScale.ts`. Una prueba que sólo cambie la letra raíz tiene que avisar con `resize`, o parecerá que media pantalla no crece.
   - La prueba de rotura está en `probas/rotura-gardados.mjs`, con los estados demo, peor, baleiro, un y mil. Es sólo para desarrollo.
+
+## Repaso de polish de toda la PWA (6 dic, noche)
+
+- **Recorrido:** 16 pantallas en oscuro a 412 y 320 px y en claro a 412 px, con datos de prueba. Sin errores de consola ni desbordes; el detector de impeccable, limpio en el código y en la web compilada.
+- **Tal día sin fecha** (`#screen=day` sin `date`, o con una fecha rota): antes decía «Esa data non é válida.» y no había salida. Ahora muestra el selector de fecha («Escoller data» y «Ver»), sin repetir el título, y al elegir sustituye la entrada del historial. `OnThisDay.tsx` (`DayPage`, `DayPicker titled`), `App.tsx`.
+- **Aviso de la vieira a 320 px:** el globo empezaba a 106 px del borde y el texto salía en columnas de dos palabras. Ahora mide al menos 288 px (o todo el ancho) y la flecha sigue apuntando a la vieira. `app.css` (`.actions-tip`).
+- **PRODUCT.md:** Gardados descrito con la arquitectura A y la APK, en pausa.
+- **Se queda como está:** la paleta (incluidos los azules de Copia), los títulos del aviso legal (texto legal) y el marcador de «Título da publicación» cortado a 320 px (sólo el marcador; al escribir se ve entero).

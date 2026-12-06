@@ -10,13 +10,13 @@ web
 
 App principal (desde el 25 nov 2026): web instalable (PWA) en `pwa/`, con React 19, TypeScript y Vite (versión 0.6.5). Se publica en GitHub Pages (`petoacg/galicianadepeto-web`) y llega a Galiciana a través de Google Apps Script (`docs/apps-script/Code.gs`).
 
-Segunda versión: APK de Android en Kotlin / Jetpack Compose, Material 3, Navigation Compose, OkHttp, Coil y Jsoup (0.4.5). **La PWA dirige el criterio y la APK se adapta a ella en lo posible:** lo que se decide y funciona en la web se lleva después a la APK, no al revés (ver DESIGN.md, sección 1, «Principios y reglas»).
+Segunda versión, en pausa desde el 6 dic 2026: APK de Android en Kotlin / Jetpack Compose, Material 3, Navigation Compose, OkHttp, Coil y Jsoup (0.4.5). Mientras siga en pausa, todo el trabajo va a la PWA. **La PWA dirige el criterio y la APK se adapta a ella en lo posible:** lo que se decide y funciona en la web se lleva después a la APK, no al revés (ver DESIGN.md, sección 1, «Principios y reglas»).
 
 ## Product Purpose
 
 Consultar los documentos de Galiciana, investigar en su hemeroteca, leer páginas digitalizadas con búsqueda OCR y organizar hallazgos mediante páginas guardadas, carpetas (anidadas, como los marcadores del navegador) y notas de referencia.
 
-Desde el 3 dic 2026 por la mañana («O Archivador volve»), Gardados se abre con los segmentos Páxinas / Notas / Buscas. En Páxinas, el Arquivador xeral va primero y guarda todo; los cartafoles y subcartafoles cuelgan debajo. Esto sustituye a la prueba de esa madrugada, en la que Gardados se abría sólo por cartafoles.
+Desde el 6 dic 2026 (arquitectura A), Gardados se abre con los cartafoles como portada: «Todo o gardado» (el Arquivador xeral) primero y después cada cartafol, ordenados por última actividad (guardar, anotar o abrir), con lo que hay dentro sin bajar de nivel y «última: …» cuando hay fecha real. Dentro de un cartafol hay una sola lista de páginas; la nota es parte de su página y «Con nota» es un filtro, no una pestaña. Las buscas guardadas viven en Historial («Gardadas»). Quitar con la vieira una página que tiene nota pregunta antes («Quitar as dúas») y ofrece «Desfacer»; guardar justo después de estar en un cartafol ofrece «Engadir a [cartafol]». Esto sustituye a los segmentos Páxinas / Notas / Buscas del 3 dic.
 
 ## Operating Context
 
@@ -61,7 +61,7 @@ Primer uso: mientras no se ha hecho ninguna busca, Inicio propone dos buscas rea
 
 La app se utiliza online para consultar Galiciana. No incorpora un archivo offline de imágenes, documentos ni OCR. Se mantienen las descargas existentes de JPEG y PDF. Sin cuentas ni inicio de sesión.
 
-Los datos personales de investigación se almacenan en el teléfono: páginas gardadas, cartafoles y asociaciones, Notas de referencia (incluidas las de páginas ya quitadas de Gardados), consultas recientes, búsquedas guardadas, borrador con filtros, contexto de lectura y preferencias. Una copia ZIP ligera y versionada permite exportarlos/importarlos sin incluir documentos descargados. La importación se previsualiza; «Combinar cos meus datos» es lo predeterminado y conserva las diferencias, y «Substituír os teus datos actuais» («Reemplazar…» en español) exige confirmación explícita.
+Los datos personales de investigación se almacenan en el teléfono: páginas gardadas, cartafoles y asociaciones, Notas de referencia (cada una con su página: no quedan notas sueltas), consultas recientes, búsquedas guardadas, borrador con filtros, contexto de lectura y preferencias. Una copia ZIP ligera y versionada permite exportarlos/importarlos sin incluir documentos descargados. La importación se previsualiza; «Combinar cos meus datos» es lo predeterminado y conserva las diferencias, y «Substituír os teus datos actuais» («Reemplazar…» en español) exige confirmación explícita.
 
 La etiqueta abreviada del icono es «GdPeto», por indicación del usuario. No sustituye el nombre «Galiciana de Peto» dentro de la app o en su aviso legal.
 
