@@ -8,6 +8,7 @@ import {enterFullscreen, exitFullscreen, fullscreenSupported} from './Fullscreen
 import {TodayInHistory} from './OnThisDay';
 import {store, type ArchiveSnapshot} from './storage';
 import {publicationIdentity, publicationDetails} from './publication';
+import {ARCHIVADOR} from './folders';
 
 
 interface Props {
@@ -101,7 +102,7 @@ export default function Home({onOpen, onOpenReco, onSearch, navigate}: Props) {
       {data && <section className="native-saved">
         <div className="native-saved-heading">
           <h2>{tr('Gardado hai pouco','Guardado hace poco')}</h2>
-          {saved.length > 0 && <button className="text-button" onClick={() => navigate({screen: 'saved'})}>{tr('Ver todos','Ver todos')}</button>}
+          {saved.length > 0 && <button className="text-button" onClick={() => navigate({screen: 'saved', folder: ARCHIVADOR, recent: true})}>{tr('Ver todos','Ver todos')}</button>}
         </div>
         <div className="native-saved-gallery">
           {!saved.length && <div className="native-saved-item native-empty">

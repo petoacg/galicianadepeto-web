@@ -790,3 +790,17 @@ Todo pasaba salvo lo que sigue.
 - **Chips:** todos con el radio M3 de 8 px (filtro, sugerencia, elección). Las píldoras quedan para los botones.
 - **Concha guardada:** el relleno es el token `--shell-fill` (mismo valor, #7EC8E3). «Páxina» y su número van unidos por un espacio duro.
 - **Sin tocar:** los dos tonos de lo seleccionado (`--container` en los segmentos frente a `--selection` en los chips). Afecta a la paleta fijada y lo decide Pedro.
+
+## Gardados por cartafoles (6 dic, Arquitectura A del brief)
+
+Pedro vuelve a Gardados para retomar una investigación, así que la portada son los cartafoles y no una lista de páginas. El brief completo está en el proyecto del Drive, en `.impeccable/briefs/2026-12-06-gardados.md`.
+
+- **Portada:** primero «Todo o gardado» (el Arquivador xeral con el nombre de lo que es; el nombre guardado no cambia), después los cartafoles de primer nivel ordenados por última actividad y, al final, «Novo cartafol». Cada fila dice «N páxinas · M notas · última: hoxe / onte / hai N días / fecha», sin miniaturas. Si no hay cartafoles, Gardados abre directamente la lista.
+- **Dentro de un cartafol o de «Todo o gardado»:** una sola lista, sin segmentado. Los cartafoles hijos van arriba como filas. El orden predeterminado es «Última actividade», que es el primer orden del menú; A–Z sigue ahí.
+- **Notas:** la pestaña desaparece. Queda el chip «Con nota» como filtro. Si no hay notas en el filtro, una línea y «Quitar o filtro».
+- **Quitar una página con nota** pregunta «Quitar as dúas» (o «Quitar coas notas» en grupo) y se lleva la nota. Ya no quedan notas sueltas. La concha de Resultados y del visor sigue quitando sin preguntar y guarda la nota para «Desfacer».
+- **Agrupar por obra** sólo cuando hay dos o más páginas de la misma obra en la vista, con una cabecera de una línea: título corto de la publicación y «fecha · número · N páxinas». Una página sola lleva su obra en la propia fila: título corto en negrita y la fecha debajo.
+- **Buscas guardadas:** salen de Gardados y viven en Historial, en la sección «Gardadas», encima de las recientes. Historial es la única puerta.
+- **Inicio:** «Ver todos» de «Gardado hai pouco» abre «Todo o gardado» por última actividad.
+- **Datos:** cada fila de `fav_json` gana `at` (milisegundos) al guardar, anotar o cambiar de cartafol. No hay claves nuevas, así que la copia ZIP no cambia de formato. Las filas viejas sin `at` cuentan como 0 y conservan su orden. Una sola vez (`gdpeto-notas-soltas` en localStorage), las notas sueltas vuelven como páginas guardadas en el Arquivador y una snackbar dice cuántas.
+- **Pendiente, a propósito:** «Engadir a [cartafol]» en la snackbar de la concha; miniaturas en la portada; contar la última apertura de un cartafol; comprobar la APK con filas que llevan `at`. Lo seleccionado se ve todavía de dos maneras (punto 5 de la auditoría), a la espera de Pedro.
