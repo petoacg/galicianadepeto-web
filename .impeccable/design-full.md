@@ -170,6 +170,13 @@ Por qué: desde el 5 dic no cambió ningún valor de la paleta; cambió el repar
 Por qué: Pedro, 6 dic: «No es tanto cambio de color como integración total y mejor reparto. Algo funciona mucho mejor estéticamente». Lo quiere conservar «salvo mejor opinión posterior».
 <!-- 2026-12-06: «Por ahora va a ser lo que quiero que se conserve, salvo mejor opinión posterior» -->
 
+**Carga de Explorar (optimize, 6 dic 2026).** El día de Explorar se mantiene hasta medianoche o hasta pulsar «Outro día» (`localStorage` `gdpeto-explorar-dia`). Volver a la pestaña, o reabrir la app, no pide otra plancha.
+- Medido: al volver, antes pasaba de 1 a 12 s y 2,3 MB; ahora 46 ms y 0 KB.
+- Con conexión rápida que no ahorra datos, el siguiente «Outro día» se descarga en segundo plano cuando el navegador está libre. Así «Outro día» sale al momento.
+- La plancha entera se mantiene: Galiciana no da un tamaño intermedio, y la miniatura (~27 KB) se vería borrosa a lo ancho. Las miniaturas propias de `hoxe/mini/` están recortadas y no sirven de anticipo.
+- Inicio ya usaba la mejor estrategia (miniaturas propias en WebP guardadas por el service worker, la primera sin espera) y no se toca.
+- Tal día ya pide las portadas a medida que aparecen en pantalla, de tres en tres, y guarda el número de imagen. No se toca.
+
 **El tema se elige en Axustes: «Como o teléfono» (lo predeterminado), «Claro» o «Escuro»** (`pwa/src/theme.ts`, atributo `data-theme` en `<html>`). Los colores viven como roles en `pwa/src/app.css` (`--md-*`): el oscuro es el de siempre, que salió de las capturas del Pixel, y el claro, su pareja con el mismo azul. Ningún rol queda en la paleta violácea por defecto de Material. Ningún color de interfaz se escribe a mano fuera de los roles: así cambiar de modo es cambiar un solo bloque.
 <!-- 2026-11-25: antes era siempre oscura; Pedro aceptó seguir al sistema tras la revisión con ask-emil -->
 
