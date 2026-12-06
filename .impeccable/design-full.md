@@ -803,4 +803,12 @@ Pedro vuelve a Gardados para retomar una investigación, así que la portada son
 - **Buscas guardadas:** salen de Gardados y viven en Historial, en la sección «Gardadas», encima de las recientes. Historial es la única puerta.
 - **Inicio:** «Ver todos» de «Gardado hai pouco» abre «Todo o gardado» por última actividad.
 - **Datos:** cada fila de `fav_json` gana `at` (milisegundos) al guardar, anotar o cambiar de cartafol. No hay claves nuevas, así que la copia ZIP no cambia de formato. Las filas viejas sin `at` cuentan como 0 y conservan su orden. Una sola vez (`gdpeto-notas-soltas` en localStorage), las notas sueltas vuelven como páginas guardadas en el Arquivador y una snackbar dice cuántas.
-- **Pendiente, a propósito:** «Engadir a [cartafol]» en la snackbar de la concha; miniaturas en la portada; contar la última apertura de un cartafol; comprobar la APK con filas que llevan `at`. Lo seleccionado se ve todavía de dos maneras (punto 5 de la auditoría), a la espera de Pedro.
+- **Arreglos del audit (6 dic, noche):**
+  - Las páginas guardadas antes de las fechas ordenan por su posición en la lista (`-índice`): van por debajo de todo lo fechado y nunca muestran una «última» inventada.
+  - Abrir un cartafol cuenta como actividad. Se guarda sólo en el dispositivo (`gdpeto-cartafoles-abertos`), fuera de la copia.
+  - Al guardar con la concha en Resultados o en el visor, si estabas en un cartafol hace menos de media hora (`gdpeto-ultimo-cartafol`), el aviso ofrece «Engadir a [cartafol]». En el visor sustituye a «Organizar».
+  - Quitar con la concha una página con nota pregunta «Quitar as dúas». Sin nota sigue siendo un toque. «Desfacer» devuelve la página y la nota.
+  - Quitar una busca guardada en Historial ofrece «Desfacer».
+  - La portada es sólo texto, sin miniaturas (decisión de Pedro).
+  - El icono de «Todo o gardado» sigue en azul, como el Arquivador en «Gardar en», que está fijado: el Arquivador es azul y los cartafoles, ámbar.
+- **Fuera de alcance:** la APK, abandonada por ahora. Lo seleccionado se ve todavía de dos maneras (punto 5 de la auditoría), a la espera de Pedro.

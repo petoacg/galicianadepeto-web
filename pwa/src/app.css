@@ -1807,9 +1807,6 @@ p{text-wrap:pretty}
 /* Gardados, arquitectura A (6 dec): the shelf of cartafoles, the «Con nota» filter and a page that carries its own work line. */
 .archive-shelf{display:flex;flex-direction:column;margin-top:8px}
 .archive-shelf-row{border-bottom:1px solid var(--outline)}
-.archive-shelf-row>svg:first-child{color:var(--md-on-surface-variant)}
-.archive-shelf-row:not(.main)>svg:first-child{color:var(--folder-amber)}
-.archive-shelf-row>svg:last-child{flex:none;color:var(--muted)}
 .archive-filter-row{margin:4px 0 0}
 .archive-page-work{display:flex;flex-direction:column;gap:2px;min-width:0}
 .archive-page-work>strong{font:var(--md-title-s);color:var(--ink);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}

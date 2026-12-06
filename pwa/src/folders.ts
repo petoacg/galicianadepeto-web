@@ -31,3 +31,11 @@ export function childrenOf(names:string[],parent:string):string[]{
 export function treeOrder(names:string[],parent=''):string[]{
  return childrenOf(names,parent).flatMap(n=>[n,...treeOrder(names,n)]);
 }
+
+/** Cartafoles as places you go back to (6 dec): when each was last opened, and the one you were just in.
+ * Kept on this device only, so the backup format does not change. */
+const OPENED='gdpeto-cartafoles-abertos',LAST='gdpeto-ultimo-cartafol',RECENT_MS=30*60_000
+export function openedFolders():Record<string,number>{try{return JSON.parse(localStorage.getItem(OPENED)||'{}')??{}}catch{return {}}}
+export function markOpened(name:string){try{const now=Date.now(),top=name.split(SEP)[0];localStorage.setItem(OPENED,JSON.stringify({...openedFolders(),[top]:now}));localStorage.setItem(LAST,JSON.stringify({name,at:now}))}catch{/* private mode */}}
+/** The cartafol open now or left in the last half hour, if it still exists: «Engadir a …» after saving with the vieira. */
+export function recentFolder(folders:string[]):string{try{const r=JSON.parse(localStorage.getItem(LAST)||'null');return r&&typeof r.name==='string'&&Date.now()-r.at<RECENT_MS&&folders.includes(r.name)?r.name:''}catch{return ''}}
