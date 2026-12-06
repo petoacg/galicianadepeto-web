@@ -370,8 +370,20 @@ Una sola hoja de estilo, `pwa/src/app.css`. Empieza con los tokens: nacieron cop
   Ver `.native-viewer .viewer-bottom` en `pwa/src/app.css`.
   <!-- 2026-12-06: «Me gusta mucho cómo soluciona en el visor que se vea la barra de navegación abajo… yendo a juego con la tarjeta» -->
   Por qué, en palabras de Pedro: «ahora hay sentido y armonía teniendo el mismo color para el usuario abajo». Siempre lo prueba en Chrome.
-  - Los valores de esta zona no cambian en el código desde el 29 nov (cápsula del 28 nov, `theme_color` del 29).
-  - Si antes se veía peor, lo más probable es que fuera Chrome: aplica el `theme_color` nuevo a la app instalada cuando la actualiza por su cuenta, no al momento. Esto no está comprobado.
+  - Los valores de esta zona no cambian en el código desde el 29 nov (cápsula del 28 nov, `theme_color` del 29). Comprobado el 6 dic con estilos calculados en modo instalado: el CSS del 4 dic, el de antes y después de la auditoría y el de la 0.6.53 dan lo mismo.
+  - Tampoco cambió Chrome. `chrome://webapks` en el Pixel (6 dic) da:
+    - Theme color: rgba(19,33,45), es decir, #13212D;
+    - Version code: 1;
+    - Last Update Completion: nunca.
+
+    La app instalada tiene ese color desde que se instaló.
+  - Lo que se percibe mejor no sale de esta zona. Lo más probable, aunque sin comprobar, es que sea el reparto del azul del 6 dic: con menos azul en el resto de la pantalla, el azul noche de abajo se lee como el color de la app.
+- **Con las barras ocultas, el escenario cálido (#1C1A17) toca la franja azul de Chrome (#13212D).** Se ve una línea horizontal entre los dos oscuros. Se deja así.
+  Por qué: Pedro, 6 dic: «Déjalo así, prefiero no tocar algo que funciona».
+- **Fijado tal como se ve en las capturas de Pedro del 6 dic (app instalada, tema oscuro):**
+  - Inicio: la barra de pestañas de cristal que se funde con la franja de gestos.
+  - Visor con barras: la cápsula ‹ 3/4 › flotando sobre el escenario, a juego con la franja.
+  - Visor sin barras: el escenario hasta la franja, sin nada más.
   <!-- 2026-12-06: «antes no quedaba tan bien resuelto esa parte baja. Ahora hay sentido y armonía teniendo el mismo color para el usuario abajo» -->
 - **Nunca `user_preferences` en el manifiesto.** Chrome 158 lo ignora y pinta la franja de gestos con el color claro aunque la app esté en oscuro.
   Por qué: se vio en el Pixel el 29 nov 2026.
