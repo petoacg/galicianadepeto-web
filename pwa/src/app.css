@@ -658,11 +658,12 @@ html body .search-screen .hit-page.visited{color:var(--md-tertiary)}
 html body .search-screen .hit>.row{align-items:center}
 /* Consello da vieira (4 dec): un globo sobre a primeira vieira que flota sobre a lista en vez de empuxala. Sae unha vez; vaise con «Entendido» ou ao tocar a vieira. */
 html body .search-screen .hit>.row{position:relative}
-html body .search-screen .actions-tip{position:absolute;inset-inline:106px 0;bottom:calc(100% + 10px);z-index:5;display:flex;align-items:center;gap:4px;padding:4px 4px 4px 16px;border-radius:12px;background:var(--ink);color:var(--surface);box-shadow:0 3px 5px rgba(0,0,0,.2),0 6px 10px rgba(0,0,0,.14);transform-origin:var(--arrow-x,85%) 100%;transition:opacity .16s var(--ease-out),transform .16s var(--ease-out)}
-html body .search-screen .actions-tip::after{content:"";position:absolute;bottom:-5px;left:var(--arrow-x,85%);width:12px;height:12px;margin-left:-6px;background:inherit;border-radius:2px;transform:rotate(45deg)}
+html body .search-screen .actions-tip{position:absolute;inset-inline:106px 0;top:calc(100% + 10px);z-index:5;display:flex;align-items:center;gap:4px;padding:4px 4px 4px 16px;border-radius:12px;background:var(--ink);color:var(--surface);box-shadow:0 3px 5px rgba(0,0,0,.2),0 6px 10px rgba(0,0,0,.14);transform-origin:var(--arrow-x,85%) 0;transition:opacity .16s var(--ease-out),transform .16s var(--ease-out)}
+/* Onboard (critique 6 dec): the tip hangs below the action row, so it never covers the extracts it explains. */
+html body .search-screen .actions-tip::after{content:"";position:absolute;top:-5px;left:var(--arrow-x,85%);width:12px;height:12px;margin-left:-6px;background:inherit;border-radius:2px;transform:rotate(45deg)}
 html body .search-screen .actions-tip p{flex:1;margin:0;padding:8px 0;font-size:var(--sp-14,.875rem);line-height:var(--sp-20,1.25rem)}
 html body .search-screen .actions-tip .text-button{flex:none;color:var(--md-inverse-primary)}
-@starting-style{html body .search-screen .actions-tip{opacity:0;transform:translateY(4px) scale(.97)}}
+@starting-style{html body .search-screen .actions-tip{opacity:0;transform:translateY(-4px) scale(.97)}}
 @media (prefers-reduced-motion:reduce){html body .search-screen .actions-tip{transition:opacity .12s linear}@starting-style{html body .search-screen .actions-tip{transform:none}}}
 html body .search-screen .load-more{display:block;width:100%;margin:12px 0;min-height:40px;border:0;border-radius:20px;background:var(--primary);color:var(--on-primary);font-size:var(--sp-14,.875rem);font-weight:500}
 html body .search-screen .pick-bar{position:sticky;bottom:var(--nav);display:flex;align-items:center;min-height:56px;margin:0 -20px;padding:4px 20px 0;background:var(--canvas);border-top:1px solid var(--outline)}
@@ -1764,7 +1765,13 @@ html body .native-viewer .viewer-footer>.match-scan{flex:none;min-height:44px;pa
 /* Explorar: each entry's icon sits on the same tonal tile as Coleccións (critique 6 dec, from Pedro's Pixel captures). */
 html body .explore .destination>:first-child{flex:none;display:grid;place-items:center;width:48px;height:48px;border-radius:12px;background:var(--muted-surface);color:var(--primary)}
 /* A result with no OCR text has nothing to read beside it: a smaller thumbnail keeps the row compact. */
-html body .search-screen .hit-content:not(:has(.snippet)) .thumbnail{width:64px;height:92px}
+/* Distill (critique 6 dec): a page with no text extract is one compact line, small thumbnail beside its label and actions, not a tall empty card. */
+html body .search-screen .hit:not(:has(.snippet)){display:grid;grid-template-columns:48px 1fr;column-gap:14px;align-items:center}
+html body .search-screen .hit:not(:has(.snippet))>.hit-content{display:contents}
+html body .search-screen .hit:not(:has(.snippet)) .thumb-button{grid-row:1/span 2;flex:none}
+html body .search-screen .hit:not(:has(.snippet)) .thumbnail{width:48px;height:68px}
+html body .search-screen .hit:not(:has(.snippet)) .snippets>p{margin:0;font-size:var(--sp-14,.875rem)}
+html body .search-screen .hit:not(:has(.snippet))>.row{padding-top:0}
 html body .explore .destination>svg:first-child{box-sizing:border-box;padding:11px}
 
 /* Secondary lines never weigh as much as their title (critique 6 dec, Pixel captures). */
@@ -1779,3 +1786,9 @@ html body .hemeroteca-content .catalogue-search .button.tonal{min-height:56px}
 html body .letter-strip{gap:6px}
 /* Gardados: «Ler extracto completo» starts on the extract's own edge. */
 html body .archive-saved .archive-excerpts-toggle{padding-inline-start:0}
+html body .native-viewer .match-pages>.match-scan{flex:none;min-height:44px;padding:0 12px;white-space:nowrap}
+html body .native-viewer .viewer-footer>.match-pages{padding-inline-end:24px}
+/* Polish (critique 6 dec): one search pattern on every catalogue screen, a field and a filled «Buscar» as tall as it, never grey while waiting for text. */
+html body .search-go{flex:none;min-height:56px;margin:0;padding-inline:24px}
+/* Typeset (critique 6 dec): blue only for text that does something; the catalogue link reads as one. */
+html body .collection-work>small.record-link{color:var(--primary);font-weight:500}
