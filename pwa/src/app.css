@@ -763,10 +763,12 @@ html body .m3-dialog .m3-filled-field span{background:none}
 .m3-field-error{margin:0 0 8px 16px!important;color:var(--danger)!important;font-size:var(--sp-12,.75rem)!important}
 
 /* Coleccións (ColeccionesScreen.Tile): equal 88 dp tiles, outline, symbol box and name side by side. */
-.catalogue-grid.section-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(156px,1fr));gap:0;padding:0 14px 8px;margin:0}
-.section-tile{display:flex;align-items:center;gap:12px;height:88px;margin:6px;padding:10px 12px;border:1px solid var(--outline);border-radius:12px;background:none;color:var(--ink);text-align:left}
-.section-tile-icon{width:40px;height:40px;flex:none;display:flex;align-items:center;justify-content:center;background:var(--muted-surface);border-radius:10px;color:var(--primary)}
-.section-tile strong{flex:1;min-width:0;font-size:var(--sp-14,.875rem);line-height:var(--sp-20,1.25rem);font-weight:600;letter-spacing:var(--sp-0_1,.00625rem);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.catalogue-grid.section-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:0;padding:0 14px 8px;margin:0}
+/* A section is its picture with the name under it (6 dec 2026): the name has the whole width, so no word is cut. */
+.section-tile{display:grid;gap:8px;align-content:start;margin:6px 6px 14px;padding:0;border:0;background:none;color:var(--ink);text-align:left}
+.section-tile-image{position:relative;display:flex;align-items:center;justify-content:center;aspect-ratio:4/3;border-radius:12px;overflow:hidden;background:var(--muted-surface);color:var(--primary)}
+.section-tile-image>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top}
+.section-tile strong{min-width:0;font-size:var(--sp-14,.875rem);line-height:var(--sp-20,1.25rem);font-weight:600;letter-spacing:var(--sp-0_1,.00625rem);overflow-wrap:break-word}
 .catalogue-grid-heading{margin:0;padding:12px 20px;font-size:var(--sp-16,1rem);line-height:var(--sp-24,1.5rem);font-weight:600}
 
 /* Materias e datos do catálogo (DatosScreen). */
@@ -1448,7 +1450,6 @@ html body .folder-sheet-done{display:flex;width:100%;justify-content:center;marg
 .history-filters{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 16px}
 .history-off{display:flex;flex-wrap:wrap;align-items:center;gap:0 8px;margin:0 0 8px}
 .history-off p{margin:0}
-.history-empty{color:var(--muted);margin:24px 0}
 .history-day h2{margin:24px 0 8px;font-size:var(--sp-14,.875rem);line-height:var(--sp-20,1.25rem);font-weight:600;color:var(--muted)}
 .history-list{list-style:none;margin:0;padding:0}
 .history-row{display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--md-outline-variant)}
@@ -1821,7 +1822,7 @@ html body .viewer-action-tiles{grid-template-columns:repeat(auto-fit,minmax(0,1f
 .native-viewer .viewer-matchbar>.icon-button.match-step{background:rgba(255,255,255,.05);width:44px;height:44px;margin-inline:2px}
 /* Onboard (critique 6 dec): an empty Gardados says what lands here and where to start. */
 .archive-first{display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px;padding:48px 24px 32px;color:var(--muted)}
-.archive-first>svg,.archive-first>.shell-icon{color:var(--primary)}
+.archive-first>svg,.archive-first>.shell-icon,.archive-first>.material-icon{color:var(--primary)}
 .archive-first>h2{margin:4px 0 0;color:var(--ink);font-size:var(--sp-20,1.25rem);font-weight:600}
 .archive-first>p{margin:0;max-width:34ch;text-wrap:pretty}
 .archive-first>.m3-filled-button{margin-top:8px}

@@ -641,3 +641,9 @@ Sustituye a «Obras destacadas» (una lista fija de ocho obras, casi todas progr
 - **«Buscar» de Explorar nunca está gris:** se puede pulsar mientras carga la lista; cambiar de pantalla cancela lo que estuviera en curso.
 - **Resultados:** el aviso de otras grafías dice «Reintentar» también en gallego, como el error principal.
 - **Arranque más ligero:** Axustes, Aviso legal y Como buscar llegan en su propio archivo (sw.js los guarda; sin red se abren igual). Los trozos que el arranque necesita se piden a la vez que la app (`modulepreload`).
+
+### Segunda pasada de frontend-design (6 dic 2026, sobre la 0.6.48; Pedro: «Todo y publica previa revisión del código»)
+
+- **Coleccións:** cada sección es su imagen (4:3, radio 12) con el nombre debajo, en dos columnas desde 320 px. El icono espera bajo la imagen y se queda si no llega. Por qué: a 360 px el nombre junto al icono tenía 76 px y se cortaban palabras («audiovisuai»); y así la pantalla enseña lo mismo que el estante de Explorar.
+- **Tal día:** cada número dice «Número 279, 2 de decembro», como escribe fechas el resto de la app; el año sólo si no es el del día pedido. El título que recibe el visor no cambia (de él se lee la fecha).
+- **Historial vacío:** un solo bloque, como Gardados: icono, qué aparecerá aquí y, si el historial de lectura está apagado, «Acendelo en Axustes». Con entradas, el aviso de apagado sigue arriba como antes.
