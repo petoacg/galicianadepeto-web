@@ -79,6 +79,9 @@ test('el menú de orden: teclado, Escape, Atrás y toque fuera', async ({web: {p
   await expect(page.getByRole('menu')).toHaveCount(0); await expect(page.locator('h1')).toHaveText('Resultados');
 });
 test('los menús de Gardados caben y se cierran; de ahí se abren sus diálogos', async ({web: {page, open}}) => {
+  // Sin nada gardado non hai árbore de cartafoles (DESIGN.md › 6 dic 2026): primeiro, unha páxina.
+  await open(resultados); await page.getByRole('button', {name: 'Gardar páxina 2'}).click();
+  await expect(page.getByRole('button', {name: 'Quitar de Gardados a páxina 2'})).toBeVisible();
   await open('#screen=saved');
   for (const name of ['Cartafol primeiro', 'Segundo cartafol', 'Terceiro']) {
     await page.getByRole('button', {name: 'Novo cartafol', exact: true}).click();
@@ -221,8 +224,9 @@ test.describe('sin instalar', () => {
     await again.getByRole('button', {name: 'Instalar'}).click();
     await expect(page.locator('.install-gate')).toBeVisible();
     expect(await page.evaluate(() => window.sinRecargar)).toBe(true);
+    // Atrás volve onde se tocou a franxa: a Hemeroteca.
     await page.goBack(); await expect(page.locator('.install-gate')).toHaveCount(0);
-    await expect(page.getByRole('heading', {name: 'Galiciana de Peto', level: 1})).toBeVisible();
+    await expect(page.getByRole('heading', {name: 'Hemeroteca', level: 1})).toBeVisible();
     expect(await page.evaluate(() => window.sinRecargar)).toBe(true);
   });
   test('la pantalla de instalar es lo único que hay: ni foco detrás ni miniaturas', async ({web: {page, log, open}}) => {
@@ -277,7 +281,8 @@ test('al cambiar de pantalla, un toque durante la llegada no se pierde', async (
     Element.prototype.animate = function (...args) { if (this.id === 'main') window.arrivals++; return animate.apply(this, args); }; });
   await open('#screen=home'); const tabs = page.locator('.bottom-nav button'); await expect(tabs).toHaveCount(3);
   const home = await tabs.nth(0).boundingBox();
-  await tabs.nth(1).click(); await page.waitForTimeout(50);
+  // As pestanas non chegan animadas (tócanse moito); unha pantalla nova dentro de Explorar, si.
+  await tabs.nth(1).click(); await page.getByRole('button', {name: /Hemeroteca/}).first().click(); await page.waitForTimeout(50);
   // Antes, mientras la pantalla nueva llegaba, la página era una imagen y el toque se perdía. Y lo
   // que llega de lado no ensancha la página, que en el móvil movería la barra de abajo.
   await expect.poll(() => page.evaluate(() => window.arrivals)).toBeGreaterThan(0);
