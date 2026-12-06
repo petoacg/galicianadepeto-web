@@ -112,7 +112,8 @@ const [allRecords,setAllRecords]=useState(false);
  // The form opened with nothing in it brings back the last draft with its filters, as Android does.
  useEffect(()=>{if(!initialForm)return;const empty=!preset.query&&!preset.title&&!preset.author&&!preset.place&&!preset.yearFrom&&!preset.yearTo&&!preset.section;if(!empty)return;void store.snapshot().then(snap=>{const d=snap.draft;if(!d)return;setDraft({...emptyPreset,...d,advanced:true});setPublicationFilters(!!(d.title||d.author||d.place));setPeriodFilters(!!(d.yearFrom||d.yearTo))}).catch(()=>{})},[]);
  function update(k:keyof SearchPreset,value:any){const next={...draft,[k]:value};setDraft(next);void store.saveDraft(next).catch(e=>setError(errorText(e)))}
- const submit=(e:React.FormEvent)=>{e.preventDefault();if(draft.yearFrom&&draft.yearTo&&+draft.yearFrom>+draft.yearTo){setError(tr('O ano inicial ten que ser anterior ao final.','El año inicial debe ser anterior al final.'));return;}// Filters travel only when one is filled in: an empty filter set is a plain search, and
+ const submit=(e:React.FormEvent)=>{e.preventDefault();// Empty: «Buscar» is never dead (DESIGN); it takes you to the field and its keyboard.
+if(!canSearch&&!yearError){(e.currentTarget as HTMLFormElement).querySelector<HTMLInputElement>('input')?.focus();return}if(draft.yearFrom&&draft.yearTo&&+draft.yearFrom>+draft.yearTo){setError(tr('O ano inicial ten que ser anterior ao final.','El año inicial debe ser anterior al final.'));return;}// Filters travel only when one is filled in: an empty filter set is a plain search, and
 // the Apps Script transport rejects empty filter fields.
 const filtered=[draft.title,draft.author,draft.place,draft.yearFrom,draft.yearTo,draft.section].some(v=>typeof v==='string'&&v.trim());
 onSubmit({...draft,advanced:filtered},form)};
@@ -139,7 +140,7 @@ onSubmit({...draft,advanced:filtered},form)};
   {message&&<p role="status" className="search-form-small">{message}</p>}
   {yearError&&<p className="search-form-small error-text">{yearError}</p>}
   <Status error={error}/>
-  <button className="m3-filled-button search-submit" type="submit" disabled={!canSearch||loading}>{tr('Buscar','Buscar')}</button>
+  <button className="m3-filled-button search-submit" type="submit" disabled={!!yearError||loading}>{tr('Buscar','Buscar')}</button>
  </div>
 </form>:<>{(()=>{const hits=data?.hits||[],more=!!data?.nextUrls.length,failed=!!error,emptyAnswer=!loading&&!error&&!!data&&!hits.length&&!data.records?.length&&!variants?.hits.length&&!recovery?.hits.length;
  const status=emptyAnswer?null:!hits.length&&loading?tr('Buscando en Galiciana…','Buscando en Galiciana…'):!hits.length&&failed?null:data?`${!hits.length&&data.records?.length?`${data.records.length} ${data.records.length===1?'ficha':'fichas'} ${tr('do catálogo','del catálogo')}`:`${data.groups.length} ${data.groups.length===1?'obra':'obras'}`} · ${hits.length} ${hits.length===1?tr('páxina','página'):tr('páxinas','páginas')}${more?tr(' por agora',' por ahora'):''}`:null;
