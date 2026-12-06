@@ -1,7 +1,7 @@
 import {checkIfStale,markUpdateReady,setUpdateRegistration,subscribeUpdate,updateRegistration,updateState} from './updates';
 import {keyboardInput} from './layers';
 import {tr} from './i18n';
-import {useEffect,useLayoutEffect,useRef,useState,Suspense,lazy} from 'react';
+import {useEffect,useLayoutEffect,useRef,useState,Suspense,lazy,use,createElement,type ComponentType} from 'react';
 import {flushSync} from 'react-dom';
 import {Search as SearchIcon,Compass,Bookmark,ArrowRight,Info,Newspaper,Library,Database,Download,WifiOff,RefreshCw} from 'lucide-react';
 import type {Hit,Route,SearchPreset} from './types';
@@ -9,10 +9,18 @@ import {emptyPreset,BASE,identity,thumb,errorText,api} from './api';
 import {PageTitle,ShellIcon,Thumbnail,Destination,External,Status,MaterialIcon,TabRootBar,consumeOverlayEntry,whenSettled} from './components';
 // Every screen is in the bundle from the start, as in the app: moving between them never
 // shows a loading text.
-import Search from './Search';
-import Viewer from './Viewer';
-import Catalogue from './Catalogue';
-import Archive from './Archive';
+/**
+ * The big screens come in their own files so opening the app asks only for Inicio. They are asked for
+ * as soon as the app is idle and, once here, render at once (no fallback frame): a tap never waits.
+ */
+function screen<P extends object>(load:()=>Promise<{default:ComponentType<P>}>){
+ let got:ComponentType<P>|undefined,wait:Promise<void>|undefined;
+ const fetch=()=>wait??=load().then(m=>{got=m.default},e=>{wait=undefined;throw e});
+ const Screen=(props:P)=>{if(!got)use(fetch());return createElement(got!,props)};
+ return Object.assign(Screen,{preload:fetch});
+}
+const Search=screen(()=>import('./Search')),Viewer=screen(()=>import('./Viewer')),Catalogue=screen(()=>import('./Catalogue')),Archive=screen(()=>import('./Archive'));
+const preloadScreens=()=>{for(const s of [Search,Viewer,Archive,Catalogue])void s.preload().catch(()=>{/* offline before sw.js kept it: the tap asks again */})};
 import {FullscreenOffer} from './Fullscreen';
 import {InstallGate,installGateWanted,installOfferOn,installWhy,openInstall} from './InstallGate';
 import {AlertDialog} from './FolderSheet';
@@ -100,6 +108,7 @@ export default function App(){const [nav]=useState(()=>new RootHistoryNavigator<
  },[key,gate]);
  const back=()=>whenSettled(()=>nav.back());
  const home=()=>whenSettled(()=>nav.goHome());
+ useEffect(()=>{const idle=window.requestIdleCallback??((f:()=>void)=>setTimeout(f,200));idle(preloadScreens)},[]);
  useEffect(()=>{history.scrollRestoration='manual';const pop=()=>{const now=history.state as {gdpetoIndex?:number;gdpOverlay?:boolean}|null,mine=now&&!now.gdpOverlay?rewritten.get(now.gdpetoIndex??-1):undefined;if(mine){rewritten.delete(mine.state.gdpetoIndex);history.replaceState(mine.state,'',mine.url)}nav.handlePop()};const connection=()=>{setOnline(navigator.onLine);if(navigator.onLine)checkIfStale()};const prompt=(e:Event)=>{setInstall(e)};const fresh=()=>checkIfStale();const ready=subscribeUpdate(()=>{if(updateState()!=='ready')return;if(performance.now()>3000)setHeldOn(routeNow.current);setUpdate(updateRegistration())});const ask=()=>setAskUpdate(true);window.addEventListener('gdpeto-ask-update',ask);document.addEventListener('visibilitychange',fresh);window.addEventListener('popstate',pop);window.addEventListener('hashchange',pop);nav.ready();window.addEventListener('online',connection);window.addEventListener('offline',connection);window.addEventListener('beforeinstallprompt',prompt);if('serviceWorker'in navigator)navigator.serviceWorker.register('/sw.js').then(reg=>{setUpdateRegistration(reg);reg.addEventListener('updatefound',()=>{const worker=reg.installing;worker?.addEventListener('statechange',()=>{if(worker.state==='installed'&&navigator.serviceWorker.controller)markUpdateReady()})})}).catch(()=>{});return()=>{ready();window.removeEventListener('gdpeto-ask-update',ask);document.removeEventListener('visibilitychange',fresh);window.removeEventListener('popstate',pop);window.removeEventListener('hashchange',pop);window.removeEventListener('online',connection);window.removeEventListener('offline',connection);window.removeEventListener('beforeinstallprompt',prompt)}},[]);
  // Back to a screen puts it where it was. Its covers and lists arrive after the first frame, so until the page is
  // tall enough the place is kept (2.5 s at most); a touch, wheel or key from the person ends that at once.

@@ -205,14 +205,23 @@ if (endpoint) {
     if (kind === 'import-statement' && file.endsWith('.js') && !shared.has('./assets/' + file)) { shared.add('./assets/' + file); follow(file); }
   } };
   follow(entryJs);
-  const startup = ['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png','./icon.svg','./apple-touch-icon.png','./assets/'+entryJs,...shared,'./assets/'+entryCss,'./assets/'+transportName,...startupFonts.map(f=>'./fonts/'+f)];
+  // The screens the entry asks for once idle are kept with it when sw.js installs: offline, and after
+  // an update, they open from the cache like the rest of what is essential.
+  const later = new Set();
+  for (const {path, kind} of split.metafile.outputs['out/' + entryJs].imports) {
+    const file = path.split('/').pop();
+    if (kind === 'dynamic-import' && file.endsWith('.js')) { const one = new Set(); const walk = f => { if (one.has(f)) return; one.add(f);
+      for (const i of split.metafile.outputs['out/' + f].imports) if (i.kind === 'import-statement' && i.path.endsWith('.js')) walk(i.path.split('/').pop()); }; walk(file);
+      for (const f of one) if (!shared.has('./assets/' + f)) later.add('./assets/' + f); }
+  }
+  const startup = ['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png','./icon.svg','./apple-touch-icon.png','./assets/'+entryJs,...shared,...later,'./assets/'+entryCss,'./assets/'+transportName,...startupFonts.map(f=>'./fonts/'+f)];
   // The version covers every published byte, so a change in any of them reaches the phones.
   const fingerprint = createHash('sha256');
   const kept = [...files,...[...fontFiles].map(f=>'./fonts/'+f)].sort();
   for (const path of new Set([...startup.slice(1),...kept])) fingerprint.update(path).update(await readFile(new URL(path,site)));
   const template = await readFile(new URL('./sw.template.js', import.meta.url), 'utf8');
   fingerprint.update(template);
-  const values = {GDP_VERSION:fingerprint.digest('hex').slice(0,12),GDP_STARTUP:startup,GDP_KEPT:kept.filter(p=>!startup.includes(p)),GDP_ESSENTIAL:['./assets/'+entryJs,...shared,'./assets/'+entryCss,'./assets/'+transportName]};
+  const values = {GDP_VERSION:fingerprint.digest('hex').slice(0,12),GDP_STARTUP:startup,GDP_KEPT:kept.filter(p=>!startup.includes(p)),GDP_ESSENTIAL:['./assets/'+entryJs,...shared,...later,'./assets/'+entryCss,'./assets/'+transportName]};
   const worker = template.replace(/= (GDP_\w+);/g, (_, name) => '= ' + JSON.stringify(values[name]) + ';').replace('prefix + GDP_VERSION', () => 'prefix + ' + JSON.stringify(values.GDP_VERSION));
   if (/= GDP_|\+ GDP_/.test(worker)) throw Error('sw.template.js: quedan valores sin poner.');
   await writeFile(new URL('sw.js',site), worker);
