@@ -613,3 +613,12 @@ Sustituye a «Obras destacadas» (una lista fija de ocho obras, casi todas progr
 - **Franja «Instala a aplicación»:** sigue en todas las pantallas menos en Axustes, que ya tiene su fila «Instalar GdPeto». Su botón es tonal (azul de acción al 18 % y texto azul), no relleno: el azul más fuerte de una pantalla es la acción de esa pantalla.
 - **Contadores del visor:** las coincidencias se leen «1 de 7» y las páginas «2 / 12», para no confundirlas.
 - **Hojas y menús del visor: siempre oscuros**, aunque el teléfono esté en claro. Por qué: junto a la página iluminada, una hoja clara deslumbra y rompe la sala oscura del visor. Esto sustituye lo que decía antes este documento («siguen el modo del teléfono»).
+
+### 6 dic 2026 · auditoría técnica aplicada (0.6.46)
+
+<!-- 2026-12-06: «Aplica todo» (auditoría 15/20) -->
+- **Botón relleno en fila: una sola regla, `.m3-filled-button.inline`** (se ajusta a su texto, 48 px, radio 24). La usan la busca de Explorar (que sube a 56 px con `.search-go`), el «Ver» de «Un día na hemeroteca», la barra de recorte y el PDF. Por qué: las copias sueltas por pantalla perdían contra el `width:100%` del botón a todo el ancho (fallo de Hemeroteca, 0.6.41). Lo vigila `probas/anchos.spec.mjs` a 320, 360 y 412 px.
+- **Consejo de la vieira:** sigue flotando, pero el primer resultado guarda debajo, desde el primer momento, el hueco que ocupa el globo; así no tapa el extracto siguiente y nada se mueve al aparecer. Al cerrarlo, el hueco se cierra.
+- **Zona de toque:** la lupa de Inicio se ve de 40 px y responde a 48 px.
+- **Colores del visor en variables** (`--reader-stage`, `--reader-wait`, `--ocr-fill`, `--ocr-stroke`, `--ocr-fill-active`, `--ocr-stroke-active`, `--ocr-ring`, `--ocr-pulse`), con los valores que ya se veían. Sin variante clara: el visor es siempre oscuro.
+

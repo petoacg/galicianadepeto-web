@@ -463,6 +463,6 @@ function PdfOnly({path,imageId,title}:{path:string;imageId?:string;title:string}
   {imageId&&cover&&<img src={proxy(`${BASE}/es/media/object-miniature.do?id=${imageId}`)} loading="lazy" decoding="async" alt={tr(`Miniatura de ${title}`,`Miniatura de ${title}`)} referrerPolicy="no-referrer" onError={()=>setCover(false)}/>}
   <h2>{tr('Esta copia é un só PDF','Esta copia es un solo PDF')}</h2>
   <p>{tr('Galiciana non a ofrece páxina a páxina, así que non se pode ler nin marcar aquí. Ábrese no navegador e pode pesar varios megas.','Galiciana no la ofrece página a página, así que no se puede leer ni marcar aquí. Se abre en el navegador y puede pesar varios megas.')}</p>
-  <a className="m3-filled-button" href={pdfUrl(imageId,path)} target="_blank" rel="noopener noreferrer">{tr('Abrir o PDF en Galiciana','Abrir el PDF en Galiciana')}<MaterialIcon name="open_in_new" size={18}/></a>
+  <a className="m3-filled-button inline" href={pdfUrl(imageId,path)} target="_blank" rel="noopener noreferrer">{tr('Abrir o PDF en Galiciana','Abrir el PDF en Galiciana')}<MaterialIcon name="open_in_new" size={18}/></a>
  </section>;
 }
