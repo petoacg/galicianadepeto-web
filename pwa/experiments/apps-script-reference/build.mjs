@@ -130,6 +130,8 @@ if (endpoint) {
     await writeFile(new URL('assets/' + name, site), text);
     files.push('./assets/' + name);
   }
+  const entryOut = Object.entries(split.metafile.outputs).find(([path]) => path.endsWith('/' + entryJs))?.[1];
+  const startupChunks = (entryOut?.imports ?? []).filter(i => i.kind === 'import-statement').map(i => i.path.split('/').pop());
   const textFont = startupFonts.find(f => f.startsWith('Roboto-Android'));
   const iconFont = startupFonts.find(f => f.startsWith('MaterialSymbols-AndroidUI'));
   const filledFont = startupFonts.find(f => f.startsWith('MaterialSymbols-AndroidFilled'));
@@ -163,6 +165,8 @@ if (endpoint) {
     'p("./fonts/' + iconFont + '","font/ttf");p("./fonts/' + filledFont + '","font/ttf");if(/Macintosh|iPhone|iPad|iPod/.test(navigator.userAgent))document.documentElement.classList.add("apple");else p("./fonts/' + textFont + '","font/woff2")})()</script>' +
     '<script>globalThis.gdpAppsScriptEndpoint=' + JSON.stringify(apiUrl.href) + ';globalThis.gdpFail=function(){' + failure + 'navigator.serviceWorker?.getRegistration().then(r=>r?.waiting?.postMessage({type:"ACTIVATE"}));};</script><title>').replace('</head>', () => '<link rel="stylesheet" href="./assets/' + entryCss + '"></head>') +
     '<script src="./assets/' + transportName + '"></script>' +
+    // The pieces the app imports on start are asked for with it, not after it arrives.
+    startupChunks.map(c => '<link rel="modulepreload" href="./assets/' + c + '">').join('') +
     '<script type="module" src="./assets/' + entryJs + '" onerror="gdpFail()"></script></body></html>';
   await writeFile(new URL('index.html',site),page);
   await rm(new URL('hoxe/',site),{recursive:true,force:true});

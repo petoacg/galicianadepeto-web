@@ -1,0 +1,71 @@
+import {tr,dateText} from './i18n';
+import {useEffect,useRef,useState} from 'react';
+import type {Route} from './types';
+import {api,localized,thumb} from './api';
+import {MaterialIcon,TabRootBar,Thumbnail} from './components';
+import {loadPage} from './pageImages';
+import bundled from './hoxe-mes.json';
+import range from './hemeroteca-rango.json';
+
+/**
+ * Explorar as a shelf (frontend-design, 6 dec 2026): the archive's own material is the decoration.
+ * A day picked at random from the bundled month shows its paper's masthead; Hemeroteca says what it
+ * holds; Coleccións shows its real sections; the catalogue indexes are three doors.
+ */
+interface Issue {path:string;label:string;day:string;paper:string;imageId:string|null;year:number}
+interface Section {title:string;imageId:string;code:string;children?:Section[]}
+
+const today=new Date().toISOString().slice(0,10);
+/** Every issue of the bundled month that has a cover, except today's (Inicio already shows today). */
+const pool:Issue[]=Object.entries((bundled as {days:Record<string,Issue[]>}).days).filter(([asked])=>asked!==today).flatMap(([,list])=>list).filter(i=>i.imageId);
+const pick=(not?:Issue)=>{const from=pool.filter(i=>i!==not);return from[Math.floor(Math.random()*from.length)]};
+const numberOf=(label:string)=>/N[uú]m(?:ero|\.)\s*([0-9][^·]*)/i.exec(label)?.[1]?.trim();
+/** 390.899: the dot every 3 digits, as Galician and Spanish write it (no locale needed). */
+const fmt=(n:number)=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g,'.');
+
+function OneDay({navigate}:{navigate:(r:Route)=>void}){
+ const [issue,setIssue]=useState<Issue|undefined>(()=>pick());
+ const [src,setSrc]=useState<string>(),[loaded,setLoaded]=useState(false),failures=useRef(0),field=useRef<HTMLInputElement>(null);
+ // The same plate the viewer reads (direct, or through the gateway), so opening that number finds it ready.
+ // A cover that does not come gives way to another day, twice at most: offline it does not keep asking.
+ useEffect(()=>{if(!issue?.imageId)return;let live=true;setSrc(undefined);setLoaded(false);void loadPage(issue.path,1,issue.imageId).then(p=>{if(live)setSrc(p.url)}).catch(()=>{if(live&&++failures.current<=2)setIssue(pick(issue))});return()=>{live=false}},[issue]);
+ const choose=()=>{try{field.current?.showPicker()}catch{field.current?.focus()}};
+ const go=(date:string)=>{if(date>=range.from&&date<=range.to)navigate({screen:'day',date})};
+ if(!issue)return null;
+ const when=dateText(new Date(issue.day+'T12:00:00Z'),{year:true,utc:true}),num=numberOf(issue.label);
+ return <section className="explore-day" aria-labelledby="explore-day-title">
+  <button type="button" className={'explore-masthead'+(loaded?' loaded':'')} onClick={()=>go(issue.day)} aria-label={tr(`Ver o que saíu o ${when}`,`Ver lo que salió el ${when}`)}>
+   {src&&<img src={src} alt="" draggable={false} decoding="async" onLoad={()=>setLoaded(true)}/>}
+  </button>
+  <div className="explore-day-head"><h2 id="explore-day-title" className="explore-day-date">{when}</h2><button type="button" className="icon-button" onClick={choose} aria-label={tr('Escoller outra data','Elegir otra fecha')} title={tr('Escoller outra data','Elegir otra fecha')}><MaterialIcon name="calendar_month"/></button><input ref={field} className="explore-day-field" type="date" min={range.from} max={range.to} tabIndex={-1} aria-hidden="true" onChange={e=>go(e.target.value)}/></div>
+  <p className="explore-day-paper">{num?tr(`${issue.paper}, número ${num}`,`${issue.paper}, número ${num}`):issue.paper}</p>
+  <div className="explore-day-actions">
+   <button type="button" className="m3-filled-button inline" onClick={()=>go(issue.day)}>{tr('Ver ese día','Ver ese día')}</button>
+   <button type="button" className="text-button" onClick={()=>setIssue(pick(issue))}><MaterialIcon name="refresh" size={20}/>{tr('Outro día','Otro día')}</button>
+  </div>
+ </section>;
+}
+
+function Collections({navigate}:{navigate:(r:Route)=>void}){
+ const [sections,setSections]=useState<Section[]|null>(null);
+ useEffect(()=>{const abort=new AbortController();void api<Section[]|{sections:Section[]}>('collections/sections',undefined,abort.signal).then(d=>setSections(Array.isArray(d)?d:d?.sections??[])).catch(()=>{if(!abort.signal.aborted)setSections([])});return()=>abort.abort()},[]);
+ const open=(s:Section)=>navigate(s.children?.length?{screen:'collections',parentCode:s.code,title:localized(s.title)}:{screen:'collections',code:s.code,title:localized(s.title)});
+ return <section className="explore-part" aria-labelledby="explore-collections">
+  <button type="button" className="explore-part-head" onClick={()=>navigate({screen:'collections'})}><span><h2 id="explore-collections">{tr('Coleccións','Colecciones')}</h2><small>{tr('Libros, mapas, fotos, gravacións e música.','Libros, mapas, fotos, grabaciones y música.')}</small></span><MaterialIcon name="chevron_right"/></button>
+  {sections!==null&&!sections.length?null:<div className="explore-shelf" role="list">{(sections??Array.from({length:4},()=>null)).map((s,i)=>s?<button type="button" role="listitem" key={s.code} className="explore-shelf-item" onClick={()=>open(s)}><Thumbnail src={thumb({imageId:s.imageId})}/><span>{localized(s.title)}</span></button>:<span key={i} className="explore-shelf-item waiting" aria-hidden="true"><span className="thumb"/></span>)}</div>}
+ </section>;
+}
+
+export function Explore({navigate}:{navigate:(r:Route)=>void}){
+ return <><TabRootBar title={tr('Explorar','Explorar')}/><div className="content explore explore-shelf-page">
+  <OneDay navigate={navigate}/>
+  <section className="explore-part" aria-labelledby="explore-hemeroteca">
+   <button type="button" className="explore-part-head" onClick={()=>navigate({screen:'hemeroteca'})}><span><h2 id="explore-hemeroteca">{tr('Hemeroteca','Hemeroteca')}</h2><small>{tr(`${fmt(range.publications)} xornais e revistas, ${fmt(range.issues)} números, de ${range.from.slice(0,4)} a ${range.to.slice(0,4)}.`,`${fmt(range.publications)} periódicos y revistas, ${fmt(range.issues)} números, de ${range.from.slice(0,4)} a ${range.to.slice(0,4)}.`)}</small></span><MaterialIcon name="chevron_right"/></button>
+  </section>
+  <Collections navigate={navigate}/>
+  <section className="explore-part" aria-labelledby="explore-indices">
+   <button type="button" className="explore-part-head" onClick={()=>navigate({screen:'data'})}><span><h2 id="explore-indices">{tr('Índices do catálogo','Índices del catálogo')}</h2><small>{tr('As obras polo que tratan, quen as fixo e onde.','Las obras por lo que tratan, quién las hizo y dónde.')}</small></span><MaterialIcon name="chevron_right"/></button>
+   <div className="explore-doors">{([['materias',tr('Materias','Materias')],['personas',tr('Persoas','Personas')],['lugares',tr('Lugares','Lugares')]] as const).map(([category,label])=><button type="button" key={category} className="select-chip" onClick={()=>navigate({screen:'data',mode:'indices',category})}>{label}</button>)}</div>
+  </section>
+ </div></>;
+}
