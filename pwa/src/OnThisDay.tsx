@@ -151,12 +151,14 @@ function useCover(path:string){
   io.observe(ref.current);return()=>{live=false;io.disconnect()}},[path,imageId]);
  return [ref,imageId] as const;
 }
-const issueDate=(iso:string)=>iso.split('-').reverse().join('/');
 const monthName=(iso:string)=>dayName(iso,true).replace(/^\d+ de /,'');
-function IssueCard({issue,onOpen}:{issue:Found;onOpen:(hit:Hit)=>void}){
+/** Dates as the rest of the app writes them: «2 de decembro». The year only when it is not the asked day's (the title says it). */
+function IssueCard({issue,year,onOpen}:{issue:Found;year:string;onOpen:(hit:Hit)=>void}){
  const [ref,imageId]=useCover(issue.path);
- const label=[issue.number&&tr(`Número ${issue.number}`,`Número ${issue.number}`),issue.monthOnly?monthName(issue.day):issueDate(issue.day)].filter(Boolean).join(' · ');
- const hit:Hit={path:issue.path,position:1,imageId,title:`${issue.paper} · ${label}`,parentTitle:issue.paper,snippets:[]};
+ const number=issue.number&&tr(`Número ${issue.number}`,`Número ${issue.number}`),full=issue.monthOnly?monthName(issue.day):dayName(issue.day,true);
+ const label=[number,issue.monthOnly||!issue.day.startsWith(year)?full:dayName(issue.day)].filter(Boolean).join(', ');
+ // The viewer's title keeps its old form: saved pages and the viewer read the date back from it.
+ const hit:Hit={path:issue.path,position:1,imageId,title:`${issue.paper} · ${[number,issue.monthOnly?full:issue.day.split('-').reverse().join('/')].filter(Boolean).join(' · ')}`,parentTitle:issue.paper,snippets:[]};
  return <button ref={ref} className="day-page-issue" onClick={()=>{void store.rememberReading(hit).catch(()=>{});onOpen(hit)}}>
   <Thumbnail src={thumb({imageId})} title={tr(`Portada de ${issue.paper}`,`Portada de ${issue.paper}`)}/>
   <strong title={issue.paper}>{issue.paper}</strong>
@@ -171,7 +173,7 @@ export function DayPage({date,onBack,onOpen}:{date:string;onBack:()=>void;onOpen
  useEffect(()=>{if(!valid)return;let live=true;setData(undefined);setError('');void dayContents(date).then(d=>{if(live)setData(d)}).catch(e=>{if(live)setError(errorText(e))});return()=>{live=false}},[date,retry]);
  const title=valid?dayName(date,true):tr('Un día na hemeroteca','Un día en la hemeroteca');
  const exact=data?.filter(i=>i.exact)??[],before=data?.filter(i=>!i.exact)??[];
- const grid=(items:Found[])=><div className="day-page-grid">{items.map(issue=><IssueCard key={issue.path} issue={issue} onOpen={onOpen}/>)}</div>;
+ const grid=(items:Found[])=><div className="day-page-grid">{items.map(issue=><IssueCard key={issue.path} issue={issue} year={date.slice(0,4)} onOpen={onOpen}/>)}</div>;
  return <><PageTitle title={title} onBack={onBack}/><div className="content day-page">
   {!valid?<p>{tr('Esa data non é válida.','Esa fecha no es válida.')}</p>
   :error?<p role="alert">{error} <button className="text-button" onClick={()=>setRetry(n=>n+1)}>{tr('Reintentar','Reintentar')}</button></p>
