@@ -58,7 +58,7 @@ export default function Home({onOpen, onOpenReco, onSearch, navigate}: Props) {
     </TabRootBar>
     <div className="native-home-content">
       <section className="native-home-search">
-        <form onSubmit={e => {e.preventDefault(); search();}}>
+        <form className="native-home-form" onSubmit={e => {e.preventDefault(); search();}}>
           <label className={'native-search-field ' + (query ? 'has-value' : '')}>
             <span>{tr('A túa busca','Tu búsqueda')}</span>
             <input ref={field} aria-label={tr('A túa busca','Tu búsqueda')} value={query} onFocus={warmUp} autoComplete="off" autoCorrect="off" spellCheck={false} placeholder={tr('Un nome, un lugar, unha frase…','Un nombre, un lugar, una frase…')} enterKeyHint="search"
@@ -70,7 +70,8 @@ export default function Home({onOpen, onOpenReco, onSearch, navigate}: Props) {
               <MaterialIcon name="help_outline"/>
             </button>}
           </label>
-          {/* One way in: the field searches with the keyboard's search key (audit 29 nov, night). */}
+          {/* The main action is visible, not only the keyboard key (Pedro, 6 dec): same «Buscar» as Explorar; empty, it goes to the field. */}
+          <button className="m3-filled-button search-go">{tr('Buscar','Buscar')}</button>
         </form>
         <div className="native-search-links">
           <button className="text-button" onClick={() => navigate({screen: 'history'})}>{tr('Historial','Historial')}</button>
