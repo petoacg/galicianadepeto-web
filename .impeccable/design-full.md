@@ -160,6 +160,16 @@ Lo que más importa en esta app es la **agilidad**: todo responde al instante y 
 Por qué: desde el 5 dic no cambió ningún valor de la paleta; cambió el reparto. Antes había azul en títulos, etiquetas, la franja de instalar y varios botones rellenos por pantalla. Ahora hay menos azul y cada uno señala algo que se toca, el oscuro descansa más y las imágenes del archivo destacan.
 <!-- 2026-12-06: «Me gusta mucho esta paleta de colores actual de la app, fíjala en criterios de diseño» (capturas en oscuro: visor e Inicio) -->
 
+**La idea de conjunto: la interfaz se calla para que hable el archivo (6 dic 2026).** Es lo que se conserva por encima de los valores sueltos, mientras no haya una opinión mejor. Lo que funciona no es un color, sino que todo encaja y cada color tiene un solo papel.
+- **Un solo material oscuro.** Lienzo, superficies, barras, la cápsula del visor y la franja de Chrome son de la misma familia de azul noche, a dos o tres puntos entre sí, y todos opacos donde tocan el sistema. Ninguna pieza puede tomar el color de lo que tiene debajo.
+- **El azul significa «se puede tocar».** No se usa para decorar, titular ni avisar.
+- **Tres pesos por pantalla:** una acción rellena, lo demás tonal y las franjas en gris neutro. Si una pantalla necesita dos acciones fuertes, se pregunta antes.
+- **Lo cálido lo pone el archivo.** Papel, portadas, cabeceras y el ocre de las recomendaciones. La interfaz no introduce colores cálidos propios.
+- **Para cualquier cambio nuevo**, la prueba es si añade una pieza o un acento que rompa esta unidad. Si lo hace, se pregunta antes.
+
+Por qué: Pedro, 6 dic: «No es tanto cambio de color como integración total y mejor reparto. Algo funciona mucho mejor estéticamente». Lo quiere conservar «salvo mejor opinión posterior».
+<!-- 2026-12-06: «Por ahora va a ser lo que quiero que se conserve, salvo mejor opinión posterior» -->
+
 **El tema se elige en Axustes: «Como o teléfono» (lo predeterminado), «Claro» o «Escuro»** (`pwa/src/theme.ts`, atributo `data-theme` en `<html>`). Los colores viven como roles en `pwa/src/app.css` (`--md-*`): el oscuro es el de siempre, que salió de las capturas del Pixel, y el claro, su pareja con el mismo azul. Ningún rol queda en la paleta violácea por defecto de Material. Ningún color de interfaz se escribe a mano fuera de los roles: así cambiar de modo es cambiar un solo bloque.
 <!-- 2026-11-25: antes era siempre oscura; Pedro aceptó seguir al sistema tras la revisión con ask-emil -->
 
