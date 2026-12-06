@@ -19,16 +19,29 @@ const today=new Date().toISOString().slice(0,10);
 /** Every issue of the bundled month that has a cover, except today's (Inicio already shows today). */
 const pool:Issue[]=Object.entries((bundled as {days:Record<string,Issue[]>}).days).filter(([asked])=>asked!==today).flatMap(([,list])=>list).filter(i=>i.imageId);
 const pick=(not?:Issue)=>{const from=pool.filter(i=>i!==not);return from[Math.floor(Math.random()*from.length)]};
+/** The day stays until midnight or «Outro día» (optimize, 6 dec 2026): coming back to Explorar asks for nothing,
+ * and reopening the app finds the plate in the browser's cache. A plate is ~2.3 MB; the strip shows only its top. */
+const KEPT='gdpeto-explorar-dia';
+const kept=():Issue|undefined=>{try{const [on,path]=(localStorage.getItem(KEPT)||'').split('|');return on===today?pool.find(i=>i.path===path):undefined}catch{return undefined}};
+const keep=(i:Issue)=>{try{localStorage.setItem(KEPT,today+'|'+i.path)}catch{/* only the memory is lost */}};
+/** On a fast connection that does not save data, the next «Outro día» is fetched once the current one is seen. */
+/** The day read ahead, kept across visits to Explorar so leaving and coming back does not waste it. */
+let ahead:Issue|undefined;
+const roomy=()=>{const c=(navigator as Navigator&{connection?:{saveData?:boolean;effectiveType?:string}}).connection;return !!c&&!c.saveData&&c.effectiveType==='4g'};
 const numberOf=(label:string)=>/N[uú]m(?:ero|\.)\s*([0-9][^·]*)/i.exec(label)?.[1]?.trim();
 /** 390.899: the dot every 3 digits, as Galician and Spanish write it (no locale needed). */
 const fmt=(n:number)=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g,'.');
 
 function OneDay({navigate}:{navigate:(r:Route)=>void}){
- const [issue,setIssue]=useState<Issue|undefined>(()=>pick());
+ const [issue,setIssue]=useState<Issue|undefined>(()=>{const i=kept()??pick();if(i)keep(i);return i});
  const [src,setSrc]=useState<string>(),[loaded,setLoaded]=useState(false),failures=useRef(0),field=useRef<HTMLInputElement>(null);
  // The same plate the viewer reads (direct, or through the gateway), so opening that number finds it ready.
  // A cover that does not come gives way to another day, twice at most: offline it does not keep asking.
- useEffect(()=>{if(!issue?.imageId)return;let live=true;setSrc(undefined);setLoaded(false);void loadPage(issue.path,1,issue.imageId).then(p=>{if(live)setSrc(p.url)}).catch(()=>{if(live&&++failures.current<=2)setIssue(pick(issue))});return()=>{live=false}},[issue]);
+ useEffect(()=>{if(!issue?.imageId)return;let live=true;setSrc(undefined);setLoaded(false);void loadPage(issue.path,1,issue.imageId).then(p=>{if(live)setSrc(p.url)}).catch(()=>{if(live&&++failures.current<=2)change(pick(issue))});return()=>{live=false}},[issue]);
+ // Read ahead one day, after this one is on screen and the browser is idle; a failure only loses the head start.
+ useEffect(()=>{if(!loaded||!roomy())return;const n=ahead&&ahead!==issue?ahead:(ahead=pick(issue));const idle=window.requestIdleCallback??((f:()=>void)=>setTimeout(f,1500));const id=idle(()=>{if(n?.imageId)void loadPage(n.path,1,n.imageId).catch(()=>{})});return()=>{(window.cancelIdleCallback??clearTimeout)(id as number)}},[loaded,issue]);
+ const change=(i:Issue|undefined)=>{if(i)keep(i);setIssue(i)};
+ const another=()=>{const n=ahead&&ahead!==issue?ahead:pick(issue);ahead=undefined;change(n)};
  // Where the picker cannot open, Tal día has a visible date field: never focus the hidden one.
  const choose=()=>{try{field.current?.showPicker()}catch{go(issue!.day)}};
  const go=(date:string)=>{if(date>=range.from&&date<=range.to)navigate({screen:'day',date})};
@@ -42,7 +55,7 @@ function OneDay({navigate}:{navigate:(r:Route)=>void}){
   <p className="explore-day-paper">{num?tr(`${issue.paper}, número ${num}`,`${issue.paper}, número ${num}`):issue.paper}</p>
   <div className="explore-day-actions">
    <button type="button" className="m3-filled-button inline" onClick={()=>go(issue.day)}>{tr('Ver ese día','Ver ese día')}</button>
-   <button type="button" className="text-button" onClick={()=>setIssue(pick(issue))}><MaterialIcon name="refresh" size={20}/>{tr('Outro día','Otro día')}</button>
+   <button type="button" className="text-button" onClick={another}><MaterialIcon name="refresh" size={20}/>{tr('Outro día','Otro día')}</button>
   </div>
  </section>;
 }

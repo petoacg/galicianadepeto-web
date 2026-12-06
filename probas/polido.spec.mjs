@@ -36,3 +36,21 @@ for (const language of ['gl', 'es']) test(`Resultados a 320 px (${language}): Fi
   expect(box.fits).toBe(true);
   expect(box.right).toBeLessThanOrEqual(box.view);
 });
+
+// Optimize do 6 dec: o día de Explorar queda ata a medianoite ou «Outro día»; volver non pide outra plancha (~2,3 MB).
+test('Explorar: ao volver segue o mesmo día e non pide outra plancha; «Outro día» cámbiao', async ({page}) => {
+  await page.setViewportSize({width: 412, height: 900});
+  await page.goto(site.url + '#screen=explore');
+  const date = page.locator('.explore-day');
+  const first = await date.textContent();
+  const plates = [];
+  page.on('request', r => { if (/imagen_id\.do|\/api\/image/.test(r.url())) plates.push(r.url()); });
+  await page.locator('.bottom-nav button').first().click();
+  await page.locator('.bottom-nav button').nth(1).click();
+  await expect(date).toHaveText(first);
+  expect(plates.filter(u => !u.includes(plates[0]?.match(/idImagen=(\d+)/)?.[1] ?? 'x')).length).toBeLessThanOrEqual(1);
+  await page.reload();
+  await expect(date).toHaveText(first);
+  await page.getByRole('button', {name: /Outro día/}).click();
+  await expect(date).not.toHaveText(first);
+});
