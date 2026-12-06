@@ -647,3 +647,10 @@ Sustituye a «Obras destacadas» (una lista fija de ocho obras, casi todas progr
 - **Coleccións:** cada sección es su imagen (4:3, radio 12) con el nombre debajo, en dos columnas desde 320 px. El icono espera bajo la imagen y se queda si no llega. Por qué: a 360 px el nombre junto al icono tenía 76 px y se cortaban palabras («audiovisuai»); y así la pantalla enseña lo mismo que el estante de Explorar.
 - **Tal día:** cada número dice «Número 279, 2 de decembro», como escribe fechas el resto de la app; el año sólo si no es el del día pedido. El título que recibe el visor no cambia (de él se lee la fecha).
 - **Historial vacío:** un solo bloque, como Gardados: icono, qué aparecerá aquí y, si el historial de lectura está apagado, «Acendelo en Axustes». Con entradas, el aviso de apagado sigue arriba como antes.
+
+### Revisión completa (6 dic 2026, sobre la 0.6.49; Pedro: «Sí, los cuatro»)
+
+- **Busca con filtros:** «Buscar» siempre en azul; con todo vacío lleva al campo y su teclado (la regla de la acción principal). Sólo se apaga con un periodo imposible o mientras busca.
+- **Gardados:** el nombre de la obra va en dos líneas y luego «…», como ya decía el código.
+- **Sin conexión:** la franja de instalar espera; queda sólo la de conexión.
+- **Cartafoles:** un cartafol guardado como texto suelto que empieza por «[» («[Vigo] fotos») es un nombre, no una lista rota. Antes impedía leer Gardados y hacía rechazar la copia que lo traía.
