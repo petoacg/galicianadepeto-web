@@ -1792,7 +1792,7 @@ html body .native-viewer .viewer-footer>.match-pages{padding-inline-end:24px}
 html body .search-go{flex:none;min-height:56px;margin:0;padding-inline:24px}
 /* Typeset (critique 6 dec): blue only for text that does something; the catalogue link reads as one. */
 html body .collection-work>small.record-link{color:var(--primary);font-weight:500}
-/* Inicio (6 dec): field and a filled «Buscar» side by side, the same pair as Explorar, so the main action is never only the keyboard key. */
-html body .native-home-form{display:flex;align-items:stretch;gap:8px}
-html body .native-home-form>.native-search-field{flex:1;min-width:0}
-html body .native-home-form>.search-go{flex:none;width:auto;min-width:0;min-height:0;align-self:stretch;padding-inline:20px}
+/* Inicio (6 dec): the search key is a filled magnifier inside the field, so the field stays one full-width bar and the main action is never only the keyboard key. */
+html body .native-search-field>.icon-button.home-search-go{right:12px;width:40px;height:40px;min-width:40px;min-height:40px;padding:8px;background:var(--primary);color:var(--on-primary)}
+html body .native-search-field>.icon-button.home-search-go:active{transform:translateY(-50%) scale(.94)}
+html body .native-search-field:has(> .home-search-go) input{padding-right:108px!important}
