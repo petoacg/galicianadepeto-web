@@ -1789,7 +1789,7 @@ html body .archive-saved .archive-excerpts-toggle{padding-inline-start:0}
 html body .native-viewer .match-pages>.match-scan{flex:none;min-height:44px;padding:0 12px;white-space:nowrap}
 html body .native-viewer .viewer-footer>.match-pages{padding-inline-end:24px}
 /* Polish (critique 6 dec): one search pattern on every catalogue screen, a field and a filled «Buscar» as tall as it, never grey while waiting for text. */
-html body .search-go{flex:none;min-height:56px;margin:0;padding-inline:24px}
+html body .search-go{flex:none;width:auto;min-width:0;min-height:56px;margin:0;padding-inline:24px}
 /* Typeset (critique 6 dec): blue only for text that does something; the catalogue link reads as one. */
 html body .collection-work>small.record-link{color:var(--primary);font-weight:500}
 /* Inicio (6 dec, Emil): the search key is a tonal rounded square at the end of the field, radius 8 inside the field's 12 (concentric), the same tone as the active tab below; the field stays one full-width bar. */
@@ -1799,3 +1799,12 @@ html body .native-search-field:has(> .home-search-go) input{padding-right:104px!
 html body .native-search-field>.icon-button:has(+ .home-search-go){right:52px}
 /* Secondary links under the field: small icon first and 14 px, so they read as shortcuts, not as blue headings next to the search. */
 html body .native-search-links>.text-button{font-size:var(--sp-14,.875rem);gap:6px}
+/* Harden (critique 6 dec): in every catalogue search the field takes the rest of the row. */
+html body .catalogue-search>:first-child{flex:1;min-width:0}
+/* Colorize (critique 6 dec): blue is for what is tapped. The page label in Results and the section titles in Axustes are labels. */
+html body .search-screen .hit-page{color:var(--ink)}
+html body .search-screen .hit-page.visited{color:var(--muted)}
+html body .about-group h2{color:var(--muted);font-size:var(--sp-14,.875rem);font-weight:600}
+/* Quieter (critique 6 dec): the install/update strip keeps its place, but its button is tonal, so the strongest blue on a screen is the screen's own action. */
+html body .update-banner .text-button{background:color-mix(in srgb,var(--primary) 18%,transparent);color:var(--primary)}
+@media (hover:hover) and (pointer:fine){html body .update-banner .text-button:hover{background:color-mix(in srgb,var(--primary) 26%,transparent)}}
