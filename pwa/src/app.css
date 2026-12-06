@@ -693,7 +693,7 @@ html body .archive-sort-row{justify-content:space-between;flex-wrap:wrap}
 .archive-sort-row .archive-count{font-size:var(--sp-12,.75rem);color:var(--ink)}
 .archive-sort-row .text-button{gap:4px;font-size:var(--sp-14,.875rem);font-weight:500;white-space:nowrap}
 /* The count gives way (it is the dynamic text); the order and Seleccionar keep the room of their longest label. */
-.archive-saved .archive-sort-row>.archive-count{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.archive-saved .archive-sort-row>.archive-count{flex:1 0 auto;white-space:nowrap;display:flex;align-items:center;min-height:48px}html body .archive-saved .archive-sort-row>.row{flex-wrap:wrap;justify-content:flex-end;max-width:100%}/* break-ui 6 dec: a count is never cut; the row wraps instead */
 .archive-saved .archive-sort-row>span.row{flex:none;flex-wrap:nowrap}
 html body .archive-sort-row .m3-menu-anchor>.text-button{min-width:calc(var(--sp-14,.875rem) * 7.5);justify-content:flex-end}
 html body .archive-sort-row .m3-menu-anchor+.text-button{min-width:calc(var(--sp-14,.875rem) * 6.5)}
@@ -1812,3 +1812,7 @@ p{text-wrap:pretty}
 .archive-page-work>strong{font:var(--md-title-s);color:var(--ink);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .archive-page-work>small{color:var(--muted);font-size:var(--sp-14,.875rem);line-height:var(--sp-20,1.25rem);font-weight:400}
 .history-kept h2{margin-top:8px}
+
+/* break-ui 6 dec: one line per page for its cartafol; a long cartafol name in the title stops at two lines (the trail below shows it whole) */
+.archive-item-folders>span[title]{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.archive .page-title h1{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
