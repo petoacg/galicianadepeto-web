@@ -654,3 +654,9 @@ Sustituye a «Obras destacadas» (una lista fija de ocho obras, casi todas progr
 - **Gardados:** el nombre de la obra va en dos líneas y luego «…», como ya decía el código.
 - **Sin conexión:** la franja de instalar espera; queda sólo la de conexión.
 - **Cartafoles:** un cartafol guardado como texto suelto que empieza por «[» («[Vigo] fotos») es un nombre, no una lista rota. Antes impedía leer Gardados y hacía rechazar la copia que lo traía.
+
+### Volver a Inicio y visor a fondo (6 dic 2026, vídeo de Pedro; «Sí, todo»)
+
+- **Atrás devuelve la pantalla a su sitio aunque su contenido llegue tarde.** La posición guardada se mantiene mientras la página crece (2,5 s como mucho); un toque, la rueda o una tecla lo cortan. Antes, Inicio volvía más arriba porque al restaurar aún no medía lo bastante.
+- **Visor sin conexión:** el aviso flota bajo la cabecera con los colores del visor y no mueve nada; antes empujaba el visor 92 px y el pie quedaba fuera de la pantalla.
+- **Cabecera del visor:** no repite lo que dice la línea de abajo. «Num. s.n.» (sin número) no se muestra, la fecha va en largo («6 de decembro de 1966») y, si la línea de abajo la da, no se repite en el título. El título completo sigue en «Datos da publicación».

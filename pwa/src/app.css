@@ -1858,3 +1858,7 @@ p{text-wrap:pretty}
 .explore-shelf-item:active{transform:scale(.97)}
 .explore-doors{display:flex;flex-wrap:wrap;gap:8px}
 @media (prefers-reduced-motion:reduce){.explore-masthead>img{transition:opacity .15s linear}.explore-masthead:active,.explore-shelf-item:active{transform:none}}
+/* In the viewer the connection notice floats under the header, in the viewer's own colours: it moves nothing,
+   so the page and its bottom controls stay where they were (6 dec 2026). */
+.app.reading .connection{position:fixed;z-index:30;top:calc(env(safe-area-inset-top,0px) + 72px);left:12px;right:12px;justify-content:flex-start;padding:10px 14px;border-radius:12px;background:var(--reader-snackbar);color:var(--reader-snackbar-ink);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08),0 8px 24px rgba(0,0,0,.45);font-size:var(--sp-13,.8125rem);line-height:1.35;pointer-events:none}
+.app.reading .connection>svg{flex:none}
