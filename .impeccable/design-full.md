@@ -660,3 +660,10 @@ Sustituye a «Obras destacadas» (una lista fija de ocho obras, casi todas progr
 - **Atrás devuelve la pantalla a su sitio aunque su contenido llegue tarde.** La posición guardada se mantiene mientras la página crece (2,5 s como mucho); un toque, la rueda o una tecla lo cortan. Antes, Inicio volvía más arriba porque al restaurar aún no medía lo bastante.
 - **Visor sin conexión:** el aviso flota bajo la cabecera con los colores del visor y no mueve nada; antes empujaba el visor 92 px y el pie quedaba fuera de la pantalla.
 - **Cabecera del visor:** no repite lo que dice la línea de abajo. «Num. s.n.» (sin número) no se muestra, la fecha va en largo («6 de decembro de 1966») y, si la línea de abajo la da, no se repite en el título. El título completo sigue en «Datos da publicación».
+
+### Auditoría de 0.6.48–0.6.51 (6 dic 2026; Pedro: «Todo»)
+
+- **Quitar `html body` dejó ganar dos reglas viejas.** El botón «Instalar» volvió al tonal del 18 % (4,04:1 en claro) y la barra de Explorar y Gardados dejó de quedarse fija. Se borran las reglas viejas: el botón vuelve al 8 % (4,6:1 en claro, 6,5:1 en oscuro) y la barra vuelve a ser fija. Comparado con estilos calculados: el `app.css` de antes contra el mismo sin capas, con la franja de instalar visible. No queda ninguna otra diferencia.
+- **Explorar, para lector de pantalla:** cada sección es un título con un botón dentro; el botón cubre la fila entera y el anillo de foco rodea la fila. La línea de debajo es su descripción. El estante de Coleccións es una lista de botones, cada uno con el nombre de la sección.
+- **Calendario de Explorar:** si el navegador no lo abre, se va a Tal día de esa fecha, que tiene su propio campo. El foco nunca va al campo oculto.
+- **Buscar, visor, Gardados y Coleccións llegan aparte.** Al abrir sólo se ejecuta Inicio (140 KB comprimidos frente a 191). Las cuatro se piden en cuanto la app queda libre y `sw.js` las guarda al instalarse, así que funcionan sin conexión y tras actualizar. Una vez aquí se pintan al momento. Si se tocan antes de que lleguen, el foco espera al título de la pantalla nueva (2 s como mucho).

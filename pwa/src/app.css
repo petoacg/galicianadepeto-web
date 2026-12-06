@@ -525,7 +525,7 @@ html:fullscreen .native-home{overflow-x:clip}
 
 /* The one header of the three tab roots: 64 dp, vieira in a 48 box 8 dp from the edge,
    title 22/600 in the light ink. */
-html body .tab-root-bar{display:flex;align-items:center;min-height:64px;padding:0 8px;background:var(--surface);position:relative}
+html body .tab-root-bar{display:flex;align-items:center;min-height:64px;padding:0 8px;background:var(--surface)}
 .tab-root-mark{display:inline-flex;align-items:center;justify-content:center;width:48px;height:48px;flex:none}
 .tab-root-bar h1,.tab-root-bar .tab-root-title{flex:1;min-width:0;margin:0;padding:0 8px 0 4px;font-size:var(--sp-22,1.375rem);line-height:var(--sp-28,1.75rem);font-weight:600;letter-spacing:0;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tab-root-bar .icon-button{width:48px;height:48px;min-width:48px;min-height:48px;padding:12px;color:var(--muted)}
@@ -1804,8 +1804,6 @@ html body .folder-sheet-parent select{min-height:48px}
 .search-screen .hit-page.visited{color:var(--muted)}
 .about-group h2{color:var(--muted);font-size:var(--sp-14,.875rem);font-weight:600}
 /* Quieter (critique 6 dec): the install/update strip keeps its place, but its button is tonal, so the strongest blue on a screen is the screen's own action. */
-html body .update-banner .text-button{background:color-mix(in srgb,var(--primary) 18%,transparent);color:var(--primary)}
-@media (hover:hover) and (pointer:fine){.update-banner .text-button:hover{background:color-mix(in srgb,var(--primary) 26%,transparent)}}
 .pdf-only>.m3-filled-button.inline{margin-top:12px;text-decoration:none}
 /* Adapt (audit 6 dec): the 40 px search square keeps its look but answers a 48 px touch. */
 .native-search-field>.icon-button.home-search-go::before{content:"";position:absolute;inset:-4px}
@@ -1844,14 +1842,20 @@ p{text-wrap:pretty}
 .explore-day-actions>.text-button{display:inline-flex;align-items:center;gap:6px;min-height:48px}
 .explore-day-field{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
 .explore-part{display:grid;gap:12px}
-.explore-part-head{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:0;border:0;background:none;color:var(--ink);text-align:left}
+.explore-part-head{position:relative;display:flex;align-items:center;gap:12px;width:100%;min-height:56px;color:var(--ink)}
+/* The heading's button is the row's hit area (a button cannot hold a heading); the ring goes round the row. */
+.explore-part-link{padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.explore-part-link::after{content:"";position:absolute;inset:0}
+.explore-part-link:focus-visible{outline:none}
+.explore-part-head:has(.explore-part-link:focus-visible){outline:2px solid var(--primary);outline-offset:4px;border-radius:8px}
 .explore-part-head>span{flex:1;min-width:0;display:grid;gap:2px}
 .explore-part-head h2{margin:0;font-size:var(--sp-18,1.125rem);line-height:var(--sp-24,1.5rem);font-weight:600}
 .explore-part-head small{color:var(--muted);font-size:var(--sp-14,.875rem);line-height:var(--sp-20,1.25rem)}
 .explore-part-head>.material-icon,.explore-part-head>.svg-icon{color:var(--primary);flex:none}
 .explore-part+.explore-part{border-top:1px solid var(--outline);padding-top:20px}
-.explore-shelf{display:flex;gap:12px;overflow-x:auto;margin:0 -20px;padding:0 20px 4px;scroll-snap-type:x proximity;scroll-padding-inline:20px;scrollbar-width:none;overscroll-behavior-x:contain}
+.explore-shelf{display:flex;gap:12px;overflow-x:auto;margin:0 -20px;padding:0 20px 4px;list-style:none;scroll-snap-type:x proximity;scroll-padding-inline:20px;scrollbar-width:none;overscroll-behavior-x:contain}
 .explore-shelf::-webkit-scrollbar{display:none}
+.explore-shelf>li{flex:none;display:flex;scroll-snap-align:start}
 .explore-shelf-item{flex:none;width:112px;display:grid;gap:8px;align-content:start;padding:0;border:0;background:none;color:var(--ink);text-align:left;scroll-snap-align:start;font-size:var(--sp-13,.8125rem);line-height:var(--sp-18,1.125rem)}
 .explore-shelf-item>.thumbnail,.explore-shelf-item .thumb,.explore-shelf-item img{width:112px;height:148px;object-fit:cover;border-radius:8px;background:var(--muted-surface);display:block}
 .explore-shelf-item.waiting .thumb{animation:none}
