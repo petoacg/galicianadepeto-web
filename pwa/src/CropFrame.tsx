@@ -264,7 +264,7 @@ export function CropFrame({imageRef,top,norm,busy,barRef,cite,onChange,onCancel,
    </div>
    {caption&&cite&&<p className="crop-cite">{cite}</p>}
    <button type="button" className="text-button" onClick={onCancel}>{tr('Cancelar','Cancelar')}</button>
-   <button type="button" className="m3-filled-button" disabled={busy} aria-busy={busy} onClick={()=>onDownload(caption)}>{tr('Recortar e descargar','Recortar y descargar')}</button>
+   <button type="button" className="m3-filled-button inline" disabled={busy} aria-busy={busy} onClick={()=>onDownload(caption)}>{tr('Recortar e descargar','Recortar y descargar')}</button>
   </div>
  </>;
 }
