@@ -164,7 +164,7 @@
 /* Pages with matches, one scrolling line under the query (Android MatchPagesRow). */
 .native-viewer .match-pages{display:flex;align-items:center;gap:6px;padding:0 16px 4px;overflow-x:auto;white-space:nowrap;scrollbar-width:none}
 .native-viewer .match-page-chip{flex:none;min-width:44px;min-height:44px;padding:4px 10px;border-radius:8px;border:1px solid var(--native-outline,var(--outline));background:transparent;color:var(--ink);font:inherit;font-size:var(--sp-14,.875rem);font-weight:500;font-feature-settings:"tnum"}
-.native-viewer .match-page-chip.selected{background:var(--primary);border-color:var(--primary);color:var(--surface)}
+.native-viewer .match-page-chip.selected{background:var(--selection);border-color:var(--selection);color:var(--on-selection)}
 .native-viewer .match-pages>.text-button{flex:none;min-height:48px}
 
 /* Page turn: the page and its neighbour move together, even while the neighbour loads. */
@@ -175,7 +175,7 @@
    a title search shows as a line that Back or "Limpar título" leaves. */
 .letter-strip{display:flex;overflow-x:auto;padding:12px 0 8px;scrollbar-width:none}
 .letter-chip{flex:none;border-radius:8px;background:transparent;color:var(--ink);font:inherit;font-size:var(--sp-16,1rem);font-weight:600}
-.letter-chip.selected{background:var(--primary);border-color:var(--primary);color:var(--surface)}
+.letter-chip.selected{background:var(--selection);border-color:var(--selection);color:var(--on-selection)}
 .catalogue-title-filter{display:flex;align-items:center;gap:8px;padding-top:12px}
 .catalogue-title-filter>span{flex:1;min-width:0}
 
@@ -1211,7 +1211,7 @@ html:fullscreen body .native-viewer .viewer-footer{padding-bottom:0}
 .native-viewer .viewer-footer>.match-pages+.viewer-page-count{flex:none;padding:0 8px;color:var(--muted)}
 .native-viewer .viewer-footer>.match-pages{flex:1;min-width:0;min-height:48px;padding:0;gap:4px;-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent)}
 .native-viewer .match-page-chip{min-width:44px;min-height:44px;border:0;border-radius:16px;color:var(--muted)}
-.native-viewer .match-page-chip.selected{background:var(--primary);color:var(--on-primary,#00344F)}
+.native-viewer .match-page-chip.selected{background:var(--selection);border-color:var(--selection);color:var(--on-selection)}
 /* 1 dic 2026: the box is 44px, so the old 8px slop would overlap the next chip. */
 :is(.catalogue-chip,.suggestion-chip){min-height:44px}
 :is(.catalogue-chip,.suggestion-chip)::before{inset:0}
@@ -1246,7 +1246,7 @@ html:fullscreen body .native-viewer .viewer-footer{padding-bottom:0}
 /* Inicio antes de ler ou gardar nada: a mesma caixa e o mesmo tamaño que terán, co trazo das
  * tarxetas de Coleccións (borde fino, icona nun cadradiño). Non son botóns: sen preme nin cor de selección. */
 .native-empty{background:none;border:1px solid var(--outline);color:var(--ink);cursor:default}
-.native-empty-icon{display:flex;align-items:center;justify-content:center;flex:none;width:56px;height:56px;border-radius:10px;background:var(--muted-surface);color:var(--primary)}
+.native-empty-icon{display:flex;align-items:center;justify-content:center;flex:none;width:56px;height:56px;border-radius:10px;background:var(--muted-surface);color:var(--muted)}
 .native-continue.native-empty small{color:var(--muted)}
 .native-saved-item.native-empty{border:0;padding:0}
 .native-empty-thumb{display:flex;align-items:center;justify-content:center;box-sizing:border-box;height:80px;width:144px;border:1px solid var(--outline);border-radius:12px;background:none}
@@ -1741,7 +1741,7 @@ html body .viewer-action-tiles{grid-template-columns:repeat(auto-fit,minmax(0,1f
 .native-viewer .viewer-matchbar>.icon-button.match-step{background:rgba(255,255,255,.05);width:44px;height:44px;margin-inline:2px}
 /* Onboard (critique 6 dec): an empty Gardados says what lands here and where to start. */
 .archive-first{display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px;padding:48px 24px 32px;color:var(--muted)}
-.archive-first>svg,.archive-first>.shell-icon,.archive-first>.material-icon{color:var(--primary)}
+.archive-first>svg,.archive-first>.shell-icon,.archive-first>.material-icon{color:var(--muted)}
 .archive-first>h2{margin:4px 0 0;color:var(--ink);font-size:var(--sp-20,1.25rem);font-weight:600}
 .archive-first>p{margin:0;max-width:34ch;text-wrap:pretty}
 .archive-first>.m3-filled-button{margin-top:8px}
@@ -1787,3 +1787,11 @@ p{text-wrap:pretty}
    so the page and its bottom controls stay where they were (6 dec 2026). */
 .app.reading .connection{position:fixed;z-index:30;top:calc(env(safe-area-inset-top,0px) + 72px);left:12px;right:12px;justify-content:flex-start;padding:10px 14px;border-radius:12px;background:var(--reader-snackbar);color:var(--reader-snackbar-ink);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08),0 8px 24px rgba(0,0,0,.45);font-size:var(--sp-13,.8125rem);line-height:1.35;pointer-events:none}
 .app.reading .connection>svg{flex:none}
+/* Distill (critique 6 dec): the works with no recognised text, folded at the end of the results. */
+.search-screen .silent-works{margin-top:8px;border-top:1px solid var(--outline-variant,var(--outline))}
+.search-screen .silent-toggle{width:100%;min-height:48px;justify-content:flex-start;gap:8px;margin:0;color:var(--muted)}
+.search-screen .silent-toggle[aria-expanded="true"]{color:var(--ink)}
+/* Polish (critique 6 dec): an excerpt is a tap target too. */
+.search-screen .snippets>.snippet{min-height:48px}
+/* Clarify (critique 6 dec): how to explore is a segmented choice, as in Gardados; the chips below only narrow the index. */
+.data-tabs>.data-modes{flex:1 1 220px;grid-template-columns:repeat(2,minmax(0,1fr));margin:0}

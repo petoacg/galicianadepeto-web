@@ -170,6 +170,13 @@ Por qué: desde el 5 dic no cambió ningún valor de la paleta; cambió el repar
 Por qué: Pedro, 6 dic: «No es tanto cambio de color como integración total y mejor reparto. Algo funciona mucho mejor estéticamente». Lo quiere conservar «salvo mejor opinión posterior».
 <!-- 2026-12-06: «Por ahora va a ser lo que quiero que se conserve, salvo mejor opinión posterior» -->
 
+**Arreglos de la crítica integral (6 dic 2026, 28/40; Pedro: «ejecuta todo»).**
+- **Resultados:** las obras sin texto reconocido en ninguna de sus páginas van al final, plegadas tras «N obras máis sen texto recoñecido». Sólo se pliegan si hay obras con texto; en la busca por catálogo, donde ninguna lo tiene, la lista sale entera. Cada extracto ocupa al menos 48 px de alto.
+- **Visor:** «Revisar todo» va fuera de la tira desplazable de páginas y nunca encoge; la que se desplaza es la tira.
+- **Selección tonal:** la letra elegida en Hemeroteca y la página actual en el visor van en `--selection`, como los chips con ✓. El relleno azul queda para la acción de la pantalla («Buscar»).
+- **Índices:** el modo (Índices / Por título) es un segmentado como el de Gardados. Los chips de debajo (Materias, Persoas, Lugares) sólo afinan el índice.
+- **Iconos de los vacíos** (Historial, Gardados, `.native-empty-icon`) en gris: no se tocan, así que no van en azul.
+
 **Carga de Explorar (optimize, 6 dic 2026).** El día de Explorar se mantiene hasta medianoche o hasta pulsar «Outro día» (`localStorage` `gdpeto-explorar-dia`). Volver a la pestaña, o reabrir la app, no pide otra plancha.
 - Medido: al volver, antes pasaba de 1 a 12 s y 2,3 MB; ahora 46 ms y 0 KB.
 - Con conexión rápida que no ahorra datos, el siguiente «Outro día» se descarga en segundo plano cuando el navegador está libre. Así «Outro día» sale al momento.
