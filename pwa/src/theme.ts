@@ -1,12 +1,12 @@
 /**
- * Axustes › Tema: the app follows the phone (light or dark) unless the user picks one.
+ * Axustes › Tema: dark unless the user picks light or «Como o teléfono» (Pedro, 9 dec: start dark by default).
  * The choice is a data-theme on <html>; app.css keys its light palette on it. The reader stays dark.
  */
 export type Theme = 'system' | 'light' | 'dark';
 const KEY = 'ui_theme';
 
 export function theme(): Theme {
-  try { const v = localStorage.getItem(KEY); return v === 'light' || v === 'dark' ? v : 'system'; } catch { return 'system'; }
+  try { const v = localStorage.getItem(KEY); return v === 'light' || v === 'system' ? v : 'dark'; } catch { return 'dark'; }
 }
 
 /** Whether the screens are light now, by choice or by the phone. */
@@ -25,7 +25,7 @@ function apply(t: Theme) {
 }
 
 export function chooseTheme(t: Theme) {
-  try { if (t === 'system') localStorage.removeItem(KEY); else localStorage.setItem(KEY, t); } catch { /* applies for this visit */ }
+  try { localStorage.setItem(KEY, t); } catch { /* applies for this visit */ }
   apply(t);
 }
 
