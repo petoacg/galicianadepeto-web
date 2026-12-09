@@ -19,7 +19,7 @@
 .catalogue-query-field{position:relative;min-width:0;flex:1}
 .catalogue-query-field>.field{height:auto;min-height:56px;border:0;border-radius:12px;background:var(--muted-surface);font-size:var(--sp-16, 1rem);line-height:calc(var(--native-lh-proportional, 0) * var(--sp-16, 1rem) * 1.5 + var(--native-lh-independent, 1) * var(--sp-24, 1.5rem));letter-spacing:var(--sp-0_1, 0.00625rem);padding:16px 52px 16px 16px;margin:0}
 .catalogue-query-field>.icon-button{position:absolute;right:0;top:50%;transform:translateY(-50%)}
-.catalogue-search{display:flex;align-items:center;gap:8px}
+.catalogue-search{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .catalogue-shell .catalogue-search{margin:0}
 .catalogue-description{font-size:var(--sp-14, 0.875rem);line-height:calc(var(--native-lh-proportional, 0) * var(--sp-14, 0.875rem) * 1.428571428571429 + var(--native-lh-independent, 1) * var(--sp-20, 1.25rem));letter-spacing:var(--sp-0_2, 0.0125rem);color:var(--muted)}
 .catalogue-count{font-size:var(--sp-12, 0.75rem);line-height:calc(var(--native-lh-proportional, 0) * var(--sp-12, 0.75rem) * 1.333333333333333 + var(--native-lh-independent, 1) * var(--sp-16, 1rem));letter-spacing:var(--sp-0_4, 0.025rem);color:var(--muted);margin:12px 0}
@@ -589,7 +589,7 @@ html body .m3-menu:focus{outline:0}
 @media (hover:hover) and (pointer:fine){html body .m3-menu button:hover{background:color-mix(in srgb,var(--md-on-surface) 8%,transparent)}}
 /* Resultados as SearchScreen: status line, controls row, progress bar, tiers and hint. */
 .search-screen .result-status{margin:8px 0 0;font-size:var(--sp-14,.875rem);line-height:var(--sp-20,1.25rem);letter-spacing:var(--sp-0_25,.015625rem)}
-.search-screen .result-controls{display:flex;flex-wrap:nowrap;align-items:center;column-gap:4px}
+.search-screen .result-controls{display:flex;flex-wrap:wrap;align-items:center;column-gap:4px}
 .search-screen .result-controls .text-button{padding:0 10px;min-height:48px;font-size:var(--sp-14,.875rem);font-weight:500}
 .search-screen .result-note{margin:0;color:var(--muted);font-size:var(--sp-12,.75rem);line-height:var(--sp-16,1rem);letter-spacing:var(--sp-0_4,.025rem)}
 html body .m3-linear-progress{position:relative;height:4px;overflow:hidden;background:var(--selection);border-radius:2px}
@@ -1703,7 +1703,9 @@ html body .folder-sheet-parent select{min-height:48px}
 /* Secondary links under the field: small icon first and 14 px, so they read as shortcuts, not as blue headings next to the search. */
 .native-search-links>.text-button{font-size:var(--sp-14,.875rem);gap:6px}
 /* Harden (critique 6 dec): in every catalogue search the field takes the rest of the row. */
-.catalogue-search>:first-child{flex:1;min-width:0}
+/* Polish 9 dec: at 320 px with larger text the field kept a cut placeholder («Título de la p»); below ~11 characters of room the button moves to its own line instead. */
+.catalogue-search>:first-child{flex:1 1 calc(var(--sp-16,1rem) * 11.5);min-width:0}
+.catalogue-search>:last-child:not(:first-child){margin-left:auto}
 /* Colorize (critique 6 dec): blue is for what is tapped. The page label in Results and the section titles in Axustes are labels. */
 .search-screen .hit-page{color:var(--ink)}
 .search-screen .hit-page.visited{color:var(--muted)}

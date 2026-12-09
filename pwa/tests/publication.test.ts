@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {publicationIdentity} from '../src/publication';
+import {publicationIdentity, publicationDetails} from '../src/publication';
 test('Publication labels reproduce the Android reference cases without inventing metadata',()=>{
  const original='El pueblo gallego : rotativo de la mañana: Ano 51 Número 18760 - 1975 xullo 1';
  assert.deepEqual(publicationIdentity(original),{fullTitle:original,shortTitle:'El Pueblo Gallego',date:'1975 xullo 1',dateLabel:'1 de julio de 1975',issue:'Número 18760'});
@@ -15,4 +15,9 @@ test('An unnumbered issue («Num. s.n.») is not shown as part of the title',()=
  assert.equal(t.shortTitle,'El Pueblo Gallego');
  assert.equal(t.date,'30/11/1966');
  assert.equal(t.issue,undefined);
+});
+
+test('a subtitle such as «órgano oficial…» is not part of the short title (polish 9 dec)', () => {
+  assert.equal(publicationIdentity('El agrario : órgano oficial del Centro Protección Agrícola de Salceda: Año I Número 3 - 1919 agosto 1').shortTitle, 'El Agrario');
+  assert.ok(publicationDetails({title:'El agro : semanario independiente: Ano I Número 3 - 1930 xuño 15',position:3} as never).includes('\u00a0· '), 'the middle dot stays with the item before it');
 });

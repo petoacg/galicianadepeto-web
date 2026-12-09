@@ -861,3 +861,17 @@ Crítica: 29/40. Arreglado todo, también lo menor.
 - **«Atopada buscando…»:** salta de línea en vez de cortarse.
 - **Hoja de acciones del visor:** el estado de «Cartafol» también lo dice el icono relleno, no sólo el color.
 - **PRODUCT.md:** ya no habla de «Proba con».
+
+### Polish final antes del uso público (9 dic 2026)
+
+Revisado a 412 y 320 px, en oscuro y claro, en gallego y castellano, con la letra al 100 % y al 115 %, sin conexión y con datos vacíos, con algunos y con muchos (240 páginas, 12 cartafoles, notas de 4000 caracteres).
+
+- **El punto medio nunca empieza una línea.** En las líneas de datos («15 de xuño de 1930 · Número 3 · Páxina 4», «2 páxinas · 1 nota · última: hoxe»), el «·» va unido a lo de antes con un espacio duro (`'\u00a0· '`), y «última: hoxe» no se separa.
+  Por qué: a 320 px con la letra al 115 % las líneas partían en «… 1930» / «· Número 4000 ·» y «última:» / «hoxe», que se leen como basura.
+- **La cabecera del visor nombra un número de prensa como el resto de la app:** el título corto («El Agro») y debajo la fecha. El título completo sigue en «Datos da publicación».
+  Por qué: Resultados, Inicio y Gardados ya decían «El Agro», y el visor cortaba «El agro : semanari…». No se añade el número a la línea de abajo, porque a 320 px la parte en dos y empuja el título.
+- **«órgano…», «idearium…», «quincenal…» y similares son subtítulos:** el título corto los quita igual que «semanario» o «diario» (`publication.ts`, con prueba).
+  Por qué: la tarjeta de Recomendacións decía «El agrario : órgano oficial del Centro Protección Agrícola de Salceda» al lado de «El Pueblo Gallego».
+- **Una fila de controles que no cabe pasa a dos líneas, no recorta.** En Resultados, «Seleccionar» baja a la derecha. En Hemeroteca y en los índices del catálogo, el botón baja cuando el campo se quedaría sin sitio para unas 11 letras (`flex-wrap`).
+  Por qué: a 320 px con la letra al 115 % se leía «Selecciona» y «Título de la p».
+
