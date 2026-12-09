@@ -7,7 +7,7 @@ import {emptyPreset} from './api';
  * The app is already open in the background most of the time (launch_handler focus-existing): then
  * the launch arrives through launchQueue and becomes an ordinary step in its history.
  */
-export function sharedRoute(url:URL):string|undefined{
+function sharedRoute(url:URL):string|undefined{
  const p=url.searchParams;if(!p.has('text')&&!p.has('title'))return undefined;
  const clean=(s:string|null)=>(s||'').replace(/https?:\/\/\S+/g,' ').replace(/\s+/g,' ').trim();
  const query=(clean(p.get('text'))||clean(p.get('title'))).slice(0,200);

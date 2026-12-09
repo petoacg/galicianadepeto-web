@@ -107,7 +107,7 @@ export function spToken(sp:number):string {
  if(!Number.isFinite(sp))throw new RangeError('A CSS sp token must be finite');
  return `--sp-${sp<0?'neg':''}${String(Math.abs(sp)).replace('.','_')}`;
 }
-export const DEFAULT_SP_TOKENS:readonly number[]=[-0.5,-0.4,-0.2,-0.1,0,0.1,0.2,0.25,0.4,0.5,0.8,1,8,10,11,12,14,16,18,20,22,24,28,30,32,36,40,48,56];
+const DEFAULT_SP_TOKENS:readonly number[]=[-0.5,-0.4,-0.2,-0.1,0,0.1,0.2,0.25,0.4,0.5,0.8,1,8,10,11,12,14,16,18,20,22,24,28,30,32,36,40,48,56];
 
 /**
  * Read only the browser-exposed preference, not DPR/UA or an assumed Android scale.

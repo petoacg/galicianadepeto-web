@@ -6,7 +6,7 @@ import {HouseRecs} from './Recomendacions';
 import {MaterialIcon, ShellIcon, Status, Thumbnail, TabRootBar} from './components';
 import {enterFullscreen, exitFullscreen, fullscreenSupported} from './Fullscreen';
 import {TodayInHistory} from './OnThisDay';
-import {store, type ArchiveSnapshot} from './storage';
+import {store, hitKey, type ArchiveSnapshot} from './storage';
 import {publicationIdentity, publicationDetails} from './publication';
 import {pageName} from './works';
 import {ARCHIVADOR} from './folders';
@@ -113,7 +113,7 @@ export default function Home({onOpen, onOpenReco, onSearch, navigate}: Props) {
           </div>}
           {saved.slice(0, 6).map(hit => {
             const identity = publicationIdentity(hit.title, hit.parentTitle);
-            return <button className="native-saved-item" key={`${hit.path}|${hit.position}`} onClick={() => onOpen(hit)}>
+            return <button className="native-saved-item" key={hitKey(hit)} onClick={() => onOpen(hit)}>
               <Thumbnail src={thumb(hit)}/>
               <strong>{identity.shortTitle || 'Documento'}</strong>
               {identity.dateLabel && <small>{identity.dateLabel}</small>}

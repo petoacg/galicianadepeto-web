@@ -1,3 +1,4 @@
+import {hitKey} from './keys';
 // «Recomendacións da casa»: what the admin picks from a folder of their own Gardados, with the
 // Nota de referencia as the why and, on the page, zones with a comment each. The folder lives on
 // the admin's phone only: «Publicar» sends the list to the gateway (Apps Script), and every
@@ -14,7 +15,7 @@ export const MAX_RECOS=8,MAX_ZONES=6,MAX_COMMENT=600,MAX_CROP=30000;
 /** The folder in Gardados, in either language of the app. */
 export const RECO_FOLDERS=['Recomendacións da casa','Recomendaciones de la casa'];
 export const isRecoFolder=(name:string)=>RECO_FOLDERS.some(f=>f.toLowerCase()===name.trim().toLowerCase());
-export const recoKey=(r:Pick<Reco,'path'|'position'>)=>`${r.path}|${r.position}`;
+export const recoKey=(r:Pick<Reco,'path'|'position'>)=>hitKey(r);
 
 const unit=(v:unknown)=>typeof v==='number'&&Number.isFinite(v)?Math.min(1,Math.max(0,v)):0;
 const str=(v:unknown,max:number)=>typeof v==='string'?v.slice(0,max):'';
@@ -75,7 +76,7 @@ export function setAdminKey(key:string){try{if(key)localStorage.setItem(ADMIN,ke
 // The order Pedro gives them with the arrows in Axustes: keys of Gardados. A page added to the folder
 // later, and so not in this list yet, comes first, as it always did (the newest saved first).
 const ORDER='gdp-reco-order';
-export function recoOrder():string[]{try{const v=JSON.parse(localStorage.getItem(ORDER)||'[]');return Array.isArray(v)?v.filter((k):k is string=>typeof k==='string'):[]}catch{return []}}
+function recoOrder():string[]{try{const v=JSON.parse(localStorage.getItem(ORDER)||'[]');return Array.isArray(v)?v.filter((k):k is string=>typeof k==='string'):[]}catch{return []}}
 export function setRecoOrder(keys:string[]){try{localStorage.setItem(ORDER,JSON.stringify(keys))}catch{/* the old order stays */}window.dispatchEvent(new Event('gdpeto-recos'))}
 export function inRecoOrder<T>(items:T[],key:(item:T)=>string):T[]{const pos=new Map(recoOrder().map((k,i)=>[k,i]));const known=items.filter(i=>pos.has(key(i))).sort((a,b)=>pos.get(key(a))!-pos.get(key(b))!);return [...items.filter(i=>!pos.has(key(i))),...known]}
 const DRAFT='gdp-reco-draft';
@@ -84,27 +85,3 @@ function drafts():Record<string,Draft>{try{const v=JSON.parse(localStorage.getIt
 export function draftFor(key:string):Draft|undefined{const d=drafts()[key];if(d)return d;const p=cachedRecos()?.items.find(r=>recoKey(r)===key);return p?{zones:p.zones,crop:p.crop,whole:p.whole}:undefined}
 export function saveDraft(key:string,draft:Draft){const all=drafts();all[key]={zones:draft.zones.map(cleanZone).filter((z):z is Zone=>!!z).slice(0,MAX_ZONES),crop:draft.crop,whole:draft.whole||undefined};try{localStorage.setItem(DRAFT,JSON.stringify(all))}catch{throw Error('quota')}window.dispatchEvent(new Event('gdpeto-recos'))}
 
-/**
- * The card's picture: the first zone cut from the page, widened to 4:3 around it so the curiosity
- * keeps some context, at most 480 px wide. The page on screen comes straight from Galiciana and the
- * browser will not let it be read; then the same image is asked through the gateway, as thumbnails are.
- */
-export async function cropZone(img:HTMLImageElement,z:Zone):Promise<string|undefined>{
- const fromImage=(source:CanvasImageSource,W:number,H:number)=>{
-  if(!W||!H)return;
-  let w=z.w*W*1.25,h=z.h*H*1.25;if(w/h>4/3)h=w*3/4;else w=h*4/3;
-  w=Math.min(w,W);h=Math.min(h,H);
-  const cx=(z.x+z.w/2)*W,cy=(z.y+z.h/2)*H,left=Math.max(0,Math.min(W-w,cx-w/2)),top=Math.max(0,Math.min(H-h,cy-h/2));
-  const out=document.createElement('canvas'),scale=Math.min(1,480/w);out.width=Math.round(w*scale);out.height=Math.round(h*scale);
-  const ctx=out.getContext('2d');if(!ctx)return;
-  ctx.fillStyle='#E8E2D4';ctx.fillRect(0,0,out.width,out.height);
-  ctx.drawImage(source,left,top,w,h,0,0,out.width,out.height);
-  for(const q of [.72,.6,.48]){const url=out.toDataURL('image/jpeg',q);if(url.length<=MAX_CROP)return url}
- };
- try{return fromImage(img,img.naturalWidth,img.naturalHeight)}catch{/* read from Galiciana directly: go through the gateway */}
- const src=img.currentSrc||img.src;if(!/^https:\/\//.test(src))return;
- // Straight to the gateway's image route: on the published web `proxy` hands the address back as it is.
- const response=await fetch('/api/media?url='+encodeURIComponent(src));if(!response.ok)return;
- const bitmap=await createImageBitmap(await response.blob());
- try{return fromImage(bitmap,bitmap.width,bitmap.height)}finally{bitmap.close()}
-}

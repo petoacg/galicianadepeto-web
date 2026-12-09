@@ -1,11 +1,12 @@
 import {keyboardInput} from './layers';
+import {holdBackground} from './network';
 import {project,rubberband,springFrames} from './spring';
 import {tr} from './i18n';
 import {useEffect,useLayoutEffect,useRef,useState} from 'react';
 import type React from 'react';
 import type {Hit} from './types';
 import {api,BASE,errorText,keyOf,original,proxy,thumb} from './api';
-import {Modal,Status,ShellIcon,MaterialIcon,actionsHintDone} from './components';
+import {Status,ShellIcon,MaterialIcon,actionsHintDone} from './components';
 import {store,hitKey,type ArchiveSnapshot} from './storage';
 import {leafOf,recentFolder} from './folders';
 import {NoteEditor} from './Archive';
@@ -17,7 +18,6 @@ import {hintedPages,scanOrder,adjacentMatchPage} from './pageHints';
 import {pageKey,cachedPage,rememberRatio,ratioHint,forgetPage,loadPage,readingDirection,setReadingDirection,type PageImage} from './pageImages';
 import {publicationIdentity,longDate} from './publication';
 import {cachedWork,rememberWork,pageName,pageNumber,printedLabel,workAhead,workForSearch} from './works';
-export {knownPosition,workForSearch} from './works';
 import {todayLine,todayLineVisible} from './OnThisDay';
 import {countInText,loadMarks,loadText,NO_MARKS,type Page} from './pageData';
 import {adminKey,cachedRecos,draftFor,recoKey,type Zone} from './recoData';
@@ -57,16 +57,14 @@ function whereOnPage(b?:{left:number;top:number;width:number;height:number},size
  * and from the page that is actually opened. That page starts in the tap, once.
  */
 /** Starts the first document's page index; returns it while it is still on its way, so Results can hold that number's place. */
-export function readAhead(hits:Hit[],_query:string):Promise<unknown>|undefined{
- const conn=(navigator as Navigator&{connection?:{saveData?:boolean}}).connection;
- if(!navigator.onLine||conn?.saveData||!hits[0])return;
+export function readAhead(hits:Hit[]):Promise<unknown>|undefined{
+ if(holdBackground()||!hits[0])return;
  if(cachedWork(hits[0].path)?.pages?.length)return;
  return workForSearch(hits[0].path).catch(()=>{});
 }
 /** The result under the finger: its page, its index and its marks, started in the tap and shared with the viewer. */
 export function primeOpen(hit:Hit,query:string){
- const conn=(navigator as Navigator&{connection?:{saveData?:boolean}}).connection;
- if(!navigator.onLine||conn?.saveData)return;
+ if(holdBackground())return;
  void workForSearch(hit.path).catch(()=>{});
  if(query.trim())loadMarks(hit.path,hit.position,hit.imageId||undefined,query).catch(()=>{});
  if(hit.imageId)loadPage(hit.path,hit.position,hit.imageId).catch(()=>{});
@@ -143,9 +141,8 @@ export default function Viewer({hit,onBack,onChange,onHome=onBack,quiet=false,on
  // The admin marks zones on their own phone (⋮ › Sinalar), before publishing.
  const [marking,setMarking]=useState(false),[draftZones,setDraftZones]=useState<Zone[]>([]),[draftWhole,setDraftWhole]=useState(false),[draftSel,setDraftSel]=useState(0),[markError,setMarkError]=useState(''),[markSaving,setMarkSaving]=useState(false);
  // A tap on the page while the admin's comment shows takes it away, words and line (Pedro, 30 nov).
- const guideShown=recoHere&&guideOpen&&!marking;
- function startMarking(){const d=draftFor(`${hit.path}|${hit.position}`);setDraftZones(d?.zones??[]);setDraftWhole(!!d?.whole);setDraftSel(0);setMarkError('');setActions(false);setMarking(true)}
- async function finishMarking(){setMarkSaving(true);setMarkError('');try{await saveZones(fullHit,draftZones,draftWhole,imgRef.current);await addToRecoFolder(fullHit);setMarking(false);notify(tr('Zonas gardadas. Publícanse desde Axustes.','Zonas guardadas. Se publican desde Ajustes.'))}catch(e){setMarkError(e instanceof Error&&e.message==='quota'?tr('Non queda sitio neste navegador para gardar as zonas.','No queda sitio en este navegador para guardar las zonas.'):errorText(e))}finally{setMarkSaving(false)}}
+ function startMarking(){const d=draftFor(hitKey(hit));setDraftZones(d?.zones??[]);setDraftWhole(!!d?.whole);setDraftSel(0);setMarkError('');setActions(false);setMarking(true)}
+ async function finishMarking(){setMarkSaving(true);setMarkError('');try{await saveZones(fullHit,draftZones,draftWhole);await addToRecoFolder(fullHit);setMarking(false);notify(tr('Zonas gardadas. Publícanse desde Axustes.','Zonas guardadas. Se publican desde Ajustes.'))}catch(e){setMarkError(e instanceof Error&&e.message==='quota'?tr('Non queda sitio neste navegador para gardar as zonas.','No queda sitio en este navegador para guardar las zonas.'):errorText(e))}finally{setMarkSaving(false)}}
  // A wait the eye saw (>120 ms) ends with the stand-in fading over the page; a fast one just shows it.
  const shownAt=useRef(0),[leaving,setLeaving]=useState('');
  useEffect(()=>{shownAt.current=performance.now()},[imageSource]);
@@ -438,7 +435,7 @@ function MatchPagesRow({part,status='',pages,current,scanned,state,pageCount,onO
  const strip=useRef<HTMLDivElement>(null);
  useLayoutEffect(()=>{const el=strip.current;if(!el)return;const check=()=>{const chip=el.querySelector<HTMLElement>('.match-page-chip');const cs=getComputedStyle(el);const room=el.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);el.toggleAttribute('data-cramped',!!chip&&chip.offsetWidth>room+0.5)};check();const ro=new ResizeObserver(check);ro.observe(el);return()=>ro.disconnect()},[chips,keys.join(),part]);
  // Layout (critique 6 dec, 2nd): the chips own the footer line; «Revisar todo» closes the chip strip, or stands alone when there are no chips.
- const scanBtn=!scanned&&pageCount>1?<button type="button" className="text-button match-scan" onClick={onScanAll} aria-label={tr('Revisar todo o documento','Revisar todo el documento')}>{tr('Revisar todo','Revisar todo')}</button>:null;
+ const scanBtn=!scanned&&pageCount>1?<button type="button" className="text-button match-scan" onClick={onScanAll} aria-label={tr('Revisar todo o documento','Revisar todo el documento')}>{tr('Todas as páxinas','Todas las páginas')}</button>:null;
  if(part==='chips')return chips?<><div ref={strip} className="match-pages" role="group" aria-label={tr('Páxinas con coincidencias','Páginas con coincidencias')}>{keys.map(p=>{const n=pages.get(p)||0,here=p===current;return <button key={p} type="button" className={'match-page-chip'+(here?' selected':'')} aria-current={here?'page':undefined}
     aria-label={n===0?tr(`Páxina ${p}`,`Página ${p}`):n===1?tr(`Páxina ${p}, 1 coincidencia`,`Página ${p}, 1 coincidencia`):tr(`Páxina ${p}, ${n} coincidencias`,`Página ${p}, ${n} coincidencias`)} onClick={()=>{if(!here)onOpen(p)}}>{p}</button>})}</div>{scanBtn}</>:<><div className="match-pages" aria-hidden="true"/>{scanBtn}</>;
  const note=status||(keys.length>0&&onlyHere&&!scanning?(scanned?tr('Só nesta páxina','Solo en esta página'):tr('Nos resultados, só esta páxina','En los resultados, solo esta página'))
@@ -451,7 +448,7 @@ function MatchPagesRow({part,status='',pages,current,scanned,state,pageCount,onO
  if(!note&&!scan&&!retry)return <div className="match-scope" aria-hidden="true"/>;
  return <div className="match-scope">
   {note&&<span className="match-scope-note" title={note} aria-live="polite">{note}</span>}
-  {scan&&<button type="button" className="text-button" onClick={onScanAll} aria-label={tr('Revisar todo o documento','Revisar todo el documento')}>{tr('Revisar todo','Revisar todo')}</button>}
+  {scan&&<button type="button" className="text-button" onClick={onScanAll} aria-label={tr('Revisar todo o documento','Revisar todo el documento')}>{tr('Todas as páxinas','Todas las páginas')}</button>}
   {retry&&<button type="button" className="text-button" onClick={onScanAll}>{state.failed===1?tr('1 sen revisar · Reintentar','1 sin revisar · Reintentar'):tr(`${state.failed} sen revisar · Reintentar`,`${state.failed} sin revisar · Reintentar`)}</button>}
  </div>;
 }
