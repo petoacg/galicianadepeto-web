@@ -116,7 +116,7 @@ export default function Home({onOpen, onOpenReco, onSearch, navigate}: Props) {
               <Thumbnail src={thumb(hit)}/>
               <strong>{identity.shortTitle || 'Documento'}</strong>
               {identity.dateLabel && <small>{identity.dateLabel}</small>}
-              <small>{[identity.issue, tr(`Páxina\u00a0${hit.position}`,`Página\u00a0${hit.position}`)].filter(Boolean).join(' · ')}</small>
+              <small>{[identity.issue, tr(`Páxina\u00a0${hit.position}`,`Página\u00a0${hit.position}`)].filter(Boolean).join('\u00a0· ')}</small>
             </button>;
           })}
         </div>
