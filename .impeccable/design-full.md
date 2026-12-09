@@ -381,6 +381,10 @@ Una sola hoja de estilo, `pwa/src/app.css`. Empieza con los tokens: nacieron cop
   <!-- 2026-11-29: «Pero deja el degradado de la barra que queda bien en oscuro» -->
 - **El manifiesto lleva siempre `theme_color: #13212D`.** Sin color, Chrome pinta la franja de gestos casi negra y el pie fundido de la barra (que va a #13212D) se ve cortado. Lo vigila `pwa/tests/manifest.test.ts`.
   <!-- 2026-11-29: «Has quitado el degradado y se ve todavía peor» (prueba sin theme_color) -->
+- **La app empieza en oscuro (decidido el 9 dic 2026 con /impeccable; cierra lo aparcado de las franjas).** «Escuro» es lo predeterminado; «Claro» y «Como o teléfono» siguen en Axustes y se guardan.
+  Por qué: instalada, Chrome pinta la franja de gestos con el único `theme_color` del manifiesto, y la página no puede pintar debajo. Todas las salidas para que case en claro ya se probaron y se descartaron el 29 nov: sin `theme_color` la franja sale casi negra; Chrome ignora `user_preferences`; la pantalla completa y las barras opacas no se quieren. El claro no puede casar con esa franja, así que no debe ser lo que se ve por defecto. En pestaña y a pantalla completa el oscuro no pierde nada: la barra de Chrome toma el `theme-color` de cada tema. Con un solo punto de partida, la app es la misma en los tres modos.
+  - Quien elige «Claro», instalada, ve la franja de abajo oscura bajo la línea fina de la barra. Es conocido y se acepta. No se añaden avisos ni trucos para taparlo.
+  - El aparcado queda cerrado. Sólo se reabre si Chrome empieza a pintar la franja según el tema (por ejemplo, si llega a respetar `user_preferences`).
 - **Visor instalado: la cápsula de abajo va a juego con la franja de gestos (fijado el 6 dic 2026, Pedro: «me parece inteligente»). No se cambia sin preguntar.**
   - La franja de gestos la pinta Chrome con el `theme_color` (#13212D).
   - La cápsula de navegación del visor flota 12 px por encima del borde seguro. Es de radio 28 y lleva la superficie del visor (#15222D), que es casi el mismo tono.
