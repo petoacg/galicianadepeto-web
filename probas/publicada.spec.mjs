@@ -53,7 +53,7 @@ test('la primera carga no trae las piezas del PDF', async ({app}) => {
   expect(app.site.state.requests.filter(path => /NotoSans/.test(path))).toEqual([]);
   const scripts = app.site.state.requests.filter(path => path.endsWith('.js'));
   const sizes = await Promise.all([...new Set(scripts)].map(async path => (await stat(root + path.slice(scope.length))).size));
-  expect(sizes.reduce((a, b) => a + b, 0)).toBeLessThan(715_000); // sin pdf-lib ni fontkit (1,3 MB); 715 KB desde a crítica e o audit do 9 dec (identidade en Resultados, onde está o acerto no visor)
+  expect(sizes.reduce((a, b) => a + b, 0)).toBeLessThan(718_000); // sin pdf-lib ni fontkit (1,3 MB); 715 KB desde a crítica e o audit do 9 dec (identidade en Resultados, onde está o acerto no visor); 718 KB pola crítica do 9 dec noite (unha páxina, un número: impreso e imaxe)
 });
 test('abre sin conexión', async ({app, context}) => {
   await app.page.goto(app.site.url); await app.ready(); await app.controlled();

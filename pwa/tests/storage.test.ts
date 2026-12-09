@@ -56,3 +56,31 @@ test('web anchor is additive and leaves native browse positions and unknown data
  await store.saveFavoritesBrowse({folder:'Prensa',query:'Vigo',notesOnly:false,sort:'Titulo',ascending:true})
  assert.deepEqual((await store.favoritesBrowse()).webAnchor,after.webAnchor)
 })
+test('critique 9 dec: a page saved under its printed number joins its image, keeping both notes and cartafoles',async()=>{
+ const printed={title:'A Academia',path:'1424858',position:9,imageId:'13745393',label:'9',snippets:['…Castelao e Rafael Dieste.'],savedQuery:'Castelao'}
+ const image={...printed,position:11,label:undefined,snippets:['Castelao'],savedQuery:''}
+ await store.saveNote(printed,'Nota de Resultados')
+ await store.setFolders(printed,['Seoane'])
+ // The viewer's vieira on the same page no longer adds a second entry: the row moves to the image.
+ await store.toggleSaved(image).catch(()=>{})
+ let snap=await store.snapshot()
+ let rows=snap.hits.filter(h=>h.path==='1424858')
+ assert.equal(rows.length,0,'the viewer toggled the one page off, as its vieira showed it saved')
+ // Two rows saved before the fix: one under 9, one under 11, both of image 13745393.
+ await store.saveNote(printed,'Nota de Resultados')
+ await store.setFolders(printed,['Seoane'])
+ await store.replacePreferences({...(await store.preferences()),fav_json:jsonPref([...prefJson(await store.preferences(),'fav_json',[]),{title:'A Academia',path:'1424858',pos:11,imageId:'13745393',snips:'Castelao',q:'',note:'Nota do visor',at:5}]),notes_json:jsonPref({...prefJson(await store.preferences(),'notes_json',{}),'1424858|11':'Nota do visor'})})
+ assert.equal(await store.settleWork('1424858',[{position:11,imageId:'13745393',label:'9'}]),true)
+ snap=await store.snapshot();rows=snap.hits.filter(h=>h.path==='1424858')
+ assert.equal(rows.length,1)
+ assert.equal(rows[0].position,11)
+ assert.equal(rows[0].label,'9')
+ assert.match(rows[0].note??'',/Nota de Resultados/);assert.match(rows[0].note??'',/Nota do visor/)
+ assert.deepEqual(snap.folderMap['1424858|11'],['Seoane'])
+ assert.equal(snap.folderMap['1424858|9'],undefined)
+ assert.equal(snap.notes['1424858|9'],undefined)
+ assert.equal(await store.settleWork('1424858',[{position:11,imageId:'13745393',label:'9'}]),false,'nothing to write the second time')
+})
+test('a provisional result is never saved under its printed number',async()=>{
+ await assert.rejects(store.toggleSaved({title:'X',path:'555',position:3,imageId:'77',provisional:true,snippets:[]}),/imaxe|imagen/)
+})

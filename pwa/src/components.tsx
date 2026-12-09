@@ -108,7 +108,7 @@ export function ClearableField({value,onChange,label,placeholder,onSearch,clearL
 /** Android's "seen" set (LocalStore.visited): pages opened from results read "· Xa aberta". */
 const SEEN='gdp_seen';
 export function visitedPages():Set<string>{try{return new Set(JSON.parse(localStorage.getItem(SEEN)||'[]'))}catch{return new Set()}}
-export function markVisited(path:string,position:number){try{const seen=visitedPages();seen.add(`${path}|${position}`);localStorage.setItem(SEEN,JSON.stringify([...seen].slice(-2000)))}catch{/* only a hint */}}
+export function markVisited(path:string,position:number|string){try{const seen=visitedPages();seen.add(`${path}|${position}`);localStorage.setItem(SEEN,JSON.stringify([...seen].slice(-2000)))}catch{/* only a hint */}}
 
 export interface MenuItem{label:string;active?:boolean;detail?:string;danger?:boolean;disabled?:boolean;onClick:()=>void}
 /**
