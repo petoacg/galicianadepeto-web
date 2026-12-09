@@ -11,7 +11,7 @@ export function publicationIdentity(title: string, parentTitle?: string | null) 
   const issue = fullTitle.match(/(?:Número|N[uú]m\.?|N[º°])\s*\d+(?:[-/]\d+)?/i)?.[0];
   const shorten = (value: string) => value
     .replace(/\s*:\s*(?:rotativo|diario|semanario|periódico|revista|boletín|órgano|órgao|portavoz|voceiro|idearium|quincenario|quincenal|mensual|mensuario)\b.*/i, '')
-    .replace(/\s*[:·-]?\s*(?:A[nñ]o\s+[IVXLCDM\d]+|N[uú]mero\s+\d|N[uú]m\.?\s+\d|N[uú]m\.?\s*s\.?\s*n\.?(?![\p{L}])).*$/iu, '')
+    .replace(/\s*[:·-]?\s*(?:A[nñ]o\s+[IVXLCDM\d]+|N[uú]mero\s+\d|N[uú]m\.?\s+\d|N[uú](?:mero|m\.?)\s*s\.?\s*n\.?(?![\p{L}])).*$/iu, '')
     .trim().replace(/[:·-]+$/, '').trim();
   const short = shorten(fullTitle);
   const shortTitle = short && !/^(?:p[áa]gina|documento)\s*\d*$/i.test(short)

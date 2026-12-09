@@ -162,6 +162,8 @@
 .native-viewer .match-page-chip{flex:none;min-width:44px;min-height:44px;padding:4px 10px;border-radius:8px;border:1px solid var(--native-outline,var(--outline));background:transparent;color:var(--ink);font:inherit;font-size:var(--sp-14,.875rem);font-weight:500;font-feature-settings:"tnum"}
 .native-viewer .match-page-chip.selected{background:var(--selection);border-color:var(--selection);color:var(--on-selection)}
 .native-viewer .match-pages>.text-button{flex:none;min-height:48px}
+/* break-ui 9 dec: no room for one whole page chip → the strip stays as an empty spacer rather than a clipped sliver. */
+.native-viewer .match-pages[data-cramped]{visibility:hidden}
 
 /* Page turn: the page and its neighbour move together, even while the neighbour loads. */
 .native-viewer .turn-layer{position:absolute;inset:0;z-index:1;display:flex;align-items:center;justify-content:center;padding:var(--frame-pad,64px) 0 var(--frame-bottom,var(--frame-pad,64px));box-sizing:border-box;pointer-events:none}

@@ -878,3 +878,13 @@ Revisado a 412 y 320 px, en oscuro y claro, en gallego y castellano, con la letr
   Por qué: a 320 px con la letra al 115 % se partía en «4 /» y «4». Pedro lo aprobó el 9 dic.
   <!-- 2026-12-09: «En una sola línea» -->
 
+### Prueba de rotura de Resultados y visor (9 dic 2026, `probas/rotura-resultados.mjs`)
+
+- **El resaltado de la busca marca sólo palabras enteras** (`Mark`, components.tsx), sin acentos y sin distinguir mayúsculas.
+  Por qué: Galiciana busca por palabra; marcar «fala» dentro de «falaron» señalaba una coincidencia que no existe. Decidido siguiendo a /ask-emil por encargo de Pedro.
+- **Un número sin fecha ni número («Número s.n. - s.f.») se nombra por su periódico** («A Nosa Terra»), igual que un número con fecha. Lo de «En:» no se repite debajo; el título completo sigue en el `title`.
+  Por qué: el título grande decía «Número s.n. - s.f.» y el periódico quedaba en letra pequeña.
+- **En la cápsula del visor, la fila de páginas con coincidencias se aparta cuando no cabe ni una página entera** (`data-cramped`, `visibility:hidden`). Queda el mismo hueco que cuando no hay páginas, y «Revisar todo» sigue ahí; al terminar de revisar, ese botón desaparece y la fila recupera su sitio.
+  Por qué: a 320 px sólo asomaba «1:» debajo de «Revisar todo», y a 412 px las páginas de cuatro cifras se pisaban. Pedro aprobó tocar la cápsula para esto («Arregla todo segun /ask-emil»).
+  <!-- 2026-12-09: «Arregla todo segun /ask-emil» -->
+
