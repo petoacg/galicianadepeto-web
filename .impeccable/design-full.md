@@ -887,4 +887,6 @@ Revisado a 412 y 320 px, en oscuro y claro, en gallego y castellano, con la letr
 - **En la cápsula del visor, la fila de páginas con coincidencias se aparta cuando no cabe ni una página entera** (`data-cramped`, `visibility:hidden`). Queda el mismo hueco que cuando no hay páginas, y «Revisar todo» sigue ahí; al terminar de revisar, ese botón desaparece y la fila recupera su sitio.
   Por qué: a 320 px sólo asomaba «1:» debajo de «Revisar todo», y a 412 px las páginas de cuatro cifras se pisaban. Pedro aprobó tocar la cápsula para esto («Arregla todo segun /ask-emil»).
   <!-- 2026-12-09: «Arregla todo segun /ask-emil» -->
+- **Resultados no se virtualiza ni usa `content-visibility`.** La vuelta desde el visor restaura el scroll por píxeles (App.tsx), y con alturas estimadas caería en otra obra.
+  Por qué: medido el 9 dic, 240 páginas con la CPU 6× más lenta se desplazan a 60 fps; no hay coste que justifique perder el sitio.
 
