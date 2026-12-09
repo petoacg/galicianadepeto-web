@@ -30,7 +30,7 @@ Los documentos, metadatos e índices proceden del servicio de Galiciana. El text
 
 ## Brand Commitments
 
-Nombre confirmado: «Galiciana de Peto». Autor y contacto del aviso legal se dejan vacíos hasta la fase final por instrucción del usuario (pendiente de decidir; DESIGN.md, sección 1). El aviso remite a los derechos indicados en cada documento, sin presumir dominio público de todos los fondos.
+Nombre confirmado: «Galiciana de Peto». El aviso legal ya lleva autor (petocg) y contacto. El código (web y Android) se distribuye bajo GPL-3.0-only en los dos idiomas (decisión del 9 dic 2026, que sustituye a la CC BY-NC 4.0 que quedaba en el castellano). El aviso remite a los derechos indicados en cada documento, sin presumir dominio público de todos los fondos.
 
 El tema se elige en Axustes: «Como o teléfono» (lo predeterminado, desde el 25 nov 2026), «Claro» o «Escuro»; la elección manda desde el primer pintado. El oscuro es el de las capturas aportadas. El visor es siempre oscuro, para que la página escaneada sea lo más luminoso de la pantalla. La APK sigue siendo sólo oscura; debe ganar los mismos tres temas que la web.
 
