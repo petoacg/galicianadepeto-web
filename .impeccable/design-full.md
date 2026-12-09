@@ -874,4 +874,7 @@ Revisado a 412 y 320 px, en oscuro y claro, en gallego y castellano, con la letr
   Por qué: la tarjeta de Recomendacións decía «El agrario : órgano oficial del Centro Protección Agrícola de Salceda» al lado de «El Pueblo Gallego».
 - **Una fila de controles que no cabe pasa a dos líneas, no recorta.** En Resultados, «Seleccionar» baja a la derecha. En Hemeroteca y en los índices del catálogo, el botón baja cuando el campo se quedaría sin sitio para unas 11 letras (`flex-wrap`).
   Por qué: a 320 px con la letra al 115 % se leía «Selecciona» y «Título de la p».
+- **El contador de páginas de la cápsula del visor («4 / 4») va siempre en una línea** (`.viewer-page-count`, `white-space:nowrap`). Lo demás de la cápsula no cambia.
+  Por qué: a 320 px con la letra al 115 % se partía en «4 /» y «4». Pedro lo aprobó el 9 dic.
+  <!-- 2026-12-09: «En una sola línea» -->
 
