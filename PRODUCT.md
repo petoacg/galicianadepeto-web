@@ -32,7 +32,7 @@ Los documentos, metadatos e índices proceden del servicio de Galiciana. El text
 
 Nombre confirmado: «Galiciana de Peto». El aviso legal ya lleva autor (petocg) y contacto. El código (web y Android) se distribuye bajo GPL-3.0-only en los dos idiomas (decisión del 9 dic 2026, que sustituye a la CC BY-NC 4.0 que quedaba en el castellano). El aviso remite a los derechos indicados en cada documento, sin presumir dominio público de todos los fondos.
 
-El tema se elige en Axustes: «Como o teléfono» (lo predeterminado, desde el 25 nov 2026), «Claro» o «Escuro»; la elección manda desde el primer pintado. El oscuro es el de las capturas aportadas. El visor es siempre oscuro, para que la página escaneada sea lo más luminoso de la pantalla. La APK sigue siendo sólo oscura; debe ganar los mismos tres temas que la web.
+El tema se elige en Axustes: «Escuro» (lo predeterminado, desde el 9 dic 2026; antes «Como o teléfono»), «Claro» o «Como o teléfono»; la elección manda desde el primer pintado. El oscuro es el de las capturas aportadas. El visor es siempre oscuro, para que la página escaneada sea lo más luminoso de la pantalla. La APK sigue siendo sólo oscura; debe ganar los mismos tres temas que la web.
 
 El usuario mantiene los colores principales de identidad gallega y aprueba un diseño moderno, rápido e intuitivo. Se conserva la vieira. El término exacto «Nota de referencia» es una decisión explícita del usuario y un guiño al mundo archivístico e investigador.
 

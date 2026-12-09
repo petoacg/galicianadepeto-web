@@ -330,12 +330,15 @@ test('desde la búsqueda, las páginas sin número abren con su número y se pas
   await expect(page.getByRole('button', {name: /^5 \/ 6/})).toBeVisible();
 });
 
-// DESIGN.md › Colors: la app sigue el modo del teléfono; el visor es siempre oscuro.
+// DESIGN.md › Colors: la app empieza en oscuro (9 dic) aunque el teléfono esté en claro; con «Como o teléfono» lo sigue. El visor es siempre oscuro.
 test.describe('modo claro', () => {
   test.use({colorScheme: 'light'});
   test('las pantallas son claras y el visor sigue oscuro', async ({web: {page, open}}) => {
     await open(); await expect(page.getByRole('heading', {name: 'Galiciana de Peto', level: 1})).toBeVisible();
     const fondo = () => page.evaluate(() => getComputedStyle(document.querySelector('.native-home')).backgroundColor);
+    expect(await fondo()).toBe('rgb(16, 26, 35)');
+    await page.evaluate(() => localStorage.setItem('ui_theme', 'system')); await page.reload();
+    await expect(page.getByRole('heading', {name: 'Galiciana de Peto', level: 1})).toBeVisible();
     expect(await fondo()).toBe('rgb(241, 245, 249)');
     await expect(page.locator('meta[name=theme-color]')).toHaveAttribute('content', '#FBFDFF');
     await open(visor); await expect(page.locator('.native-viewer')).toBeVisible();
