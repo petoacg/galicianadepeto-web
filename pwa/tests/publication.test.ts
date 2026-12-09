@@ -21,3 +21,9 @@ test('a subtitle such as «órgano oficial…» is not part of the short title (
   assert.equal(publicationIdentity('El agrario : órgano oficial del Centro Protección Agrícola de Salceda: Año I Número 3 - 1919 agosto 1').shortTitle, 'El Agrario');
   assert.ok(publicationDetails({title:'El agro : semanario independiente: Ano I Número 3 - 1930 xuño 15',position:3} as never).includes('\u00a0· '), 'the middle dot stays with the item before it');
 });
+
+test('an issue with no number and no date takes the paper name from «En:» (break-ui 9 dec)', () => {
+  const id = publicationIdentity('Número s.n. - s.f.', 'A Nosa Terra : idearium da Irmandade da Fala de Ourense e da Coruña');
+  assert.equal(id.shortTitle, 'A Nosa Terra');
+  assert.equal(id.dateLabel, '');
+});
