@@ -1803,3 +1803,6 @@ p{text-wrap:pretty}
 .archive .page-title h1{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
 /* critique 9 dec: a cartafol with no subfolders leaves no empty ruled box above its pages */
 .archive-tree:empty{display:none}
+
+/* Audit 10 dec: the match bar sits 4 px inside the 28 px capsule; with square corners its top corners showed past the curve. Inner radius = 28 − 4. */
+.viewer-bottom>.viewer-matchbar{border-radius:24px 24px 0 0}
