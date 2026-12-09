@@ -654,7 +654,7 @@ html body .m3-sheet .viewer-actions .destination small{display:block;color:var(-
 html body .m3-sheet .viewer-bibliography{padding:0 0 16px 56px;user-select:text}
 html body .m3-sheet .viewer-bibliography p{margin:4px 0 0;font-size:var(--sp-12,.75rem)}
 html body .m3-sheet .viewer-bibliography p:first-child{font-size:var(--sp-14,.875rem);margin:0}
-.viewer-page-count{color:var(--ink);font-weight:500}
+.viewer-page-count{color:var(--ink);font-weight:500;white-space:nowrap}/* Pedro, 9 dec: «4 / 4» never splits in two lines in the capsule */
 /* OutlinedTextField in dialogs. */
 html body .m3-outlined-field{position:relative;display:block;margin:8px 0 0}
 .m3-outlined-field input{width:100%;min-height:56px;padding:16px;border:1px solid var(--native-outline);border-radius:4px;background:none;color:var(--ink);font-size:var(--sp-16,1rem);outline:0}
