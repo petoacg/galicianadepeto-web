@@ -14,7 +14,7 @@ import {MAX_RECOS, MAX_ZONES, MAX_COMMENT, RECO_FOLDERS, adminKey, cachedRecos, 
  * A very small zone (one word) is widened to a fifth of the page, so the fragment is read in its place.
  * Fractions of the window: `width` is the page's width, `left`/`top` how far it moves.
  */
-export function frameOf(z: Zone, W: number, H: number) {
+function frameOf(z: Zone, W: number, H: number) {
   let w = Math.max(z.w * W * 1.3, W * .22), h = z.h * H * 1.3;
   if (w / h > 4 / 3) h = w * 3 / 4; else w = h * 4 / 3;
   const k = Math.min(1, W / w, H / h); w *= k; h *= k;
@@ -57,7 +57,7 @@ function FragmentImage({reco, zone, eager}: {reco: Reco; zone: Zone; eager?: boo
 }
 
 /** One recommendation as a card: the marked fragment itself when there is one, the page otherwise. */
-export function RecoCard({reco, onOpen, eager}: {reco: Reco; onOpen?: () => void; eager?: boolean}) {
+function RecoCard({reco, onOpen, eager}: {reco: Reco; onOpen?: () => void; eager?: boolean}) {
   const identity = publicationIdentity(reco.title, reco.parentTitle);
   const date = reco.whole ? '' : identity.dateLabel;
   const zone = reco.whole ? undefined : reco.zones[0];
@@ -210,8 +210,7 @@ export async function addToRecoFolder(hit: Hit) {
   if (!snap.hits.some(h => hitKey(h) === hitKey(hit))) await store.toggleSaved(hit);
   await store.addToFolder([hitKey(hit)], folder);
 }
-export const zonesOf = (key: string) => draftFor(key);
-export async function saveZones(hit: Hit, zones: Zone[], whole: boolean, _img?: HTMLImageElement | null) {
+export async function saveZones(hit: Hit, zones: Zone[], whole: boolean) {
   const clean = zones.map(cleanZone).filter((z): z is Zone => !!z);
   // No picture is cut any more: the card frames the page image itself (frameOf).
   saveDraft(hitKey(hit), {zones: whole ? [] : clean, whole});
@@ -220,7 +219,7 @@ export async function saveZones(hit: Hit, zones: Zone[], whole: boolean, _img?: 
 /* ───────────── Axustes: modo admin y Publicar ───────────── */
 
 /** The list as it will be published: the folder, in the order given with the arrows, with what was marked. */
-export async function draftList(): Promise<{items: Reco[]; extra: Reco[]; keys: string[]}> {
+async function draftList(): Promise<{items: Reco[]; extra: Reco[]; keys: string[]}> {
   const snap = await store.snapshot();
   const inFolder = inRecoOrder(snap.hits.filter(h => (snap.folderMap[hitKey(h)] ?? []).some(isRecoFolder)), hitKey);
   const all = inFolder.map(h => {

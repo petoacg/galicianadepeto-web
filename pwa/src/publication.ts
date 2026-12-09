@@ -1,5 +1,5 @@
 import {pageName} from './works';
-import {tr, dateText} from './i18n';
+import { dateText} from './i18n';
 import type {Hit} from './types';
 
 const MONTHS = ['enero|xaneiro','febrero|febreiro','marzo','abril','mayo|maio','junio|xuño','julio|xullo','agosto','septiembre|setiembre|setembro','octubre|outubro','noviembre|novembro','diciembre|decembro'];
@@ -28,7 +28,7 @@ export function longDate(raw?: string) {
   return m >= 0 && m < 12 ? dateText(new Date(Date.UTC(+(g[1] || g[4] || g[9]), m, +(g[3] || g[6] || g[7]), 12)), {year: true, utc: true}) : raw!;
 }
 /** «Num. 14909», «Nº 7» and «Número 7» are the same thing: always «Número» in full. */
-export function issueText(raw?: string) {
+function issueText(raw?: string) {
   const n = raw?.match(/\d+(?:[-/]\d+)?/)?.[0];
   return n ? `Número ${n}` : undefined;
 }

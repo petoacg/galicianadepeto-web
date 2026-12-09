@@ -15,7 +15,7 @@ export interface DayIssue {path:string;label:string;day:string;exact:boolean;pap
 interface DayAnswer {date:string;items:DayIssue[];covered?:number}
 
 /** The years «Tal día como hoxe» looks back. Galiciana has no daily paper for 1986, so not 40. */
-export const YEARS_AGO=[60,80,100];
+const YEARS_AGO=[60,80,100];
 /** Bump when scripts/hoxe-retoque.mjs changes the covers: the service worker keeps each one forever by its URL. */
 const MINI_VERSION=2;
 
@@ -100,7 +100,7 @@ const RANGE=range as {from:string;to:string;publications:number;issues:number};
 const yearOf=(iso:string)=>+iso.slice(0,4);
 
 /** Explorar: a field for any date, which opens everything the Hemeroteca has from that day. */
-export function DayPicker({onPick,titled=true}:{onPick:(date:string)=>void;titled?:boolean}){
+function DayPicker({onPick,titled=true}:{onPick:(date:string)=>void;titled?:boolean}){
  const [value,setValue]=useState(''),field=useRef<HTMLInputElement>(null);
  const complete=/^\d{4}-\d{2}-\d{2}$/.test(value),valid=complete&&value>=RANGE.from&&value<=RANGE.to;
  const from=yearOf(RANGE.from),to=yearOf(RANGE.to);

@@ -33,8 +33,6 @@ export function installGateWanted():boolean{
  * belongs to this browser, so it is not part of the backup.
  */
 const OFFER='gdp_install_offer';
-const session=(k:string)=>{try{return sessionStorage.getItem(k)==='1'}catch{return false}};
-const remember=(k:string)=>{try{sessionStorage.setItem(k,'1')}catch{/* asked again on reload */}};
 export const installOfferSupported=()=>typeof window!=='undefined'&&!installedApp()&&!new URLSearchParams(location.search).has('captura');
 export function installOfferOn():boolean{if(!installOfferSupported())return false;try{return localStorage.getItem(OFFER)!=='0'}catch{return true}}
 export function setInstallOfferOn(on:boolean){try{localStorage.setItem(OFFER,on?'1':'0')}catch{/* stays as it was for this visit */}}

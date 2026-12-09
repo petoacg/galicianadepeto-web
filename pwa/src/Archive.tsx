@@ -1,4 +1,5 @@
 import {tr,lang,dateText} from './i18n';
+import {holdBackground} from './network';
 import {publicationIdentity} from './publication';
 import {pageName,pageNumber,workForSearch} from './works';
 import {useEffect,useLayoutEffect,useRef,useState} from 'react'
@@ -67,7 +68,7 @@ export function Archive({route,navigate,view,onOpen,onSearch,onBack,onBackup,onH
  // Critique 9 dec: pages saved from Results before then kept Galiciana's printed number as their place (9 for image 11).
  // Once per work and device, its index (kept, or asked one work at a time) settles them; duplicates become one page
  // with both notes and cartafoles. Quiet, never waited for, and nothing is asked offline or on saved data.
- useEffect(()=>{if(view!=='saved')return;const conn=(navigator as Navigator&{connection?:{saveData?:boolean}}).connection;if(!navigator.onLine||conn?.saveData)return;let alive=true;
+ useEffect(()=>{if(view!=='saved')return;if(holdBackground())return;let alive=true;
   void (async()=>{const KEY='gdp-settled';let done:Set<string>;try{done=new Set(JSON.parse(localStorage.getItem(KEY)||'[]'))}catch{done=new Set()}
    const snap=await store.snapshot(),paths=[...new Set(snap.hits.filter(h=>h.imageId).map(h=>h.path))].filter(path=>!done.has(path));
    for(const path of paths){if(!alive)return;try{const work=await workForSearch(path);if(!alive)return;await store.settleWork(path,work.pages);done.add(path);try{localStorage.setItem(KEY,JSON.stringify([...done].slice(-4000)))}catch{/* only a shortcut */}}catch{/* tried again on the next visit */}}
@@ -85,7 +86,6 @@ export function Archive({route,navigate,view,onOpen,onSearch,onBack,onBackup,onH
  // A folder holds the pages filed in it; those in its subfolders are one level further in.
  const holds=(h:Hit,name:string)=>{const names=data.folderMap[hitKey(h)]??[];return isArchivador(name)||names.some(n=>same(n,name))}/* every saved page is always in the Arquivador; folders are extra */
  const inFolder=(h:Hit)=>!folder||holds(h,folder)
- const unfiled=(h:Hit)=>!(data.folderMap[hitKey(h)]??[]).some(n=>!isArchivador(n))
  const folderCount=(name:string)=>{const pages=data.hits.filter(h=>isArchivador(name)?holds(h,name):(data.folderMap[hitKey(h)]??[]).some(n=>same(n,name))).length/* break-ui 6 dec: what is inside, as you see it when you open it */,subs=childrenOf(data.folders,isArchivador(name)?'':name).length;return [`${pages} ${pages===1?tr('páxina','página'):tr('páxinas','páginas')}`,subs?`${subs} ${subs===1?tr('cartafol','carpeta'):tr('cartafoles','carpetas')}`:''].filter(Boolean).join('\u00a0· ')}
  const folderPath=(name:string)=>name.split(SEP).map(folderLabel).join(SEP)
  const candidates=data.hits.filter(h=>inFolder(h)&&(!notesOnly||!!h.note?.trim())).sort((a,b)=>sort==='recent'?(b.savedAt??0)-(a.savedAt??0):sort==='page'?a.position-b.position:(sort==='title-desc'?-1:1)*a.title.localeCompare(b.title,'es',{numeric:true}))

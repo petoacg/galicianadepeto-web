@@ -7,7 +7,7 @@ export const localized=(message:string)=>lang()==='gl'?((serverMessages as Recor
  * ErrorText.friendlyError: a failure is told in the user's terms, never as the transport's
  * own wording (which is Spanish and technical). Same categories and texts as Android.
  */
-export function friendlyError(message:string):string{
+function friendlyError(message:string):string{
  const m=message.trim(),known=(serverMessages as Record<string,string>)[m];
  if(known)return lang()==='gl'?known:m;
  if(/failed to fetch|networkerror|load failed|network request failed|sen conexión|sin conexión/i.test(m))return tr('Non hai conexión con Galiciana. Comproba a rede e téntao de novo.','No hay conexión con Galiciana. Comprueba la red y vuelve a intentarlo.');

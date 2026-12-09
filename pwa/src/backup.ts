@@ -1,3 +1,4 @@
+import {rowKey} from './keys'
 import {tr} from './i18n';
 import { strFromU8, unzipSync, zipSync } from 'fflate'
 
@@ -9,7 +10,7 @@ export interface Conflict { id:string; key:string; kind:string; localValue:strin
 export type Resolution = 'KEEP_BOTH'|'KEEP_LOCAL'|'TAKE_INCOMING'
 export interface Counts { preferences:number; favorites:number; notes:number; folders:number; searches:number }
 export interface BackupPreview { payload:BackupPayload; fingerprint:string; counts:Counts; currentCounts:Counts; conflicts:Conflict[] }
-export const MAX_BYTES = 8*1024*1024
+const MAX_BYTES = 8*1024*1024
 const encoder = new TextEncoder()
 const object = (v:unknown):v is Record<string,any> => !!v && typeof v==='object' && !Array.isArray(v)
 export function canonical(v:any):string {
@@ -23,7 +24,7 @@ export function canonical(v:any):string {
 }
 // The Android encoder substitutes isolated UTF-16 surrogates with '?'.
 const utf8 = (s:string)=>encoder.encode(s.replace(/[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/g,'?'))
-export async function sha256(bytes:Uint8Array):Promise<string> {
+async function sha256(bytes:Uint8Array):Promise<string> {
   const buffer = new Uint8Array(bytes).buffer
   return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',buffer))).map(x=>x.toString(16).padStart(2,'0')).join('')
 }
@@ -83,14 +84,14 @@ const map=(p:Preferences,k:string):Record<string,any>=>{const a=prefJson(p,k,{})
 export const conflictsOf=(p:Preferences):Conflict[]=>safe(()=>list(p,'backup_conflicts_json'),[])
 export function counts(p:Preferences):Counts {
   const favs=safe(()=>list(p,'fav_json'),[])as any[];const notes=safe(()=>map(p,'notes_json'),{})as Record<string,any>;const keys=new Set(Object.keys(notes).filter(k=>typeof notes[k]==='string'&&notes[k].trim()))
-  for(const h of favs){const k=`${h.path}|${h.pos??1}`;if(!Object.hasOwn(notes,k)&&typeof h.note==='string'&&h.note.trim())keys.add(k)}
+  for(const h of favs){const k=rowKey(h);if(!Object.hasOwn(notes,k)&&typeof h.note==='string'&&h.note.trim())keys.add(k)}
   return {preferences:Object.keys(p).length,favorites:favs.length,notes:keys.size,folders:safe(()=>list(p,'fav_folders').length,0),searches:safe(()=>list(p,'search_history_json').length,0)+safe(()=>list(p,'search_saved_json').length,0)}
 }
 export async function mergePreferences(current:Preferences,incoming:Preferences,createdAt:number|bigint,resolutions:Record<string,Resolution>={}):Promise<{preferences:Preferences;conflicts:Conflict[]}> {
   const result=structuredClone(current),pending=new Map<string,Conflict>(),detected=new Map<string,Conflict>()
   for(const c of [...conflictsOf(current),...conflictsOf(incoming)])pending.set(c.id,c)
   const choose=async(key:string,kind:string,a:any,b:any)=>{if(canonical(a)===canonical(b))return a;const localValue=typeof a==='string'?a:canonical(a),incomingValue=typeof b==='string'?b:canonical(b);const id=kind+':'+key+':'+(await sha256(utf8(localValue+'\0'+incomingValue))).slice(0,24);const c={id,key,kind,localValue,incomingValue,createdAt};detected.set(id,c);const r=resolutions[id]??'KEEP_BOTH';if(r!=='KEEP_BOTH')pending.delete(id);else pending.set(id,c);return r==='TAKE_INCOMING'?b:a}
-  const notesOf=(p:Preferences)=>{const n:Record<string,string>=Object.create(null);for(const h of safe(()=>list(p,'fav_json'),[]))if(typeof h.note==='string'&&h.note.trim())n[`${h.path}|${h.pos??1}`]=h.note;const m=safe(()=>map(p,'notes_json'),{});if(Object.values(m).some(v=>typeof v!=='string'))return n;return {...n,...m}}
+  const notesOf=(p:Preferences)=>{const n:Record<string,string>=Object.create(null);for(const h of safe(()=>list(p,'fav_json'),[]))if(typeof h.note==='string'&&h.note.trim())n[rowKey(h)]=h.note;const m=safe(()=>map(p,'notes_json'),{});if(Object.values(m).some(v=>typeof v!=='string'))return n;return {...n,...m}}
   const notes=notesOf(current);for(const [key,value]of Object.entries(notesOf(incoming)))notes[key]=Object.hasOwn(notes,key)?await choose(key,tr('Nota de referencia','Nota de referencia'),notes[key],value):value
   // One folder may come as plain text; «[Vigo] fotos» is that, not a broken list.
   const folders=(v:any):string[]=>{if(typeof v==='string'){if(v.trim().startsWith('['))try{const list=strictJson(v);if(Array.isArray(list))return folders(list)}catch{/* a plain name */}return v?[v]:[]}if(Array.isArray(v)&&v.every(n=>typeof n==='string'))return v;throw Error('Carpetas inválidas.')}
@@ -101,7 +102,7 @@ export async function mergePreferences(current:Preferences,incoming:Preferences,
     try{
       if(old.type==='STRING_SET'&&value.type===old.type)combined={type:'STRING_SET',values:[...new Set([...old.values,...value.values])].sort()}
       else if(['fav_json','search_history_json','search_saved_json'].includes(key)){
-        const rows=new Map<string,any>();const fav=key==='fav_json';const recordKey=(r:any)=>fav&&typeof r.path==='string'?`${r.path}|${r.pos??1}`:typeof r.id==='string'?r.id:canonical(r)
+        const rows=new Map<string,any>();const fav=key==='fav_json';const recordKey=(r:any)=>fav&&typeof r.path==='string'?rowKey(r):typeof r.id==='string'?r.id:canonical(r)
         for(const r of list(current,key)){if(!object(r))throw Error(tr('Rexistro non válido.','Registro inválido.'));rows.set(recordKey(r),r)}
         for(const r of list(incoming,key)){if(!object(r))throw Error(tr('Rexistro non válido.','Registro inválido.'));const k=recordKey(r),prev=rows.get(k);if(!prev){rows.set(k,r);continue}if(fav){const row={...r};for(const[f,v]of Object.entries(prev))if(v!==null&&v!==''&&canonical(v)!=='[]')row[f]=v;const a={...prev},b={...r};delete a.note;delete b.note;const differing=Object.entries(b).some(([f,v])=>v!==null&&v!==''&&a[f]!=null&&a[f]!==''&&canonical(a[f])!==canonical(v));if(differing){const selected=await choose(k,'Contexto de página',a,b);if(canonical(selected)===canonical(b))for(const[f,v]of Object.entries(b))if(v!==null&&v!=='')row[f]=v}rows.set(k,row)}else rows.set(k,await choose(k,'Búsqueda',prev,r))}
         combined=jsonPref([...rows].map(([k,r])=>fav&&Object.hasOwn(notes,k)?{...r,note:notes[k]}:r))
@@ -112,7 +113,7 @@ export async function mergePreferences(current:Preferences,incoming:Preferences,
     result[key]=combined??await choose(key,tr('Preferencia','Preferencia'),old,value)
   }
   if(Object.keys(notes).length||current.notes_json||incoming.notes_json)result.notes_json=jsonPref(notes)
-  if(result.fav_json)try{result.fav_json=jsonPref(list(result,'fav_json').map(r=>{const k=`${r.path}|${r.pos??1}`;return Object.hasOwn(notes,k)?{...r,note:notes[k]}:r}))}catch{/* preserved typed bytes */}
+  if(result.fav_json)try{result.fav_json=jsonPref(list(result,'fav_json').map(r=>{const k=rowKey(r);return Object.hasOwn(notes,k)?{...r,note:notes[k]}:r}))}catch{/* preserved typed bytes */}
   for(const [i,p]of [current,incoming].entries())if(p.notes_json)try{const m=map(p,'notes_json');if(Object.values(m).some(v=>typeof v!=='string'))throw Error()}catch{await choose(`notes_json:${i}`,tr('Ficheiro de notas non interpretable','Archivo de notas no interpretable'),'',p.notes_json.values.join('\n'))}
   if(pending.size)result.backup_conflicts_json=jsonPref([...pending.values()]);else delete result.backup_conflicts_json
   return {preferences:result,conflicts:[...detected.values()].filter(c=>pending.has(c.id))}

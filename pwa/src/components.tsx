@@ -2,8 +2,7 @@ import {rememberRatio,imageIdOf} from './pageImages';
 import {tr} from './i18n';
 import {useEffect,useLayoutEffect,useRef,useState,type ReactNode,type RefObject} from 'react';
 import {createPortal} from 'react-dom';
-import type React from 'react';
-import {ArrowLeft,ExternalLink,ImageOff,LoaderCircle,X} from 'lucide-react';
+import {ExternalLink,ImageOff,X} from 'lucide-react';
 import {proxy} from './api';
 import {focusables,useFadeOut,useLayer,useScrollLock,keyboardInput} from './layers';
 export function ShellIcon({size=28,selected=true}:{size?:number;selected?:boolean}){
@@ -58,7 +57,7 @@ const svgIcons:Record<string,string>={
  delete:'M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z',
  sell:'m21.41 11.41-8.83-8.83c-.37-.37-.88-.58-1.41-.58H4c-1.1 0-2 .9-2 2v7.17c0 .53.21 1.04.59 1.41l8.83 8.83c.78.78 2.05.78 2.83 0l7.17-7.17c.78-.78.78-2.04-.01-2.83zM12.83 20 4 11.17V4h7.17L20 12.83 12.83 20zM6.5 5C7.33 5 8 5.67 8 6.5S7.33 8 6.5 8 5 7.33 5 6.5 5.67 5 6.5 5z',
 };
-export function SvgIcon({name,size=24}:{name:string;size?:number}){return <svg className="svg-icon" width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d={svgIcons[name]} fillRule="evenodd"/></svg>}
+function SvgIcon({name,size=24}:{name:string;size?:number}){return <svg className="svg-icon" width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d={svgIcons[name]} fillRule="evenodd"/></svg>}
 /** The one header of the three tab roots (Android TabRootBar): the vieira as the app's mark,
  * then the destination's name, then its actions. Same height, margin and type everywhere. */
 /** heading=false where the page has its own h1 (Inicio uses the bar's «Galiciana de Peto» as its h1). */
@@ -155,7 +154,7 @@ export function DropdownMenu({anchor,label,items,radio=false,align='start',onClo
 }
 /** Each order is its own row, direction included, so the ✓ never stands for «tap again to reverse». */
 export type SortKey='Relevancia'|'Titulo'|'Autor'|'Fecha';
-export const sortChoices:ReadonlyArray<readonly [SortKey,boolean]>=[['Relevancia',false],['Fecha',false],['Fecha',true],['Titulo',true],['Titulo',false],['Autor',true],['Autor',false]];
+const sortChoices:ReadonlyArray<readonly [SortKey,boolean]>=[['Relevancia',false],['Fecha',false],['Fecha',true],['Titulo',true],['Titulo',false],['Autor',true],['Autor',false]];
 export const sortLabel=(key:string,asc:boolean)=>key==='Fecha'?(asc?tr('Máis antigos','Más antiguos'):tr('Máis recentes','Más recientes')):key==='Titulo'?`Título ${asc?'A–Z':'Z–A'}`:key==='Autor'?`Autor ${asc?'A–Z':'Z–A'}`:'Relevancia';
 export const sortItems=(key:string,asc:boolean,pick:(key:SortKey,asc:boolean)=>void):MenuItem[]=>sortChoices.map(([k,a])=>({label:sortLabel(k,a),active:key===k&&(k==='Relevancia'||asc===a),onClick:()=>pick(k,a)}));
 /** SortMenuItem rows: label (· detail when active) and a ✓. */
