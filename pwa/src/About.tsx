@@ -87,7 +87,7 @@ export function Legal({onBack}:{onBack:()=>void}) {
       const heading=index<2||/^[1-4]\. .+/.test(paragraph);
       return index===0?<h2 key={index} className="legal-title">{paragraph}</h2>:heading?<h2 key={index}>{paragraph}</h2>:<p key={index}>{paragraph}</p>;
     })}
-    <Source title={tr('Consultar a licenza CC BY-NC-SA 4.0','Consultar la licencia CC BY-NC-SA 4.0')} url="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.es"/>
+    <Source title={tr('Consultar a licenza GPL-3.0','Consultar la licencia GPL-3.0')} url="https://www.gnu.org/licenses/gpl-3.0.html"/>
     <Source title={tr('Aviso legal de Galiciana','Aviso legal de Galiciana')} url="https://biblioteca.galiciana.gal/es/contenido/avisolegal.do"/>
   </article></div>;
 }
