@@ -10,7 +10,7 @@ export const ARCHIVADOR='Archivador general';
 export const same=(a:string,b:string)=>a.toLocaleLowerCase()===b.toLocaleLowerCase();
 export const isArchivador=(name:string)=>same(name,ARCHIVADOR);
 /** Only the general folder's stored name is translated; a path shows each part as it is. */
-export const folderLabel=(name:string)=>isArchivador(name)?tr('Arquivador xeral','Archivador general'):name;
+export const folderLabel=(name:string)=>isArchivador(name)?tr('Todo o gardado','Todo lo guardado'):name/* critique 9 dec: one name everywhere; the stored key stays «Archivador general» */;
 export const parentOf=(name:string)=>{const at=name.lastIndexOf(SEP);return at<0?'':name.slice(0,at)};
 export const leafOf=(name:string)=>{const at=name.lastIndexOf(SEP);return folderLabel(at<0?name:name.slice(at+SEP.length))};
 export const depthOf=(name:string)=>name.split(SEP).length-1;

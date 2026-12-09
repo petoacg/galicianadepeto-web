@@ -828,3 +828,25 @@ Pedro vuelve a Gardados para retomar una investigación, así que la portada son
 - **Aviso de la vieira a 320 px:** el globo empezaba a 106 px del borde y el texto salía en columnas de dos palabras. Ahora mide al menos 288 px (o todo el ancho) y la flecha sigue apuntando a la vieira. `app.css` (`.actions-tip`).
 - **PRODUCT.md:** Gardados descrito con la arquitectura A y la APK, en pausa.
 - **Se queda como está:** la paleta (incluidos los azules de Copia), los títulos del aviso legal (texto legal) y el marcador de «Título da publicación» cortado a 320 px (sólo el marcador; al escribir se ve entero).
+
+## Arreglos de la crítica entera (9 dic)
+
+Crítica: 29/40. Arreglado todo, también lo menor.
+
+- **Resultados con la identidad de Gardados:**
+  - La cabecera de cada obra con número o fecha es el título corto y, debajo, «15 de xuño de 1930 · Número 3».
+  - La ficha completa del catálogo queda en `title` y para el lector de pantalla.
+  - Los libros y los documentos sin fecha siguen con su título entero.
+  - En código: `Search.tsx` (`.work-when`).
+- **La fila de acciones ya no salta:** el cartafol aparece a la izquierda de la vieira, así que la vieira y «Nota» no se mueven al guardar.
+- **Un solo nombre:** el Arquivador se ve como «Todo o gardado» en todas partes, también en «Gardar en». El nombre guardado sigue siendo «Archivador general». En código: `folders.ts` (`folderLabel`).
+- **Una sola forma de fecha:** el visor usa `longDate()`, como Gardados y Resultados.
+- **La franja «Instala a aplicación»:** sólo en Inicio. Axustes tiene su propia fila.
+- **«Nota» con nota:** se anuncia como «Ver a nota de referencia…».
+- **Extractos:** «Ver N máis» cuando hay más de dos; «Ler os extractos completos» cuando son dos y están cortados.
+- **Hemeroteca:** sin «Ver anos e números» repetido; el chevrón ya lo dice.
+- **Tal día a 320 px:** dos columnas.
+- **Dentro de un cartafol con páginas:** primero las páginas y al final «Novo subcartafol».
+- **«Atopada buscando…»:** salta de línea en vez de cortarse.
+- **Hoja de acciones del visor:** el estado de «Cartafol» también lo dice el icono relleno, no sólo el color.
+- **PRODUCT.md:** ya no habla de «Proba con».
