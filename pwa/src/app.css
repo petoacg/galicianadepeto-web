@@ -446,7 +446,7 @@ body{font-family:var(--app-font);font-optical-sizing:none}
 .button.secondary{color:var(--primary);border-color:var(--native-outline)}
 .explore h1{font-size:var(--sp-32, 2rem)}
 .native-about,.native-legal{max-width:760px;margin:auto;padding:24px;display:flex;flex-direction:column;gap:16px}
-.native-about .about-name{font-size:var(--sp-28, 1.75rem);line-height:calc(var(--native-lh-proportional, 0) * var(--sp-28, 1.75rem) * 1.285714285714286 + var(--native-lh-independent, 1) * var(--sp-36, 2.25rem));font-weight:700;letter-spacing:0;color:var(--primary);margin:0}
+.native-about .about-name{font-size:var(--sp-28, 1.75rem);line-height:calc(var(--native-lh-proportional, 0) * var(--sp-28, 1.75rem) * 1.285714285714286 + var(--native-lh-independent, 1) * var(--sp-36, 2.25rem));font-weight:700;letter-spacing:0;color:var(--ink);margin:0}
 .native-about p{font-size:var(--sp-16, 1rem);line-height:calc(var(--native-lh-proportional, 0) * var(--sp-16, 1rem) * 1.5 + var(--native-lh-independent, 1) * var(--sp-24, 1.5rem));letter-spacing:var(--sp-0_1, 0.00625rem);margin:0}
 .native-about .about-tagline{margin-top:8px}
 .native-about .about-version,.native-about .about-source-note{font-size:var(--sp-12, 0.75rem);line-height:calc(var(--native-lh-proportional, 0) * var(--sp-12, 0.75rem) * 1.333333333333333 + var(--native-lh-independent, 1) * var(--sp-16, 1rem));letter-spacing:var(--sp-0_4, 0.025rem);color:var(--muted)}
@@ -959,7 +959,7 @@ html body .m3-snackbar button::before{content:"";position:absolute;inset:-6px 0}
 @media (forced-colors:active){
  :is(.page-title,.archive-section-bar,.tab-root-bar){border-image:none}
  html body :is(.field,.native-search-field,.catalogue-query-field,.m3-menu,.m3-sheet,.m3-dialog,.modal,.m3-snackbar,.m3-filled-button,.button,.select-chip,.catalogue-chip,.letter-chip){border:1px solid CanvasText}
- :is(.select-chip.selected,.catalogue-chip[aria-pressed="true"],.letter-chip.selected,.bottom-nav button.active>span){outline:2px solid Highlight;outline-offset:-2px}
+ :is(.select-chip.selected,.archive-segment[aria-pressed="true"],.catalogue-chip[aria-pressed="true"],.letter-chip.selected,.bottom-nav button.active>span){outline:2px solid Highlight;outline-offset:-2px}
 }
 /* Archive: marker that brings the next batch of works before the reader reaches it. */
 .archive-more{height:1px}
@@ -1155,7 +1155,7 @@ html:not(:has(.native-viewer)){scrollbar-gutter:stable}
 .archive-segments{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));height:48px;margin:4px 0 0;border:1px solid var(--md-outline-variant);border-radius:999px;overflow:hidden}
 .archive-segment{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;border-left:1px solid var(--md-outline-variant);background:transparent;color:var(--muted);font:var(--md-label-l);cursor:pointer}
 .archive-segment:first-child{border-left:0}
-.archive-segment[aria-pressed="true"]{background:var(--container);color:var(--md-on-primary-container);font-weight:600}
+.archive-segment[aria-pressed="true"]{background:var(--selection);color:var(--on-selection);font-weight:600}/* tonal, como os chips con ✓ (DESIGN.md, «Selección tonal»), non un segundo recheo azul */
 .archive-segment:focus-visible{outline:2px solid var(--primary);outline-offset:-2px}
 .archive-saved .archive-native-content>.field{margin-bottom:12px}
 .archive-saved .archive-work-head{padding:24px 0 8px}
