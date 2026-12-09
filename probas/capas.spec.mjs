@@ -165,7 +165,9 @@ test('descartar una nota: Escape vuelve al texto y no repite la pregunta', async
   await page.keyboard.press('Escape'); await expect(page.getByRole('alertdialog')).toHaveCount(0);
   await expect(page.locator('#reference-note')).toHaveValue('Texto de proba');
   await page.getByRole('button', {name: 'Gardar', exact: true}).click();
-  await expect(page.locator('.note-editor')).toHaveCount(0); await expect(add).toBeFocused();
+  await expect(page.locator('.note-editor')).toHaveCount(0);
+  // Crítica 9 dic: con nota, el botón dice que la abre.
+  await expect(page.getByRole('button', {name: 'Ver a nota de referencia da páxina 2'})).toBeFocused();
 });
 test('cambiar de pantalla dice cuál es y lleva el foco; volver lo devuelve', async ({web: {page, open}}) => {
   await open(); await expect(page).toHaveTitle('Galiciana de Peto');
@@ -215,6 +217,9 @@ test.describe('sin instalar', () => {
     await page.evaluate(() => window.scrollBy(0, 300));
     await page.getByRole('button', {name: /Hemeroteca/}).first().click();
     await page.waitForTimeout(1200); await expect(dialog).toHaveCount(0);
+    // Crítica 9 dic: la franja sólo en Inicio; las pantallas de tarea guardan su sitio.
+    await expect(page.locator('.update-banner')).toHaveCount(0);
+    await page.goBack(); await page.goBack();
     await expect(page.locator('.update-banner')).toContainText('Instala a aplicación');
     await page.locator('.update-banner').getByRole('button', {name: 'Instalar'}).click();
     const again = page.getByRole('alertdialog', {name: 'Instala a app de Galiciana de Peto'});
@@ -226,9 +231,9 @@ test.describe('sin instalar', () => {
     await again.getByRole('button', {name: 'Instalar'}).click();
     await expect(page.locator('.install-gate')).toBeVisible();
     expect(await page.evaluate(() => window.sinRecargar)).toBe(true);
-    // Atrás volve onde se tocou a franxa: a Hemeroteca.
+    // Atrás volve onde se tocou a franxa: Inicio.
     await page.goBack(); await expect(page.locator('.install-gate')).toHaveCount(0);
-    await expect(page.getByRole('heading', {name: 'Hemeroteca', level: 1})).toBeVisible();
+    await expect(page.getByRole('heading', {name: 'Galiciana de Peto', level: 1})).toBeVisible();
     expect(await page.evaluate(() => window.sinRecargar)).toBe(true);
   });
   test('la pantalla de instalar es lo único que hay: ni foco detrás ni miniaturas', async ({web: {page, log, open}}) => {

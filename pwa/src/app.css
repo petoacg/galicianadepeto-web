@@ -612,6 +612,9 @@ html body .m3-linear-progress::after{content:'';position:absolute;top:0;bottom:0
 .search-screen .tier-heading{margin:16px 0 4px;font-size:var(--sp-16,1rem);line-height:var(--sp-24,1.5rem);font-weight:500;letter-spacing:var(--sp-0_15,.009375rem)}
 .search-screen .tier-heading+.result-note{margin-bottom:8px}
 .search-screen .work-title.visited{color:var(--md-tertiary)}
+/* critique 9 dec: Results name the paper like Gardados, with the date and number under it */
+.search-screen .work-title .work-when{display:block;margin-top:2px;font-size:var(--sp-14,.875rem);line-height:var(--sp-20,1.25rem);font-weight:400;color:var(--md-on-surface-variant)}
+.archive-folders.archive-tree.archive-tree-end{margin-top:0;border-top:0}
 .search-screen .hit-page{flex:1;color:var(--primary);font-size:var(--sp-14,.875rem);line-height:var(--sp-20,1.25rem);font-weight:500;letter-spacing:var(--sp-0_1,.00625rem)}
 .search-screen .hit-page.visited{color:var(--md-tertiary)}
 .search-screen .hit>.row{align-items:center}
@@ -1157,7 +1160,7 @@ html:not(:has(.native-viewer)){scrollbar-gutter:stable}
 .day-picker>span{font:var(--md-body-m);color:var(--muted)}
 .day-picker-row{display:flex;gap:8px;margin-top:8px}
 .day-picker input{flex:1;min-width:0;min-height:48px;box-sizing:border-box;padding:0 14px;border-radius:12px;border:1px solid var(--md-outline-variant);background:var(--canvas);color:var(--ink);font:400 16px var(--md-font);color-scheme:inherit}
-.day-page-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:20px 14px}
+.day-page-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(124px,1fr));gap:20px 14px}
 .day-page-issue{display:flex;flex-direction:column;gap:6px;padding:0;border:0;background:none;color:var(--ink);text-align:left;font:inherit;cursor:pointer}
 .day-page-issue .thumbnail{width:100%;aspect-ratio:2/2.9;height:auto;object-fit:cover;object-position:top;border-radius:4px;background:var(--paper)}
 .day-page-issue strong{font:var(--md-title-s)}
@@ -1359,7 +1362,7 @@ html body .folder-sheet-done{display:flex;width:100%;justify-content:center;marg
 .archive-folder-trail{display:flex;align-items:center;gap:4px;margin:0 0 8px;font-size:var(--sp-12,.75rem);color:var(--muted);overflow-wrap:anywhere}
 .archive-folder-trail>.material-icon{color:var(--folder-amber)}
 .archive-found-with{display:inline-flex;align-items:center;gap:8px;max-width:100%;min-height:40px;margin:0 0 4px;padding:0;border:0;background:none;color:var(--primary);font:inherit;font-size:var(--sp-14,.875rem);text-align:left;cursor:pointer}
-.archive-found-with{align-self:flex-start}.archive-found-with>span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.archive-found-with{align-self:flex-start}.archive-found-with>span{min-width:0;overflow-wrap:anywhere}/* critique 9 dec: the query wraps instead of cutting «Vicente Risc…» */
 .archive-found-with q{font-weight:600}
 .archive-found-with>.material-icon,.archive-found-with>.svg-icon{flex:none}
 :is(.archive-folder-row,.archive-found-with,.history-open){transition:transform .16s var(--ease-out),background .15s}
@@ -1816,3 +1819,5 @@ p{text-wrap:pretty}
 /* break-ui 6 dec: one line per page for its cartafol; a long cartafol name in the title stops at two lines (the trail below shows it whole) */
 .archive-item-folders>span[title]{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .archive .page-title h1{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
+/* critique 9 dec: a cartafol with no subfolders leaves no empty ruled box above its pages */
+.archive-tree:empty{display:none}

@@ -134,7 +134,7 @@ export function FolderSheet({hit,onClose,onConfirmed}:{hit:Hit;onClose:()=>void;
  </label>;
  return <BottomSheet label={tr('Gardar en','Guardar en')} onClose={onClose}>{close=><>
   <h2 className="folder-sheet-title">{tr('Gardar en','Guardar en')}</h2>
-  <p className="folder-sheet-hint">{tr('Queda sempre no Arquivador xeral. Marca tamén os cartafoles que queiras.','Queda siempre en el Archivador general. Marca también las carpetas que quieras.')}</p>
+  <p className="folder-sheet-hint">{tr('Queda sempre en Todo o gardado. Marca tamén os cartafoles que queiras.','Queda siempre en Todo lo guardado. Marca también las carpetas que quieras.')}</p>
   {row(ARCHIVADOR,true)}
   <div className="folder-sheet-list">{folders.map(n=>row(n))}</div>
   {adding?<form ref={addForm} className="folder-sheet-add" onSubmit={e=>{e.preventDefault();void add()}}>
