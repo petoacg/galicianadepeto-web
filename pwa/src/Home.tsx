@@ -8,6 +8,7 @@ import {enterFullscreen, exitFullscreen, fullscreenSupported} from './Fullscreen
 import {TodayInHistory} from './OnThisDay';
 import {store, type ArchiveSnapshot} from './storage';
 import {publicationIdentity, publicationDetails} from './publication';
+import {pageName} from './works';
 import {ARCHIVADOR} from './folders';
 
 
@@ -116,7 +117,7 @@ export default function Home({onOpen, onOpenReco, onSearch, navigate}: Props) {
               <Thumbnail src={thumb(hit)}/>
               <strong>{identity.shortTitle || 'Documento'}</strong>
               {identity.dateLabel && <small>{identity.dateLabel}</small>}
-              <small>{[identity.issue, tr(`Páxina\u00a0${hit.position}`,`Página\u00a0${hit.position}`)].filter(Boolean).join('\u00a0· ')}</small>
+              <small>{[identity.issue, pageName(hit,'\u00a0')].filter(Boolean).join('\u00a0· ')}</small>
             </button>;
           })}
         </div>

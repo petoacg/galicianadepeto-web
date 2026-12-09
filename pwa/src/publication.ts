@@ -1,3 +1,4 @@
+import {pageName} from './works';
 import {tr, dateText} from './i18n';
 import type {Hit} from './types';
 
@@ -40,5 +41,5 @@ export function paperName(title: string) {
 }
 export function publicationDetails(hit: Hit) {
   const identity = publicationIdentity(hit.title, hit.parentTitle);
-  return [identity.dateLabel, identity.issue, tr(`Páxina\u00a0${hit.position}`,`Página\u00a0${hit.position}`)].filter(Boolean).join('\u00a0· ');
+  return [identity.dateLabel, identity.issue, pageName(hit,'\u00a0')].filter(Boolean).join('\u00a0· ');
 }

@@ -35,7 +35,8 @@ export interface Group {title:string;parentTitle?:string;pages:SearchHit[];occur
 export interface CatalogueRecord {title:string;detail?:string;recordUrl:string;thumbnailUrl?:string}
 export interface SearchResult {records?:CatalogueRecord[];hits:SearchHit[];groups:Group[];nextUrls:string[];sortUrls:Record<string,string>;totalWorks?:number;incomplete:boolean;globalSortAvailable:boolean;unverifiedQuoted?:SearchHit[]}
 export const emptyPreset:SearchPreset={query:'',title:'',author:'',place:'',yearFrom:'',yearTo:'',section:'',advanced:false,fullText:true};
-export const keyOf=(h:SearchHit)=>`${h.path}|${h.position===null?(h.imageId?'image:'+h.imageId:'unknown:'+h.unknownId):h.position}`;
+/** A result still on Galiciana's printed number is known by its image until it is opened or saved: the number is not its place. */
+export const keyOf=(h:SearchHit)=>`${h.path}|${h.position===null||(h.provisional&&h.imageId)?(h.imageId?'image:'+h.imageId:'unknown:'+h.unknownId):h.position}`;
 export const hitAliases=(h:SearchHit)=>[keyOf(h),...(h.imageId?[`${h.path}|image:${h.imageId}`]:[])];
 export function identity(title:string){return title.replace(/\s*:\s*(rotativo|diario|semanario|periódico|periodico|revista)[\s\S]*/i,'').trim()||title;}
 export const errorText=(e:unknown)=>e instanceof Error?friendlyError(e.message):tr('Produciuse un erro inesperado. Téntao de novo.','Se produjo un error inesperado. Vuelve a intentarlo.');

@@ -1,0 +1,43 @@
+import {tr} from './i18n';
+import {api} from './api';
+
+/** The page index (METS) costs seconds through the script and rarely changes: the last ones are kept here. */
+const WORKS='gdp-works';
+const index=()=>{try{return JSON.parse(localStorage.getItem(WORKS)||'{}')}catch{return {}}};
+/** Entries from earlier versions do not say whether the work has text, nor carry the printed page numbers, so they are read again. */
+export function cachedWork(path:string):any{const work=index()[path];return work&&typeof work.hasText==='boolean'&&work.printed===true?work:undefined}
+/** Clarify (critique 6 dec): the image a result names, as the viewer counts it, once the work's index is known, so results and viewer agree. */
+export function knownPosition(path:string,imageId?:string|null):number|undefined{if(!imageId)return;const p=cachedWork(path)?.pages?.find((x:any)=>x.imageId===imageId);return typeof p?.position==='number'?p.position:undefined}
+export function rememberWork(path:string,work:any){try{const all=index();delete all[path];all[path]={title:work.title,hasText:!!work.hasText,printed:true,...(work.pdf?{pdf:true}:{}),pages:(work.pages||[]).map((p:any)=>({position:p.position,imageId:p.imageId,...(printedLabel(p.label)?{label:p.label}:{})}))};const keys=Object.keys(all);for(const k of keys.slice(0,Math.max(0,keys.length-12)))delete all[k];localStorage.setItem(WORKS,JSON.stringify(all))}catch{/* only a shortcut */}}
+
+/** The number printed on the page («9», «xii»), when the catalogue gives one; covers, endpapers and blanks have none. */
+export function printedLabel(label?:string|null):string|undefined{const l=String(label??'').trim();return /^(?:\d{1,5}[a-z]?|[ivxlcdm]{1,8})$/i.test(l)?l:undefined}
+/** The printed number of the image at `position`, from the work's index once it is known. */
+export function knownLabel(path:string,position:number):string|undefined{return printedLabel(cachedWork(path)?.pages?.find((p:any)=>p.position===position)?.label)}
+
+/**
+ * Pedro, 9 dec: a page is named by the number printed on it, which is the one a researcher cites;
+ * the image follows when the two differ: «Páxina 9 · imaxe 11». Without a printed number, the image's.
+ * `position` may still be unknown (a result whose index is on its way): then only the printed number.
+ */
+export function pageName(page:{path:string;position:number|null;label?:string|null},space=' '):string{
+ const printed=printedLabel(page.label)??(page.position?knownLabel(page.path,page.position):undefined);
+ const word=tr('Páxina','Página'),image=tr('imaxe','imagen');
+ if(printed&&page.position&&printed!==String(page.position))return `${word}${space}${printed}${space}· ${image}${space}${page.position}`;
+ return `${word}${space}${printed??page.position??''}`.trim();
+}
+/** The number a page goes by in a sentence («Abrir a páxina 9»): the printed one when there is one. */
+export function pageNumber(page:{path:string;position:number;label?:string|null}):string{return printedLabel(page.label)??knownLabel(page.path,page.position)??String(page.position)}
+
+export const workAhead=new Map<string,Promise<any>>();
+export function workForSearch(path:string):Promise<{pages:{position:number;imageId?:string|null;label?:string|null}[]}>{
+ const cached=cachedWork(path);
+ if(Array.isArray(cached?.pages)&&cached.pages.length)return Promise.resolve(cached);
+ let request=workAhead.get(path);
+ if(!request){
+  request=api('work?path='+encodeURIComponent(path)).then(w=>{if(!Array.isArray(w?.pages)||!w.pages.length)throw Error('No page index');rememberWork(path,w);return w});
+  workAhead.set(path,request);
+  request.catch(()=>workAhead.delete(path));
+ }
+ return request;
+}
