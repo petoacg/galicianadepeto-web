@@ -108,6 +108,9 @@ export function ClearableField({value,onChange,label,placeholder,onSearch,clearL
 /** Android's "seen" set (LocalStore.visited): pages opened from results read "· Xa aberta". */
 const SEEN='gdp_seen';
 export function visitedPages():Set<string>{try{return new Set(JSON.parse(localStorage.getItem(SEEN)||'[]'))}catch{return new Set()}}
+/** The first-use tip over the vieira (Search): gone once read, or once the vieira has been used anywhere. */
+export const actionsHintSeen=()=>{try{return localStorage.getItem('gdp_hint_result_actions')==='1'}catch{return true}};
+export function actionsHintDone(){try{localStorage.setItem('gdp_hint_result_actions','1')}catch{/* shown again next time */}}
 export function markVisited(path:string,position:number|string){try{const seen=visitedPages();seen.add(`${path}|${position}`);localStorage.setItem(SEEN,JSON.stringify([...seen].slice(-2000)))}catch{/* only a hint */}}
 
 export interface MenuItem{label:string;active?:boolean;detail?:string;danger?:boolean;disabled?:boolean;onClick:()=>void}

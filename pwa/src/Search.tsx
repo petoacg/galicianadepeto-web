@@ -4,12 +4,12 @@ import {rememberPages} from './pageHints';
 import {useEffect,useLayoutEffect,useRef,useState} from 'react';
 import type {Hit,SearchPreset} from './types';
 import {api,emptyPreset,errorText,hitAliases,keyOf,thumb,type SearchHit,type SearchResult,type Group,type CatalogueRecord} from './api';
-import {PageTitle,Status,Thumbnail,Mark,ShellIcon,MaterialIcon,ClearableField,SortMenu,sortItems,sortLabel,visitedPages,markVisited,ListSkeleton} from './components';
+import {PageTitle,Status,Thumbnail,Mark,ShellIcon,MaterialIcon,ClearableField,SortMenu,sortItems,sortLabel,visitedPages,markVisited,ListSkeleton,actionsHintSeen,actionsHintDone} from './components';
 import {store,hitKey} from './storage';
 import {leafOf,recentFolder} from './folders';
 import {firstResults,keptSearch} from './searches';
 import {NoteEditor} from './Archive';
-import {FolderSheet,Snackbar,AlertDialog,useSnackbarBottom} from './FolderSheet';
+import {FolderSheet,Snackbar,AlertDialog,useSnackbarBottom,savedIn} from './FolderSheet';
 import {readAhead,workForSearch,primeOpen} from './Viewer';
 import {knownPosition,pageName} from './works';
 const cache=new Map<string,{data:SearchResult;sort:string;asc:boolean;variants?:SearchResult;recovery?:SearchResult;scroll:number}>();
@@ -23,7 +23,7 @@ function ActionsTip({onDone}:{onDone:()=>void}){
  useLayoutEffect(()=>{const tip=ref.current,anchor=tip?.parentElement?.querySelector<HTMLElement>('.icon-button[aria-pressed]');if(!tip||!anchor)return;const place=()=>{const a=anchor.getBoundingClientRect(),row=tip.parentElement!.getBoundingClientRect();tip.style.setProperty('--arrow-x',`${Math.round(a.left+a.width/2-row.left-tip.offsetLeft)}px`);if(hit)hit.style.marginBottom=`${tip.offsetHeight+28}px`};/* Onboard (audit 6 dec): the tip still floats, but the first result keeps room under it from the first paint, so it never covers the next extract and nothing moves when it appears. */const hit=tip.closest<HTMLElement>('.hit');place();addEventListener('resize',place);return()=>{removeEventListener('resize',place);if(hit)hit.style.marginBottom=''}},[]);
  return <div ref={ref} className="actions-tip" role="note" data-no-ripple="" onClick={e=>e.stopPropagation()}><p>{tr('A vieira garda a páxina; «Nota» abre a súa Nota de referencia.','La vieira guarda la página; «Nota» abre su Nota de referencia.')}</p><button type="button" className="text-button" onClick={onDone}>Entendido</button></div>;
 }
-export default function Search({onRecord,onGuide,preset,onBack,onOpen:openHit,onSubmit,initialForm=false,onHistory,onFilters,pickingStep=false,onPickingStep}:{pickingStep?:boolean;onPickingStep?:(on:boolean)=>void;onHistory?:()=>void;initialForm?:boolean;preset:SearchPreset;onBack:()=>void;onOpen:(hit:Hit)=>void;onSubmit:(preset:SearchPreset,fromForm:boolean)=>void;onFilters?:()=>void;onGuide?:()=>void;onRecord?:(record:CatalogueRecord)=>void}){
+export default function Search({onShowFolder,onRecord,onGuide,preset,onBack,onOpen:openHit,onSubmit,initialForm=false,onHistory,onFilters,pickingStep=false,onPickingStep}:{onShowFolder?:(folder:string)=>void;pickingStep?:boolean;onPickingStep?:(on:boolean)=>void;onHistory?:()=>void;initialForm?:boolean;preset:SearchPreset;onBack:()=>void;onOpen:(hit:Hit)=>void;onSubmit:(preset:SearchPreset,fromForm:boolean)=>void;onFilters?:()=>void;onGuide?:()=>void;onRecord?:(record:CatalogueRecord)=>void}){
 const [allRecords,setAllRecords]=useState(false);
  // Opening a page also hands the viewer the other pages of that document that these exact
  // results already found, so it can list them without downloading the document.
@@ -37,8 +37,8 @@ const [allRecords,setAllRecords]=useState(false);
  // Distill (critique 6 dec): works where no page has recognised text go last, folded, so the ones with text lead.
  const [silentOpen,setSilentOpen]=useState(false);useEffect(()=>setSilentOpen(false),[preset.query]);
  const seen=visitedPages();
- const [hintSeen,setHintSeen]=useState(()=>{try{return localStorage.getItem('gdp_hint_result_actions')==='1'}catch{return true}});
- const hintDone=()=>{try{localStorage.setItem('gdp_hint_result_actions','1')}catch{/* shown again next time */}setHintSeen(true)};
+ const [hintSeen,setHintSeen]=useState(actionsHintSeen);
+ const hintDone=()=>{actionsHintDone();setHintSeen(true)};
  const [variantLoading,setVariantLoading]=useState(false),[variantFailed,setVariantFailed]=useState(false),[recoveryLoading,setRecoveryLoading]=useState(false),[recoverySearched,setRecoverySearched]=useState(!!cached?.recovery);
  // The list position is followed while reading it, so returning from a page puts the user back on the same result.
  const lastScroll=useRef(cached?.scroll||0),leaving=useRef(false);useEffect(()=>{leaving.current=false;const track=()=>{if(!leaving.current)lastScroll.current=window.scrollY};addEventListener('scroll',track,{passive:true});return()=>removeEventListener('scroll',track)},[]);
@@ -149,6 +149,7 @@ onSubmit({...draft,advanced:filtered},form)};
  function toggle(hit:SearchHit){// Saving is one act; the folder icon that appears beside the vieira files it (ResultHitRow).
   // 6 dec: a page with a note asks before going (the note goes with it, «Desfacer» brings both back);
   // a fresh save offers «Engadir a» the cartafol you were just in. Otherwise saving stays silent, as before.
+  hintDone();// Critique 9 dec: the vieira used is the tip learnt.
   void withPosition(hit,page=>{void (async()=>{const snap=await store.snapshot(),key=hitKey(page),note=snap.notes[key]??'';
    if(snap.hits.some(h=>hitKey(h)===key)&&note.trim()){setAskRemove({page,note});return}
    const added=await store.toggleSaved({...page,savedQuery:preset.query}),rf=added?recentFolder(snap.folders):'';
@@ -211,6 +212,6 @@ onSubmit({...draft,advanced:filtered},form)};
  {recoverySearched&&!recovery?.hits.length&&!recoveryLoading&&<p className="result-note recovery-heading">{tr('Non se atoparon candidatos adicionais na busca ampliada.','No se encontraron candidatos adicionales en la búsqueda ampliada.')}</p>}
  {message&&<p role="status" className="result-note">{message}</p>}{snack&&<Snackbar key={snack.key} message={snack.text} long={!!snack.action} action={snack.action} onAction={()=>{snack.run?.();setSnack(null)}} bottom={snackBottom} onDismiss={()=>setSnack(null)}/>}{askRemove&&<AlertDialog title={tr('Quitar a páxina e a súa nota?','¿Quitar la página y su nota?')} text={tr('A nota é parte da páxina: bórrase con ela.','La nota es parte de la página: se borra con ella.')} confirm={tr('Quitar as dúas','Quitar las dos')} danger onConfirm={removeWithNote} onCancel={()=>setAskRemove(null)}/>}
  {(picking||bulkNotice)&&<div className="pick-bar" role="region" aria-label={tr('Gardar varias páxinas','Guardar varias páginas')}><span aria-live="polite">{bulkNotice||(picked.size?tr(`${picked.size} ${picked.size===1?'páxina seleccionada':'páxinas seleccionadas'}`,`${picked.size} ${picked.size===1?'página seleccionada':'páginas seleccionadas'}`):tr('Toca as páxinas que queres gardar','Toca las páginas que quieres guardar'))}</span>{bulkNotice?<button className="text-button" onClick={()=>setBulkNotice('')}>Entendido</button>:<button className="m3-filled-button pick-save" disabled={!picked.size} onClick={()=>void savePicked()}>{tr('Gardar','Guardar')}</button>}</div>}
- </>})()}</> }</div>{organize&&<FolderSheet hit={organize} onClose={()=>setOrganize(undefined)}/>} {note&&<NoteEditor hit={note} onClose={()=>setNote(undefined)}/>}</>;
+ </>})()}</> }</div>{organize&&<FolderSheet hit={organize} onClose={()=>setOrganize(undefined)} onConfirmed={f=>setSnack({text:savedIn(f),...(f.length===1&&onShowFolder?{action:tr('Ver','Ver'),run:()=>onShowFolder(f[0])}:{}),key:Date.now()})}/>} {note&&<NoteEditor hit={note} onClose={()=>setNote(undefined)}/>}</>;
 }
 

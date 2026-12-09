@@ -112,7 +112,9 @@ export function AlertDialog({title,text,confirm,danger,onConfirm,onCancel,childr
  * «Dentro de». Deleting folders is Gardados' job, so no trash cans here. Feito also creates a
  * folder whose name is still in the field: tapping it must never lose what was typed.
  */
-export function FolderSheet({hit,onClose,onConfirmed}:{hit:Hit;onClose:()=>void;onConfirmed?:()=>void|Promise<void>}){
+/** Critique 9 dec: what «Feito» did, said once it is done: «Gardada en «Seoane»», or in how many cartafoles. */
+export function savedIn(folders:string[]):string{return folders.length===1?tr(`Gardada en «${leafOf(folders[0])}»`,`Guardada en «${leafOf(folders[0])}»`):folders.length?tr(`Gardada en ${folders.length} cartafoles`,`Guardada en ${folders.length} carpetas`):tr('Páxina gardada','Página guardada')}
+export function FolderSheet({hit,onClose,onConfirmed}:{hit:Hit;onClose:()=>void;onConfirmed?:(folders:string[])=>void|Promise<void>}){
  const [folders,setFolders]=useState<string[]>([]),[selected,setSelected]=useState<string[]>([]),[draft,setDraft]=useState(''),[adding,setAdding]=useState(false),[parent,setParent]=useState(''),[error,setError]=useState(''),[busy,setBusy]=useState(false),[fresh,setFresh]=useState('');
  const field=useRef<HTMLInputElement>(null),addForm=useRef<HTMLFormElement>(null);
  // With the keyboard up the sheet is shorter: keep the new folder's «Crear» in sight (Pedro's video, 30 nov).
@@ -147,7 +149,7 @@ export function FolderSheet({hit,onClose,onConfirmed}:{hit:Hit;onClose:()=>void;
   <button type="button" className="m3-filled-button folder-sheet-done" disabled={busy} onClick={()=>void(async()=>{setBusy(true);try{let chosen=selected;
    // A name still in the field is what the person meant: Feito creates it (or picks the one that already has that name) and saves the page there too, never drops it.
    if(adding&&draft.trim()){if(!clash)await store.createFolder(target);if(!chosen.some(n=>same(n,target)))chosen=[...chosen,target]}
-   await store.setFolders(hit,[ARCHIVADOR,...chosen.filter(n=>!same(n,ARCHIVADOR))]);await onConfirmed?.();close()}catch(e){setError(errorText(e));setBusy(false)}})()}>{tr('Feito','Listo')}</button>
+   const kept=chosen.filter(n=>!same(n,ARCHIVADOR));await store.setFolders(hit,[ARCHIVADOR,...kept]);await onConfirmed?.(kept);close()}catch(e){setError(errorText(e));setBusy(false)}})()}>{tr('Feito','Listo')}</button>
  </>}</BottomSheet>
 }
 
