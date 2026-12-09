@@ -38,6 +38,7 @@ rounded:
   small: "8px"
   medium: "12px"
   large: "16px"
+  capsule: "la mitad del alto: 20px en 40, 24px en 48, 28px en la cápsula del visor"
 spacing:
   scale: "4 · 8 · 16 · 24 · 32"
   label-to-content: "8px"

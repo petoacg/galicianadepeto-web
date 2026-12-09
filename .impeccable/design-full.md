@@ -38,6 +38,7 @@ rounded:
   small: "8px"
   medium: "12px"
   large: "16px"
+  capsule: "la mitad del alto: 20px en 40, 24px en 48, 28px en la cápsula del visor"
 spacing:
   scale: "4 · 8 · 16 · 24 · 32"
   label-to-content: "8px"
@@ -264,7 +265,7 @@ Hojas y diálogos: superficie del escalón correspondiente, con velo oscuro detr
 
 ### Formas
 
-Radios 4/8/12/16/28 (`--md-shape-*`). Un vocabulario común de campos, botones y chips. La vieira conserva su silueta y su celeste, con una etiqueta accesible que explica la acción.
+Radios 4/8/12/16/28 (`--md-shape-*`). Botones y chips son cápsulas: su radio es la mitad de su alto (20 px en los de 40, 24 px en los de 48), y la hoja inferior lleva 20 px arriba (9 dic 2026). Un vocabulario común de campos, botones y chips. La vieira conserva su silueta y su celeste, con una etiqueta accesible que explica la acción.
 
 ## 3. Movimiento, velocidad y tacto
 

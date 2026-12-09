@@ -1258,7 +1258,7 @@ html body .search-screen .result-controls .m3-menu-anchor>.text-button{min-width
 /* «Continuar lendo»: os datos do número caben en dúas liñas como moito; a tarxeta non medra co título. */
 .native-continue small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 /* Teléfonos de 320 px: co botón de pantalla completa, o nome da app non debe cortarse. */
-@media (max-width:359px){.tab-root-bar h1{font-size:19px}}
+@media (max-width:359px){.tab-root-bar h1{font-size:19px;padding-right:0}}/* a 320 px «Galiciana de Peto» pedía 4 px máis; o botón de ao lado xa deixa 12 px de aire */
 /* El fondo de la página sigue al tema elegido en Axustes, no sólo al modo del teléfono: Explorar y
  * Gardados no pintan fondo propio y dejaban ver el oscuro del primer pintado. */
 html body{background:var(--canvas);color:var(--ink)}
@@ -1387,7 +1387,7 @@ html:fullscreen body :is(.page-title,.tab-root-bar,.archive.archive-saved>.toolb
 .native-saved-item{overflow:visible;border-radius:0}
 .native-saved-item .thumbnail{border-radius:12px;overflow:hidden}
 /* A cover that could not load keeps its paper tone with the image-off mark centred, not stuck in a corner. */
-:is(.on-this-day-card,.house-rec-image) .thumbnail.no-image{display:flex;align-items:center;justify-content:center}
+:is(.on-this-day-card,.house-rec-image,.explore-shelf-item) .thumbnail.no-image{display:flex;align-items:center;justify-content:center}
 /* «Outros recursos» lines up with the links above it: the button's padding hangs outside the text column. */
 .about-group>.text-button{margin-left:-8px}
 
@@ -1764,6 +1764,8 @@ p{text-wrap:pretty}
 .explore-part+.explore-part{border-top:1px solid var(--outline);padding-top:20px}
 .explore-shelf{display:flex;gap:12px;overflow-x:auto;margin:0 -20px;padding:0 20px 4px;list-style:none;scroll-snap-type:x proximity;scroll-padding-inline:20px;scrollbar-width:none;overscroll-behavior-x:contain}
 .explore-shelf::-webkit-scrollbar{display:none}
+/* No ordenador cun rato de roda non hai xeito de mover a balda de lado: unha barra fina, como .catalogue-chips. */
+@media (hover:hover) and (pointer:fine){.explore-shelf{scrollbar-width:thin;scrollbar-color:var(--outline) transparent}.explore-shelf::-webkit-scrollbar{display:block;height:6px}.explore-shelf::-webkit-scrollbar-thumb{background:var(--outline);border-radius:3px}}
 .explore-shelf>li{flex:none;display:flex;scroll-snap-align:start}
 .explore-shelf-item{flex:none;width:112px;display:grid;gap:8px;align-content:start;padding:0;border:0;background:none;color:var(--ink);text-align:left;scroll-snap-align:start;font-size:var(--sp-13,.8125rem);line-height:var(--sp-18,1.125rem)}
 .explore-shelf-item>.thumbnail,.explore-shelf-item .thumb,.explore-shelf-item img{width:112px;height:148px;object-fit:cover;border-radius:8px;background:var(--muted-surface);display:block}
