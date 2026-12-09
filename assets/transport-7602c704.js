@@ -277,11 +277,16 @@
     const imageId = href => href?.match(/(?:imagen_id\.(?:do|cmd)\?[^\s]*?idImagen=|object-miniature\.do\?id=)(\d+)/i)?.[1];
     const leaves = xml(source, 'div').filter(div => !div.getElementsByTagNameNS('*', 'div').length)
       .sort((a, b) => Number(a.getAttribute('ORDER') || Infinity) - Number(b.getAttribute('ORDER') || Infinity));
-    const images = new Map();
+    const images = new Map(), labels = new Map();
     for (const leaf of leaves) {
       const links = Array.from(leaf.getElementsByTagNameNS('*', 'fptr'), ptr => files.get(ptr.getAttribute('FILEID')));
       const id = links.map(imageId).find(Boolean);
-      if (id && !images.has(id)) images.set(id, links.some(href => /alto|ocr/i.test(href || '')));
+      if (id && !images.has(id)) {
+        images.set(id, links.some(href => /alto|ocr/i.test(href || '')));
+        // The number printed on the page («9»), when the catalogue records it: what a reader cites.
+        const printed = (leaf.getAttribute('LABEL') || '').trim();
+        if (printed) labels.set(id, printed);
+      }
     }
     if (!images.size) for (const href of files.values()) {
       const id = imageId(href);
@@ -294,7 +299,7 @@
     const kinds = new Map(xml(source, 'file').map(file => [imageId(files.get(file.getAttribute('ID'))), file.getAttribute('MIMETYPE') || '']));
     const pdf = [...images.keys()].every(id => /\/pdf\b/i.test(kinds.get(id) || ''));
     return { path, title: xml(source, 'title')[0]?.textContent, hasText, ...(pdf ? { pdf } : {}), pages:
-      Array.from(images, ([imageId, hasOcr], index) => ({ imageId, hasOcr, position: index + 1, label: 'Pág. ' + (index + 1) })) };
+      Array.from(images, ([imageId, hasOcr], index) => ({ imageId, hasOcr, position: index + 1, label: labels.get(imageId) || null })) };
   };
   const resource = async (name, path, position, imageId, signal, width) => {
     // The optional fifth argument is only sent when asked for: older scripts ignore it, and the full size stays the default.
@@ -494,12 +499,16 @@
       const parentTitle = unit ? clean(node.innerHTML.match(/En:\s*([^<]+)/)?.[1]) || null : null;
       const title = clean(link.getAttribute('data-analytics-recordtitle')) ||
         clean(card?.querySelector('.titulo')?.textContent) || parentTitle || 'Documento ' + path;
-      const position = Number(url.searchParams.get('posicion')) ||
-        (unit ? Number(node.textContent.match(/p[áa]g(?:ina|\.)?\s*(\d+)/i)?.[1]) || null : 1);
+      // «Página 9» in a result is the number printed on the page, not the image (11 in the work's index):
+      // it names the page, and stands in for the image only until the index is known.
+      const shown = unit ? node.textContent.match(/p[áa]g(?:ina|\.)?\s*(\d+)/i)?.[1] : undefined;
+      const exact = Number(url.searchParams.get('posicion'));
+      const position = exact || (unit ? Number(shown) || null : 1);
       const snippets = unit ? [...new Set(Array.from(node.querySelectorAll('ul.texto_ocurrencias li'),
         item => clean(item.textContent)).filter(value => value.length >= 3 && /[\p{L}\p{N}]/u.test(value)))].slice(0, 12) : [];
       const imageId = url.searchParams.get('idImagen');
       return {path, position, title, parentTitle, imageId, snippets,
+        ...(shown ? {label:shown} : {}), ...(!exact && position && imageId ? {provisional:true} : {}),
         ...(!position && !imageId ? {unknownId:crypto.randomUUID()} : {})};
     };
     const cards = [...doc.querySelectorAll('.nav_registros .nav_registro')];
