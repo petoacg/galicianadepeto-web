@@ -681,10 +681,16 @@
     for (const card of doc.querySelectorAll('.nav_registro')) {
       const path = digitalCopy(card, url);
       const record = card.querySelector('.titulo a[href*="registro.do"],a[href*="registro.do"]');
-      const title = card.querySelector('.titulo')?.textContent.trim();
-      if (!title || (!path && !record)) continue;
+      // 12 dec: the cards link their record through «resultados_busqueda.do?…&forma=ficha», tied to the listing's session;
+      // each card names its record in a comment («<!-- Id: 474682 -->»), and registro.do?id= opens it from any session.
+      // Without this, «Libros e monografías» (no digital copies at its start) came back empty and records opened bare.
+      const id = card.innerHTML.match(/<!--\s*Id:\s*(\d+)\s*-->/)?.[1];
+      const recordUrl = record ? new URL(record.getAttribute('href'),url).href : id ? new URL('registro.do?id='+id,url).href : undefined;
+      // The link's title attribute holds the whole title; the visible text is cut short with «...».
+      const title = (card.querySelector('.titulo a[title]')?.getAttribute('title') || card.querySelector('.titulo')?.textContent || '').replace(/\s+/g,' ').trim();
+      if (!title || (!path && !recordUrl)) continue;
       const image = card.querySelector('img[src*="object-miniature.do"]');
-      works.push({title,path,recordUrl:record ? new URL(record.getAttribute('href'),url).href : undefined,
+      works.push({title,path,recordUrl,
         thumbnailUrl:image ? new URL(image.getAttribute('src'),url).href : undefined});
     }
     if (!works.length && !doc.querySelector('.nav_registros,.navegacion_resultados') &&
