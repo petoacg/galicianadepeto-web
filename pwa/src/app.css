@@ -898,7 +898,7 @@ html:not(:fullscreen) body .app{--bottom-inset:env(safe-area-inset-bottom,0px)}
 @media (display-mode:standalone){
  html:not(:fullscreen) body .app{padding-top:env(safe-area-inset-top,0px)}
  html:not(:fullscreen) body .app.reading .viewer{height:calc(var(--visible-height,100dvh) - env(safe-area-inset-top,0px))}
- /* iPhone (black-translucent status bar): the strip under the clock wears the colour of the bar below it, not the canvas,
+ /* Since 0.6.77 the iPhone status bar is opaque («black»): iOS blurred the viewer title under the translucent one (Pedro, 12 dec), so env() is 0 there too and this strip only shows if a translucent bar ever comes back. Before: the strip under the clock wears the colour of the bar below it, not the canvas,
     so the top reads as one band (critique of the iPhone captures, 12 dec). On Android env() is 0 and nothing is drawn. */
  html:not(:fullscreen) body .app::after{content:'';position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);z-index:21;pointer-events:none;background:color-mix(in srgb,var(--surface) 82%,var(--canvas))}
  html:not(:fullscreen) body .app.reading::after{background:var(--reader-bar)}
