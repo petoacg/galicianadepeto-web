@@ -1,5 +1,5 @@
 /* Polish (audit 6 dec): the viewer's own colours, one place. The viewer is always dark, so they have no light variant. Values are the ones that were winning before. */
-:root{--reader-viewport:#080F15;--reader-controls:#15222DEB;--reader-skeleton:#2E2A25;--reader-paper:#e9e4d8;--reader-snackbar:#22313D;--reader-snackbar-ink:#E5EDF3;--reader-snackbar-action:#9CCBFB;--reader-stage:#1C1A17;--reader-wait:#26231F;--ocr-fill:#FFE36D59;--ocr-stroke:#996700;--ocr-fill-active:#F7C64ACC;--ocr-stroke-active:#C8901A;--ocr-ring:#FFC54DB3;--ocr-pulse:#FFC54DD9}
+:root{--reader-bar:#162029;--reader-viewport:#080F15;--reader-controls:#15222DEB;--reader-skeleton:#2E2A25;--reader-paper:#e9e4d8;--reader-snackbar:#22313D;--reader-snackbar-ink:#E5EDF3;--reader-snackbar-action:#9CCBFB;--reader-stage:#1C1A17;--reader-wait:#26231F;--ocr-fill:#FFE36D59;--ocr-stroke:#996700;--ocr-fill-active:#F7C64ACC;--ocr-stroke-active:#C8901A;--ocr-ring:#FFC54DB3;--ocr-pulse:#FFC54DD9}
 /*
  * Galiciana de Peto · versión web instalable. One stylesheet, in the order the five old ones were
  * bundled (catalogue-viewer, tokens, styles, home, parity), with the rules no screen can match and
@@ -184,7 +184,7 @@
  * weights and tabular figures. Shapes are Shapes(small 8, medium 12, large 16). Motion comes from
  * GalicianaApp.kt. 1 dp = 1 CSS px; sp follows the root size (--sp-* in styles.css).
  */
-:root{--shell-fill:#7EC8E3;--reco-mark:#A98230;--reco-halo:#F4EFE3;--reco-voice:color-mix(in srgb,var(--ink) 82%,var(--muted));
+:root{--shell-fill:#7EC8E3;--shell-ink:#12384F;--reco-mark:#A98230;--reco-halo:#F4EFE3;--reco-voice:color-mix(in srgb,var(--ink) 82%,var(--muted));
  /* colour roles */
  --md-primary:#8BCCFF;--md-on-primary:#003556;
  --md-primary-container:#12476D;--md-on-primary-container:#D9EEFF;
@@ -208,20 +208,20 @@
  /* shapes */
  --md-shape-xs:4px;--md-shape-sm:8px;--md-shape-md:12px;--md-shape-lg:16px;--md-shape-xl:28px;--md-shape-full:999px;
  /* type scale: size / line height / weight / tracking */
- --md-display-l:700 calc(57/16*1rem)/calc(64/16*1rem) var(--md-font);
- --md-headline-l:700 calc(32/16*1rem)/calc(40/16*1rem) var(--md-font);
- --md-headline-m:700 calc(28/16*1rem)/calc(36/16*1rem) var(--md-font);
- --md-headline-s:600 calc(24/16*1rem)/calc(32/16*1rem) var(--md-font);
+ --md-display-l:700 var(--sp-57,calc(57/16*1rem))/var(--sp-64,calc(64/16*1rem)) var(--md-font);
+ --md-headline-l:700 var(--sp-32,calc(32/16*1rem))/var(--sp-40,calc(40/16*1rem)) var(--md-font);
+ --md-headline-m:700 var(--sp-28,calc(28/16*1rem))/var(--sp-36,calc(36/16*1rem)) var(--md-font);
+ --md-headline-s:600 var(--sp-24,calc(24/16*1rem))/var(--sp-32,calc(32/16*1rem)) var(--md-font);
  --paper:#E8E2D4;/* the tone of scanned newsprint, the same in both themes: behind covers while they load */
- --md-title-l:600 calc(22/16*1rem)/calc(28/16*1rem) var(--md-font);
- --md-title-m:600 calc(16/16*1rem)/calc(24/16*1rem) var(--md-font);
- --md-title-s:500 calc(14/16*1rem)/calc(20/16*1rem) var(--md-font);
- --md-body-l:400 calc(16/16*1rem)/calc(24/16*1rem) var(--md-font);
- --md-body-m:400 calc(14/16*1rem)/calc(20/16*1rem) var(--md-font);
- --md-body-s:400 calc(12/16*1rem)/calc(16/16*1rem) var(--md-font);
- --md-label-l:500 calc(14/16*1rem)/calc(20/16*1rem) var(--md-font);
- --md-label-m:500 calc(12/16*1rem)/calc(16/16*1rem) var(--md-font);
- --md-label-s:500 calc(11/16*1rem)/calc(16/16*1rem) var(--md-font);
+ --md-title-l:600 var(--sp-22,calc(22/16*1rem))/var(--sp-28,calc(28/16*1rem)) var(--md-font);
+ --md-title-m:600 var(--sp-16,calc(16/16*1rem))/var(--sp-24,calc(24/16*1rem)) var(--md-font);
+ --md-title-s:500 var(--sp-14,calc(14/16*1rem))/var(--sp-20,calc(20/16*1rem)) var(--md-font);
+ --md-body-l:400 var(--sp-16,calc(16/16*1rem))/var(--sp-24,calc(24/16*1rem)) var(--md-font);
+ --md-body-m:400 var(--sp-14,calc(14/16*1rem))/var(--sp-20,calc(20/16*1rem)) var(--md-font);
+ --md-body-s:400 var(--sp-12,calc(12/16*1rem))/var(--sp-16,calc(16/16*1rem)) var(--md-font);
+ --md-label-l:500 var(--sp-14,calc(14/16*1rem))/var(--sp-20,calc(20/16*1rem)) var(--md-font);
+ --md-label-m:500 var(--sp-12,calc(12/16*1rem))/var(--sp-16,calc(16/16*1rem)) var(--md-font);
+ --md-label-s:500 var(--sp-11,calc(11/16*1rem))/var(--sp-16,calc(16/16*1rem)) var(--md-font);
  --md-font:var(--app-font);
  /* Roboto, the Pixel's own letter, everywhere but on Apple devices, where html.apple (main.tsx)
     switches to Apple's system font with its optical sizes. system-ui cannot be in the general
@@ -625,7 +625,7 @@ mark{background:var(--match);color:var(--on-match);font-weight:700}
 .search-form .search-scope-chips .select-chip{min-height:48px}
 .search-form .search-form-body{margin:0;color:var(--muted);font-size:var(--sp-14,.875rem);line-height:var(--sp-20,1.25rem);letter-spacing:var(--sp-0_25,.015625rem)}
 .search-form .search-theme-title{margin:8px 0 0;font-size:var(--sp-12,.75rem);line-height:var(--sp-16,1rem);font-weight:500;letter-spacing:var(--sp-0_5,.03125rem);color:var(--ink)}
-.search-form .search-form-small{margin:0;color:var(--muted);font-size:var(--sp-12,.75rem);line-height:var(--sp-16,1rem);letter-spacing:var(--sp-0_4,.025rem)}
+.search-form .search-form-small{margin:0;color:var(--muted);font-size:var(--sp-14,.875rem);line-height:var(--sp-20,1.25rem);letter-spacing:0}
 .search-form .search-theme-chips{display:flex;gap:14px;overflow-x:auto;margin:4px -20px 12px 0;padding-right:24px;scrollbar-width:none}
 .search-form .search-theme-chips .native-chip[aria-pressed="true"]{background:var(--container);border-color:var(--container);color:var(--on-selection)}
 .search-form .search-form-toggle{display:flex;padding:0 12px}
@@ -1182,7 +1182,7 @@ html:not(:has(.native-viewer)){scrollbar-gutter:stable}
 .native-viewer .viewer-bottom{left:12px;right:12px;bottom:calc(12px + var(--bottom-inset,0px));border-radius:28px;padding:4px;background:var(--surface);box-shadow:inset 0 0 0 1px rgba(255,255,255,.07),0 10px 28px rgba(0,0,0,.4),0 2px 6px rgba(0,0,0,.25)}
 .native-viewer .viewer-bottom>.viewer-matchbar{border-top:0;min-height:52px;padding:0;border-bottom:1px solid rgba(255,255,255,.07);margin:0 0 0}
 .native-viewer .viewer-matchbar .match-query{flex-direction:row;align-items:center;gap:10px;min-height:44px;margin:0 4px;padding:0 14px 0 12px;border-radius:22px;background:rgba(255,255,255,.05);color:var(--muted)}
-.native-viewer .viewer-matchbar .match-query>span:not(.sr-only):not(.material-icon){min-width:0;text-align:left;flex:1;font-size:var(--sp-16,1rem);font-weight:500;color:var(--ink)}
+.native-viewer .viewer-matchbar .match-query>span:not(.sr-only):not(.material-icon){min-width:min(10ch,100%);text-align:left;flex:1;font-size:var(--sp-16,1rem);font-weight:500;color:var(--ink)}
 .native-viewer .viewer-matchbar .match-query>small{flex:none;font-size:var(--sp-13,.8125rem);color:var(--muted)}
 .native-viewer .viewer-footer{min-height:52px;padding:0;border-top:0;background:none}
 html:fullscreen body .native-viewer .viewer-footer{padding-bottom:0}
@@ -1210,7 +1210,7 @@ html:fullscreen body .native-viewer .viewer-footer{padding-bottom:0}
 /* Auditoría emil 28 nov: as pezas novas responden ao dedo como o resto (mesmo .97 e mesma curva). */
 :is(.on-this-day-card,.day-page-issue,.viewer-action-tile,.archive-segment,.about-link){transition:transform .16s var(--ease-out),background .15s}
 :is(.on-this-day-card,.day-page-issue,.viewer-action-tile,.archive-segment,.about-link):active:not(:disabled){transform:scale(.97)}
-.on-this-day-placeholder .thumbnail{animation:gdp-breathe 1.6s ease-in-out infinite}
+.on-this-day-placeholder .thumbnail{animation:gdp-breathe 1.6s ease-in-out infinite}@media (prefers-reduced-motion:reduce){.on-this-day-placeholder .thumbnail{animation:none}}
 :is(.on-this-day-year strong,.archive-segment,.day-page-issue small){font-variant-numeric:tabular-nums}
 /* «Un día na hemeroteca»: o campo de data enche a fila; «Ver» ten o seu tamaño. Android pinta
  * un campo de data baleiro como unha frecha soa, así que o texto e a icona van por riba. */
@@ -1312,7 +1312,7 @@ html body .folder-sheet-name small{font-size:var(--sp-12,.75rem);line-height:var
 html body .folder-sheet-row.main{min-height:64px;padding-bottom:8px;margin-bottom:8px;border-bottom:1px solid var(--md-outline-variant)}
 html body .folder-sheet-row.main>.svg-icon{color:var(--primary)}
 html body .folder-sheet-row.main .folder-sheet-name>span{font-weight:600}
-html body .folder-sheet-list{max-height:min(280px,40dvh);overflow:auto}
+
 html body .folder-sheet-new{display:flex;align-items:center;gap:16px;width:100%;min-height:48px;margin:0;padding:0;border:0;background:none;color:var(--primary);font-size:var(--sp-14,.875rem);font-weight:600;cursor:pointer;text-align:left}
 html body .folder-sheet-add{display:flex;flex-direction:column;gap:8px;margin:8px 0 0}
 html body .folder-sheet-parent{display:flex;align-items:center;gap:8px;min-height:48px;font-size:var(--sp-14,.875rem);color:var(--muted)}
@@ -1420,7 +1420,7 @@ button.archive-tree-toggle:focus-visible{outline:2px solid var(--primary);outlin
 /* A frase de achegar senta enriba da cápsula, sobre o papel. O papel é claro: vai nun recadro da superficie do visor. */
 html body .native-viewer .viewer-bottom>.viewer-zoom-hint{position:absolute;left:50%;bottom:calc(100% + 8px);z-index:2;transform:translateX(-50%);width:max-content;max-width:calc(100% - 32px);margin:0;padding:8px 16px;border-radius:8px;background:var(--surface);color:var(--ink);text-align:center;font-size:var(--sp-14, 0.875rem);line-height:1.35;pointer-events:none;box-shadow:0 2px 8px rgba(0,0,0,.35)}
 /* Cartafol novo igual no visor e en Gardados: o oco do erro xa está reservado (30 nov) */
-.folder-field-error{min-height:16px;line-height:16px}
+.folder-field-error{min-height:16px;line-height:16px}.folder-field-error:empty{min-height:0;margin-bottom:0!important}
 html body .folder-sheet-add .m3-outlined-field{margin:4px 0 0}
 /* O anel de foco só co teclado: tras tocar co dedo non queda un recadro (vídeo do 30 nov) */
 html body :is(button,a,[role="button"],.folder-sheet-new,.archive-folder-row):focus:not(:focus-visible){outline:none;box-shadow:none}
@@ -1812,3 +1812,23 @@ p{text-wrap:pretty}
 /* F4: when the page chips are showing, the selected chip already says the page, so «2 / 6» leaves them its room (a cramped strip keeps it). */
 .native-viewer .viewer-footer:has(.match-pages:not([data-cramped]) .match-page-chip)>.viewer-page-count{display:none}
 .archive .archive-pick-bar{justify-content:flex-start}.archive .archive-pick-bar .pick-save{margin-left:auto}
+
+/* Critique F4 (0.6.70): «Dentro de» as a list inside the sheet, not the system picker. */
+html body .folder-sheet-parent{display:block;min-height:0}
+.folder-sheet-parent-toggle{display:flex;align-items:center;gap:8px;width:100%;min-height:48px;padding:0 4px;border:0;border-radius:8px;background:none;color:var(--muted);font:inherit;font-size:var(--sp-14,.875rem);text-align:left}
+.folder-sheet-parent-toggle>strong{flex:1;min-width:0;color:var(--ink);font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.folder-sheet-parent-list{display:flex;flex-direction:column;padding:0 0 8px}
+.folder-sheet-parent-option{display:flex;align-items:center;gap:8px;min-height:48px;padding:0 12px 0 calc(12px + var(--level,0)*16px);border:0;border-radius:8px;background:none;color:var(--ink);font:inherit;font-size:var(--sp-14,.875rem);text-align:left}
+.folder-sheet-parent-option>span{flex:1;min-width:0}
+.folder-sheet-parent-option[aria-checked=true]{background:var(--selection);color:var(--on-selection)}
+.folder-sheet-parent-option>svg,.folder-sheet-parent-option>.material-icon{color:inherit}
+
+/* audit (0.6.70): Volver comes after the title in the DOM (tab order), first on screen. */
+.viewer-header>.viewer-back{order:-1}
+/* audit (0.6.70): «Instalar» on the light banner, at 4.6:1 with its tint, gets the deep blue. */
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]) .update-banner .text-button{color:color-mix(in srgb,var(--primary) 80%,var(--ink))}}
+:root[data-theme="light"] .update-banner .text-button{color:color-mix(in srgb,var(--primary) 80%,var(--ink))}
+/* critique F10 (0.6.70) */
+.archive-sort-row{gap:8px 12px;flex-wrap:wrap}
+.archive-sort-row>.row{margin-left:auto}
+.archive-count.selecting{color:var(--ink);font-weight:600}

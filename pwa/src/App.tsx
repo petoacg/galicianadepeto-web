@@ -20,7 +20,7 @@ function screen<P extends object>(load:()=>Promise<{default:ComponentType<P>}>){
  return Object.assign(Screen,{preload:fetch});
 }
 const Search=screen(()=>import('./Search')),Viewer=screen(()=>import('./Viewer')),Catalogue=screen(()=>import('./Catalogue')),Archive=screen(()=>import('./Archive'));
-const preloadScreens=()=>{for(const s of [Search,Viewer,Archive,Catalogue])void s.preload().catch(()=>{/* offline before sw.js kept it: the tap asks again */})};
+const preloadScreens=()=>{for(const s of [Search,Viewer])/* audit (0.6.70): only what a first search needs; the rest loads on its tap */void s.preload().catch(()=>{/* offline before sw.js kept it: the tap asks again */})};
 import {FullscreenOffer} from './Fullscreen';
 import {InstallGate,installGateWanted,installOfferOn,installWhy,openInstall} from './InstallGate';
 import {AlertDialog} from './FolderSheet';
@@ -84,7 +84,7 @@ export default function App(){const [nav]=useState(()=>new RootHistoryNavigator<
  // The status bar takes the colour at the top of the screen, light or dark as the phone is; the reader is always dark.
  const [light,setLight]=useState(isLight);
   useEffect(()=>{const q=matchMedia('(prefers-color-scheme: light)'),change=()=>setLight(isLight());q.addEventListener('change',change);window.addEventListener('gdpeto-theme',change);return()=>{q.removeEventListener('change',change);window.removeEventListener('gdpeto-theme',change)}},[]);
- useEffect(()=>{const top=route.screen==='viewer'?(route.quiet?'#1C1A17':'#162029'):getComputedStyle(document.documentElement).getPropertyValue('--md-surface').trim();document.querySelector('meta[name="theme-color"]')?.setAttribute('content',top)},[route.screen,route.screen==='viewer'&&route.quiet,light]);
+ useEffect(()=>{const top=route.screen==='viewer'?(getComputedStyle(document.documentElement).getPropertyValue(route.quiet?'--reader-stage':'--reader-bar').trim()||(route.quiet?'#1C1A17':'#162029')):getComputedStyle(document.documentElement).getPropertyValue('--md-surface').trim();document.querySelector('meta[name="theme-color"]')?.setAttribute('content',top)},[route.screen,route.screen==='viewer'&&route.quiet,light]);
  const historyIndex=()=>Number((history.state as {gdpetoIndex?:number}|null)?.gdpetoIndex??0);
  const origins=useRef(new Map<number,ReturnType<typeof describeOrigin>>()),shown=useRef({key:screenKey(route),screen:route.screen,index:historyIndex(),gate});
  function navigate(next:Route,replace=false){whenSettled(()=>{

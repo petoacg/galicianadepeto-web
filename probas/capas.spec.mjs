@@ -118,7 +118,7 @@ test('las hojas y diálogos del visor retienen el foco y lo devuelven', async ({
   await go.focus(); await page.keyboard.press('Enter'); await encerrado(page, '.m3-dialog', 12);
   await page.keyboard.press('Escape'); await expect(page.getByRole('alertdialog')).toHaveCount(0); await expect(go).toBeFocused();
   // De la hoja a otra cosa: al cerrarla, el foco vuelve al botón de la hoja y nada queda bloqueado.
-  for (const [name, selector] of [[/^Nota de referencia/, '.note-editor'], [/^Organizar en cartafoles/, '.m3-sheet'], [/^Descargar páxina/, '.m3-dialog'], [/^Ler e copiar texto/, '.m3-sheet']]) {
+  for (const [name, selector] of [[/^Nota de referencia/, '.note-editor'], [/^Cartafol/, '.m3-sheet'], [/^Descargar páxina/, '.m3-dialog'], [/^Ler e copiar texto/, '.m3-sheet']]) {
     await more.focus(); await page.keyboard.press('Enter');
     await page.getByRole('dialog').getByRole('button', {name}).press('Enter');
     await expect(page.locator(selector)).toBeVisible(); await expect(page.locator('.viewer-actions')).toHaveCount(0);
@@ -131,13 +131,14 @@ test('las hojas y diálogos del visor retienen el foco y lo devuelven', async ({
 test('«Gardar en» crea un cartafol dentro doutro, retén o foco e Escape a pecha', async ({web: {page, open}}) => {
   await open(visor); await expect(page.locator('.facsimile img').first()).toBeVisible();
   await page.getByRole('button', {name: 'Accións desta páxina'}).click();
-  await page.getByRole('button', {name: /^Organizar en cartafoles/}).click();
+  await page.getByRole('button', {name: /^Cartafol/}).click();
   await page.getByRole('button', {name: 'Novo cartafol'}).click();
   await page.getByRole('textbox', {name: 'Nome do cartafol'}).fill('Prensa');
   await page.getByRole('button', {name: 'Crear', exact: true}).click();
   await page.getByRole('button', {name: 'Novo cartafol'}).click();
   await page.getByRole('textbox', {name: 'Nome do cartafol'}).fill('Faro');
-  await page.locator('.folder-sheet-parent select').selectOption('Prensa');
+  await page.getByRole('button', {name: /^Dentro de/}).click();
+  await page.getByRole('radio', {name: 'Prensa'}).click();
   await page.getByRole('button', {name: 'Crear', exact: true}).click();
   // The child sits under its parent, indented, and comes already ticked.
   const child = page.locator('.folder-sheet-row', {hasText: 'Faro'});
@@ -145,16 +146,16 @@ test('«Gardar en» crea un cartafol dentro doutro, retén o foco e Escape a pec
   await encerrado(page, '.m3-sheet', 20);
   await page.keyboard.press('Escape'); await expect(page.locator('.m3-sheet')).toHaveCount(0);
 });
-test('«Gardar en»: Feito crea o cartafol que quedou escrito e garda a páxina nel', async ({web: {page, open}}) => {
+test('«Gardar en»: pechar a folla crea o cartafol que quedou escrito e garda a páxina nel', async ({web: {page, open}}) => {
   await open(visor); await expect(page.locator('.facsimile img').first()).toBeVisible();
   await page.getByRole('button', {name: 'Accións desta páxina'}).click();
-  await page.getByRole('button', {name: /^Organizar en cartafoles/}).click();
+  await page.getByRole('button', {name: /^Cartafol/}).click();
   await page.getByRole('button', {name: 'Novo cartafol'}).click();
   await page.getByRole('textbox', {name: 'Nome do cartafol'}).fill('Sen premer Crear');
-  await page.getByRole('button', {name: 'Feito', exact: true}).click();
+  await page.keyboard.press('Escape');
   await expect(page.locator('.m3-sheet')).toHaveCount(0);
   await page.getByRole('button', {name: 'Accións desta páxina'}).click();
-  await page.getByRole('button', {name: /^Organizar en cartafoles/}).click();
+  await page.getByRole('button', {name: /^Cartafol/}).click();
   await expect(page.locator('.folder-sheet-row', {hasText: 'Sen premer Crear'}).getByRole('checkbox')).toBeChecked();
 });
 test('descartar una nota: Escape vuelve al texto y no repite la pregunta', async ({web: {page, open}}) => {

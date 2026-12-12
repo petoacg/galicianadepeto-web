@@ -9,7 +9,7 @@ export function ShellIcon({size=28,selected=true}:{size?:number;selected?:boolea
  const cx=14,cy=28*.46,r=28*.42,dpr=globalThis.devicePixelRatio||1;
  const points=Array.from({length:8},(_,i)=>{const a=Math.PI+i*Math.PI/7;return `${i?'L':'M'}${cx+r*Math.cos(a)},${cy+r*.92*Math.sin(a)}`}).join(' ');
  const outline=`${points} L${28*.72},${28*.78} Q${cx},${28*.98} ${28*.28},${28*.78} Z`;
- const ink=selected?'#12384F':'var(--muted)';
+ const ink=selected?'var(--shell-ink,#12384F)':'var(--muted)';
  // Saving (not removing, not drawing a saved list) gives the shell a small grow as confirmation (Emil).
  const svg=useRef<SVGSVGElement>(null),was=useRef(selected);
  useEffect(()=>{if(selected&&!was.current&&svg.current?.animate&&!keyboardInput()&&!matchMedia('(prefers-reduced-motion: reduce)').matches)svg.current.animate([{transform:'scale(.95)'},{transform:'scale(1)'}],{duration:150,easing:'cubic-bezier(.23,1,.32,1)'});was.current=selected},[selected]);
