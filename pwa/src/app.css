@@ -1880,3 +1880,5 @@ html body .folder-sheet-parent{display:block;min-height:0}
 /* audit 12 dec: the strip's edge fade would eat its own focus ring, so the ring is drawn on the track around it. */
 .timeline-strip:focus-visible{outline:none}
 .timeline-track:has(>.timeline-strip:focus-visible){outline:2px solid var(--primary);outline-offset:-2px;border-radius:12px}
+/* audit 12 dec: the work grid's outer edge (8 px + the card's 8 px) lines up with the field and the count at 20 px. */
+.catalogue-grid.work-grid{padding:8px 12px}

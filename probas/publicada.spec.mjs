@@ -53,7 +53,7 @@ test('la primera carga no trae las piezas del PDF', async ({app}) => {
   expect(app.site.state.requests.filter(path => /NotoSans/.test(path))).toEqual([]);
   const scripts = app.site.state.requests.filter(path => path.endsWith('.js'));
   const sizes = await Promise.all([...new Set(scripts)].map(async path => (await stat(root + path.slice(scope.length))).size));
-  expect(sizes.reduce((a, b) => a + b, 0)).toBeLessThan(734_000); // sin pdf-lib ni fontkit (1,3 MB); 715 KB desde a crítica e o audit do 9 dec (identidade en Resultados, onde está o acerto no visor); 718 KB pola crítica do 9 dec noite (unha páxina, un número: impreso e imaxe); 721 KB pola crítica do 12 dec (gardar en bloque, avisos e erros); 723 KB pola crítica da 0.6.70 (marcas ao momento, «Dentro de» propio, detalles); 733 KB polo recorte de prensa, a liña do tempo e a lupa (12 dec); 734 KB polas capturas do iPhone (avisos sen datos, fichas por Id)
+  expect(sizes.reduce((a, b) => a + b, 0)).toBeLessThan(735_000); // sin pdf-lib ni fontkit (1,3 MB); 715 KB desde a crítica e o audit do 9 dec (identidade en Resultados, onde está o acerto no visor); 718 KB pola crítica do 9 dec noite (unha páxina, un número: impreso e imaxe); 721 KB pola crítica do 12 dec (gardar en bloque, avisos e erros); 723 KB pola crítica da 0.6.70 (marcas ao momento, «Dentro de» propio, detalles); 733 KB polo recorte de prensa, a liña do tempo e a lupa (12 dec); 734 KB polas capturas do iPhone (avisos sen datos, fichas por Id); 735 KB por autor e ano nas tarxetas das coleccións
 });
 test('abre sin conexión', async ({app, context}) => {
   await app.page.goto(app.site.url); await app.ready(); await app.controlled();

@@ -671,7 +671,10 @@
     const section = sections.flatMap(item => [item,...(item.children || [])]).find(item => item.code === code);
     const listing = code === 'FOTOS' ? 'https://www.galiciana.gal/arpadhub/es/' : base;
     const filter = code === 'FOTOS' ? {busq_tipodoc:'Ilustraciones y Fotos',descrip_tipodoc:'Ilustraciones y Fotos',...(q?{busq_general:q}:{})}
-      : {busq_secbib:code || '',descrip_secbib:section?.title || '',presentacion:'mosaico'};
+      : {busq_secbib:code || '',descrip_secbib:section?.title || '',presentacion:'mosaico',
+         // 12 dec (Pedro): a collection opened without a search shows only works with a digital copy, as the search
+         // already does; «Libros e monografías» otherwise opened on a wall of entries with nothing to read.
+         busq_objetosmultimedia:'true'};
     const post = !p.get('url') && q && code !== 'FOTOS' && section;
     const url = p.get('url') || (post ? base+'consulta/resultados_ocr.do' :
       listing+'consulta/resultados_busqueda.do?'+new URLSearchParams(filter));
@@ -690,7 +693,12 @@
       const title = (card.querySelector('.titulo a[title]')?.getAttribute('title') || card.querySelector('.titulo')?.textContent || '').replace(/\s+/g,' ').trim();
       if (!title || (!path && !recordUrl)) continue;
       const image = card.querySelector('img[src*="object-miniature.do"]');
-      works.push({title,path,recordUrl,
+      // Author and year come whole in the card's OpenURL (Z3988); the visible author is cut short with «...».
+      const openurl = new URLSearchParams(card.querySelector('.Z3988')?.getAttribute('title') || '');
+      const creator = (openurl.get('rft.au') || openurl.get('rft.aucorp') ||
+        card.querySelector('.autor')?.textContent.replace(/\s+/g,' ').trim().replace(/(\.\.\.|…)$/,'').replace(/[\s:;,]+$/,'') || '').trim() || undefined;
+      const date = openurl.get('rft.date')?.match(/\d{4}/)?.[0];/* «[1943]», «1902.» → the year */
+      works.push({title,path,recordUrl,creator,date,
         thumbnailUrl:image ? new URL(image.getAttribute('src'),url).href : undefined});
     }
     if (!works.length && !doc.querySelector('.nav_registros,.navegacion_resultados') &&
