@@ -1,5 +1,5 @@
 import {tr,dateText} from './i18n';
-import {useEffect,useRef,useState} from 'react';
+import {Suspense,lazy,useEffect,useRef,useState} from 'react';
 import type {Route} from './types';
 import {api,localized,thumb} from './api';
 import {MaterialIcon,TabRootBar,Thumbnail} from './components';
@@ -15,6 +15,8 @@ import range from './hemeroteca-rango.json';
 interface Issue {path:string;label:string;day:string;paper:string;imageId:string|null;year:number}
 interface Section {title:string;imageId:string;code:string;children?:Section[]}
 
+/** Overdrive B: the timeline and its year table come in their own small file, after Explorar has drawn. */
+const Timeline=lazy(()=>import('./Timeline').then(m=>({default:m.Timeline})));
 const today=new Date().toISOString().slice(0,10);
 /** Every issue of the bundled month that has a cover, except today's (Inicio already shows today). */
 const pool:Issue[]=Object.entries((bundled as {days:Record<string,Issue[]>}).days).filter(([asked])=>asked!==today).flatMap(([,list])=>list).filter(i=>i.imageId);
@@ -60,6 +62,7 @@ function OneDay({navigate}:{navigate:(r:Route)=>void}){
  </section>;
 }
 
+
 /** A part's row: the heading holds the button, whose ::after covers the row; the line under it describes it. */
 function PartHead({id,title,note,onOpen}:{id:string;title:string;note:string;onOpen:()=>void}){
  return <div className="explore-part-head"><span><h2 id={id}><button type="button" className="explore-part-link" onClick={onOpen} aria-describedby={id+'-note'}>{title}</button></h2><small id={id+'-note'}>{note}</small></span><MaterialIcon name="chevron_right"/></div>;
@@ -80,6 +83,7 @@ export function Explore({navigate}:{navigate:(r:Route)=>void}){
   <OneDay navigate={navigate}/>
   <section className="explore-part" aria-labelledby="explore-hemeroteca">
    <PartHead id="explore-hemeroteca" title={tr('Hemeroteca','Hemeroteca')} onOpen={()=>navigate({screen:'hemeroteca'})} note={tr(`${fmt(range.publications)} xornais e revistas, ${fmt(range.issues)} números, de ${range.from.slice(0,4)} a ${range.to.slice(0,4)}.`,`${fmt(range.publications)} periódicos y revistas, ${fmt(range.issues)} números, de ${range.from.slice(0,4)} a ${range.to.slice(0,4)}.`)}/>
+  <Suspense fallback={<div className="timeline timeline-wait" aria-hidden="true"/>}><Timeline navigate={navigate}/></Suspense>
   </section>
   <Collections navigate={navigate}/>
   <section className="explore-part" aria-labelledby="explore-indices">

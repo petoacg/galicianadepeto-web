@@ -61,6 +61,11 @@ function titleLines(ctx:CanvasRenderingContext2D,text:string,max:number,size:num
 
 /** JPEG of the chosen rectangle. The caption, when asked for, is a light paper strip under the crop: it is only for the file, not the dark reader. */
 export async function jpegFragmentDownload(hit:Hit,source:CanvasImageSource,image:{width:number;height:number},crop:{x:number;y:number;width:number;height:number},title:string,meta:string,caption=true){
+ downloadBytes(await fragmentJpeg(source,image,crop,title,meta,caption),fragmentName(hit),'image/jpeg');
+}
+export const fragmentName=(hit:Hit)=>`galiciana-${hit.path}-${hit.position}-fragmento.jpg`;
+/** The clipping as a JPEG blob (Overdrive A shows it before it is kept or shared). */
+export async function fragmentJpeg(source:CanvasImageSource,image:{width:number;height:number},crop:{x:number;y:number;width:number;height:number},title:string,meta:string,caption=true):Promise<Blob>{
  const x=Math.max(0,Math.min(image.width-1,Math.round(crop.x)));
  const y=Math.max(0,Math.min(image.height-1,Math.round(crop.y)));
  const width=Math.max(1,Math.min(image.width-x,Math.round(crop.width)));
@@ -89,6 +94,5 @@ export async function jpegFragmentDownload(hit:Hit,source:CanvasImageSource,imag
   ctx.fillStyle='#4A453E';
   ctx.fillText(clipLine(ctx,meta,max),strip.padX,height+strip.padY+titleBlock.lines.length*titleLine+strip.gap);
  }
- const jpeg=await new Promise<Blob>((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(Error(tr('Non se puido converter a JPEG.','No se pudo convertir a JPEG.'))),'image/jpeg',0.95));
- downloadBytes(jpeg,`galiciana-${hit.path}-${hit.position}-fragmento.jpg`,'image/jpeg');
+ return await new Promise<Blob>((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(Error(tr('Non se puido converter a JPEG.','No se pudo convertir a JPEG.'))),'image/jpeg',0.95));
 }

@@ -1832,3 +1832,36 @@ html body .folder-sheet-parent{display:block;min-height:0}
 .archive-sort-row{gap:8px 12px;flex-wrap:wrap}
 .archive-sort-row>.row{margin-left:auto}
 .archive-count.selecting{color:var(--ink);font-weight:600}
+/* Overdrive A (12 dec): «Recorte de prensa». A cutting laid on the desk, slightly askew, over a dim scrim. */
+.clip-scrim{position:fixed;inset:0;z-index:300;display:flex;align-items:center;justify-content:center;padding:24px 20px calc(24px + env(safe-area-inset-bottom));background:rgba(0,0,0,.62);animation:m3-scrim-in .15s ease-out}
+.clip-box{display:flex;flex-direction:column;align-items:center;gap:28px;width:min(100%,440px);max-height:100%;outline:none}
+.clip-card{--clip-tilt:-1.2deg;margin:0;min-height:0;max-width:100%;transform:rotate(var(--clip-tilt));transform-origin:center;box-shadow:0 16px 40px rgb(0 0 0 / .45);background:var(--paper);opacity:0}
+.clip-card.ready{opacity:1}
+.clip-card>img{display:block;max-width:100%;max-height:calc(var(--visible-height,100dvh) - 200px);width:auto;height:auto;object-fit:contain}
+.clip-actions{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 12px;width:100%}
+.clip-actions>button{flex:none;width:auto;margin:0}
+.clip-actions .m3-filled-button,.clip-actions .m3-outlined-button{gap:8px}
+.clip-actions .m3-text-button{color:var(--reader-snackbar-ink)}
+@media (prefers-reduced-motion:reduce){.clip-card{--clip-tilt:0deg}}
+/* Overdrive B (12 dec): «Liña do tempo» under Hemeroteca. */
+.timeline{min-width:0;max-width:100%;padding:4px 0 8px}
+.timeline-readout{display:flex;align-items:baseline;gap:12px;padding:0 0 8px}
+.timeline-readout>strong{font:var(--md-headline-s);font-variant-numeric:tabular-nums;color:var(--ink)}
+.timeline-readout>span{font:var(--md-body-m);font-variant-numeric:tabular-nums;color:var(--muted)}
+.timeline-track{position:relative;min-width:0;overflow:hidden;margin:0 calc(-1 * var(--md-margin,20px))}
+.timeline-strip{display:flex;align-items:flex-end;gap:4px;height:104px;overflow-x:auto;overflow-y:hidden;padding:0 calc(50% - 3px) 24px;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;touch-action:pan-x;outline-offset:-2px;-webkit-mask:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);mask:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
+.timeline-strip::-webkit-scrollbar{display:none}
+.timeline-year{position:relative;flex:none;width:6px;height:var(--h);border-radius:3px 3px 1px 1px;background:var(--md-outline-variant);scroll-snap-align:center;cursor:pointer;transition:background .15s}
+.timeline-year.decade{background:color-mix(in srgb,var(--md-outline-variant) 60%,var(--muted))}
+.timeline-year.near{background:color-mix(in srgb,var(--primary) 45%,var(--md-outline-variant))}
+.timeline-year.on{background:var(--primary)}
+.timeline-year>small{position:absolute;top:calc(100% + 6px);left:50%;transform:translateX(-50%);font:var(--md-label-s);font-variant-numeric:tabular-nums;color:var(--muted);pointer-events:none}
+.timeline-centre{position:absolute;left:50%;top:0;bottom:22px;width:2px;margin-left:-1px;border-radius:1px;background:color-mix(in srgb,var(--primary) 40%,transparent);pointer-events:none}
+.timeline-go{margin-inline-start:-8px}
+@media (prefers-reduced-motion:reduce){.timeline-year{transition:none}}
+/* Overdrive C (12 dec): the reading loupe. Paper under glass: a thin rim and a soft shadow that lifts it off the page. */
+.loupe{position:fixed;z-index:60;overflow:hidden;border-radius:50%;background:var(--reader-paper);box-shadow:0 0 0 2px rgb(255 255 255 / .9),0 10px 28px rgb(0 0 0 / .45);pointer-events:none;contain:strict}
+.loupe-page{position:absolute;left:0;top:0;transform-origin:0 0}
+.loupe-page>img{display:block;width:100%;height:100%;max-width:none;user-select:none}
+.loupe-marks,.loupe-marks>svg{position:absolute;inset:0;width:100%;height:100%}
+.timeline-wait{height:208px}
