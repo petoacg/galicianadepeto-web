@@ -26,6 +26,8 @@ export function todayLine(door:{asked:string;issue:string;years:number;exact:boo
  if(door.exact)return `${dayName(door.issue,true)} · ${tr(`hai ${door.years} anos`,`hace ${door.years} años`)}`;
  return tr(`O ${dayName(door.asked)} non saíu; este é o do ${dayName(door.issue)}.`,`El ${dayName(door.asked)} no salió; este es el del ${dayName(door.issue)}.`);
 }
+/** Delight (0.6.70): the two days Galicia keeps in its calendar are named beside the date. */
+export function markedDay(iso:string):string{const md=iso.slice(5);return md==='05-17'?tr('Día das Letras Galegas','Día de las Letras Gallegas'):md==='07-25'?tr('Día de Galicia','Día de Galicia'):''}
 /** Shown only for a wait the eye can see: this cover, not yet sharp, not failed, and at least 120 ms in. */
 export function todayLineVisible(state:{door:boolean;ready:boolean;elapsed:number;told:boolean;failed:boolean}):boolean{
  return state.door&&!state.told&&!state.failed&&!state.ready&&state.elapsed>=120;
@@ -85,7 +87,7 @@ export function TodayInHistory({onOpen}:{onOpen:(hit:Hit)=>void}){
  const row=useRowPlace('hoxe',items.length>0);
  if(data&&!items.length)return null;
  return <section className="on-this-day" aria-labelledby="on-this-day-title">
-  <div className="on-this-day-head"><h2 id="on-this-day-title">{tr('Tal día como hoxe','Tal día como hoy')}</h2><span>{dayName(today)}</span></div>
+  <div className="on-this-day-head"><h2 id="on-this-day-title">{tr('Tal día como hoxe','Tal día como hoy')}</h2><span>{dayName(today)}{markedDay(today)&&` · ${markedDay(today)}`}</span></div>
   {error?<p className="on-this-day-error" role="alert">{error} <button className="text-button" onClick={()=>setRetry(n=>n+1)}>{tr('Reintentar','Reintentar')}</button></p>
   :<div ref={row} className="on-this-day-row" aria-busy={!data}>{data?items.map((issue,index)=><button key={issue.path} className="on-this-day-card" onClick={()=>void openIssue(issue,today,onOpen)}>
     <Thumbnail eager={index===0} src={issue.mini&&issue.imageId?`./hoxe/mini/${issue.imageId}.webp?${MINI_VERSION}`:thumb(issue)} fallback={thumb(issue)} title={tr(`Portada de ${issue.paper} do ${dayName(issue.day,true)}`,`Portada de ${issue.paper} del ${dayName(issue.day,true)}`)}/>

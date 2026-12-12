@@ -114,6 +114,8 @@ export function AlertDialog({title,text,confirm,danger,onConfirm,onCancel,childr
  */
 /** Critique 9 dec: what «Feito» did, said once it is done: «Gardada en «Seoane»», or in how many cartafoles. */
 export function savedIn(folders:string[]):string{return folders.length===1?tr(`Gardada en «${leafOf(folders[0])}»`,`Guardada en «${leafOf(folders[0])}»`):folders.length?tr(`Gardada en ${folders.length} cartafoles`,`Guardada en ${folders.length} carpetas`):tr('Páxina gardada','Página guardada')}
+/** Delight (0.6.70): the very first page saved on this device is greeted once, and told where it went; after that, the usual words. */
+export function pageSavedText():string{const k='gdpeto-primeira-gardada';try{if(!localStorage.getItem(k)){localStorage.setItem(k,'1');return tr('A túa primeira páxina. Está en Gardados','Tu primera página. Está en Guardados')}}catch{/* private mode: the usual words */}return tr('Páxina gardada','Página guardada')}
 /** With `hits` (critique F8, 12 dec) it files a whole selection at once: the folders ticked are added to every page and nothing is taken away. */
 export function FolderSheet({hit,hits,onClose,onConfirmed}:{hit?:Hit;hits?:Hit[];onClose:()=>void;onConfirmed?:(folders:string[])=>void|Promise<void>}){
  const many=hits??[],bulk=!hit;

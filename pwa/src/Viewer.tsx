@@ -10,7 +10,7 @@ import {Status,ShellIcon,MaterialIcon,actionsHintDone} from './components';
 import {store,hitKey,type ArchiveSnapshot} from './storage';
 import {leafOf,recentFolder} from './folders';
 import {NoteEditor} from './Archive';
-import {FolderSheet,Snackbar,BottomSheet,AlertDialog,savedIn} from './FolderSheet';
+import {FolderSheet,Snackbar,BottomSheet,AlertDialog,savedIn,pageSavedText} from './FolderSheet';
 import {imageBytes,jpegDownload,jpegFragmentDownload,pdfDownload} from './downloads';
 import {CropFrame,type CropNorm} from './CropFrame';
 import {anchoredScroll, imageAnchor, clampZoom} from './viewerGeometry';
@@ -305,7 +305,7 @@ export default function Viewer({hit,onBack,onChange,onHome=onBack,quiet=false,on
   try{const snap=await store.snapshot(),key=hitKey(fullHit),note=snap.notes[key]??'';
    if(snap.hits.some(h=>hitKey(h)===key)&&note.trim()){if(fromSheet)setActions(false);setAskRemove(note);return}
    const added=await store.toggleSaved(fullHit);undoNote.current='';
-   if(added){if(fromSheet)setActions(false);const rf=recentFolder(snap.folders);notify(tr('Páxina gardada','Página guardada'),rf?{addTo:rf}:{organize:true})}else notify(tr('Páxina quitada de Gardados','Página quitada de Guardados'),{undo:true})
+   if(added){if(fromSheet)setActions(false);const rf=recentFolder(snap.folders);notify(pageSavedText(),rf?{addTo:rf}:{organize:true})}else notify(tr('Páxina quitada de Gardados','Página quitada de Guardados'),{undo:true})
   }catch(e){if(fromSheet)setSaveError(errorText(e));else setError(errorText(e))}finally{setSaving(false)}}
  function notify(text:string,options:{undo?:boolean;organize?:boolean;addTo?:string;show?:string}={}){setMessage(text);setUndo(!!options.undo);setOffer(!!options.organize);setAddTo(options.addTo??'');setShow(options.show&&onShowFolder?options.show:'');setSnackId(n=>n+1)}
  function startCrop(){
