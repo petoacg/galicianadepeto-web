@@ -53,7 +53,7 @@ test('la primera carga no trae las piezas del PDF', async ({app}) => {
   expect(app.site.state.requests.filter(path => /NotoSans/.test(path))).toEqual([]);
   const scripts = app.site.state.requests.filter(path => path.endsWith('.js'));
   const sizes = await Promise.all([...new Set(scripts)].map(async path => (await stat(root + path.slice(scope.length))).size));
-  expect(sizes.reduce((a, b) => a + b, 0)).toBeLessThan(718_000); // sin pdf-lib ni fontkit (1,3 MB); 715 KB desde a crítica e o audit do 9 dec (identidade en Resultados, onde está o acerto no visor); 718 KB pola crítica do 9 dec noite (unha páxina, un número: impreso e imaxe)
+  expect(sizes.reduce((a, b) => a + b, 0)).toBeLessThan(721_000); // sin pdf-lib ni fontkit (1,3 MB); 715 KB desde a crítica e o audit do 9 dec (identidade en Resultados, onde está o acerto no visor); 718 KB pola crítica do 9 dec noite (unha páxina, un número: impreso e imaxe); 721 KB pola crítica do 12 dec (gardar en bloque, avisos e erros)
 });
 test('abre sin conexión', async ({app, context}) => {
   await app.page.goto(app.site.url); await app.ready(); await app.controlled();
@@ -261,7 +261,7 @@ test('en una obra sin texto no se pide ni se ofrece revisarlo', async ({app, con
   await page.getByRole('textbox', {name: 'Buscar nesta páxina'}).fill('mestre');
   await page.getByRole('textbox', {name: 'Buscar nesta páxina'}).press('Enter');
   await expect(page.getByText('Esta páxina non ten texto recoñecido dispoñible.')).toBeVisible();
-  await expect(page.getByRole('button', {name: 'Revisar todo o documento'})).toHaveCount(0);
+  await expect(page.getByRole('button', {name: /^Buscar nas \d+ páxinas$/})).toHaveCount(0);
   await expect(page.getByRole('button', {name: 'Reintentar'})).toHaveCount(0);
   expect(log.filter(x => /:(alto|ocr):/.test(x))).toEqual([]);
 });
@@ -277,6 +277,7 @@ test('lo guardado y sus notas se abren sin conexión', async ({app, context, bro
   await context.setOffline(true);
   await page.goto(app.site.url); await app.ready();
   await page.getByRole('navigation', {name: 'Navegación principal'}).getByRole('button', {name: 'Gardados', exact: true}).click();
+  await page.getByRole('button', {name: /^Todo o gardado/}).click(); // crítica F7: a portada é sempre o estante
   await expect(page.getByText(obra.title).first()).toBeVisible();
   await page.getByRole('button', {name: /^Opcións da páxina/}).first().click();
   await page.getByRole('menuitem', {name: /nota de referencia/i}).click();

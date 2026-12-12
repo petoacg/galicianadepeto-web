@@ -6,7 +6,8 @@ test('Publication labels reproduce the Android reference cases without inventing
  assert.deepEqual(publicationIdentity(original),{fullTitle:original,shortTitle:'El Pueblo Gallego',date:'1975 xullo 1',dateLabel:'1 de julio de 1975',issue:'Número 18760'});
  assert.equal(publicationIdentity('El Progreso: Año LXVIII Número 21127 - 1975 julio 13').shortTitle,'El Progreso');
  assert.equal(publicationIdentity('El correo de Galicia: Num. 4902 (20/03/1917)').date,'20/03/1917');
- assert.equal(publicationIdentity('Galicia: mapas y territorios').shortTitle,'Galicia: Mapas y Territorios');
+ // Critique F11 (12 dec): a book keeps the catalogue's capitals; only newspaper issues are written as names.
+ assert.equal(publicationIdentity('Galicia: mapas y territorios').shortTitle,'Galicia: mapas y territorios');
  assert.equal(publicationIdentity('Galicia: mapas y territorios').date,undefined);
  assert.equal(publicationIdentity('Número 42 - 1917-03-20','El correo de Galicia').shortTitle,'El correo de Galicia');
 });

@@ -136,7 +136,7 @@ export function InstallGate({onContinue}:{onContinue:()=>void}){
    {installed&&<p className="install-gate-done" role="status"><MaterialIcon name="download_done" size={22}/>{tr('Listo. Abre Galiciana de Peto desde a icona GdPeto.','Listo. Abre Galiciana de Peto desde el icono GdPeto.')}</p>}
    {!installed&&already&&<p className="install-gate-done" role="status"><MaterialIcon name="download_done" size={22}/>{tr('Xa a tes instalada. Ábrea desde a icona GdPeto da pantalla de inicio.','Ya la tienes instalada. Ábrela desde el icono GdPeto de la pantalla de inicio.')}</p>}
    {unsupported&&!installed&&!already&&<p className="install-gate-note">{g.note}</p>}
-   {primary&&<button type="button" className="m3-filled-button install-gate-primary" disabled={primary.busy} onClick={()=>void install()}>{primary.label}</button>}
+   {primary&&/* Critique F22 (12 dec): never a grey, dead button while Chrome decides; a tap before its offer opens the guide. */<button type="button" className="m3-filled-button install-gate-primary" aria-busy={primary.busy||undefined} onClick={()=>void install()}>{primary.label}</button>}
    <button type="button" className="install-gate-continue" onClick={proceed}>{tr('Seguir no navegador','Seguir en el navegador')}</button>
   </div>
   {guideOpen&&<BottomSheet label={tr('Como instalala','Cómo instalarla')} onClose={()=>setGuideOpen(false)}>{close=><div className="install-guide">

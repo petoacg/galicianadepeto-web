@@ -4,7 +4,7 @@ import {fileURLToPath} from 'node:url';
 import {serve} from './servidor.mjs';
 import {obra, simulate} from './galiciana.mjs';
 // The catalogue writes this title in sentence case; the app writes a title with no capitals as a name (auditoría 6 dec).
-const nome = 'Boletín de Proba';
+const nome = 'Boletín de proba'; // crítica F11 (12 dec): só os números de xornal se escriben como nome
 // WebKit en el Mac, como Safari, sólo pasa por botones y enlaces con Opción+Tab (Tab va de campo en campo).
 let TAB = 'Tab', SHIFT_TAB = 'Shift+Tab';
 base.beforeEach(({browserName}) => { if (browserName === 'webkit' && process.platform === 'darwin') { TAB = 'Alt+Tab'; SHIFT_TAB = 'Alt+Shift+Tab'; } });
@@ -72,9 +72,9 @@ test('el menú de orden: teclado, Escape, Atrás y toque fuera', async ({web: {p
   await button.press('ArrowDown'); expect(await foco(page)).toContain('Relevancia');
   await page.keyboard.press('ArrowDown'); expect(await foco(page)).toContain('Máis recentes');
   await page.keyboard.press('ArrowDown'); expect(await foco(page)).toContain('Máis antigos');
-  await page.keyboard.press('End'); expect(await foco(page)).toContain('Autor Z–A');
+  await page.keyboard.press('End'); expect(await foco(page)).toContain('Título Z–A'); // crítica F18: sen orde por autor nas páxinas
   await page.keyboard.press('ArrowDown'); expect(await foco(page)).toContain('Relevancia');
-  await page.keyboard.press('ArrowUp'); expect(await foco(page)).toContain('Autor Z–A');
+  await page.keyboard.press('ArrowUp'); expect(await foco(page)).toContain('Título Z–A'); // crítica F18: sen orde por autor nas páxinas
   await page.keyboard.press('Home'); expect(await foco(page)).toContain('Relevancia');
   // Tocar fuera sólo cierra: no abre el resultado que hay debajo.
   await page.locator('.m3-menu-scrim').click({position: {x: 200, y: 600}});
@@ -196,7 +196,7 @@ test('las referencias salen en gallego', async ({web: {page, open}}) => {
   await open(resultados); await page.getByRole('button', {name: 'Gardar páxina 2'}).click();
   await expect(page.getByRole('button', {name: 'Quitar de Gardados a páxina 2'})).toBeVisible();
   await page.getByRole('navigation', {name: 'Navegación principal'}).getByRole('button', {name: 'Gardados', exact: true}).click();
-  await expect(page.getByText(obra.title).first()).toBeVisible();
+  await expect(page.getByRole('button', {name: /^Todo o gardado/})).toBeVisible(); // crítica F7: a portada é sempre o estante
   await page.getByRole('button', {name: 'Máis accións de Gardados'}).click();
   const [file] = await Promise.all([page.waitForEvent('download'), page.getByRole('menuitem', {name: 'Exportar referencias'}).click()]);
   const text = await (await import('node:fs/promises')).readFile(await file.path(), 'utf8');
@@ -325,9 +325,9 @@ test('desde la búsqueda, las páginas sin número abren con su número y se pas
   for (const n of [3, 4]) await expect(page.getByRole('button', {name: `Abrir a páxina ${n}`, exact: true})).toBeVisible();
   await expect(page.getByText(/páxina (null|–)/i)).toHaveCount(0);
   await page.getByRole('button', {name: 'Abrir a páxina 4', exact: true}).click();
-  await expect(page.getByRole('button', {name: /^4 \/ 6/})).toBeVisible();
+  await expect(page.getByText('Páxina 4 de 6').first()).toBeVisible();
   await page.getByRole('button', {name: 'Seguinte', exact: true}).click();
-  await expect(page.getByRole('button', {name: /^5 \/ 6/})).toBeVisible();
+  await expect(page.getByText('Páxina 5 de 6').first()).toBeVisible();
 });
 
 // DESIGN.md › Colors: la app empieza en oscuro (9 dic) aunque el teléfono esté en claro; con «Como o teléfono» lo sigue. El visor es siempre oscuro.

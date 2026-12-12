@@ -313,7 +313,7 @@
 .note-editor>.toolbar h1{font-size:var(--sp-16, 1rem);line-height:calc(var(--native-lh-proportional, 0) * var(--sp-16, 1rem) * 1.5 + var(--native-lh-independent, 1) * var(--sp-24, 1.5rem));font-weight:500;flex:1}
 .note-editor .note-reference{background:var(--muted-surface);padding:16px;border:0;border-radius:12px;margin:0 0 16px}
 .note-editor .note-reference h2{font-size:var(--sp-14, 0.875rem);line-height:calc(var(--native-lh-proportional, 0) * var(--sp-14, 0.875rem) * 1.428571428571429 + var(--native-lh-independent, 1) * var(--sp-20, 1.25rem));margin:0 0 8px;font-weight:500}
-.note-editor .note-reference p{margin:8px 0;color:var(--primary)}
+.note-editor .note-reference p{margin:8px 0;color:var(--muted)}
 .note-editor .note-reference .text-button{min-height:48px;padding:0;font-size:var(--sp-14, 0.875rem)}
 .note-editor textarea.field{min-height:240px;border:1px solid var(--outline);background:transparent;border-radius:12px}
 .note-editor .note-counter{margin:4px 0 16px}
@@ -611,9 +611,9 @@ html body .m3-linear-progress::after{content:'';position:absolute;top:0;bottom:0
 @starting-style{.search-screen .actions-tip{opacity:0;transform:translateY(-4px) scale(.97)}}
 @media (prefers-reduced-motion:reduce){.search-screen .actions-tip{transition:opacity .12s linear}@starting-style{.search-screen .actions-tip{transform:none}}}
 .search-screen .load-more{display:block;width:100%;margin:12px 0;min-height:40px;border:0;border-radius:20px;background:var(--primary);color:var(--on-primary);font-size:var(--sp-14,.875rem);font-weight:500}
-.search-screen .pick-bar{position:sticky;bottom:var(--nav);display:flex;align-items:center;min-height:56px;margin:0 -20px;padding:4px 20px 0;background:var(--canvas);border-top:1px solid var(--outline)}
-.search-screen .pick-bar .pick-save{width:auto;margin:0;flex:none}
-.search-screen .pick-bar span{flex:1;font-size:var(--sp-14,.875rem)}
+:is(.search-screen,.archive) .pick-bar{position:sticky;bottom:var(--nav);display:flex;align-items:center;min-height:56px;margin:0 -20px;padding:4px 20px 0;background:var(--canvas);border-top:1px solid var(--outline)}
+:is(.search-screen,.archive) .pick-bar .pick-save{width:auto;margin:0;flex:none}
+:is(.search-screen,.archive) .pick-bar span{flex:1;font-size:var(--sp-14,.875rem)}
 .search-screen .hit .m3-checkbox{margin:15px}
 mark{background:var(--match);color:var(--on-match);font-weight:700}
 
@@ -1259,7 +1259,7 @@ html body{background:var(--canvas);color:var(--ink)}
 /* Ao cambiar o tema en Axustes, toda a pantalla cambia nun só fotograma (theme.ts). */
 html[data-theme-switching] *,html[data-theme-switching] *::before,html[data-theme-switching] *::after{transition:none!important}
 /* Como buscar (28 nov 2026): guía en secciones despregables; a primeira, aberta. Os exemplos lanzan a busca. */
-.search-help{max-width:760px;margin:0 auto;padding:8px 20px 40px;box-sizing:border-box;user-select:text}
+.search-help{max-width:760px;margin:0 auto;padding:24px 20px 40px;box-sizing:border-box;user-select:text}
 .search-help-intro{margin:0 0 12px;color:var(--muted);font-size:15px;line-height:22px}
 .search-help-section{border-bottom:1px solid var(--md-outline-variant)}
 .search-help-section>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;margin:0 -8px;padding:0 8px;border-radius:12px;cursor:pointer;color:var(--ink);font-size:16px;font-weight:500;line-height:22px;-webkit-tap-highlight-color:transparent;user-select:none}
@@ -1739,7 +1739,7 @@ p{text-wrap:pretty}
 .explore-masthead:active{transform:scale(.99)}
 .explore-day-head{display:flex;align-items:center;gap:8px;margin-top:8px;position:relative}
 .explore-day-head>.icon-button{flex:none;margin-right:-12px;color:var(--primary)}
-.explore-day-date{flex:1;min-width:0;margin:0;font-size:var(--sp-22,1.375rem);line-height:var(--sp-28,1.75rem);font-weight:600;color:var(--ink);text-wrap:balance}
+.explore-day-date{flex:1;min-width:0;margin:0;font-size:var(--sp-18,1.125rem);line-height:var(--sp-24,1.5rem);font-weight:600;color:var(--ink);text-wrap:balance}
 .explore-day-paper{margin:0;color:var(--muted);font-size:var(--sp-14,.875rem);line-height:var(--sp-20,1.25rem)}
 .explore-day-actions{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin-top:8px}
 .explore-day-actions>.m3-filled-button{margin-right:4px}
@@ -1806,3 +1806,9 @@ p{text-wrap:pretty}
 
 /* Audit 10 dec: the match bar sits 4 px inside the 28 px capsule; with square corners its top corners showed past the curve. Inner radius = 28 − 4. */
 .viewer-bottom>.viewer-matchbar{border-radius:24px 24px 0 0}
+
+/* Critique 12 dec. F16: while the search is edited the capsule has nothing to hold, so its 8 px of padding does not stay as a sliver. */
+.native-viewer .viewer-bottom:empty{display:none}
+/* F4: when the page chips are showing, the selected chip already says the page, so «2 / 6» leaves them its room (a cramped strip keeps it). */
+.native-viewer .viewer-footer:has(.match-pages:not([data-cramped]) .match-page-chip)>.viewer-page-count{display:none}
+.archive .archive-pick-bar{justify-content:flex-start}.archive .archive-pick-bar .pick-save{margin-left:auto}

@@ -53,7 +53,7 @@ test('muestra las páginas sin número antes del METS y las completa después', 
     release();
     for (const n of [3,4]) await expect(page.getByRole('button', {name:`Abrir a páxina ${n}`, exact:true})).toBeVisible();
     await page.getByRole('button', {name:'Abrir a páxina 4', exact:true}).click();
-    await expect(page.getByRole('button', {name:/^4 \/ 6/})).toBeVisible();
+    await expect(page.getByText('Páxina 4 de 6').first()).toBeVisible();
   } finally { release(); await site.close(); }
 });
 
@@ -88,7 +88,7 @@ test('si falla el índice, permite reintentar al abrir la página', async ({cont
     await expect(page.getByRole('button', {name:'Abrir a páxina –'})).toHaveCount(2);
     await expect(page.getByText('Non se puido consultar o índice dalgunhas páxinas.', {exact:false})).toBeVisible();
     await page.getByRole('button', {name:'Abrir a páxina –'}).last().click();
-    await expect(page.getByRole('button', {name:/^4 \/ 6/})).toBeVisible();
+    await expect(page.getByText('Páxina 4 de 6').first()).toBeVisible();
   } finally { await site.close(); }
 });
 
@@ -106,6 +106,6 @@ test('abrir una página provisional espera su índice y abre la imagen correcta'
     await expect(page.getByRole('button', {name:'Abrir a páxina –'})).toHaveCount(2);
     await page.getByRole('button', {name:'Abrir a páxina –'}).last().click();
     release();
-    await expect(page.getByRole('button', {name:/^4 \/ 6/})).toBeVisible();
+    await expect(page.getByText('Páxina 4 de 6').first()).toBeVisible();
   } finally { release(); await site.close(); }
 });

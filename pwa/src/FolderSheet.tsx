@@ -114,12 +114,14 @@ export function AlertDialog({title,text,confirm,danger,onConfirm,onCancel,childr
  */
 /** Critique 9 dec: what «Feito» did, said once it is done: «Gardada en «Seoane»», or in how many cartafoles. */
 export function savedIn(folders:string[]):string{return folders.length===1?tr(`Gardada en «${leafOf(folders[0])}»`,`Guardada en «${leafOf(folders[0])}»`):folders.length?tr(`Gardada en ${folders.length} cartafoles`,`Guardada en ${folders.length} carpetas`):tr('Páxina gardada','Página guardada')}
-export function FolderSheet({hit,onClose,onConfirmed}:{hit:Hit;onClose:()=>void;onConfirmed?:(folders:string[])=>void|Promise<void>}){
+/** With `hits` (critique F8, 12 dec) it files a whole selection at once: the folders ticked are added to every page and nothing is taken away. */
+export function FolderSheet({hit,hits,onClose,onConfirmed}:{hit?:Hit;hits?:Hit[];onClose:()=>void;onConfirmed?:(folders:string[])=>void|Promise<void>}){
+ const many=hits??[],bulk=!hit;
  const [folders,setFolders]=useState<string[]>([]),[selected,setSelected]=useState<string[]>([]),[draft,setDraft]=useState(''),[adding,setAdding]=useState(false),[parent,setParent]=useState(''),[error,setError]=useState(''),[busy,setBusy]=useState(false),[fresh,setFresh]=useState('');
  const field=useRef<HTMLInputElement>(null),addForm=useRef<HTMLFormElement>(null);
  // With the keyboard up the sheet is shorter: keep the new folder's «Crear» in sight (Pedro's video, 30 nov).
  useEffect(()=>{if(!adding)return;const show=()=>addForm.current?.scrollIntoView({block:'end'});const vv=window.visualViewport;vv?.addEventListener('resize',show);const t=setTimeout(show,350);return()=>{vv?.removeEventListener('resize',show);clearTimeout(t)}},[adding]);
- useEffect(()=>{let alive=true;void store.snapshot().then(s=>{if(!alive)return;setFolders(treeOrder(s.folders));setSelected((s.folderMap[hitKey(hit)]??[]).filter(n=>!same(n,ARCHIVADOR)))}).catch(e=>setError(errorText(e)));return()=>{alive=false}},[]);
+ useEffect(()=>{let alive=true;void store.snapshot().then(s=>{if(!alive)return;setFolders(treeOrder(s.folders));if(hit)setSelected((s.folderMap[hitKey(hit)]??[]).filter(n=>!same(n,ARCHIVADOR)))}).catch(e=>setError(errorText(e)));return()=>{alive=false}},[]);
  // The field opens with the cursor in it; closing it (Crear or Cancelar) gives focus back to
  // «Novo cartafol», so the keyboard never falls out of the sheet.
  const newButton=useRef<HTMLButtonElement>(null),wasAdding=useRef(false);
@@ -136,7 +138,7 @@ export function FolderSheet({hit,onClose,onConfirmed}:{hit:Hit;onClose:()=>void;
  </label>;
  return <BottomSheet label={tr('Gardar en','Guardar en')} onClose={onClose}>{close=><>
   <h2 className="folder-sheet-title">{tr('Gardar en','Guardar en')}</h2>
-  <p className="folder-sheet-hint">{tr('Queda sempre en Todo o gardado. Marca tamén os cartafoles que queiras.','Queda siempre en Todo lo guardado. Marca también las carpetas que quieras.')}</p>
+  <p className="folder-sheet-hint">{bulk?tr(`As ${many.length} páxinas quedan sempre en Todo o gardado. Engádense tamén aos cartafoles que marques.`,`Las ${many.length} páginas quedan siempre en Todo lo guardado. Se añaden también a las carpetas que marques.`):tr('Queda sempre en Todo o gardado. Marca tamén os cartafoles que queiras.','Queda siempre en Todo lo guardado. Marca también las carpetas que quieras.')}</p>
   {row(ARCHIVADOR,true)}
   <div className="folder-sheet-list">{folders.map(n=>row(n))}</div>
   {adding?<form ref={addForm} className="folder-sheet-add" onSubmit={e=>{e.preventDefault();void add()}}>
@@ -149,7 +151,7 @@ export function FolderSheet({hit,onClose,onConfirmed}:{hit:Hit;onClose:()=>void;
   <button type="button" className="m3-filled-button folder-sheet-done" disabled={busy} onClick={()=>void(async()=>{setBusy(true);try{let chosen=selected;
    // A name still in the field is what the person meant: Feito creates it (or picks the one that already has that name) and saves the page there too, never drops it.
    if(adding&&draft.trim()){if(!clash)await store.createFolder(target);if(!chosen.some(n=>same(n,target)))chosen=[...chosen,target]}
-   const kept=chosen.filter(n=>!same(n,ARCHIVADOR));await store.setFolders(hit,[ARCHIVADOR,...kept]);await onConfirmed?.(kept);close()}catch(e){setError(errorText(e));setBusy(false)}})()}>{tr('Feito','Listo')}</button>
+   const kept=chosen.filter(n=>!same(n,ARCHIVADOR));if(hit)await store.setFolders(hit,[ARCHIVADOR,...kept]);else for(const f of kept)await store.addToFolder(many.map(hitKey),f);await onConfirmed?.(kept);close()}catch(e){setError(errorText(e));setBusy(false)}})()}>{tr('Feito','Listo')}</button>
  </>}</BottomSheet>
 }
 
