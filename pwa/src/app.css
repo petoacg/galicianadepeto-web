@@ -898,6 +898,10 @@ html:not(:fullscreen) body .app{--bottom-inset:env(safe-area-inset-bottom,0px)}
 @media (display-mode:standalone){
  html:not(:fullscreen) body .app{padding-top:env(safe-area-inset-top,0px)}
  html:not(:fullscreen) body .app.reading .viewer{height:calc(var(--visible-height,100dvh) - env(safe-area-inset-top,0px))}
+ /* iPhone (black-translucent status bar): the strip under the clock wears the colour of the bar below it, not the canvas,
+    so the top reads as one band (critique of the iPhone captures, 12 dec). On Android env() is 0 and nothing is drawn. */
+ html:not(:fullscreen) body .app::after{content:'';position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);z-index:21;pointer-events:none;background:color-mix(in srgb,var(--surface) 82%,var(--canvas))}
+ html:not(:fullscreen) body .app.reading::after{background:var(--reader-bar)}
  /* Installed app: Android paints the gesture strip itself, in one fixed colour (the manifest's theme_color in Chrome, black in Firefox).
     In dark, the glass keeps its blur and its last 14px melt into that colour, so the bar runs on into the strip instead of stopping against it. */
  html:not(:fullscreen){--system-strip:#13212D}
@@ -1691,7 +1695,7 @@ html body .folder-sheet-parent select{min-height:48px}
 /* Polish (critique 6 dec): one search pattern on every catalogue screen, a field and a filled «Buscar» as tall as it, never grey while waiting for text. */
 .m3-filled-button.search-go{min-height:56px}
 /* Typeset (critique 6 dec): blue only for text that does something; the catalogue link reads as one. */
-.collection-work>small.record-link{color:var(--primary);font-weight:500}
+
 /* Inicio (6 dec, Emil): the search key is a tonal rounded square at the end of the field, radius 8 inside the field's 12 (concentric), the same tone as the active tab below; the field stays one full-width bar. */
 .native-search-field>.icon-button.home-search-go{right:8px;width:40px;height:40px;min-width:40px;min-height:40px;padding:8px;border-radius:8px;background:var(--selection);color:var(--primary);transition:transform .12s var(--ease-out)}
 .native-search-field>.icon-button.home-search-go:active{transform:translateY(-50%) scale(.97)}
@@ -1865,3 +1869,14 @@ html body .folder-sheet-parent{display:block;min-height:0}
 .loupe-page>img{display:block;width:100%;height:100%;max-width:none;user-select:none}
 .loupe-marks,.loupe-marks>svg{position:absolute;inset:0;width:100%;height:100%}
 .timeline-wait{height:208px}
+
+/* Crítica de las capturas del iPhone (12 dec): the list of one collection keeps the page margin like every other screen;
+   the grid already insets its cards. An empty answer from Galiciana is said, with Reintentar. */
+.catalogue-collections>:is(.catalogue-search,.catalogue-count,.catalogue-empty,.catalogue-nodata,.list-skeleton,.error,.text-button.full){margin-inline:var(--md-margin,20px)}
+.catalogue-collections>.catalogue-search{margin-top:8px}
+.catalogue-nodata{display:flex;flex-direction:column;align-items:flex-start;gap:12px;padding:20px 0}
+.catalogue-nodata>p{margin:0;font:var(--md-body-l);color:var(--muted)}
+.native-viewer .viewer-bottom:empty{display:none}
+/* audit 12 dec: the strip's edge fade would eat its own focus ring, so the ring is drawn on the track around it. */
+.timeline-strip:focus-visible{outline:none}
+.timeline-track:has(>.timeline-strip:focus-visible){outline:2px solid var(--primary);outline-offset:-2px;border-radius:12px}

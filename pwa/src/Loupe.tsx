@@ -1,4 +1,5 @@
-import {useLayoutEffect,useRef} from 'react';
+import {useLayoutEffect,useRef,useState} from 'react';
+import type {MutableRefObject} from 'react';
 
 /**
  * Overdrive C (12 dec, Pedro): the reading loupe. While a finger rests on the page, a round lens
@@ -8,8 +9,10 @@ import {useLayoutEffect,useRef} from 'react';
  * It appears with a short grow from the fingertip; with reduced motion it is simply there.
  */
 const SIZE=136,ZOOM=2.2,LIFT=96;
-export function Loupe({x,y,src,marks,box}:{x:number;y:number;src:string;marks:string;box:DOMRect}){
- const lens=useRef<HTMLDivElement>(null);
+export function Loupe({x:x0,y:y0,src,marks,box,move}:{x:number;y:number;src:string;marks:string;box:DOMRect;move:MutableRefObject<((x:number,y:number)=>void)|null>}){
+ const lens=useRef<HTMLDivElement>(null),[{x,y},setAt]=useState({x:x0,y:y0});
+ // The viewer hands the finger's position straight to the lens, so only the lens is drawn again as it moves.
+ useLayoutEffect(()=>{move.current=(nx,ny)=>setAt({x:nx,y:ny});return()=>{move.current=null}},[move]);
  useLayoutEffect(()=>{const el=lens.current;if(!el||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
   el.animate([{transform:'scale(.4)',opacity:0},{transform:'scale(1)',opacity:1}],{duration:140,easing:'cubic-bezier(.23,1,.32,1)'})},[]);
  const r=SIZE/2,below=y-LIFT-r<8;

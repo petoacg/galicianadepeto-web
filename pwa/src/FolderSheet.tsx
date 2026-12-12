@@ -159,7 +159,7 @@ export function FolderSheet({hit,hits,onClose,onConfirmed}:{hit?:Hit;hits?:Hit[]
   {row(ARCHIVADOR,true)}
   <div className="folder-sheet-list">{folders.map(n=>row(n))}</div>
   {adding?<form ref={addForm} className="folder-sheet-add" onSubmit={e=>{e.preventDefault();void add()}}>
-   <label className={'m3-outlined-field'+(draft?' filled':'')+(clash?' error':'')}><span>{tr('Nome do cartafol','Nombre de la carpeta')}</span><input ref={field} value={draft} onChange={e=>setDraft(e.target.value)} enterKeyHint="done" autoComplete="off" maxLength={60}/></label>
+   <label className={'m3-outlined-field'+(draft?' filled':'')+(clash?' error':'')}><span>{tr('Nome do cartafol','Nombre de la carpeta')}</span><input ref={field} value={draft} onChange={e=>setDraft(e.target.value)} enterKeyHint="done" autoComplete="off" name="search-cartafol" autoCapitalize="sentences" maxLength={60}/></label>
    <p className="m3-field-error folder-field-error" aria-live="polite">{clash?tr('Xa existe un cartafol con ese nome aquí.','Ya existe una carpeta con ese nombre aquí.'):''}</p>
    {/* Critique F4 (0.6.70): no system picker; the folders open as a list inside the sheet. */}
    {folders.length>0&&<div className="folder-sheet-parent"><button type="button" className="folder-sheet-parent-toggle" aria-expanded={picking} onClick={()=>setPicking(!picking)}><span>{tr('Dentro de','Dentro de')}</span><strong>{parent?leafOf(parent):tr('Ningún (primeiro nivel)','Ninguna (primer nivel)')}</strong><MaterialIcon name={picking?'expand_less':'expand_more'} size={20}/></button>
