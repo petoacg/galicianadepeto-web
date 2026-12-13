@@ -124,7 +124,7 @@ else:
 # over a z-index 0 parent). It belongs on the capsule, 8px above it.
 viewer_p = Path("pwa/src/Viewer.tsx")
 viewer = viewer_p.read_text()
-hint_el = "{zoomHint&&imgReady&&!fineMouse&&!quiet&&!pdfOnly&&<p className=\"viewer-zoom-hint\" role=\"status\">{tr('Pellizca ou toca dúas veces para ler de preto.','Pellizca o toca dos veces para leer de cerca.')}</p>}"
+hint_el = "{zoomHint&&imgReady&&!fineMouse&&!quiet&&!pdfOnly&&<p className=\"viewer-zoom-hint\" role=\"status\">{tr('Belisca ou toca dúas veces para ler de preto.','Pellizca o toca dos veces para leer de cerca.')}</p>}"
 old_dom = "onDoubleClick={e=>{clearTimeout(tapTimer.current);zoomTo(zoom>1?1:2.5,{x:e.clientX,y:e.clientY})}}>" + hint_el + "<div className=\"facsimile-stage\">"
 new_dom = "onDoubleClick={e=>{clearTimeout(tapTimer.current);zoomTo(zoom>1?1:2.5,{x:e.clientX,y:e.clientY})}}><div className=\"facsimile-stage\">"
 old_bar = "<div className=\"viewer-bottom\" ref={bottomRef}>{marking?"
