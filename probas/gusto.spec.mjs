@@ -12,3 +12,27 @@ test('sen cursiva en toda a app', () => {
 test('sen brillo no texto (text-shadow)', () => {
   expect(css.match(/text-shadow\s*:\s*(?!none)[^;}]+/g) ?? []).toEqual([]);
 });
+
+// DESIGN.md › Arranque: no iPhone a app instalada nunca usa a barra translúcida (iOS difuminaba o título do visor, 12 dec).
+test('barra de estado do iPhone opaca, nunca black-translucent', () => {
+  for (const file of ['../pwa/index.html', '../pwa/experiments/apps-script-reference/build.mjs'])
+    expect(readFileSync(fileURLToPath(new URL(file, import.meta.url)), 'utf8')).not.toMatch(/black-translucent/);
+});
+
+// DESIGN.md › Espazo: todo bloque dunha pantalla empeza na marxe de 20 px; a reixa de obras tamén (Pedro, 12 dec: «Alinear la rejilla»).
+test('a reixa dunha colección aliña co buscador', async ({page, context}) => {
+  const {serve} = await import('./servidor.mjs');
+  const {simulate} = await import('./galiciana.mjs');
+  const site = await serve(fileURLToPath(new URL(process.env.GDP_SITE ?? '../', import.meta.url)));
+  const card = n => `<div class="nav_registro"><!-- Id: ${900100 + n} --><div class="titulo"><a href="x" title="Obra de proba ${n}">Obra de proba ${n}</a></div><a href="grupo.do?path=${900200 + n}">Copia</a></div>`;
+  await simulate(context, [], () => 0, {ficha: `<html><body>${[1, 2, 3, 4].map(card).join('')}</body></html>`});
+  try {
+    await page.setViewportSize({width: 412, height: 900});
+    await page.goto(site.url + '#screen=collections&code=MONOGRAFIA&title=Libros');
+    const first = page.locator('.collection-work').first();
+    await expect(first).toBeVisible({timeout: 15000});
+    const [field, work] = await Promise.all([page.locator('.catalogue-collections .catalogue-search').boundingBox(), first.boundingBox()]);
+    expect(Math.abs(field.x - work.x)).toBeLessThanOrEqual(1);
+    expect(field.x).toBeCloseTo(20, 0);
+  } finally { await site.close(); }
+});
