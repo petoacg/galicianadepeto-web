@@ -948,6 +948,8 @@ html body .m3-sheet-body{padding-left:max(20px,env(safe-area-inset-left,0px));pa
 .pdf-only>p{margin:0;max-width:44ch;font-size:var(--sp-16,1rem);line-height:var(--sp-24,1.5rem);color:var(--muted);text-wrap:pretty}
 /* With a mouse there is no swiping sideways: the alphabet shows whole, on as many lines as it needs. */
 @media (min-width:600px){.letter-strip{flex-wrap:wrap;overflow:visible;row-gap:4px}}
+/* Polish (13 dec): wrapped, the 27 letters left the Z alone on a third line; three even rows of nine read as one index. */
+@media (min-width:600px){.letter-strip{display:grid;grid-template-columns:repeat(9,minmax(48px,1fr))}.letter-strip .letter-chip{width:auto}}
 /* The heading takes the focus when a screen opens, to be read; it is not a control. */
 html body :is(h1[tabindex="-1"],.m3-sheet,.m3-dialog,.modal):focus{outline:0}
 /* Drawn at 36 or 40 dp, as in Android, and touched over 48 dp. */
