@@ -105,11 +105,19 @@ export function MaterialIcon({name,size=24,filled=false}:{name:string;size?:numb
  * MatteControls.ClearableField: a filled field on surfaceVariant with 12 dp corners, no
  * indicator, a floating label when it has one, and ✕ to clear it as soon as there is text.
  */
-export function ClearableField({value,onChange,label,placeholder,onSearch,clearLabel,inputMode,maxLength,ariaLabel,className=''}:{value:string;onChange:(v:string)=>void;label?:string;placeholder?:string;onSearch?:()=>void;clearLabel?:string;inputMode?:'numeric'|'text';maxLength?:number;ariaLabel?:string;className?:string}){
+/**
+ * The one search field (critique 13 dec night, F6, designed with Emil): the shape of Inicio's. A fixed slot at the end
+ * says how to search while empty (`onHelp`) and clears once there is text; with `go` the tonal square with the
+ * magnifier sends it (empty, it goes to the field, unless `allowEmpty`: a catalogue sends «all» again). Nothing animates but the label and the press: it is used tens of times a day, often by keyboard.
+ */
+export function ClearableField({value,onChange,label,placeholder,onSearch,clearLabel,inputMode,maxLength,ariaLabel,className='',go=false,allowEmpty=false,onHelp,inputRef,onFocus,autoFocus}:{value:string;onChange:(v:string)=>void;label?:string;placeholder?:string;onSearch?:()=>void;clearLabel?:string;inputMode?:'numeric'|'text';maxLength?:number;ariaLabel?:string;className?:string;go?:boolean;allowEmpty?:boolean;onHelp?:()=>void;inputRef?:RefObject<HTMLInputElement|null>;onFocus?:()=>void;autoFocus?:boolean}){
+ const own=useRef<HTMLInputElement>(null),field=inputRef??own;
  return <label className={'native-search-field clearable-field '+(value?'has-value ':'')+(label?'':'no-label ')+className}>
   {label&&<span>{label}</span>}
-  <input aria-label={ariaLabel||label||placeholder} value={value} placeholder={placeholder} inputMode={inputMode} maxLength={maxLength} enterKeyHint={onSearch?'search':'done'} onChange={e=>onChange(e.target.value)} onKeyDown={e=>{if(e.key==='Enter'){e.preventDefault();if(onSearch)onSearch();(e.target as HTMLInputElement).blur()}}}/>
-  {value&&<button type="button" className="icon-button" aria-label={clearLabel||(label?tr(`Borrar ${label.toLocaleLowerCase()}`,`Borrar ${label.toLocaleLowerCase()}`):tr('Borrar o texto','Borrar el texto'))} onClick={()=>onChange('')}><MaterialIcon name="close"/></button>}
+  <input ref={field} aria-label={ariaLabel||label||placeholder} value={value} placeholder={placeholder} inputMode={inputMode} maxLength={maxLength} autoComplete="off" autoCorrect="off" spellCheck={false} autoFocus={autoFocus} onFocus={onFocus} enterKeyHint={onSearch?'search':'done'} onChange={e=>onChange(e.target.value)} onKeyDown={e=>{if(e.key==='Enter'){e.preventDefault();if(onSearch)onSearch();(e.target as HTMLInputElement).blur()}}}/>
+  {value?<button type="button" className="icon-button" aria-label={clearLabel||(label?tr(`Borrar ${label.toLocaleLowerCase()}`,`Borrar ${label.toLocaleLowerCase()}`):tr('Borrar o texto','Borrar el texto'))} onClick={()=>{onChange('');field.current?.focus()}}><MaterialIcon name="close"/></button>
+  :onHelp?<button type="button" className="icon-button" aria-label={tr('Como buscar','Cómo buscar')} title={tr('Como buscar','Cómo buscar')} onClick={onHelp}><MaterialIcon name="help_outline"/></button>:null}
+  {go&&onSearch&&<button type="button" className="icon-button home-search-go" aria-label={tr('Buscar','Buscar')} title={tr('Buscar','Buscar')} onClick={()=>{if(!value.trim()&&!allowEmpty){field.current?.focus();return}onSearch()}}><MaterialIcon name="search"/></button>}
  </label>
 }
 

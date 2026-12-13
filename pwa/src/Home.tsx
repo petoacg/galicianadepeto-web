@@ -3,7 +3,7 @@ import {useEffect, useRef, useState} from 'react';
 import type {Hit, Route, SearchPreset} from './types';
 import {emptyPreset, thumb, warmUp} from './api';
 import {HouseRecs} from './Recomendacions';
-import {MaterialIcon, ShellIcon, Status, Thumbnail, TabRootBar} from './components';
+import {ClearableField, MaterialIcon, ShellIcon, Status, Thumbnail, TabRootBar} from './components';
 import {enterFullscreen, exitFullscreen, fullscreenSupported} from './Fullscreen';
 import {TodayInHistory} from './OnThisDay';
 import {store, hitKey, type ArchiveSnapshot} from './storage';
@@ -60,21 +60,8 @@ export default function Home({onOpen, onOpenReco, onSearch, navigate}: Props) {
     </TabRootBar>
     <div className="native-home-content">
       <section className="native-home-search">
-        <form onSubmit={e => {e.preventDefault(); search();}}>
-          <label className={'native-search-field ' + (query ? 'has-value' : '')}>
-            <span>{tr('A túa busca','Tu búsqueda')}</span>
-            <input ref={field} aria-label={tr('A túa busca','Tu búsqueda')} value={query} onFocus={warmUp} autoComplete="off" autoCorrect="off" spellCheck={false} placeholder={tr('Un nome, un lugar, unha frase…','Un nombre, un lugar, una frase…')} enterKeyHint="search"
-              onChange={e => setQuery(e.target.value)}/>
-            {/* One fixed slot at the end of the field: how to search while it is empty, clear once there is text. */}
-            {query ? <button type="button" className="icon-button" aria-label={tr('Borrar a túa busca','Borrar tu búsqueda')} onClick={() => {setQuery(''); field.current?.focus();}}>
-              <MaterialIcon name="close"/>
-            </button> : <button type="button" className="icon-button" aria-label={tr('Como buscar','Cómo buscar')} title={tr('Como buscar','Cómo buscar')} onClick={() => navigate({screen: 'searchhelp'})}>
-              <MaterialIcon name="help_outline"/>
-            </button>}
-            {/* The main action is visible, not only the keyboard key (Pedro, 6 dec): a tonal rounded square with the magnifier at the end of the field, one bar; empty, it goes to the field. */}
-            <button type="submit" className="icon-button home-search-go" aria-label={tr('Buscar','Buscar')} title={tr('Buscar','Buscar')}><MaterialIcon name="search"/></button>
-          </label>
-        </form>
+        {/* The main action is visible, not only the keyboard key (Pedro, 6 dec): the tonal square with the magnifier. Since the critique of 13 dec night (F6) this is the one search field of the app. */}
+        <ClearableField value={query} onChange={setQuery} label={tr('A túa busca','Tu búsqueda')} placeholder={tr('Un nome, un lugar, unha frase…','Un nombre, un lugar, una frase…')} clearLabel={tr('Borrar a túa busca','Borrar tu búsqueda')} inputRef={field} onFocus={warmUp} onSearch={search} onHelp={() => navigate({screen: 'searchhelp'})} go/>
         <div className="native-search-links">
           <button className="text-button" onClick={() => navigate({screen: 'history'})}><MaterialIcon name="history" size={18}/>{tr('Historial','Historial')}</button>
           <button className="text-button" onClick={() => navigate({screen: 'search', preset: {...emptyPreset, query: query.trim(), advanced: true}, form: true})}><MaterialIcon name="tune" size={18}/>{tr('Buscar con filtros','Buscar con filtros')}</button>

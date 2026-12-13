@@ -1917,3 +1917,4 @@ html body .folder-sheet-parent{display:block;min-height:0}
 .snack-room{height:96px}
 .archive-item-menu{display:inline-flex;align-items:center}
 .archive-item-menu .icon-button.folder-action{color:var(--folder-amber)}
+.archive-saved .archive-native-content>.archive-search{margin-bottom:12px}
