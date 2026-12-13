@@ -119,6 +119,9 @@ test('el diálogo de versión nueva sale cada vez que se abre la app, y «Agora 
   await app.page.locator('.update-banner').getByRole('button', {name: 'Actualizar'}).click();
   await expect(dialog).toBeVisible();
   await dialog.getByRole('button', {name: 'Agora non'}).click();
+  // Cerrar el diálogo vuelve un paso atrás en el historial: recargar antes de que acabe cortaba la recarga (ERR_ABORTED).
+  await expect(dialog).toHaveCount(0);
+  await app.page.waitForFunction(() => !history.state?.gdpOverlay);
   // Al abrir la app otra vez, sale de nuevo.
   await app.page.reload();
   await expect(dialog).toContainText('Hai unha versión nova da aplicación');
