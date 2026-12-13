@@ -1931,3 +1931,10 @@ html body .folder-sheet-parent{display:block;min-height:0}
 /* mobile-native 13 dic: o botón de buscar de Inicio afúndese co mesmo tempo ca todos (160 ms). */
 html body .native-search-field>.icon-button.home-search-go{transition-duration:.16s}
 @media (prefers-reduced-motion:reduce){.native-search-field>.icon-button.home-search-go:active{transform:translateY(-50%)}}
+/* Emil, 13 dic (Pedro aprobou): nas pantallas táctiles as barras son opacas, da mesma cor. O desenfoque
+   recalculábase en cada fotograma do scroll e daba tirones en Android. Os filetes que separan a barra
+   do contido quedan. Co rato segue o material translúcido. */
+@media (pointer:coarse){
+ :is(.page-title,.archive>.archive-section-bar,.tab-root-bar,.bottom-nav){background:var(--surface);-webkit-backdrop-filter:none;backdrop-filter:none}
+ @media (min-width:600px){:is(.page-title,.archive>.archive-section-bar,.tab-root-bar){border-image:linear-gradient(var(--surface) 0 0) fill 0/0/0 100vmax}}
+}
