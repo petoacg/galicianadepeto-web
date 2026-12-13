@@ -1938,3 +1938,11 @@ html body .native-search-field>.icon-button.home-search-go{transition-duration:.
  :is(.page-title,.archive>.archive-section-bar,.tab-root-bar,.bottom-nav){background:var(--surface);-webkit-backdrop-filter:none;backdrop-filter:none}
  @media (min-width:600px){:is(.page-title,.archive>.archive-section-bar,.tab-root-bar){border-image:linear-gradient(var(--surface) 0 0) fill 0/0/0 100vmax}}
 }
+/* «Arriba» en Resultados (13 dic): píldora tonal centrada sobre a barra inferior, co ton do botón de buscar de Inicio.
+   Entra e sae en 160 ms (opacidade e 8 px); con «reducir movemento» só cambia a opacidade. */
+.back-to-top{position:fixed;left:50%;bottom:calc(var(--nav,80px) + var(--bottom-inset,0px) + 16px);z-index:19;display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 20px 0 14px;border:0;border-radius:20px;background:var(--selection);color:var(--primary);font:600 var(--sp-14,.875rem)/1 var(--app-font,inherit);letter-spacing:.01em;box-shadow:0 2px 6px rgba(0,0,0,.3);translate:-50% 8px;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .16s var(--ease-out),translate .16s var(--ease-out),transform .16s var(--ease-out),visibility 0s .16s}
+.back-to-top .material-icon{font-size:20px}
+.back-to-top[data-shown]{translate:-50% 0;opacity:1;visibility:visible;pointer-events:auto;transition-delay:0s}
+@media (prefers-reduced-motion:no-preference){.back-to-top:active{transform:scale(.97)}}
+@media (prefers-reduced-motion:reduce){.back-to-top{translate:-50% 0;transition:opacity .15s linear,visibility 0s .15s}.back-to-top[data-shown]{transition-delay:0s}}
+@media (min-width:600px){.app:not(.reading) .back-to-top{left:calc(50% + 40px);bottom:calc(16px + var(--bottom-inset,0px))}}
