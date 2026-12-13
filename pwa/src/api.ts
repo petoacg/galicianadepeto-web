@@ -17,7 +17,7 @@ function friendlyError(message:string):string{
  if(/tardando|tarda demasiado|timeout|timed out/i.test(m))return tr('Galiciana tarda demasiado en responder. Téntao de novo.','Galiciana tarda demasiado en responder. Vuelve a intentarlo.');
  if(/HTTP\s*\d|no está disponible|pasarela/i.test(m))return tr('Galiciana non responde agora. Téntao de novo nuns minutos.','Galiciana no responde ahora. Vuelve a intentarlo en unos minutos.');
  if(/hemeroteca/i.test(m))return tr('Galiciana non devolveu o índice de publicacións. Téntao de novo.','Galiciana no ha devuelto el índice de publicaciones. Vuelve a intentarlo.');
- if(/cat[aá]logo|colecci[oó]n/i.test(m)&&/devolv|devuelto|cargar/i.test(m))return tr('Galiciana non devolveu o catálogo. Téntao de novo.','Galiciana no ha devuelto el catálogo. Vuelve a intentarlo.');
+ if(/cat[aá]logo|colecci[oó]n/i.test(m)&&/devolv|devuelto|cargar/i.test(m))return tr('Galiciana non devolveu o catálogo.','Galiciana no ha devuelto el catálogo.');
  if(/devolv|devuelto|respuesta v[aá]lida|resultados/i.test(m))return tr('Galiciana non devolveu os resultados. Téntao de novo.','Galiciana no ha devuelto los resultados. Vuelve a intentarlo.');
  if(/caducado/i.test(m))return tr('A sesión de busca caducou. Volve buscar.','La sesión de búsqueda ha caducado. Vuelve a buscar.');
  if(/años de cuatro cifras/i.test(m))return tr('Introduce anos de catro cifras.','Introduce años de cuatro cifras.');

@@ -282,7 +282,7 @@
 .archive-saved .archive-page-actions .icon-button{min-width:48px;min-height:48px;padding:10px;background:transparent}
 
 /* SearchScreen: dimensions and hierarchy from the Compose form/results. */
-.search-screen.content{max-width:840px;padding:12px 20px 32px}
+.search-screen.content{max-width:760px;padding:12px 20px 32px}
 .search-screen .search-form-links{justify-content:space-between;margin-bottom:0}
 .search-form .search-theme-chips{padding:4px 0 8px;white-space:nowrap}
 .search-form .native-chip{background:transparent;color:var(--ink);border:1px solid var(--outline);border-radius:20px;padding:6px 12px;min-height:48px;font-size:var(--sp-14, 0.875rem);font-weight:500;flex:none}
@@ -374,7 +374,7 @@
 @font-face{font-family:'Material Android';src:url('/fonts/MaterialSymbols-AndroidUI.ttf') format('truetype');font-style:normal;font-weight:400;font-display:block}
 .material-icon{font-family:'Material Android';font-weight:400;font-style:normal;line-height:1;letter-spacing:normal;text-transform:none;display:inline-block;white-space:nowrap;word-wrap:normal;direction:ltr;font-feature-settings:'liga';-webkit-font-smoothing:antialiased;flex-shrink:0;width:1em;height:1em}
 .native-home{font-optical-sizing:none;font-family:var(--app-font);background:var(--canvas)}
-.native-home-content{width:100%;max-width:720px;margin:0 auto;padding:24px 20px;font-size:var(--sp-14, 0.875rem);line-height:calc(var(--native-lh-proportional, 0) * var(--sp-14, 0.875rem) * 1.428571428571429 + var(--native-lh-independent, 1) * var(--sp-20, 1.25rem))}
+.native-home-content{width:100%;max-width:760px;margin:0 auto;padding:24px 20px;font-size:var(--sp-14, 0.875rem);line-height:calc(var(--native-lh-proportional, 0) * var(--sp-14, 0.875rem) * 1.428571428571429 + var(--native-lh-independent, 1) * var(--sp-20, 1.25rem))}
 .native-home-search h1{font-size:var(--sp-28, 1.75rem);line-height:calc(var(--native-lh-proportional, 0) * var(--sp-28, 1.75rem) * 1.285714285714286 + var(--native-lh-independent, 1) * var(--sp-36, 2.25rem));font-weight:600;letter-spacing:0;margin:0 0 8px}
 .native-home-search>p{font-size:var(--sp-14, 0.875rem);line-height:calc(var(--native-lh-proportional, 0) * var(--sp-14, 0.875rem) * 1.428571428571429 + var(--native-lh-independent, 1) * var(--sp-20, 1.25rem));color:var(--muted);margin:0 0 16px;letter-spacing:var(--sp-0_25, 0.015625rem)}
 .native-search-field{position:relative;display:flex;margin:0;background:var(--muted-surface);border-radius:12px;color:var(--muted);cursor:text;font-size:var(--sp-16, 1rem);line-height:calc(var(--native-lh-proportional, 0) * var(--sp-16, 1rem) * 1.5 + var(--native-lh-independent, 1) * var(--sp-24, 1.5rem));letter-spacing:var(--sp-0_1, 0.00625rem)}
@@ -1900,7 +1900,6 @@ html body .folder-sheet-parent{display:block;min-height:0}
 /* Critique 13 dec F13: a group label belongs to the actions under it: more room above than below. */
 .viewer-actions>h3{margin:16px 0 4px}
 /* Critique 13 dec F14 (Pedro: «Vieira con color»): in the results the unsaved vieira is drawn in the primary ink, so it reads as the first action beside «Nota», not as a disabled grey. */
-.search-screen .hit{--shell-idle:var(--primary)}
 /* Critique 13 dec F15: the label of these text buttons lines up with the sentence above (the button keeps its touch padding). */
 .search-screen :is(.result-empty-guide,.result-broaden){margin-inline-start:-8px}
 /* Critique 13 dec F16. */
@@ -1908,3 +1907,13 @@ html body .folder-sheet-parent{display:block;min-height:0}
 .timeline-readout .timeline-hint{margin-left:auto;font-style:normal;font-size:var(--sp-12,.75rem);color:var(--muted)}
 /* Critique 13 dec F17: the Arquivador's fixed tick sits where the boxes are, in the primary ink. */
 .folder-sheet-always{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;flex:none;color:var(--primary)}
+
+/* Critique 13 dec night F13: a failure of Galiciana is not the reader's fault: neutral ink, an icon, and what is safe. */
+.error.remote-error{color:var(--ink)}
+.error.remote-error>p{display:flex;gap:12px;align-items:flex-start}
+.error.remote-error>p>:first-child{flex:none;color:var(--muted);margin-top:1px}
+.error.remote-error>p small{display:block;margin-top:2px;color:var(--muted);font-size:var(--sp-14,.875rem)}
+.hit-saved-mark{display:inline-flex;align-items:center;justify-content:center;width:40px;height:48px;flex:none}
+.snack-room{height:96px}
+.archive-item-menu{display:inline-flex;align-items:center}
+.archive-item-menu .icon-button.folder-action{color:var(--folder-amber)}

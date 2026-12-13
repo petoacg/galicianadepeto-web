@@ -85,20 +85,17 @@ export default function Home({onOpen, onOpenReco, onSearch, navigate}: Props) {
       <TodayInHistory onOpen={onOpen}/>
       <Status error={error}/>
       <Status error={dataError ? tr('Non se puideron ler as túas lecturas e páxinas gardadas neste navegador.','No se pudieron leer tus lecturas y páginas guardadas en este navegador.') : ''} retry={() => void refresh()}/>
-      {/* Before anything is read or saved, each section already shows its shape: the same box, the
-       * same size, an icon and one line on what will appear there. Not buttons: nothing to press yet. */}
-      {data && <section className="native-reading">
+      {/* Before anything is saved, Gardados already shows its shape: the same box, the same size, an icon
+       * and one line on what will appear there. Not a button: nothing to press yet. */}
+      {/* Critique 13 dec night F12 (Pedro: decisions included): with nothing read yet the section waits; Gardados keeps the one teaching card. */}
+      {data && reading && <section className="native-reading">
         <h2>{tr('Continuar lendo','Continuar leyendo')}</h2>
-        {!reading ? <div className="native-continue native-empty">
-          <span className="native-empty-icon"><MaterialIcon name="menu_book" size={24}/></span>
-          <span className="native-continue-copy"><strong>{tr('Aínda non abriches nada','Aún no has abierto nada')}</strong>
-            <small>{tr('Aquí estará a última páxina.','Aquí estará la última página.')}</small></span>
-        </div> : <button className="native-continue" onClick={() => onOpen(reading)}>
+        <button className="native-continue" onClick={() => onOpen(reading)}>
           {reading.imageId && <Thumbnail src={thumb(reading)}/>}
           <span className="native-continue-copy"><strong>{publicationIdentity(reading.title, reading.parentTitle).shortTitle || 'Documento'}</strong>
             <small>{publicationDetails(reading)}</small></span>
           <MaterialIcon name="arrow_forward"/>
-        </button>}
+        </button>
       </section>}
       {data && <section className="native-saved">
         <div className="native-saved-heading">
