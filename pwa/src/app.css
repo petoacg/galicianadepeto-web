@@ -831,7 +831,8 @@ html body .install-gate-language .select-chip{min-height:48px;margin:8px 0;borde
 .page-skeleton::before{content:'';position:absolute;inset:8% 9%;background:repeating-linear-gradient(var(--reader-skeleton) 0 6px,transparent 6px 14px);opacity:.55}
 .page-skeleton::after{content:'';position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.06) 50%,transparent 70%);transform:translateX(-100%);animation:gdp-shimmer 1.4s var(--ease-loop) infinite}
 @keyframes gdp-shimmer{to{transform:translateX(100%)}}
-.native-viewer .ocr-overlay{animation:gdp-fade-in .2s linear both}
+/* The page arrives as one change: stand-in out, text layer and zone marks in, all 160 ms on the same curve (Emil, choreograph, 13 dec). */
+.native-viewer .ocr-overlay{animation:gdp-fade-in .16s cubic-bezier(.23,1,.32,1) both}
 .native-viewer .viewer-progress{position:absolute;top:auto;left:0;right:0;bottom:0;height:4px;border-radius:0;background:var(--selection);z-index:7}
 .native-viewer .viewer-top{position:absolute}
 @media (prefers-reduced-motion:reduce){html body .page-skeleton::after,html body .m3-linear-progress::after{animation-duration:3s}.native-viewer .facsimile>img{transition:none}.native-viewer .facsimile>img.page-standin.leaving{animation:none}}
@@ -1503,10 +1504,10 @@ button.house-rec{transition:transform 160ms var(--ease-out)}button.house-rec:act
 /* The zone in the viewer: dashed (Pedro, 30 nov, night), full ochre since gaps thin the line out, over a
  * whole paper halo that lifts each dash off the print. Marking zones (admin) uses the very same line,
  * halo and dashes, no fill (Pedro, 30 nov), and the number: one mark for the whole feature. */
-.native-viewer .zone-marks .zone-line{fill:none;stroke:var(--reco-mark);stroke-opacity:1;stroke-linecap:round;stroke-linejoin:round;animation:zone-line-in .2s var(--ease-out) both}
+.native-viewer .zone-marks .zone-line{fill:none;stroke:var(--reco-mark);stroke-opacity:1;stroke-linecap:round;stroke-linejoin:round;animation:zone-line-in .16s cubic-bezier(.23,1,.32,1) both}
 @keyframes zone-line-in{from{opacity:0}}
-.native-viewer .zone-marks .zone-halo{fill:none;stroke:var(--reco-halo);stroke-opacity:.5;animation:zone-line-in .2s var(--ease-out) both}
-/* Changing zone with ‹ ›: the marks fade over 0.2 s instead of switching (Emil, 30 nov). A fade, so it stays with reduced motion. */
+.native-viewer .zone-marks .zone-halo{fill:none;stroke:var(--reco-halo);stroke-opacity:.5;animation:zone-line-in .16s cubic-bezier(.23,1,.32,1) both}
+/* Changing zone with ‹ ›: the marks fade over 0.16 s instead of switching (Emil, 30 nov). A fade, so it stays with reduced motion. */
 .native-viewer .zone-marks .zone-line,.native-viewer .zone-marks .zone-halo{transition:stroke-opacity .2s var(--ease-out)}
 .native-viewer .zone-marks .zone:not(.active) .zone-line{stroke-opacity:.4}.native-viewer .zone-marks .zone:not(.active) .zone-halo{stroke-opacity:.2}
 .native-viewer .zone-marks.editing .zone-area{fill:none}
