@@ -308,7 +308,7 @@
 .archive:not(.archive-saved)>.archive-section-bar{background:var(--surface);min-height:56px;padding:0 8px;margin:0}
 .archive:not(.archive-saved)>.archive-section-bar h1{font-size:var(--sp-22, 1.375rem);margin:0}
 .archive:not(.archive-saved)>:not(.archive-section-bar){margin-left:20px;margin-right:20px}
-.note-editor{padding:0 24px 24px;max-width:840px;display:block}
+.note-editor{padding:0 20px 24px;max-width:840px;display:block}
 .note-editor:not([open]){display:none}
 .note-editor>.toolbar h1{font-size:var(--sp-16, 1rem);line-height:calc(var(--native-lh-proportional, 0) * var(--sp-16, 1rem) * 1.5 + var(--native-lh-independent, 1) * var(--sp-24, 1.5rem));font-weight:500;flex:1}
 .note-editor .note-reference{background:var(--muted-surface);padding:16px;border:0;border-radius:12px;margin:0 0 16px}
@@ -349,7 +349,7 @@
 /* Installed Android: keep Scaffold actions outside the keyboard-scrolling body. */
 .note-editor[open]{display:flex;flex-direction:column;padding:0;overflow:hidden}
 .note-editor>.toolbar{position:relative;top:0;flex:0 0 64px;margin:0;padding:0 4px;min-height:64px}
-.note-editor-body{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:12px 24px 24px}
+.note-editor-body{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:12px 20px 24px}
 .note-editor-body>.note-counter,.note-editor-body>p.small{font-size:var(--sp-12,.75rem);line-height:calc(var(--native-lh-proportional,0)*var(--sp-12,.75rem)*1.3333333333 + var(--native-lh-independent,1)*var(--sp-16,1rem))}
 /* Language choice in Acerca de, as Android's SelectChip: outlined, filled with a check when chosen. */
 .about-language-chips{display:flex;gap:8px;flex-wrap:wrap}
@@ -434,14 +434,16 @@
 .material-icon.filled{font-family:'Material Android Filled'}
 :root{font-size:initial;--native-outline:var(--md-outline);--native-outline-variant:var(--md-outline-variant)}
 body{font-family:var(--app-font);font-optical-sizing:none}
-.page-title{min-height:56px;padding:4px max(8px,calc((100vw - 760px)/2));gap:0;border:0}
+/* Critique 13 dec F11: centred on its own width, not the window's: beside the rail the arrow sat 92 px right of the column. */
+.page-title{min-height:56px;padding:4px max(8px,calc((100% - 760px)/2 + 8px));gap:0;border:0}
 .page-title h1{font-size:var(--sp-22, 1.375rem);line-height:calc(var(--native-lh-proportional, 0) * var(--sp-22, 1.375rem) * 1.272727272727273 + var(--native-lh-independent, 1) * var(--sp-28, 1.75rem));letter-spacing:0;font-weight:600;margin:0;padding:0 8px}
 .page-title .icon-button{width:48px;height:48px;min-width:48px;min-height:48px;padding:12px;margin:0;color:var(--ink)}
 .button,.text-button{font-size:var(--sp-14, 0.875rem);line-height:calc(var(--native-lh-proportional, 0) * var(--sp-14, 0.875rem) * 1.428571428571429 + var(--native-lh-independent, 1) * var(--sp-20, 1.25rem));letter-spacing:var(--sp-0_1, 0.00625rem);font-weight:500}
 .button{color:var(--on-primary)}
 .button.secondary{color:var(--primary);border-color:var(--native-outline)}
 .explore h1{font-size:var(--sp-32, 2rem)}
-.native-about,.native-legal{max-width:760px;margin:auto;padding:24px;display:flex;flex-direction:column;gap:16px}
+/* Critique 13 dec F12: the 20 px margin of every screen (DESIGN «Espacio»), not 24. */
+.native-about,.native-legal{max-width:760px;margin:auto;padding:24px 20px;display:flex;flex-direction:column;gap:16px}
 .native-about .about-name{font-size:var(--sp-28, 1.75rem);line-height:calc(var(--native-lh-proportional, 0) * var(--sp-28, 1.75rem) * 1.285714285714286 + var(--native-lh-independent, 1) * var(--sp-36, 2.25rem));font-weight:700;letter-spacing:0;color:var(--ink);margin:0}
 .native-about p{font-size:var(--sp-16, 1rem);line-height:calc(var(--native-lh-proportional, 0) * var(--sp-16, 1rem) * 1.5 + var(--native-lh-independent, 1) * var(--sp-24, 1.5rem));letter-spacing:var(--sp-0_1, 0.00625rem);margin:0}
 .native-about .about-tagline{margin-top:8px}
@@ -1819,7 +1821,7 @@ p{text-wrap:pretty}
 
 /* Critique 12 dec. F16: while the search is edited the capsule has nothing to hold, so its 8 px of padding does not stay as a sliver. */
 .native-viewer .viewer-bottom:empty{display:none}
-/* F4: when the page chips are showing, the selected chip already says the page, so «2 / 6» leaves them its room (a cramped strip keeps it). */
+/* F4: when the page chips are showing, the selected chip already says the page, so «2 / 6» leaves them its room (a cramped strip keeps it). Critique 13 dec F4: kept, because at 412 px chips, «Buscar nas N páxinas» and the count do not fit together; the header says «Páxina 2 de 6» and the current chip now always scrolls into view. */
 .native-viewer .viewer-footer:has(.match-pages:not([data-cramped]) .match-page-chip)>.viewer-page-count{display:none}
 .archive .archive-pick-bar{justify-content:flex-start}.archive .archive-pick-bar .pick-save{margin-left:auto}
 
@@ -1888,3 +1890,21 @@ html body .folder-sheet-parent{display:block;min-height:0}
 .timeline-track:has(>.timeline-strip:focus-visible){outline:2px solid var(--primary);outline-offset:-2px;border-radius:12px}
 /* audit 12 dec: the work grid's outer edge (8 px + the card's 8 px) lines up with the field and the count at 20 px. */
 .catalogue-grid.work-grid{padding:8px 12px}
+/* Critique 13 dec F3: «Reintentar» follows the sentence that offers it. */
+.viewer-search-status .inline-retry{display:inline-flex;min-height:44px;padding:0 8px;vertical-align:middle}
+/* Critique 13 dec F8: on a wide screen the capsule spanned 1416 px and its controls drifted apart; it stays one reading width, centred under the page. */
+@media (min-width:840px){.native-viewer .viewer-bottom{left:0;right:0;margin-inline:auto;width:min(720px,calc(100% - 24px))}}
+/* Critique 13 dec F10: arrows under a sideways row, for a mouse only; touch keeps the swipe and nothing else. */
+.row-arrows{display:none}
+@media (hover:hover) and (pointer:fine){.row-arrows{display:flex;justify-content:flex-end;gap:4px;padding:4px 8px 0}}
+/* Critique 13 dec F13: a group label belongs to the actions under it: more room above than below. */
+.viewer-actions>h3{margin:16px 0 4px}
+/* Critique 13 dec F14 (Pedro: «Vieira con color»): in the results the unsaved vieira is drawn in the primary ink, so it reads as the first action beside «Nota», not as a disabled grey. */
+.search-screen .hit{--shell-idle:var(--primary)}
+/* Critique 13 dec F15: the label of these text buttons lines up with the sentence above (the button keeps its touch padding). */
+.search-screen :is(.result-empty-guide,.result-broaden){margin-inline-start:-8px}
+/* Critique 13 dec F16. */
+.explore-day-note{margin:2px 0 0;font-size:var(--sp-13,.8125rem);color:var(--muted)}
+.timeline-readout .timeline-hint{margin-left:auto;font-style:normal;font-size:var(--sp-12,.75rem);color:var(--muted)}
+/* Critique 13 dec F17: the Arquivador's fixed tick sits where the boxes are, in the primary ink. */
+.folder-sheet-always{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;flex:none;color:var(--primary)}

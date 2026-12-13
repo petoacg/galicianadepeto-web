@@ -90,7 +90,7 @@ export default function Home({onOpen, onOpenReco, onSearch, navigate}: Props) {
       {data && <section className="native-reading">
         <h2>{tr('Continuar lendo','Continuar leyendo')}</h2>
         {!reading ? <div className="native-continue native-empty">
-          <span className="native-empty-icon"><MaterialIcon name="menu_book" size={26}/></span>
+          <span className="native-empty-icon"><MaterialIcon name="menu_book" size={24}/></span>
           <span className="native-continue-copy"><strong>{tr('Aínda non abriches nada','Aún no has abierto nada')}</strong>
             <small>{tr('Aquí estará a última páxina.','Aquí estará la última página.')}</small></span>
         </div> : <button className="native-continue" onClick={() => onOpen(reading)}>

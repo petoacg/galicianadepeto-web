@@ -3,7 +3,7 @@ import {paperName} from './publication';
 import {useEffect,useRef,useState} from 'react';
 import type {Hit} from './types';
 import {api,errorText,identity,thumb} from './api';
-import {MaterialIcon,PageTitle,Thumbnail,useRowPlace} from './components';
+import {MaterialIcon,PageTitle,RowArrows,Thumbnail,useRowPlace} from './components';
 import {store} from './storage';
 import bundled from './hoxe-mes.json';
 import range from './hemeroteca-rango.json';
@@ -94,6 +94,7 @@ export function TodayInHistory({onOpen}:{onOpen:(hit:Hit)=>void}){
     <span className="on-this-day-year"><strong>{issue.year}</strong><span>{tr(`hai ${issue.years} anos`,`hace ${issue.years} años`)}</span></span>
     <small>{issue.exact?issue.paper:tr(`${issue.paper} · ${dayName(issue.day)}; o ${dayName(today)} non saíu`,`${issue.paper} · ${dayName(issue.day)}; el ${dayName(today)} no salió`)}</small>
    </button>):YEARS_AGO.map(years=><span key={years} className="on-this-day-card on-this-day-placeholder" aria-hidden="true"><span className="thumbnail"/><span className="on-this-day-year"><strong>{new Date().getFullYear()-years}</strong><span>{tr(`hai ${years} anos`,`hace ${years} años`)}</span></span><small>&nbsp;</small></span>)}</div>}
+ {!error&&<RowArrows row={row} label={tr('Tal día como hoxe','Tal día como hoy')}/>}
  </section>;
 }
 

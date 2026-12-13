@@ -55,6 +55,7 @@ function OneDay({navigate}:{navigate:(r:Route)=>void}){
   </button>
   <div className="explore-day-head"><h2 id="explore-day-title" className="explore-day-date">{when}</h2><button type="button" className="icon-button" onClick={choose} aria-label={tr('Escoller outra data','Elegir otra fecha')} title={tr('Escoller outra data','Elegir otra fecha')}><MaterialIcon name="calendar_month"/></button><input ref={field} className="explore-day-field" type="date" min={range.from} max={range.to} tabIndex={-1} aria-hidden="true" onChange={e=>go(e.target.value)}/></div>
   <p className="explore-day-paper">{num?tr(`${issue.paper}, número ${num}`,`${issue.paper}, número ${num}`):issue.paper}</p>
+  <p className="explore-day-note">{/* Critique 13 dec F16: the block said a date without saying why that one. */tr('Un número ao chou da Hemeroteca.','Un número al azar de la Hemeroteca.')}</p>
   <div className="explore-day-actions">
    <button type="button" className="m3-filled-button inline" onClick={()=>go(issue.day)}>{tr('Ver ese día','Ver ese día')}</button>
    <button type="button" className="text-button" onClick={another}><MaterialIcon name="refresh" size={20}/>{tr('Outro día','Otro día')}</button>

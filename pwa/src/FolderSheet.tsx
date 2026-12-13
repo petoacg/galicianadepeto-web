@@ -150,12 +150,12 @@ export function FolderSheet({hit,hits,onClose,onConfirmed}:{hit?:Hit;hits?:Hit[]
  const row=(name:string,main=false)=><label className={'folder-sheet-row'+(main?' main':'')+(fresh&&same(name,fresh)?' fresh':'')} key={name} style={main?undefined:{'--level':depthOf(name)} as React.CSSProperties}>
   <MaterialIcon name={main?'inventory_2':'folder'} filled={!main}/>
   <span className="folder-sheet-name"><span>{main?folderLabel(name):leafOf(name)}</span>{main&&<small>{tr('Sempre · aquí vai todo o que gardas','Siempre · aquí va todo lo que guardas')}</small>}</span>
-  {/* The Arquivador is always on (30 nov): a checked, disabled box says so without a choice to make. */}
-  <input type="checkbox" className="m3-checkbox" checked={main||on(name)} disabled={main} onChange={()=>{if(!main)toggle(name)}}/>
+  {/* The Arquivador is always on (30 nov). Critique 13 dec F17: a fixed tick says so; a greyed box looked like a choice that could not be made. */}
+  {main?<span className="folder-sheet-always" aria-hidden="true"><MaterialIcon name="check" size={20}/></span>:<input type="checkbox" className="m3-checkbox" checked={on(name)} onChange={()=>toggle(name)}/>}
  </label>;
  return <BottomSheet label={tr('Gardar en','Guardar en')} onClose={finish}>{()=><>
   <h2 className="folder-sheet-title">{tr('Gardar en','Guardar en')}</h2>
-  <p className="folder-sheet-hint">{bulk?tr(`Cada cartafol que marques recibe as ${many.length} páxinas ao momento.`,`Cada carpeta que marques recibe las ${many.length} páginas al momento.`):tr('Cada marca gárdase ao momento.','Cada marca se guarda al momento.')}</p>
+  <p className="folder-sheet-hint">{bulk?tr(`Cada cartafol que marques recibe as ${many.length} páxinas ao momento.`,`Cada carpeta que marques recibe las ${many.length} páginas al momento.`):tr('Cada cambio gárdase ao momento.','Cada cambio se guarda al momento.')}</p>
   {row(ARCHIVADOR,true)}
   <div className="folder-sheet-list">{folders.map(n=>row(n))}</div>
   {adding?<form ref={addForm} className="folder-sheet-add" onSubmit={e=>{e.preventDefault();void add()}}>

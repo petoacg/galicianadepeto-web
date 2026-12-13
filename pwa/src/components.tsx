@@ -9,7 +9,7 @@ export function ShellIcon({size=28,selected=true}:{size?:number;selected?:boolea
  const cx=14,cy=28*.46,r=28*.42,dpr=globalThis.devicePixelRatio||1;
  const points=Array.from({length:8},(_,i)=>{const a=Math.PI+i*Math.PI/7;return `${i?'L':'M'}${cx+r*Math.cos(a)},${cy+r*.92*Math.sin(a)}`}).join(' ');
  const outline=`${points} L${28*.72},${28*.78} Q${cx},${28*.98} ${28*.28},${28*.78} Z`;
- const ink=selected?'var(--shell-ink,#12384F)':'var(--muted)';
+ const ink=selected?'var(--shell-ink,#12384F)':'var(--shell-idle,var(--muted))';
  // Saving (not removing, not drawing a saved list) gives the shell a small grow as confirmation (Emil).
  const svg=useRef<SVGSVGElement>(null),was=useRef(selected);
  useEffect(()=>{if(selected&&!was.current&&svg.current?.animate&&!keyboardInput()&&!matchMedia('(prefers-reduced-motion: reduce)').matches){svg.current.animate([{transform:'scale(.95)'},{transform:'scale(1)'}],{duration:150,easing:'cubic-bezier(.23,1,.32,1)'});/* delight (0.6.70): the shell fills as it grows */svg.current.querySelector('path')?.animate([{fillOpacity:0},{fillOpacity:1}],{duration:150,easing:'cubic-bezier(.23,1,.32,1)'})}was.current=selected},[selected]);
@@ -72,6 +72,14 @@ export function useRowPlace(key:string,ready:boolean){
  useLayoutEffect(()=>{const el=row.current;if(!el||!ready||restored.current)return;restored.current=true;const left=rowPlaces.get(key);if(left)el.scrollLeft=left},[key,ready]);
  useEffect(()=>{const el=row.current;if(!el)return;const keep=()=>{rowPlaces.set(key,el.scrollLeft)};el.addEventListener('scroll',keep,{passive:true});return()=>el.removeEventListener('scroll',keep)},[key,ready]);
  return row;
+}
+/** Critique 13 dec F10: with a mouse a sideways row cannot be swiped; two arrows under it step one screen of cards. Shown only on fine pointers, and only when the row overflows. */
+export function RowArrows({row,label}:{row:React.RefObject<HTMLDivElement|null>;label:string}){
+ const [ends,setEnds]=useState<[boolean,boolean]|null>(null);
+ useEffect(()=>{const el=row.current;if(!el)return;const check=()=>{const max=el.scrollWidth-el.clientWidth;const next:[boolean,boolean]|null=max>2?[el.scrollLeft<=2,el.scrollLeft>=max-2]:null;/* same value, same state: no new render */setEnds(was=>was?.[0]===next?.[0]&&was?.[1]===next?.[1]&&!was===!next?was:next)};check();el.addEventListener('scroll',check,{passive:true});const ro=new ResizeObserver(check);ro.observe(el);/* cards that arrive later widen the row */const mo=new MutationObserver(check);mo.observe(el,{childList:true});return()=>{el.removeEventListener('scroll',check);ro.disconnect();mo.disconnect()}},[row]);
+ if(!ends)return null;
+ const step=(dir:number)=>{const el=row.current;if(!el)return;el.scrollBy({left:dir*el.clientWidth*.85,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})};
+ return <div className="row-arrows" role="group" aria-label={label}><button type="button" className="icon-button" disabled={ends[0]} onClick={()=>step(-1)} aria-label={tr('Anteriores','Anteriores')}><MaterialIcon name="chevron_left"/></button><button type="button" className="icon-button" disabled={ends[1]} onClick={()=>step(1)} aria-label={tr('Seguintes','Siguientes')}><MaterialIcon name="chevron_right"/></button></div>;
 }
 export function TabRootBar({title,children,heading=true}:{title:string;children?:ReactNode;heading?:boolean}){return <header className="tab-root-bar"><span className="tab-root-mark" aria-hidden="true"><ShellIcon size={24}/></span>{heading?<h1>{title}</h1>:<p className="tab-root-title">{title}</p>}{children}</header>}
 export function PageTitle({title,onBack,children}:{title:string;onBack?:()=>void;children?:ReactNode}){return <header className="page-title">{onBack&&<button className="icon-button" onClick={onBack} aria-label={tr('Atrás','Atrás')}><MaterialIcon name="arrow_back" filled/></button>}<h1>{title}</h1>{children}</header>}

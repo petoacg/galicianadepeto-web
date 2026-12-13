@@ -78,7 +78,7 @@ export function SearchHelp({onBack,onSearch}:{onBack:()=>void;onSearch:(query:st
    <ul>
     <li>{tr('Usa menos palabras e quita as máis comúns.','Usa menos palabras y quita las más comunes.')}</li>
     <li>{tr('Pon ? ou * nas letras dubidosas.','Pon ? o * en las letras dudosas.')}</li>
-    <li>{tr('Nos resultados, toca «Buscar coincidencias máis amplas»: trae páxinas onde falta algunha das palabras.','En los resultados, toca «Buscar coincidencias más amplias»: trae páginas donde falta alguna de las palabras.')}</li>
+    <li>{tr('Nos resultados, toca «Buscar tamén páxinas sen todas as palabras»: trae páxinas onde falta algunha delas.','En los resultados, toca «Buscar también páginas sin todas las palabras»: trae páginas donde falta alguna de ellas.')}</li>
     <li>{tr('Abre a páxina e mira a imaxe: ás veces está o que buscas e o OCR non o leu.','Abre la página y mira la imagen: a veces está lo que buscas y el OCR no lo leyó.')}</li>
    </ul>
   </Section>

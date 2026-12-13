@@ -29,9 +29,9 @@ function UpdateRow() {
   const ready=state==='ready';
   // The button keeps the width of its longest label, so the row never shifts when it changes.
   return <section className="about-group"><h2>{tr('Actualizacións','Actualizaciones')}</h2>
-    <div className="about-row about-update"><span><strong>{tr('Buscar unha versión nova','Buscar una versión nueva')}</strong><small role="status">{status}</small></span>
+    <div className="about-row about-update"><span><strong>{tr('Comprobar se hai versión nova','Comprobar si hay versión nueva')}</strong><small role="status">{status}</small></span>
       <button className={ready?'m3-filled-button':'m3-outlined-button'} aria-busy={state==='checking'} onClick={()=>{if(ready)window.dispatchEvent(new Event('gdpeto-ask-update'));else void checkForUpdate(true)}}>
-        <span className="stack-label"><span aria-hidden="true">{tr('Actualizar','Actualizar')}</span><span aria-hidden="true">{tr('Buscar','Buscar')}</span><span>{ready?tr('Actualizar','Actualizar'):tr('Buscar','Buscar')}</span></span>
+        <span className="stack-label">{/* Critique 13 dec F18: «Buscar» is the app's search; here it checks. */}<span aria-hidden="true">{tr('Actualizar','Actualizar')}</span><span aria-hidden="true">{tr('Comprobar','Comprobar')}</span><span>{ready?tr('Actualizar','Actualizar'):tr('Comprobar','Comprobar')}</span></span>
       </button></div>
   </section>;
 }

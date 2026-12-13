@@ -1,7 +1,7 @@
 import {useEffect, useRef, useState} from 'react';
 import {tr} from './i18n';
 import {errorText, thumb} from './api';
-import {MaterialIcon, Thumbnail, useRowPlace} from './components';
+import {MaterialIcon, RowArrows, Thumbnail, useRowPlace} from './components';
 import {publicationIdentity} from './publication';
 import {store, hitKey} from './storage';
 import type {Hit} from './types';
@@ -95,6 +95,7 @@ export function HouseRecs({onOpen}: {onOpen: (hit: Hit, guide: string) => void})
       {items.length ? items.map((r, i) => <RecoCard key={recoKey(r)} reco={r} eager={i === 0} onOpen={() => onOpen(recoHit(r), recoKey(r))}/>)
         : <span className="house-rec house-rec-placeholder" aria-hidden="true"><span className="house-rec-image"/><span className="house-rec-source"><strong>&nbsp;</strong><small>&nbsp;</small></span><span className="house-rec-note">&nbsp;</span></span>}
     </div>
+    <RowArrows row={row} label={tr('Recomendacións','Recomendaciones')}/>
   </section>;
 }
 
