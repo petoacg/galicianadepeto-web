@@ -178,7 +178,9 @@ test('cambiar de pantalla dice cuál es y lleva el foco; volver lo devuelve', as
   await open(resultados); await page.reload(); await expect(page.locator('.hit')).toHaveCount(2);
   await expect(page).toHaveTitle('Resultados: mestre canteiro · Galiciana de Peto');
   const thumb = page.getByRole('button', {name: 'Abrir a páxina 5'}); await thumb.press('Enter');
-  await expect(page).toHaveTitle(`${nome}, páx. 5 · Galiciana de Peto`); await expect(page.locator('h1')).toBeFocused();
+  await expect(page).toHaveTitle(`${nome}, páx. 5 · Galiciana de Peto`);
+  // Resultados queda escondida baixo o visor (audit 13 dic): o título que conta é o que se ve.
+  await expect(page.locator('h1').filter({visible: true})).toBeFocused();
   await expect(page.getByRole('button', {name: 'Anterior', exact: true})).toBeEnabled();
   await page.getByRole('button', {name: 'Anterior', exact: true}).press('Enter');
   await expect(page).toHaveTitle(`${nome}, páx. 4 · Galiciana de Peto`);

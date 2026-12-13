@@ -519,7 +519,7 @@ html body .tab-root-menu{position:relative;display:inline-flex}
    Measured on the Pixel: sheet from y 554, handle strip 48, content 20 dp from the sides. */
 /* The shade fades by opacity on its own layer: no full-screen repaint per frame. */
 html body .m3-sheet-scrim{position:fixed;inset:0;z-index:80;background:transparent;display:flex;align-items:flex-end;justify-content:center}
-html body .m3-sheet-veil{position:absolute;inset:0;z-index:-1;background:rgba(0,0,0,.32);animation:m3-scrim-in .3s var(--ease-drawer)}
+html body .m3-sheet-veil{position:absolute;inset:0;z-index:-1;background:var(--scrim);animation:m3-scrim-in .3s var(--ease-drawer)}
 html body .m3-sheet-scrim.leaving>.m3-sheet-veil{animation:m3-scrim-out .2s var(--ease-drawer) forwards}
 html body .m3-sheet{width:100%;max-width:640px;max-height:calc(100dvh - 72px);display:flex;flex-direction:column;background:var(--surface);color:var(--ink);border-radius:28px 28px 0 0;padding-bottom:var(--bottom-inset,env(safe-area-inset-bottom));outline:0;animation:m3-sheet-in .3s var(--ease-drawer);transition:transform .2s var(--ease-out);touch-action:pan-y}
 html body .m3-sheet.leaving{animation:m3-sheet-out .2s var(--ease-drawer) forwards}
@@ -554,7 +554,7 @@ html body .folder-sheet-error{color:var(--danger);font-size:var(--sp-14,.875rem)
 .m3-filled-button.inline{display:inline-flex;align-items:center;justify-content:center;gap:8px;flex:none;width:auto;min-width:0;margin:0;min-height:48px;padding:0 24px;border-radius:24px}
 .m3-filled-button:active,.m3-text-button:active{filter:brightness(1.1)}
 /* AlertDialog. */
-html body .m3-dialog-scrim{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.32);display:flex;align-items:center;justify-content:center;padding:24px}
+html body .m3-dialog-scrim{position:fixed;inset:0;z-index:90;background:var(--scrim);display:flex;align-items:center;justify-content:center;padding:24px}
 html body .m3-dialog:focus{outline:none}
 html body .m3-dialog{width:min(100%,560px);min-width:280px;background:var(--surface-high);color:var(--ink);border-radius:28px;padding:24px 24px 18px}
 html body .m3-dialog h2{margin:0 0 16px;font-size:var(--sp-24,1.5rem);line-height:var(--sp-32,2rem);font-weight:400}
@@ -1113,7 +1113,7 @@ html.apple{--app-font:-apple-system,system-ui,'Native Roboto',Roboto,Arial,sans-
 :is(.tab-root-bar h1,.tab-root-bar .tab-root-title,.page-title h1,.archive-section-bar h1){letter-spacing:-.012em}
 html.apple body *{letter-spacing:normal!important}
 /* Escritorio con barras de desprazamento clásicas (Windows, Linux): reservar o oco sempre para que a páxina non brinque ao cambiar entre pantallas curtas e longas. O visor ocupa a pantalla enteira e non o necesita. En móbil e Mac as barras flotan e isto non cambia nada. */
-html:not(:has(.native-viewer)){scrollbar-gutter:stable}
+@media (pointer:fine){html:not(:has(.native-viewer)){scrollbar-gutter:stable}}
 /* Reducir movemento: os cargadores deixan de desprazarse. A barra enche todo o ancho e respira (só opacidade), e o brillo do esqueleto apágase: a páxina dixital pulsa no seu sitio. Segue véndose que algo está a cargar, pero nada viaxa pola pantalla. */
 @media (prefers-reduced-motion:reduce){html body .m3-linear-progress::after{width:100%;transform:none;animation:gdp-breathe 2s ease-in-out infinite}.page-skeleton::after{animation:none;opacity:0}.page-skeleton{animation:gdp-breathe 2s ease-in-out infinite}}
 /* O visor é sempre escuro: redefine --ink, pero o texto que herda a cor da páxina tamén ten que tomala, ou en modo claro o título queda en tinta escura sobre a barra escura. */
@@ -1188,9 +1188,9 @@ html:not(:has(.native-viewer)){scrollbar-gutter:stable}
 .native-about .about-note{margin:8px 0 0;color:var(--muted);font-size:.875rem;line-height:1.45}
 /* Visor, rediseño 28 nov 2026 (maqueta «Visor: só deseño»). Sólo aspecto: las transiciones, los gestos,
  * el zoom, el círculo que localiza la palabra y las cargas son los de Copilot y no se tocan aquí. */
-.native-viewer .viewer-bottom{left:12px;right:12px;bottom:calc(12px + var(--bottom-inset,0px));border-radius:28px;padding:4px;background:var(--surface);box-shadow:inset 0 0 0 1px rgba(255,255,255,.07),0 10px 28px rgba(0,0,0,.4),0 2px 6px rgba(0,0,0,.25)}
-.native-viewer .viewer-bottom>.viewer-matchbar{border-top:0;min-height:52px;padding:0;border-bottom:1px solid rgba(255,255,255,.07);margin:0 0 0}
-.native-viewer .viewer-matchbar .match-query{flex-direction:row;align-items:center;gap:10px;min-height:44px;margin:0 4px;padding:0 14px 0 12px;border-radius:22px;background:rgba(255,255,255,.05);color:var(--muted)}
+.native-viewer .viewer-bottom{left:12px;right:12px;bottom:calc(12px + var(--bottom-inset,0px));border-radius:28px;padding:4px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--glass-rim),0 10px 28px rgba(0,0,0,.4),0 2px 6px rgba(0,0,0,.25)}
+.native-viewer .viewer-bottom>.viewer-matchbar{border-top:0;min-height:52px;padding:0;border-bottom:1px solid var(--glass-rim);margin:0 0 0}
+.native-viewer .viewer-matchbar .match-query{flex-direction:row;align-items:center;gap:10px;min-height:44px;margin:0 4px;padding:0 14px 0 12px;border-radius:22px;background:var(--glass-soft);color:var(--muted)}
 .native-viewer .viewer-matchbar .match-query>span:not(.sr-only):not(.material-icon){min-width:min(10ch,100%);text-align:left;flex:1;font-size:var(--sp-16,1rem);font-weight:500;color:var(--ink)}
 .native-viewer .viewer-matchbar .match-query>small{flex:none;font-size:var(--sp-13,.8125rem);color:var(--muted)}
 .native-viewer .viewer-footer{min-height:52px;padding:0;border-top:0;background:none}
@@ -1246,7 +1246,7 @@ html:fullscreen body .native-viewer .viewer-footer{padding-bottom:0}
  * siga mandando. Pecha Inicio debaixo de «Continuar lendo» e «Gardado hai pouco». */
 /* Visor: o que se revisou e «Revisar todo» van nunha liña propia enriba do pé. Entre as frechas só
  * caben as páxinas; o texto partíase en cinco liñas e o botón saía polo bordo. */
-.native-viewer .match-scope{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 8px 0 20px;border-bottom:1px solid rgba(255,255,255,.07)}
+.native-viewer .match-scope{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 8px 0 20px;border-bottom:1px solid var(--glass-rim)}
 .native-viewer .match-scope-note{flex:1 1 auto;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:var(--sp-13,.8125rem);color:var(--muted);font-variant-numeric:tabular-nums}
 .native-viewer .match-scope>.text-button{flex:none;min-height:44px;margin-left:auto;white-space:nowrap}
 /* A mesma barra de busca, a mesma altura en Inicio e en Resultados: a da etiqueta flotante (8 + etiqueta
@@ -1526,7 +1526,7 @@ button.house-rec{transition:transform 160ms var(--ease-out)}button.house-rec:act
 .native-viewer .zone-draft{position:absolute;border-radius:6px;background:none;pointer-events:none}
 /* The comment card: the admin's words and nothing else (Pedro, 30 nov, night). A tap on it or on the
  * page takes it away. Its letter is the one Pedro called perfect: 17/1.5, 400, --reco-voice. */
-.native-viewer .guide-card{margin:0 4px;padding:14px 18px;border-bottom:1px solid rgba(255,255,255,.07);color:var(--ink);transition:opacity .2s var(--ease-out),transform .2s var(--ease-out)}
+.native-viewer .guide-card{margin:0 4px;padding:14px 18px;border-bottom:1px solid var(--glass-rim);color:var(--ink);transition:opacity .2s var(--ease-out),transform .2s var(--ease-out)}
 @starting-style{.native-viewer .guide-card{opacity:0;transform:translateY(6px)}}
 @media (prefers-reduced-motion:reduce){@starting-style{.native-viewer .guide-card{transform:none}}}
 .native-viewer .guide-card-text{margin:0;max-height:28vh;overflow:auto;overscroll-behavior:contain;font:400 1.0625rem/1.5 var(--md-font);white-space:pre-line;text-wrap:pretty;color:var(--reco-voice)}
@@ -1664,7 +1664,7 @@ html body .folder-sheet-parent select{min-height:48px}
 .crop-handle{touch-action:none}
 .crop-frame{outline:1px solid var(--reader-stage)}
 .crop-handle::before{outline:1px solid var(--reader-stage)}
-.crop-bar{position:absolute;left:max(24px,env(safe-area-inset-left,0px));right:max(24px,env(safe-area-inset-right,0px));bottom:calc(20px + var(--bottom-inset,0px));z-index:7;display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 8px 8px 16px;border-radius:28px;background:var(--surface);box-shadow:inset 0 0 0 1px rgba(255,255,255,.07),0 10px 28px rgba(0,0,0,.4),0 2px 6px rgba(0,0,0,.25);pointer-events:none}
+.crop-bar{position:absolute;left:max(24px,env(safe-area-inset-left,0px));right:max(24px,env(safe-area-inset-right,0px));bottom:calc(20px + var(--bottom-inset,0px));z-index:7;display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 8px 8px 16px;border-radius:28px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--glass-rim),0 10px 28px rgba(0,0,0,.4),0 2px 6px rgba(0,0,0,.25);pointer-events:none}
 .native-viewer.cropping .viewer-aside{display:none}
 .crop-cite{flex:1 1 100%;margin:0;color:var(--muted);font:400 var(--sp-14,.875rem)/1.35 var(--md-font,Roboto,sans-serif)}
 .crop-ref{flex:1 1 100%;display:flex;gap:4px;padding:4px;border-radius:24px;background:rgba(255,255,255,.06)}
@@ -1733,7 +1733,7 @@ html body .update-banner{background:var(--muted-surface);color:var(--ink);min-he
 /* Distill (critique 6 dec): the viewer sheet keeps only what the header does not already do; the tiles share the row whatever their number. */
 html body .viewer-action-tiles{grid-template-columns:repeat(auto-fit,minmax(0,1fr))}
 /* Polish (critique 6 dec): the match arrows wear the search pill's tone, so they read as the search's, and the page arrows stay bare. */
-.native-viewer .viewer-matchbar>.icon-button.match-step{background:rgba(255,255,255,.05);width:44px;height:44px;margin-inline:2px}
+.native-viewer .viewer-matchbar>.icon-button.match-step{background:var(--glass-soft);width:44px;height:44px;margin-inline:2px}
 /* Onboard (critique 6 dec): an empty Gardados says what lands here and where to start. */
 .archive-first{display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px;padding:48px 24px 32px;color:var(--muted)}
 .archive-first>svg,.archive-first>.shell-icon,.archive-first>.material-icon{color:var(--muted)}
@@ -1918,3 +1918,9 @@ html body .folder-sheet-parent{display:block;min-height:0}
 .archive-item-menu{display:inline-flex;align-items:center}
 .archive-item-menu .icon-button.folder-action{color:var(--folder-amber)}
 .archive-saved .archive-native-content>.archive-search{margin-bottom:12px}
+/* Audit 13 dic: Resultados escondida baixo o visor conserva a súa maquetación; ao volver só se volve mostrar. */
+.kept-search.away{content-visibility:hidden;contain-intrinsic-size:0}
+@supports not (content-visibility:hidden){.kept-search.away{display:none}}
+
+/* Audit 13 dic: transparencias repetidas como variables, cos mesmos valores de antes. */
+:root{--glass-rim:rgba(255,255,255,.07);--glass-soft:rgba(255,255,255,.05);--scrim:rgba(0,0,0,.32)}

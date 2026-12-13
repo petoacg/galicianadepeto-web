@@ -34,7 +34,7 @@ export function screenTitle(route:Route):string{
 /** The control a screen was left from, remembered by what it says, since the screen is built again. */
 interface Origin{tag:string;name:string;nth:number}
 const nameOf=(el:Element)=>(el.getAttribute('aria-label')||el.textContent||'').trim();
-const likes=(tag:string,name:string)=>Array.from(document.querySelectorAll<HTMLElement>('#main '+tag)).filter(el=>nameOf(el)===name);
+const likes=(tag:string,name:string)=>Array.from(document.querySelectorAll<HTMLElement>('#main '+tag)).filter(el=>!el.closest('.kept-search.away')&&nameOf(el)===name);
 export function describeOrigin():Origin|undefined{
  const el=originElement();
  // On a phone, focusing a field would bring the keyboard up.
@@ -48,7 +48,7 @@ export function settleFocus(origin:Origin|undefined,wait:boolean){
  const lost=()=>{const a=document.activeElement as HTMLElement|null;return focusLost()||!!a&&a.offsetParent===null&&getComputedStyle(a).position!=='fixed'};
  if(!lost())return;
  // The visible one: while a screen in its own file arrives, the one it replaces is kept hidden.
- const shown=()=>[...document.querySelectorAll<HTMLElement>('#main h1')].find(h=>h.offsetParent!==null||getComputedStyle(h).position==='fixed');
+ const shown=()=>[...document.querySelectorAll<HTMLElement>('#main h1')].find(h=>!h.closest('.kept-search.away')&&(h.offsetParent!==null||getComputedStyle(h).position==='fixed'));
  const h1=shown();
  const there=find(origin);if(there){there.focus({preventScroll:true});return}
  // A screen that comes in its own file may still be on its way: wait for it (2 s at most).

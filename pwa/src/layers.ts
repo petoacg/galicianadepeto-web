@@ -25,7 +25,7 @@ export const focusables=(el:HTMLElement)=>Array.from(el.querySelectorAll<HTMLEle
 let pressed:HTMLElement|null=null,pressedAt=0,closed:HTMLElement|undefined,closedAt=0;
 const recent=(el:HTMLElement|null|undefined,at:number)=>el?.isConnected&&performance.now()-at<1000?el:null;
 const opener=()=>{const a=document.activeElement as HTMLElement|null;return a&&a!==document.body&&a.id!=='main'?a:recent(pressed,pressedAt)};
-export const focusLost=()=>{const a=document.activeElement;return !a||a===document.body||a.id==='main'};
+export const focusLost=()=>{const a=document.activeElement;return !a||a===document.body||a.id==='main'||!!a.closest('.kept-search.away')};
 /** The element the user was on before opening what is on top, if anything is. */
 // A menu item that changes screen closes its menu first: the menu's opener is still the origin.
 export const originElement=()=>(layers[0]?.back[0]??recent(closed,closedAt)??opener()) as HTMLElement|null;
