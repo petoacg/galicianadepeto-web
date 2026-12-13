@@ -3,7 +3,11 @@
  * Going back is instant and pages read ahead are ready when the reader gets there. Kept
  * in memory only, for the session: no document library is stored.
  */
-export interface PageImage {url: string; width: number; height: number; full?: boolean}
+export interface PageImage {url: string; width: number; height: number; full?: boolean;
+  /** The image that downloaded it, held while the page is kept. Optimize (13 dec): without it the browser
+   * drops a large page from its memory as soon as nothing points to it, and a page read ahead was
+   * downloaded a second time when the reader turned to it a few seconds later. */
+  hold?: HTMLImageElement}
 
 const KEEP = 5;
 const images = new Map<string, PageImage>();
@@ -46,7 +50,7 @@ function keep(key: string, image: PageImage) {
   }
 }
 
-function loadImage(url: string, signal?: AbortSignal): Promise<{url: string; width: number; height: number}> {
+function loadImage(url: string, signal?: AbortSignal): Promise<{url: string; width: number; height: number; hold: HTMLImageElement}> {
   return new Promise((resolve, reject) => {
     if (signal?.aborted) { reject(new Error('load')); return; }
     const image = new Image();
@@ -56,7 +60,7 @@ function loadImage(url: string, signal?: AbortSignal): Promise<{url: string; wid
     signal?.addEventListener('abort', stop, {once: true});
     // onload is enough to draw. decode() waits again on the main thread and, in a
     // background tab, rejects for a reason that is not a failed download.
-    image.onload = () => resolve({url, width: image.naturalWidth, height: image.naturalHeight});
+    image.onload = () => resolve({url, width: image.naturalWidth, height: image.naturalHeight, hold: image});
     image.onerror = fail;
     image.src = url;
   });

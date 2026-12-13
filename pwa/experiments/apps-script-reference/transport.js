@@ -32,7 +32,7 @@
     const doc = new DOMParser().parseFromString(source || '', 'application/xml');
     return Array.from(doc.getElementsByTagNameNS('*', tag));
   };
-  const decode = base64 => Uint8Array.from(atob(base64), c => c.charCodeAt(0));
+  const decode = base64 => { const binary = atob(base64), bytes = new Uint8Array(binary.length); for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i); return bytes; };
   const fold = value => value.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
   const words = text => fold(text).match(/[\p{L}\p{N}]+/gu) || [];
   const matches = (text, query) => {
@@ -40,12 +40,15 @@
     return words(query).every(word => tokens.has(word));
   };
   const documentPages = (path, source) => {
-    const files = new Map(xml(source, 'file').map(file => {
+    // Optimize (13 dec): the METS of a newspaper runs to megabytes; it is parsed once, not once per tag.
+    const doc = new DOMParser().parseFromString(source || '', 'application/xml');
+    const tags = tag => Array.from(doc.getElementsByTagNameNS('*', tag));
+    const files = new Map(tags('file').map(file => {
       const link = file.getElementsByTagNameNS('*', 'FLocat')[0];
       return [file.getAttribute('ID'), link?.getAttributeNS('http://www.w3.org/1999/xlink', 'href') || link?.getAttribute('href') || ''];
     }));
     const imageId = href => href?.match(/(?:imagen_id\.(?:do|cmd)\?[^\s]*?idImagen=|object-miniature\.do\?id=)(\d+)/i)?.[1];
-    const leaves = xml(source, 'div').filter(div => !div.getElementsByTagNameNS('*', 'div').length)
+    const leaves = tags('div').filter(div => !div.getElementsByTagNameNS('*', 'div').length)
       .sort((a, b) => Number(a.getAttribute('ORDER') || Infinity) - Number(b.getAttribute('ORDER') || Infinity));
     const images = new Map(), labels = new Map();
     for (const leaf of leaves) {
@@ -66,9 +69,9 @@
     // Las páginas no enlazan su texto, así que hasOcr no sirve para saber si la obra lo tiene.
     const hasText = [...files.values()].some(href => /descargar(?:Alto|TextoOCR)/i.test(href || ''));
     // Algunas obras se digitalizaron en un solo PDF: su «página» no es una imagen que se pueda dibujar.
-    const kinds = new Map(xml(source, 'file').map(file => [imageId(files.get(file.getAttribute('ID'))), file.getAttribute('MIMETYPE') || '']));
+    const kinds = new Map(tags('file').map(file => [imageId(files.get(file.getAttribute('ID'))), file.getAttribute('MIMETYPE') || '']));
     const pdf = [...images.keys()].every(id => /\/pdf\b/i.test(kinds.get(id) || ''));
-    return { path, title: xml(source, 'title')[0]?.textContent, hasText, ...(pdf ? { pdf } : {}), pages:
+    return { path, title: tags('title')[0]?.textContent, hasText, ...(pdf ? { pdf } : {}), pages:
       Array.from(images, ([imageId, hasOcr], index) => ({ imageId, hasOcr, position: index + 1, label: labels.get(imageId) || null })) };
   };
   const resource = async (name, path, position, imageId, signal, width) => {
