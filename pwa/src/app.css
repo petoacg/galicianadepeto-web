@@ -1394,7 +1394,10 @@ html:fullscreen body :is(.page-title,.tab-root-bar,.archive.archive-saved>.toolb
 html body .m3-sheet-scrim.leaving,html body .m3-sheet-scrim.leaving>*{pointer-events:none}
 :is(.page-title,.archive-section-bar,.tab-root-bar)::after{opacity:0}
 :is(h1,h2,h3){text-wrap:balance}
-.result-note-wait{padding-top:4px}
+.result-note-wait{padding-top:4px;min-height:calc(4px + 2 * var(--sp-16,1rem))}@media (min-width:720px){.result-note-wait{min-height:calc(4px + var(--sp-16,1rem))}}
+/* fix-layout-shift 13 dec: the waiting line («Buscando…») is as tall as the count that replaces it (the toggle: 4 px + 44 px), so Filtros and Orde do not drop 20 px when results arrive. */
+.search-screen p.result-status{margin:4px 0 0;padding:12px 0}
+.search-screen .progress-room{height:4px}
 .result-note.recovery-heading{padding:12px 0}
 
 /* Auditoría 29 nov (noche): Resultados en una fila, recuento que abre los detalles, «Nota» con nombre */

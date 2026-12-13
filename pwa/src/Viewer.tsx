@@ -457,7 +457,8 @@ function MatchPagesRow({part,here=0,status='',pages,current,scanned,state,pageCo
  // critique F2 (0.6.70): the capsule shows a bare "2/5"; this line says where those marks are.
  const hereNote=here>0?tr(`${here} nesta páxina`,`${here} en esta página`):'';
  const text=!hereNote?note:!scanned?hereNote:keys.length>0&&onlyHere&&!scanning?`${hereNote} · ${tr('en ningunha outra','en ninguna otra')}`:`${hereNote} · ${note}`;
- if(!scanned&&!status&&!hereNote)return null;
+ // fix-layout-shift 13 dec: while the count is on its way the band keeps its room, so the capsule does not grow under the finger.
+ if(!scanned&&!status&&!hereNote)return <div className="match-scope" aria-hidden="true"/>;
  if(!text&&!scan&&!retry)return <div className="match-scope" aria-hidden="true"/>;
  return <div className="match-scope">
   {text&&<span className="match-scope-note" title={text} aria-live="polite">{text}</span>}
