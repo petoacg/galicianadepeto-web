@@ -1804,8 +1804,33 @@ p{text-wrap:pretty}
 /* Auditoría 6 dec: one radius per control type. Every chip (filter, suggestion, choice) is the M3 8px; pills stay for buttons. */
 .search-form .native-chip,.catalogue-data .data-tabs .select-chip,html body .install-gate-language .select-chip{border-radius:8px}
 /* Gardados, arquitectura A (6 dec): the shelf of cartafoles, the «Con nota» filter and a page that carries its own work line. */
-.archive-shelf{display:flex;flex-direction:column;margin-top:8px}
-.archive-shelf-row{border-bottom:1px solid var(--outline)}
+/* Redesign 13 dec (Pedro: «parece una lista apilada sin más»): a lead card with the last pages, then the cartafoles as one group with covers. */
+.archive-saved .archive-folders.archive-shelf{display:flex;flex-direction:column;margin:16px 0 0;border:0}
+.archive-shelf-row.archive-shelf-lead{position:relative;min-height:0;padding:16px 8px 16px 16px;gap:12px;border-radius:16px;background:var(--surface-high);border:0}
+.archive-shelf-lead .archive-folder-row-name{gap:4px}
+.archive-shelf-lead .archive-folder-row-name>span{font-size:var(--sp-18,1.125rem);line-height:1.3;font-weight:600}
+.archive-shelf-lead .archive-folder-row-name small{font-size:var(--sp-14,.875rem);line-height:1.35}
+.archive-shelf-stack{flex:none;position:relative;width:88px;height:76px}
+.archive-shelf-stack>.thumbnail{position:absolute;top:4px;width:50px;height:68px;object-fit:cover;object-position:top;border-radius:6px;border:1px solid var(--outline);box-shadow:0 2px 6px rgba(0,0,0,.28)}
+.archive-shelf-stack>:nth-child(1){right:0;z-index:3;transform:rotate(3deg)}
+.archive-shelf-stack>:nth-child(2){right:19px;z-index:2;transform:rotate(-2deg)}
+.archive-shelf-stack>:nth-child(3){right:38px;z-index:1;transform:rotate(-6deg)}
+.archive-shelf-stack>.thumbnail.no-image>*{width:18px;height:18px}
+.archive-shelf-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:28px 0 8px;min-height:40px}
+.archive-shelf-head h2{margin:0;font-size:var(--sp-18,1.125rem);line-height:1.3;font-weight:600}
+.archive-shelf-head .text-button{margin-inline-end:-8px;min-height:40px}
+.archive-shelf-group{display:flex;flex-direction:column;border-radius:16px;background:var(--surface);border:1px solid var(--outline);overflow:hidden}
+.archive-shelf-group>.archive-shelf-row{position:relative;gap:14px;min-height:72px;padding:10px 4px 10px 12px;border:0}
+.archive-shelf-group>.archive-shelf-row+.archive-shelf-row::before{content:"";position:absolute;top:0;right:0;left:70px;border-top:1px solid var(--outline)}
+.archive-shelf-cover{flex:none;position:relative;display:grid;place-items:center;box-sizing:border-box;width:44px;height:52px;padding:0;margin:0;border-radius:6px;background:var(--muted-surface)}
+.archive-shelf-cover>.thumbnail{width:100%;height:100%;border-radius:6px;object-fit:cover;object-position:top}
+.archive-shelf-cover>.thumbnail.no-image>*{width:18px;height:18px}
+.archive-shelf-cover>.material-icon{color:var(--folder-amber)}
+.archive-shelf-cover:not(.empty)>.material-icon{position:absolute;right:-5px;bottom:-5px;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--surface);box-shadow:0 0 0 1px var(--outline)}
+.archive-shelf-row.new .archive-shelf-cover>.material-icon{color:var(--primary)}
+.archive-shelf-group>.archive-shelf-row .archive-folder-row-name>span{font-weight:500}
+.archive-shelf-group>.archive-shelf-row:active:not(:disabled){transform:none;background:color-mix(in srgb,var(--ink) 7%,transparent)}
+@media (hover:hover) and (pointer:fine){.archive-shelf-group>.archive-shelf-row:hover{background:color-mix(in srgb,var(--ink) 4%,transparent)}}
 .archive-filter-row{margin:4px 0 0}
 .archive-page-work{display:flex;flex-direction:column;gap:2px;min-width:0}
 .archive-page-work>strong{font:var(--md-title-s);color:var(--ink);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
