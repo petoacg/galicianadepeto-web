@@ -1291,7 +1291,7 @@ html[data-input=keyboard] body .search-help-section>.search-help-body,html[data-
 .search-help-query{display:inline-flex;align-items:center;gap:8px;max-width:100%;min-height:40px;box-sizing:border-box;padding:0 16px 0 12px;border:0;border-radius:20px;background:var(--md-surface-container-high);color:var(--ink);font:inherit;font-size:15px;font-weight:500;cursor:pointer;transition:transform .16s var(--ease-out)}
 .search-help-query span{overflow-wrap:anywhere;text-align:left}
 .search-help-query .material-icon{flex:none;color:var(--primary)}
-.search-help-query:active{transform:scale(.97)}
+@media (prefers-reduced-motion:no-preference){.search-help-query:active{transform:scale(.97)}}
 .search-help-example p{margin:6px 0 0;color:var(--muted);font-size:14px;line-height:20px}
 @media (prefers-reduced-motion:reduce){.search-help-section>summary .material-icon,.search-help-section>summary svg,.search-help-query{transition:none}.search-help-section>.search-help-body,.search-help-section[open]>.search-help-body{transition:opacity .1s linear,visibility 0s}}
 /* Teclado: el campo de busca enseña dónde está el foco, como el resto de controles. Con el dedo no: ya sube el teclado. */
@@ -1778,6 +1778,8 @@ p{text-wrap:pretty}
 .explore-shelf-item>.thumbnail,.explore-shelf-item .thumb,.explore-shelf-item img{width:112px;height:148px;object-fit:cover;border-radius:8px;background:var(--muted-surface);display:block}
 .explore-shelf-item.waiting .thumb{animation:none}
 .explore-shelf-item:active{transform:scale(.97)}
+/* mobile-native 13 dic: a mesma resposta ao toque que o resto da app (afúndese en 160 ms, non de golpe). */
+@media (prefers-reduced-motion:no-preference){:is(.explore-masthead,.explore-shelf-item){transition:transform .16s var(--ease-out)}}
 .explore-doors{display:flex;flex-wrap:wrap;gap:8px}
 @media (prefers-reduced-motion:reduce){.explore-masthead>img{transition:opacity .15s linear}.explore-masthead:active,.explore-shelf-item:active{transform:none}}
 /* In the viewer the connection notice floats under the header, in the viewer's own colours: it moves nothing,
@@ -1861,7 +1863,7 @@ html body .folder-sheet-parent{display:block;min-height:0}
 .timeline-readout>strong{font:var(--md-headline-s);font-variant-numeric:tabular-nums;color:var(--ink)}
 .timeline-readout>span{font:var(--md-body-m);font-variant-numeric:tabular-nums;color:var(--muted)}
 .timeline-track{position:relative;min-width:0;overflow:hidden;margin:0 calc(-1 * var(--md-margin,20px))}
-.timeline-strip{display:flex;align-items:flex-end;gap:4px;height:104px;overflow-x:auto;overflow-y:hidden;padding:0 calc(50% - 3px) 24px;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;touch-action:pan-x;outline-offset:-2px;-webkit-mask:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);mask:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
+.timeline-strip{display:flex;align-items:flex-end;gap:4px;height:104px;overflow-x:auto;overflow-y:hidden;padding:0 calc(50% - 3px) 24px;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;touch-action:pan-x pan-y;outline-offset:-2px;-webkit-mask:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);mask:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
 .timeline-strip::-webkit-scrollbar{display:none}
 .timeline-year{position:relative;flex:none;width:6px;height:var(--h);border-radius:3px 3px 1px 1px;background:var(--md-outline-variant);scroll-snap-align:center;cursor:pointer;transition:background .15s}
 .timeline-year.decade{background:color-mix(in srgb,var(--md-outline-variant) 60%,var(--muted))}
@@ -1924,3 +1926,8 @@ html body .folder-sheet-parent{display:block;min-height:0}
 
 /* Audit 13 dic: transparencias repetidas como variables, cos mesmos valores de antes. */
 :root{--glass-rim:rgba(255,255,255,.07);--glass-soft:rgba(255,255,255,.05);--scrim:rgba(0,0,0,.32)}
+
+/* mobile-native 13 dic: liña do tempo — pan-x só deixaba mover a franxa; cun dedo que empeza enriba e vai cara arriba a páxina tamén ten que ir. O navegador xa bloquea o eixe el só. */
+/* mobile-native 13 dic: o botón de buscar de Inicio afúndese co mesmo tempo ca todos (160 ms). */
+html body .native-search-field>.icon-button.home-search-go{transition-duration:.16s}
+@media (prefers-reduced-motion:reduce){.native-search-field>.icon-button.home-search-go:active{transform:translateY(-50%)}}
