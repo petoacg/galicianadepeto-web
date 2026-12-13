@@ -31,7 +31,9 @@ function touch(p:Preferences,key:string){const rows=records(p);if(rows.some(r=>r
 function writeFavs(p:Preferences,rows:Record<string,any>[]){p.fav_json_previous=p.fav_json??jsonPref([]);p.fav_json=jsonPref(rows)}
 const joinText=(a='',b='')=>!a.trim()?b:!b.trim()||a.includes(b)?a:b.includes(a)?b:`${a}\n\n${b}`
 /** A result still on Galiciana's printed number is never saved under it: the work's index gives its image first. */
-function settled(h:Hit):Hit{if(!h.provisional)return h;const position=knownPosition(h.path,h.imageId);if(!position)throw Error(tr('Aínda non se sabe que imaxe é esta páxina. Téntao de novo nun momento.','Todavía no se sabe qué imagen es esta página. Inténtalo de nuevo en un momento.'));const {provisional:_,...rest}=h;return{...rest,position}}
+function settled(h:Hit):Hit{if(!h.provisional)return h;const position=knownPosition(h.path,h.imageId);const {provisional:_,...rest}=h;
+ // Audit 13 dic (nota que non se gardaba): sen o índice da obra, gárdase co número que deu o resultado e a imaxe; settleWork corrixe a clave cando chega o índice.
+ return{...rest,position:position??h.position}}
 /**
  * Critique 9 dec: Results used to save a page under the number printed on it (9) and the viewer under its image (11),
  * so one page could be saved twice, and «Abrir orixinal» opened another image. A row whose image the work's index places
