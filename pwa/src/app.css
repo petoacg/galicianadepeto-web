@@ -1888,9 +1888,9 @@ html body .folder-sheet-parent{display:block;min-height:0}
 @media (prefers-reduced-motion:reduce){.clip-card{--clip-tilt:0deg}}
 /* Overdrive B (12 dec): «Liña do tempo» under Hemeroteca. */
 .timeline{min-width:0;max-width:100%;padding:4px 0 8px}
-.timeline-readout{display:flex;align-items:baseline;gap:12px;padding:0 0 8px}
+.timeline-readout{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 12px;padding:0 0 8px}
 .timeline-readout>strong{font:var(--md-headline-s);font-variant-numeric:tabular-nums;color:var(--ink)}
-.timeline-readout>span{font:var(--md-body-m);font-variant-numeric:tabular-nums;color:var(--muted)}
+.timeline-readout>span{white-space:nowrap;font:var(--md-body-m);font-variant-numeric:tabular-nums;color:var(--muted)}
 .timeline-track{position:relative;min-width:0;overflow:hidden;margin:0 calc(-1 * var(--md-margin,20px))}
 .timeline-strip{display:flex;align-items:flex-end;gap:4px;height:104px;overflow-x:auto;overflow-y:hidden;padding:0 calc(50% - 3px) 24px;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;touch-action:pan-x pan-y;outline-offset:-2px;-webkit-mask:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);mask:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
 .timeline-strip::-webkit-scrollbar{display:none}
@@ -1935,7 +1935,7 @@ html body .folder-sheet-parent{display:block;min-height:0}
 .search-screen :is(.result-empty-guide,.result-broaden){margin-inline-start:-8px}
 /* Critique 13 dec F16. */
 .explore-day-note{margin:2px 0 0;font-size:var(--sp-14,.875rem);color:var(--muted)}
-.timeline-readout .timeline-hint{margin-left:auto;font-style:normal;font-size:var(--sp-12,.75rem);color:var(--muted)}
+.timeline-readout .timeline-hint{margin-left:auto;white-space:nowrap;font-style:normal;font-size:var(--sp-12,.75rem);color:var(--muted)}
 /* Critique 13 dec F17: the Arquivador's fixed tick sits where the boxes are, in the primary ink. */
 
 /* Critique 13 dec night F13: a failure of Galiciana is not the reader's fault: neutral ink, an icon, and what is safe. */
@@ -2070,3 +2070,5 @@ html body .shelf-sheet-section{margin:24px 0 8px}
 .shelf-empty{margin:0;padding:16px;border-radius:16px;background:var(--md-surface-container-high);color:var(--muted);font-size:var(--sp-14,.875rem);line-height:var(--sp-20,1.25rem)}
 .shelf-row>.shelf-tick{margin:3px 15px 3px 3px}
 .shelf-row>.archive-tree-toggle+.shelf-tick{margin-inline-start:-4px}
+/* Audit 14 dec: a long address in the legal text breaks inside the column instead of running off the screen. */
+.native-legal :is(p,h2){overflow-wrap:break-word}
