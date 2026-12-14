@@ -2028,3 +2028,11 @@ html body .archive-saved .archive-arrange-row:active{transform:none;background:n
 .archive-shelf-head .archive-arrange-done{color:var(--primary);font-weight:600}
 /* 14 dic: «Arriba» en toda lista larga; cede o sitio a un aviso ou á barra de selección, que van no mesmo lugar. */
 body:has(.m3-snackbar,.pick-bar) .back-to-top{opacity:0;visibility:hidden;pointer-events:none}
+/* impeccable polish (14 dic): en pantallas anchas «Tal día como hoxe» xa non toca os bordos, así que leva o radio dos bloques (16);
+   o cursor de escritura colle o azul da app; os parágrafos evitan deixar unha palabra soa na última liña. */
+@media (min-width:860px){.on-this-day{border-radius:16px}}
+input,textarea{caret-color:var(--primary)}
+p,li,small{text-wrap:pretty}
+/* impeccable polish (14 dic): co teclado, o anel do campo de busca só cando o foco está no texto; se está nun botón de dentro
+   (axuda, borrar, buscar), ese botón leva o seu anel e o campo non debuxa un segundo. */
+html[data-input=keyboard] body .native-search-field:focus-within:not(:has(input:focus)){outline:0}

@@ -11,6 +11,9 @@ import {firstResults,keptSearch} from './searches';
 import {NoteEditor} from './Archive';
 import {FolderSheet,Snackbar,AlertDialog,useSnackbarBottom,savedIn,pageSavedText} from './FolderSheet';
 import {readAhead,primeOpen} from './Viewer';
+/** impeccable polish (14 dec): what was saved, filed and noted the last time, so coming back to Resultados never shows a saved page
+ * as «Gardar» for a moment (a quick tap then took it out of Gardados). The store refreshes it right after. */
+let lastMarks:{saved:Set<string>;filed:Set<string>;noted:Set<string>}={saved:new Set(),filed:new Set(),noted:new Set()};
 import {knownPosition,pageName,workForSearch} from './works';
 const cache=new Map<string,{data:SearchResult;sort:string;asc:boolean;variants?:SearchResult;recovery?:SearchResult;scroll:number}>();
 function merge(hits:SearchHit[]):SearchHit[]{const result:SearchHit[]=[],aliases=new Map<string,number>();for(const hit of hits){const previous=hitAliases(hit).map(key=>aliases.get(key)).find(index=>index!==undefined),index=previous??result.length,old=result[index];result[index]=old?{...hit,...old,position:old.position??hit.position,imageId:old.imageId||hit.imageId,snippets:[...new Set([...old.snippets,...hit.snippets])]}:hit;for(const key of [...hitAliases(hit),...hitAliases(result[index])])aliases.set(key,index)}return result}
@@ -32,7 +35,7 @@ const [allRecords,setAllRecords]=useState(false);
  const criteria=JSON.stringify(preset),cached=cache.get(criteria);
  const currentCriteria=useRef(criteria),mounted=useRef(true);currentCriteria.current=criteria;
  useEffect(()=>{mounted.current=true;return()=>{mounted.current=false}},[]);
- const [draft,setDraft]=useState(preset),[form,setForm]=useState(initialForm),[data,setData]=useState<SearchResult|undefined>(cached?.data),[sort,setSort]=useState(cached?.sort||'Relevancia'),[asc,setAsc]=useState(cached?.asc||false),[loading,setLoading]=useState(false),[error,setError]=useState(''),[details,setDetails]=useState(false),[variants,setVariants]=useState<SearchResult|undefined>(cached?.variants),[recovery,setRecovery]=useState<SearchResult|undefined>(cached?.recovery),[note,setNote]=useState<Hit>(),[saved,setSaved]=useState<Set<string>>(new Set()),[message,setMessage]=useState(''),[publicationFilters,setPublicationFilters]=useState(!!(preset.title||preset.author||preset.place)),[periodFilters,setPeriodFilters]=useState(!!(preset.yearFrom||preset.yearTo)),[expanded,setExpanded]=useState<Set<string>>(new Set()),[organize,setOrganize]=useState<Hit>(),[filed,setFiled]=useState<Set<string>>(new Set()),[noted,setNoted]=useState<Set<string>>(new Set());
+ const [draft,setDraft]=useState(preset),[form,setForm]=useState(initialForm),[data,setData]=useState<SearchResult|undefined>(cached?.data),[sort,setSort]=useState(cached?.sort||'Relevancia'),[asc,setAsc]=useState(cached?.asc||false),[loading,setLoading]=useState(false),[error,setError]=useState(''),[details,setDetails]=useState(false),[variants,setVariants]=useState<SearchResult|undefined>(cached?.variants),[recovery,setRecovery]=useState<SearchResult|undefined>(cached?.recovery),[note,setNote]=useState<Hit>(),[saved,setSaved]=useState<Set<string>>(()=>lastMarks.saved),[message,setMessage]=useState(''),[publicationFilters,setPublicationFilters]=useState(!!(preset.title||preset.author||preset.place)),[periodFilters,setPeriodFilters]=useState(!!(preset.yearFrom||preset.yearTo)),[expanded,setExpanded]=useState<Set<string>>(new Set()),[organize,setOrganize]=useState<Hit>(),[filed,setFiled]=useState<Set<string>>(()=>lastMarks.filed),[noted,setNoted]=useState<Set<string>>(()=>lastMarks.noted);
  const [clipped,setClipped]=useState<Set<string>>(new Set());
  // Distill (critique 6 dec): works where no page has recognised text go last, folded, so the ones with text lead.
  const [silentOpen,setSilentOpen]=useState(false);useEffect(()=>setSilentOpen(false),[preset.query]);
@@ -116,7 +119,7 @@ const [allRecords,setAllRecords]=useState(false);
  const extra=useRef<AbortController|null>(null);const [slow,setSlow]=useState(false);
  useEffect(()=>{setSlow(false);if(!loading)return;const timer=setTimeout(()=>setSlow(true),6000);return()=>clearTimeout(timer)},[loading]);
  const latest=useRef({data,sort,asc,variants,recovery});latest.current={data,sort,asc,variants,recovery};
- useEffect(()=>{const update=()=>{store.snapshot().then(s=>{const image=new Map(s.hits.filter(h=>h.imageId).map(h=>[hitKey(h),`${h.path}|image:${h.imageId}`])),aliased=(keys:string[])=>new Set(keys.flatMap(k=>image.has(k)?[k,image.get(k)!]:[k]));setSaved(aliased(s.hits.map(keyOf)));setFiled(aliased(Object.entries(s.folderMap).filter(([,v])=>v.length).map(([k])=>k)));setNoted(aliased(Object.entries(s.notes).filter(([,v])=>String(v).trim()).map(([k])=>k)))}).catch(e=>setError(errorText(e)))};update();return store.subscribe(update)},[]);
+ useEffect(()=>{const update=()=>{store.snapshot().then(s=>{const image=new Map(s.hits.filter(h=>h.imageId).map(h=>[hitKey(h),`${h.path}|image:${h.imageId}`])),aliased=(keys:string[])=>new Set(keys.flatMap(k=>image.has(k)?[k,image.get(k)!]:[k]));lastMarks={saved:aliased(s.hits.map(keyOf)),filed:aliased(Object.entries(s.folderMap).filter(([,v])=>v.length).map(([k])=>k)),noted:aliased(Object.entries(s.notes).filter(([,v])=>String(v).trim()).map(([k])=>k))};setSaved(lastMarks.saved);setFiled(lastMarks.filed);setNoted(lastMarks.noted)}).catch(e=>setError(errorText(e)))};update();return store.subscribe(update)},[]);
  useEffect(()=>{setDraft(preset);setPublicationFilters(!!(preset.title||preset.author||preset.place));setPeriodFilters(!!(preset.yearFrom||preset.yearTo));setExpanded(new Set());setForm(initialForm);setDetails(false);if(initialForm)return;if(cached){setData(cached.data);setSort(cached.sort);setAsc(cached.asc);const target=cached.scroll;/* Audit 13 dic: un dedo que xa move a lista manda; a posición gardada non lla quita. */let moved=false;const mine=()=>{moved=true};for(const k of ['touchstart','wheel','keydown'])addEventListener(k,mine,{passive:true,once:true});requestAnimationFrame(()=>requestAnimationFrame(()=>{for(const k of ['touchstart','wheel','keydown'])removeEventListener(k,mine);if(!moved)window.scrollTo(0,target)}));if(!cached.variants)findVariants(cached.data.hits)}else void run();return()=>{abort.current?.abort();extra.current?.abort();const current=latest.current;if(current.data)cache.set(criteria,{...current,data:current.data,scroll:lastScroll.current})}},[criteria]);
  const failedAction=useRef<()=>void>(()=>{});
  const [waitingPath,setWaitingPath]=useState<string|null>(null);
@@ -150,8 +153,12 @@ onSubmit({...draft,advanced:filtered},form)};
   // a fresh save always says «Páxina gardada · Organizar», as the viewer does (14 dec, Pedro: «Engadir a Conde» came from a
   // rule nobody could see; the cartafol in use is now the first row of the sheet), and taking a page away offers «Desfacer».
   hintDone();// Critique 9 dec: the vieira used is the tip learnt.
-  void withPosition(hit,page=>{void (async()=>{const snap=await store.snapshot(),key=hitKey(page),note=snap.notes[key]??'';
-   if(snap.hits.some(h=>hitKey(h)===key)&&note.trim()){setAskRemove({page,note});return}
+  // The tap means what the button said when it was tapped: «Gardar» never takes a page out, even if the marks were still loading.
+  const wanted=!saved.has(keyOf(hit));
+  void withPosition(hit,page=>{void (async()=>{const snap=await store.snapshot(),key=hitKey(page),note=snap.notes[key]??'',inStore=snap.hits.some(h=>hitKey(h)===key);
+   if(wanted&&inStore){setSnack({text:pageSavedText(),action:'Organizar',run:()=>setOrganize({...page,savedQuery:preset.query}),key:Date.now()});return}
+   if(!wanted&&!inStore)return;
+   if(inStore&&note.trim()){setAskRemove({page,note});return}
    const added=await store.toggleSaved({...page,savedQuery:preset.query});
    if(added)setSnack({text:pageSavedText(),action:'Organizar',run:()=>setOrganize({...page,savedQuery:preset.query}),key:Date.now()})
    else setSnack({text:tr('Páxina quitada','Página quitada'),action:tr('Desfacer','Deshacer'),run:()=>void store.toggleSaved({...page,savedQuery:preset.query}).catch(e=>setError(errorText(e))),key:Date.now()})
