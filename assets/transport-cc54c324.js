@@ -846,7 +846,7 @@
         if (!cabeceras.has(id)) cabeceras.set(id,{id,title});
       }
     }
-    // Critique 13 dec F7: «No hay resultados» is an answer, not a failure: «Faro de Vigo» showed an error with Reintentar.
+    // 13 dec F7: «No hay resultados» is an answer, not a failure: «Faro de Vigo» showed an error with Reintentar.
     const none = /No hay resultados|Non hai resultados/i.test(doc.body?.textContent || '');
     if (!cabeceras.size && !none && !doc.querySelector('table.nav_registros,table#nav_registros,.pagina_actual,a[href*="idPublicacion="]')) {
       throw Error('Galiciana no devolvió un índice de Hemeroteca reconocible.');
