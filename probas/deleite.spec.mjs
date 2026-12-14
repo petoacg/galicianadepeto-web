@@ -31,7 +31,7 @@ test('a liña do tempo vibra unha vez por década só baixo o dedo', async ({bro
   await strip.focus(); await page.keyboard.press('PageUp'); await page.keyboard.press('PageUp');
   await page.waitForTimeout(200);
   expect(await page.evaluate(() => window.__pulsos.length)).toBe(0);
-  // A finger dragging across about three decades: three pulses, each of 8 ms.
+  // A finger dragging across about three decades: three pulses, each of 20 ms.
   await strip.evaluate(async el => {
     el.dispatchEvent(new TouchEvent('touchstart', {bubbles: true}));
     const step = parseFloat(getComputedStyle(el.querySelector('.timeline-year')).width) + parseFloat(getComputedStyle(el).columnGap || '0') || 10;
@@ -40,11 +40,11 @@ test('a liña do tempo vibra unha vez por década só baixo o dedo', async ({bro
   });
   const pulsos = await page.evaluate(() => window.__pulsos);
   expect(pulsos.length).toBeGreaterThanOrEqual(3); expect(pulsos.length).toBeLessThanOrEqual(4);
-  expect(pulsos.every(ms => ms === 8)).toBe(true);
+  expect(pulsos.every(ms => ms === 20)).toBe(true);
   await ctx.close();
 });
 
-test('con «reducir movimiento», a liña do tempo non vibra', async ({browser}) => {
+test('con «reducir movimiento», a liña do tempo tamén vibra (Pedro, 14 dec)', async ({browser}) => {
   const ctx = await browser.newContext({viewport: {width: 412, height: 860}, isMobile: true, hasTouch: true, reducedMotion: 'reduce'});
   await simulate(ctx, []);
   await ctx.addInitScript(() => { window.__pulsos = []; navigator.vibrate = ms => { window.__pulsos.push(ms); return true; }; });
@@ -56,7 +56,7 @@ test('con «reducir movimiento», a liña do tempo non vibra', async ({browser})
     el.dispatchEvent(new TouchEvent('touchstart', {bubbles: true}));
     for (let i = 0; i < 31; i++) { el.scrollLeft -= el.scrollWidth / 222; await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))); }
   });
-  expect(await page.evaluate(() => window.__pulsos.length)).toBe(0);
+  expect(await page.evaluate(() => window.__pulsos.length)).toBeGreaterThanOrEqual(3);
   await ctx.close();
 });
 

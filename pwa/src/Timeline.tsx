@@ -27,9 +27,10 @@ export function Timeline({navigate}:{navigate:(r:Route)=>void}){
  const place=(y:number,smooth=false)=>{const el=strip.current;if(!el)return;el.scrollTo({left:(y-FIRST)*STEP,behavior:smooth&&!matchMedia('(prefers-reduced-motion: reduce)').matches?'smooth':'instant' as ScrollBehavior})};
  useLayoutEffect(()=>place(start),[]);
  // Delight (14 dec): under the finger the strip ticks like a microfilm dial, one short pulse per decade crossed. Only while a finger
- // drives it (drag or its fling), never from keys or taps on a bar, and never with reduced motion; phones without vibrate ignore it.
+ // drives it (drag or its fling), never from keys or taps on a bar; phones without vibrate ignore it. 20 ms, not 8: Pedro felt nothing
+ // on the Pixel 10 at 8. Not tied to reduced motion, which is about what moves on screen (Pedro, 14 dec: «20 ms y sin límite»).
  const finger=useRef(false),held=useRef(false),decade=useRef(Math.floor(start/10));
- const tick=(y:number)=>{const d=Math.floor(y/10);if(d===decade.current)return;decade.current=d;if(finger.current&&navigator.vibrate&&!matchMedia('(prefers-reduced-motion: reduce)').matches)navigator.vibrate(8)};
+ const tick=(y:number)=>{const d=Math.floor(y/10);if(d===decade.current)return;decade.current=d;if(finger.current&&navigator.vibrate)navigator.vibrate(20)};
  const onScroll=()=>{if(frame.current)return;frame.current=requestAnimationFrame(()=>{frame.current=0;const el=strip.current;if(!el)return;const y=Math.max(FIRST,Math.min(LAST,FIRST+Math.round(el.scrollLeft/STEP)));tick(y);setYear(v=>v===y?v:y)})};
  useEffect(()=>()=>cancelAnimationFrame(frame.current),[]);
  const data=YEARS[String(year)],count=data?.[0]??0;
