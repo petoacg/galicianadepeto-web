@@ -1831,6 +1831,21 @@ p{text-wrap:pretty}
 .archive-shelf-group>.archive-shelf-row .archive-folder-row-name>span{font-weight:500}
 .archive-shelf-group>.archive-shelf-row:active:not(:disabled){transform:none;background:color-mix(in srgb,var(--ink) 7%,transparent)}
 @media (hover:hover) and (pointer:fine){.archive-shelf-group>.archive-shelf-row:hover{background:color-mix(in srgb,var(--ink) 4%,transparent)}}
+/* 14 dic (Pedro: «o mesmo estilo de bloque dentro de cada cartafol»): os subcartafoles, no bloque do estante, coa súa
+   miniatura e o seu despregable; cada obra, un bloque coas súas páxinas dentro. */
+.archive-shelf-head:first-child{margin-top:4px}
+.archive-saved .archive-folders.archive-tree-block{margin:0;border:1px solid var(--outline);border-radius:16px;background:var(--surface);overflow:hidden}
+.archive-tree-block .archive-tree-row{position:relative;padding-inline:calc(12px + var(--depth,0)*20px) 4px}
+.archive-tree-block .archive-tree-row::before{content:"";position:absolute;top:0;right:0;left:calc(70px + var(--depth,0)*20px);border-top:1px solid var(--outline)}
+.archive-tree-block>.archive-tree-node:first-child>.archive-tree-row::before{display:none}
+.archive-tree-block .archive-tree-row>.archive-folder-row{gap:14px;min-height:72px;padding-block:10px}
+.archive-tree-block .archive-folder-row-name>span{font-weight:500}
+.archive-tree-block .archive-tree-row>.archive-folder-row:active:not(:disabled){transform:none}
+.archive-tree-block .archive-tree-row:has(>.archive-folder-row:active){background:color-mix(in srgb,var(--ink) 7%,transparent)}
+.archive-saved .archive-work{margin-top:16px;padding:0 14px;border:1px solid var(--outline);border-radius:16px;background:var(--surface)}
+.archive-saved .archive-work>.archive-work-head{padding:14px 0 12px;margin:0}
+.archive-saved .archive-work>.archive-native-hit{padding:14px 0}
+.archive-saved .archive-work>.archive-native-hit:last-child{border-bottom:0}
 .archive-filter-row{margin:4px 0 0}
 .archive-page-work{display:flex;flex-direction:column;gap:2px;min-width:0}
 .archive-page-work>strong{font:var(--md-title-s);color:var(--ink);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
@@ -1962,6 +1977,10 @@ html body .native-search-field>.icon-button.home-search-go{transition-duration:.
 @media (pointer:coarse){
  :is(.page-title,.archive>.archive-section-bar,.tab-root-bar,.bottom-nav){background:var(--surface);-webkit-backdrop-filter:none;backdrop-filter:none}
  @media (min-width:600px){:is(.page-title,.archive>.archive-section-bar,.tab-root-bar){border-image:linear-gradient(var(--surface) 0 0) fill 0/0/0 100vmax}}
+ /* 14 dic (captura de Pedro, app instalada): as regras da app instalada e da pantalla completa son máis concretas e deixaban o 82 %. */
+ html:not(:fullscreen) body .bottom-nav{background:linear-gradient(to bottom,transparent calc(100% - 14px),var(--system-strip,var(--surface))),var(--surface)}
+ html:not(:fullscreen)[data-theme="light"] body .bottom-nav,html:not(:fullscreen):not([data-theme="dark"]) body .bottom-nav{background:var(--surface)}
+ html:fullscreen .app:not(.reading)::after{background:var(--surface);-webkit-backdrop-filter:none;backdrop-filter:none}
 }
 /* «Arriba» en Resultados (13 dic): píldora tonal centrada sobre a barra inferior, co ton do botón de buscar de Inicio.
    Entra e sae en 160 ms (opacidade e 8 px); con «reducir movemento» só cambia a opacidade. */
