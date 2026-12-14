@@ -60,3 +60,22 @@ test('«Copiar detalles do erro» copia versión, modo e mensaxe, sen o que se b
   expect(copied).toMatch(/Mostrado: /);
   expect(copied).not.toContain('segredo privado');
 });
+
+// Copia dos teus datos (pantalla propia desde o 14 dic): garda un ZIP, abre unha copia e un ficheiro que non o é dá a mensaxe única.
+test('Copia dos teus datos: gardar o ZIP, abrilo con vista previa e rexeitar un ficheiro que non é copia', async ({page, context}) => {
+  await simulate(context, []);
+  await page.goto(site.url + '#screen=backup');
+  await expect(page.getByRole('heading', {name: 'Copia dos teus datos'})).toBeVisible();
+  const [zip] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', {name: 'Gardar o ZIP'}).click()]);
+  expect(zip.suggestedFilename()).toMatch(/^galiciana-de-peto-\d{4}-\d{2}-\d{2}\.zip$/);
+  await expect(page.getByText(/^Copia gardada: /)).toBeVisible();
+  const ficheiro = await zip.path();
+  await page.locator('input[type=file]').setInputFiles(ficheiro);
+  await expect(page.getByRole('heading', {name: 'Vista previa da copia'})).toBeVisible();
+  await page.getByRole('button', {name: 'Cancelar a importación'}).click();
+  await expect(page.getByRole('heading', {name: 'Vista previa da copia'})).toHaveCount(0);
+  await page.locator('input[type=file]').setInputFiles({name: 'foto.zip', mimeType: 'application/zip', buffer: Buffer.from('isto non é un zip')});
+  await expect(page.getByRole('alert')).toContainText('Este ficheiro non é unha copia válida de Galiciana de Peto. Os teus datos actuais non cambiaron.');
+  await page.getByRole('button', {name: 'Volver'}).click();
+  await expect(page.getByRole('heading', {name: 'Copia dos teus datos'})).toHaveCount(0);
+});
