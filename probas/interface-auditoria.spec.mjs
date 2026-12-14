@@ -195,3 +195,16 @@ test('Axustes: «Xestos no visor» só en táctil e «Atallos de teclado» só c
   await expect(p2.getByRole('heading', {name: 'Xestos no visor'})).toBeHidden();
   await escritorio.close();
 });
+
+// Auditoría UX R1 (14 dic): a pestaña «Gardados» leva a vieira, a mesma de «Gardar páxina»; o marcador queda só para «Busca gardada».
+test('a pestaña Gardados usa a vieira e non o marcador', async ({page, context}) => {
+  await simulate(context, []);
+  await page.goto(site.url);
+  const pestana = page.locator('.bottom-nav').getByRole('button', {name: 'Gardados'});
+  await expect(pestana.locator('svg.shell-icon')).toHaveCount(1);
+  await expect(pestana).not.toContainText('bookmarks');
+  await expect(pestana).not.toHaveAttribute('aria-current', 'page');
+  await pestana.click();
+  await expect(pestana).toHaveAttribute('aria-current', 'page');
+  await expect(page.getByRole('heading', {name: 'Gardados'}).first()).toBeVisible();
+});
