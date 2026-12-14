@@ -1995,3 +1995,10 @@ html body .native-search-field>.icon-button.home-search-go{transition-duration:.
    (mesmos 120 ms e a mesma curva), en vez de aparecer de golpe mentres elas se esvaen. Só opacidade: vale tamén con «reducir movemento». */
 .native-viewer .restore-controls{transition:opacity .12s var(--ease-out)}
 @starting-style{.native-viewer .restore-controls{opacity:0}}
+/* 14 dic (Pedro, «Engadir a Conde»): na folla «Gardar en», o cartafol no que estás traballando vai primeiro, nunha fila tonal, a un toque. */
+html body .folder-sheet-current{display:flex;align-items:center;gap:16px;min-height:56px;margin:0 0 12px;padding:4px 0 4px 12px;border-radius:12px;background:color-mix(in srgb,var(--primary) 10%,transparent);color:var(--ink);cursor:pointer;font-size:var(--sp-16,1rem);line-height:var(--sp-24,1.5rem)}
+html body .folder-sheet-current>.material-icon,html body .folder-sheet-current>.svg-icon{flex:none;color:var(--folder-amber)}
+html body .folder-sheet-current>.m3-checkbox{flex:none;margin-left:auto}
+html body .folder-sheet-current .folder-sheet-name{display:flex;flex-direction:column;min-width:0}
+html body .folder-sheet-current .folder-sheet-name>span{font-weight:500}
+html body .folder-sheet-current small{font-size:var(--sp-12,.75rem);line-height:var(--sp-16,1rem);color:var(--muted)}

@@ -8,7 +8,7 @@ import type {Hit} from './types';
 import {api,BASE,errorText,keyOf,original,proxy,thumb} from './api';
 import {Status,ShellIcon,MaterialIcon,actionsHintDone} from './components';
 import {store,hitKey,type ArchiveSnapshot} from './storage';
-import {leafOf,recentFolder} from './folders';
+import {leafOf} from './folders';
 import {NoteEditor} from './Archive';
 import {FolderSheet,Snackbar,BottomSheet,AlertDialog,savedIn,pageSavedText} from './FolderSheet';
 import {imageBytes,jpegDownload,fragmentJpeg,fragmentName,pdfDownload} from './downloads';
@@ -330,7 +330,7 @@ export default function Viewer({hit,onBack,onChange,onHome=onBack,quiet=false,on
   try{const snap=await store.snapshot(),key=hitKey(fullHit),note=snap.notes[key]??'';
    if(snap.hits.some(h=>hitKey(h)===key)&&note.trim()){if(fromSheet)setActions(false);setAskRemove(note);return}
    const added=await store.toggleSaved(fullHit);undoNote.current='';
-   if(added){if(fromSheet)setActions(false);const rf=recentFolder(snap.folders);notify(pageSavedText(),rf?{addTo:rf}:{organize:true})}else notify(tr('Páxina quitada de Gardados','Página quitada de Guardados'),{undo:true})
+   if(added){if(fromSheet)setActions(false);/* 14 dec: always the same offer; the cartafol in use leads the sheet */notify(pageSavedText(),{organize:true})}else notify(tr('Páxina quitada de Gardados','Página quitada de Guardados'),{undo:true})
   }catch(e){if(fromSheet)setSaveError(errorText(e));else setError(errorText(e))}finally{setSaving(false)}}
  function notify(text:string,options:{undo?:boolean;organize?:boolean;addTo?:string;show?:string}={}){setMessage(text);setUndo(!!options.undo);setOffer(!!options.organize);setAddTo(options.addTo??'');setShow(options.show&&onShowFolder?options.show:'');setSnackId(n=>n+1)}
  function startCrop(){

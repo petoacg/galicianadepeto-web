@@ -7,7 +7,6 @@ import type {Hit,SearchPreset} from './types';
 import {api,emptyPreset,errorText,hitAliases,keyOf,thumb,type SearchHit,type SearchResult,type Group,type CatalogueRecord} from './api';
 import {PageTitle,Status,Thumbnail,Mark,ShellIcon,MaterialIcon,ClearableField,SortMenu,sortItems,sortLabel,visitedPages,markVisited,ListSkeleton,actionsHintSeen,actionsHintDone} from './components';
 import {store,hitKey} from './storage';
-import {leafOf,recentFolder} from './folders';
 import {firstResults,keptSearch} from './searches';
 import {NoteEditor} from './Archive';
 import {FolderSheet,Snackbar,AlertDialog,useSnackbarBottom,savedIn,pageSavedText} from './FolderSheet';
@@ -148,14 +147,13 @@ onSubmit({...draft,advanced:filtered},form)};
  const [snack,setSnack]=useState<{text:string;action?:string;run?:()=>void;key:number}|null>(null),[askRemove,setAskRemove]=useState<{page:Hit;note:string}|null>(null),snackBottom=useSnackbarBottom();
  function toggle(hit:SearchHit){// Saving is one act; the folder icon that appears beside the vieira files it (ResultHitRow).
   // 6 dec: a page with a note asks before going (the note goes with it, «Desfacer» brings both back);
-  // a fresh save offers «Engadir a» the cartafol you were just in. Critique F10 (12 dec, Pedro): otherwise it says
-  // «Páxina gardada · Organizar», as the viewer does, and taking a page away offers «Desfacer».
+  // a fresh save always says «Páxina gardada · Organizar», as the viewer does (14 dec, Pedro: «Engadir a Conde» came from a
+  // rule nobody could see; the cartafol in use is now the first row of the sheet), and taking a page away offers «Desfacer».
   hintDone();// Critique 9 dec: the vieira used is the tip learnt.
   void withPosition(hit,page=>{void (async()=>{const snap=await store.snapshot(),key=hitKey(page),note=snap.notes[key]??'';
    if(snap.hits.some(h=>hitKey(h)===key)&&note.trim()){setAskRemove({page,note});return}
-   const added=await store.toggleSaved({...page,savedQuery:preset.query}),rf=added?recentFolder(snap.folders):'';
-   if(rf)setSnack({text:pageSavedText(),action:tr(`Engadir a ${leafOf(rf)}`,`Añadir a ${leafOf(rf)}`),run:()=>void store.addToFolder([key],rf).then(()=>setSnack({text:tr(`Engadida a ${leafOf(rf)}`,`Añadida a ${leafOf(rf)}`),key:Date.now()})).catch(e=>setError(errorText(e))),key:Date.now()})
-   else if(added)setSnack({text:pageSavedText(),action:'Organizar',run:()=>setOrganize({...page,savedQuery:preset.query}),key:Date.now()})
+   const added=await store.toggleSaved({...page,savedQuery:preset.query});
+   if(added)setSnack({text:pageSavedText(),action:'Organizar',run:()=>setOrganize({...page,savedQuery:preset.query}),key:Date.now()})
    else setSnack({text:tr('Páxina quitada','Página quitada'),action:tr('Desfacer','Deshacer'),run:()=>void store.toggleSaved({...page,savedQuery:preset.query}).catch(e=>setError(errorText(e))),key:Date.now()})
   })().catch(e=>setError(errorText(e)))},true)}
  function removeWithNote(){if(!askRemove)return;const {page,note}=askRemove;setAskRemove(null);void store.removeSaved([hitKey(page)],true).then(()=>setSnack({text:tr('Páxina e nota quitadas','Página y nota quitadas'),action:tr('Desfacer','Deshacer'),run:()=>void store.toggleSaved({...page,savedQuery:preset.query}).then(()=>store.saveNote(page,note)).catch(e=>setError(errorText(e))),key:Date.now()})).catch(e=>setError(errorText(e)))}

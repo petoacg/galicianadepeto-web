@@ -8,7 +8,7 @@ import {errorText} from './api';
 import {project,rubberband,springFrames} from './spring';
 import {focusables,useFadeOut,useLayer,useScrollLock,keyboardInput} from './layers';
 
-import {ARCHIVADOR,same,folderLabel,leafOf,depthOf,treeOrder,childName} from './folders';
+import {ARCHIVADOR,same,folderLabel,leafOf,depthOf,treeOrder,childName,recentFolder,childrenOf} from './folders';
 /** The iOS drawer curve (Emil): fast from the first frame, long gentle finish. Matches app.css. */
 const DRAWER='cubic-bezier(.32,.72,0,1)';
 export {folderLabel};
@@ -157,7 +157,9 @@ export function FolderSheet({hit,hits,onClose,onConfirmed}:{hit?:Hit;hits?:Hit[]
   <h2 className="folder-sheet-title">{tr('Gardar en','Guardar en')}</h2>
   <p className="folder-sheet-hint">{bulk?tr(`Cada cartafol que marques recibe as ${many.length} páxinas ao momento.`,`Cada carpeta que marques recibe las ${many.length} páginas al momento.`):tr('Cada cambio gárdase ao momento.','Cada cambio se guarda al momento.')}</p>
   {row(ARCHIVADOR,true)}
-  <div className="folder-sheet-list">{folders.map(n=>row(n))}</div>
+  {/* 14 dec (Pedro, «Engadir a Conde»): the cartafol you are working in (open now or in the last half hour) leads, one tap away; all the cartafoles follow. */}
+  {(current=>current&&<label className="folder-sheet-current"><MaterialIcon name="folder" filled/><span className="folder-sheet-name"><span>{leafOf(current)}</span><small>{tr('Cartafol actual','Carpeta actual')}</small></span><input type="checkbox" className="m3-checkbox" aria-label={tr(`${leafOf(current)} (cartafol actual)`,`${leafOf(current)} (carpeta actual)`)} checked={on(current)} onChange={()=>toggle(current)}/></label>)(recentFolder(folders))}
+  <div className="folder-sheet-list">{(current=>folders.filter(n=>!(current&&same(n,current)&&!childrenOf(folders,n).length)).map(n=>row(n)))(recentFolder(folders))/* a leaf cartafol already shown above is not repeated */}</div>
   {adding?<form ref={addForm} className="folder-sheet-add" onSubmit={e=>{e.preventDefault();void add()}}>
    <label className={'m3-outlined-field'+(draft?' filled':'')+(clash?' error':'')}><span>{tr('Nome do cartafol','Nombre de la carpeta')}</span><input ref={field} value={draft} onChange={e=>setDraft(e.target.value)} enterKeyHint="done" autoComplete="off" name="search-cartafol" autoCapitalize="sentences" maxLength={60}/></label>
    <p className="m3-field-error folder-field-error" aria-live="polite">{clash?tr('Xa existe un cartafol con ese nome aquí.','Ya existe una carpeta con ese nombre aquí.'):''}</p>
