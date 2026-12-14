@@ -124,3 +124,36 @@ test('«Desfacer» recibe o foco co teclado e non se pecha mentres o ten', async
   await expect(page.getByRole('button', {name: /^Conde/})).toBeVisible();
   await ctx.close();
 });
+
+// Auditoría UX (14 dic): C1, a copia dos datos tamén se chega desde Axustes; C2, quitar páxinas de Gardados ten «Desfacer».
+test('Axustes ofrece «Copia dos teus datos» e Volver regresa a Axustes', async ({page, context}) => {
+  await simulate(context, []);
+  await page.goto(site.url + '#screen=about');
+  await expect(page.getByRole('heading', {name: 'Os teus datos'})).toBeVisible();
+  await page.getByRole('button', {name: /^Copia dos teus datos/}).click();
+  await expect(page.getByRole('heading', {name: 'Copia dos teus datos', level: 1})).toBeVisible();
+  await page.getByRole('button', {name: 'Volver'}).click();
+  await expect(page.getByRole('heading', {name: 'Axustes'})).toBeVisible();
+});
+
+test('quitar unha páxina con nota desde Gardados ofrece «Desfacer» e devolve a páxina coa súa nota', async ({page, context}) => {
+  await simulate(context, []);
+  await page.goto(site.url + '#screen=search&preset=' + encodeURIComponent(JSON.stringify({query: 'mestre canteiro', fullText: true})));
+  await page.getByRole('button', {name: /^Gardar páxina/}).first().click();
+  await expect(page.getByRole('button', {name: /^Quitar de Gardados/}).first()).toBeVisible();
+  await page.getByRole('button', {name: 'Nota'}).first().click();
+  await page.locator('#reference-note').fill('Nota que non se debe perder');
+  await page.getByRole('button', {name: 'Gardar', exact: true}).click();
+  await expect(page.locator('#reference-note')).toHaveCount(0);
+  await page.goto(site.url + '#screen=saved');
+  await page.getByRole('button', {name: /^Todo o gardado/}).click();
+  await page.getByRole('button', {name: 'Seleccionar'}).click();
+  await page.getByRole('button', {name: /^Seleccionar todas/}).click();
+  await page.getByRole('button', {name: 'Quitar', exact: true}).click();
+  await page.getByRole('alertdialog').getByRole('button', {name: 'Quitar coas notas'}).click();
+  await expect(page.getByText('Páxina e nota quitadas')).toBeVisible();
+  await expect(page.locator('.archive-native-hit')).toHaveCount(0);
+  await page.getByRole('button', {name: 'Desfacer'}).click();
+  await expect(page.locator('.archive-native-hit')).toHaveCount(1);
+  await expect(page.getByText('Nota que non se debe perder')).toBeVisible();
+});

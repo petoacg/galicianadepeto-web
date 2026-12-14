@@ -35,7 +35,7 @@ function UpdateRow() {
       </button></div>
   </section>;
 }
-export function About({onBack,onLegal,onHistory}:{onBack:()=>void;onLegal:()=>void;onHistory:()=>void}) {
+export function About({onBack,onLegal,onHistory,onBackup}:{onBack:()=>void;onLegal:()=>void;onHistory:()=>void;onBackup:()=>void}) {
   const [isFull,setIsFull]=useState(()=>!!document.fullscreenElement);
   const admin=useAdminTaps();
   useEffect(()=>{const on=()=>setIsFull(!!document.fullscreenElement);document.addEventListener('fullscreenchange',on);return()=>document.removeEventListener('fullscreenchange',on)},[]);
@@ -52,6 +52,10 @@ export function About({onBack,onLegal,onHistory}:{onBack:()=>void;onLegal:()=>vo
     <section className="about-group"><h2>{tr('Historial','Historial')}</h2>
       <label className="m3-switch-row about-row"><span><strong>{tr('Anotar as obras que abro','Anotar las obras que abro')}</strong><small>{tr('Xunto ás túas buscas, só neste navegador. Non entra na copia dos teus datos.','Junto a tus búsquedas, solo en este navegador. No entra en la copia de tus datos.')}</small></span><input type="checkbox" role="switch" className="m3-switch" checked={keepHistory} onChange={e=>{setHistoryOn(e.target.checked);setKeepHistory(e.target.checked)}}/></label>
       <button className="about-row about-link" onClick={onHistory}><span><strong>{tr('Ver o historial','Ver el historial')}</strong><small>{tr('As túas buscas e as obras que abriches.','Tus búsquedas y las obras que has abierto.')}</small></span><MaterialIcon name="chevron_right"/></button>
+    </section>
+    {/* 14 dec UX audit: the copy of the data was only in Gardados › ⋮, and the data lives on this device alone */}
+    <section className="about-group"><h2>{tr('Os teus datos','Tus datos')}</h2>
+      <button className="about-row about-link" onClick={onBackup}><span><strong>{tr('Copia dos teus datos','Copia de tus datos')}</strong><small>{tr('Garda un ZIP coas túas páxinas, cartafoles e notas, ou restáurao. Os datos só viven neste navegador.','Guarda un ZIP con tus páginas, carpetas y notas, o restáuralo. Los datos solo viven en este navegador.')}</small></span><MaterialIcon name="chevron_right"/></button>
     </section>
     {/* 14 dec: the viewer's keyboard shortcuts, only where a mouse or keyboard is the main input */}
     <section className="about-group about-shortcuts"><h2>{tr('Atallos de teclado','Atajos de teclado')}</h2><small className="about-shortcuts-note">{tr('No visor. Pasar de páxina só co zoom no mínimo.','En el visor. Pasar de página solo con el zoom al mínimo.')}</small>
