@@ -223,7 +223,7 @@
  --md-body-s:400 var(--sp-12,calc(12/16*1rem))/var(--sp-16,calc(16/16*1rem)) var(--md-font);
  --md-label-l:500 var(--sp-14,calc(14/16*1rem))/var(--sp-20,calc(20/16*1rem)) var(--md-font);
  --md-label-m:500 var(--sp-12,calc(12/16*1rem))/var(--sp-16,calc(16/16*1rem)) var(--md-font);
- --md-label-s:500 var(--sp-11,calc(11/16*1rem))/var(--sp-16,calc(16/16*1rem)) var(--md-font);
+ --md-label-s:500 var(--sp-12,calc(12/16*1rem))/var(--sp-16,calc(16/16*1rem)) var(--md-font);
  --md-font:var(--app-font);
  /* Roboto, the Pixel's own letter, everywhere but on Apple devices, where html.apple (main.tsx)
     switches to Apple's system font with its optical sizes. system-ui cannot be in the general
@@ -1140,7 +1140,7 @@ html.apple body *{letter-spacing:normal!important}
 .on-this-day-card small{margin-top:-6px;font:var(--md-body-m);color:var(--muted)}
 .on-this-day-placeholder .on-this-day-year strong{color:var(--md-outline-variant)}
 .on-this-day-error{margin:12px 20px 0;font:var(--md-body-m);color:var(--muted)}
-.on-this-day-card:focus-visible{outline:2px solid var(--primary);outline-offset:4px;border-radius:6px}
+.on-this-day-card:focus-visible{outline:2px solid var(--primary);outline-offset:4px;border-radius:8px}
 .native-saved-heading{justify-content:space-between}
 .native-saved-heading h2{margin:0}
 
@@ -1833,6 +1833,8 @@ p{text-wrap:pretty}
 .archive-shelf-head h2{margin:0;font-size:var(--sp-18,1.125rem);line-height:1.3;font-weight:600}
 .archive-shelf-head .text-button{margin-inline-end:-8px;min-height:40px}
 .archive-shelf-group{display:flex;flex-direction:column;border-radius:16px;background:var(--surface);border:1px solid var(--outline);overflow:hidden}
+/* Audit 14 dec (R6): the empty «Novo cartafol» card is only told apart by its edge, so it gets the 3:1 outline (not the divider tone). */
+.archive-shelf-group:has(>.archive-shelf-row.new){border-color:var(--native-outline,var(--md-outline))}
 .archive-shelf-group>.archive-shelf-row{position:relative;gap:14px;min-height:72px;padding:10px 4px 10px 12px;border:0}
 .archive-shelf-group>.archive-shelf-row+.archive-shelf-row::before{content:"";position:absolute;top:0;right:0;left:70px;border-top:1px solid var(--outline)}
 .archive-shelf-cover{flex:none;position:relative;display:grid;place-items:center;box-sizing:border-box;width:44px;height:52px;padding:0;margin:0;border-radius:6px;background:var(--muted-surface)}
