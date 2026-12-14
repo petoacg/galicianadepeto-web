@@ -3,7 +3,8 @@ import {tr} from './i18n';
 import {useEffect,useLayoutEffect,useRef,useState,type ReactNode,type RefObject} from 'react';
 import {createPortal} from 'react-dom';
 import {CloudOff,ExternalLink,ImageOff,X} from 'lucide-react';
-import {proxy} from './api';
+import {proxy,lastFailure} from './api';
+import {APP_VERSION} from './version';
 import {focusables,useFadeOut,useLayer,useScrollLock,keyboardInput} from './layers';
 export function ShellIcon({size=28,selected=true}:{size?:number;selected?:boolean}){
  const cx=14,cy=28*.46,r=28*.42,dpr=globalThis.devicePixelRatio||1;
@@ -85,7 +86,15 @@ export function RowArrows({row,label}:{row:React.RefObject<HTMLDivElement|null>;
 export function TabRootBar({title,children,heading=true}:{title:string;children?:ReactNode;heading?:boolean}){return <header className="tab-root-bar"><span className="tab-root-mark" aria-hidden="true"><ShellIcon size={24}/></span>{heading?<h1>{title}</h1>:<p className="tab-root-title">{title}</p>}{children}</header>}
 export function PageTitle({title,onBack,children}:{title:string;onBack?:()=>void;children?:ReactNode}){return <header className="page-title">{onBack&&<button className="icon-button" onClick={onBack} aria-label={tr('Atrás','Atrás')}><MaterialIcon name="arrow_back" filled/></button>}<h1>{title}</h1>{children}</header>}
 /** remote: Galiciana failed, not the reader (critique 13 dec night, F13): neutral ink, an icon, and the reassurance that nothing of theirs was lost. Red stays for the reader's own actions. */
-export function Status({loading,error,retry,remote=false}:{loading?:boolean;error?:string;retry?:()=>void;remote?:boolean}){return <>{loading&&<ListSkeleton/>}{error&&<div className={'error'+(remote?' remote-error':'')} role="alert">{remote?<p><CloudOff size={20} aria-hidden="true"/><span>{error}<small>{tr('O que gardaches segue aquí.','Lo que guardaste sigue aquí.')}</small></span></p>:<p>{error}</p>}{retry&&<button className="button secondary" onClick={retry}>{tr('Reintentar','Reintentar')}</button>}</div>}</>}
+/** «Copiar detalles do erro»: what a person needs to tell Pedro what failed (version, how the app runs, the text shown and the technical one), and nothing of what they read or searched. */
+export function CopyErrorDetails({shown}:{shown:string}){
+ const [state,setState]=useState<'idle'|'done'|'failed'>('idle');
+ const copy=async()=>{const f=lastFailure(),standalone=typeof matchMedia!=='undefined'&&matchMedia('(display-mode: standalone)').matches;
+  const lines=['Galiciana de Peto '+APP_VERSION,new Date().toISOString(),(standalone?'app instalada':'navegador')+' · '+navigator.userAgent,'Mostrado: '+shown,...(f&&f.shown===shown&&f.raw?['Técnico: '+f.raw]:[])];
+  try{await navigator.clipboard.writeText(lines.join('\n'));setState('done')}catch{setState('failed')}
+  setTimeout(()=>setState('idle'),3000)};
+ return <button type="button" className="text-button" onClick={()=>void copy()}>{state==='done'?tr('Detalles copiados','Detalles copiados'):state==='failed'?tr('Non se puido copiar','No se pudo copiar'):tr('Copiar detalles do erro','Copiar detalles del error')}</button>}
+export function Status({loading,error,retry,remote=false}:{loading?:boolean;error?:string;retry?:()=>void;remote?:boolean}){return <>{loading&&<ListSkeleton/>}{error&&<div className={'error'+(remote?' remote-error':'')} role="alert">{remote?<p><CloudOff size={20} aria-hidden="true"/><span>{error}<small>{tr('O que gardaches segue aquí.','Lo que guardaste sigue aquí.')}</small></span></p>:<p>{error}</p>}{retry&&<button className="button secondary" onClick={retry}>{tr('Reintentar','Reintentar')}</button>}<CopyErrorDetails shown={error}/></div>}</>}
 export function Thumbnail({src,fallback,title='',className='',eager=false}:{src?:string|null;fallback?:string|null;title?:string;className?:string;/** The first image on screen: not lazy, and asked for first. */eager?:boolean}){const [failed,setFailed]=useState(0);useEffect(()=>setFailed(0),[src]);const second=fallback&&fallback!==src?fallback:null;const shown=failed===0?src:failed===1?second:null;return shown?<img className={'thumbnail '+className} src={shown.startsWith('http')?proxy(shown):shown} alt={title} loading={eager?undefined:"lazy"} fetchPriority={eager?"high":undefined} decoding="async" onLoad={e=>{const id=imageIdOf(shown);if(id)rememberRatio('img:'+id,e.currentTarget.naturalWidth,e.currentTarget.naturalHeight)}} onError={()=>setFailed(n=>n===0&&second?1:2)}/>:<span className={'thumbnail no-image '+className} role="img" aria-label={tr('Sen miniatura','Sin miniatura')}><ImageOff size={24}/></span>}
 export function External({href,children}:{href:string;children:ReactNode}){return <a href={href} target="_blank" rel="noopener noreferrer" className="external">{children}<ExternalLink size={16}/></a>}
 export function Destination({title,description,onClick,icon}:{title:string;description:string;onClick:()=>void;icon?:ReactNode}){return <button className="destination" onClick={onClick}>{icon}<span><strong>{title}</strong><small>{description}</small></span><MaterialIcon name="chevron_right"/></button>}

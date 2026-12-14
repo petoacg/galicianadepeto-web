@@ -5,7 +5,7 @@ import {rememberPages} from './pageHints';
 import {useEffect,useLayoutEffect,useRef,useState} from 'react';
 import type {Hit,SearchPreset} from './types';
 import {api,emptyPreset,errorText,hitAliases,keyOf,thumb,type SearchHit,type SearchResult,type Group,type CatalogueRecord} from './api';
-import {PageTitle,Status,Thumbnail,Mark,ShellIcon,MaterialIcon,ClearableField,SortMenu,sortItems,sortLabel,visitedPages,markVisited,ListSkeleton,actionsHintSeen,actionsHintDone,BackToTop} from './components';
+import {PageTitle,CopyErrorDetails,Status,Thumbnail,Mark,ShellIcon,MaterialIcon,ClearableField,SortMenu,sortItems,sortLabel,visitedPages,markVisited,ListSkeleton,actionsHintSeen,actionsHintDone,BackToTop} from './components';
 import {store,hitKey} from './storage';
 import {firstResults,keptSearch} from './searches';
 import {NoteEditor} from './Archive';
@@ -204,7 +204,7 @@ onSubmit({...draft,advanced:filtered},form)};
  {/* fix-layout-shift 13 dec: the bar's 4 px stay when it goes, so the list does not rise as the search ends. */loading?<div className="m3-linear-progress" role="progressbar" aria-label={tr('Buscando','Buscando')}/>:<div className="progress-room" aria-hidden="true"/>}
  {/* fix-layout-shift 13 dec: the note's room is kept from the start of the wait, so it never pushes the list down; it goes with the first results. */loading&&!hits.length&&<p className="result-note result-note-wait" role="status">{slow?tr('Galiciana está preparando esta consulta. A primeira vez pode tardar medio minuto ou máis.','Galiciana está preparando esta consulta. La primera vez puede tardar medio minuto o más.'):null}</p>}
  {loading&&!hits.length&&<ListSkeleton rows={3} thumbs/>}
- {error&&<div className="error" role="alert"><p>{error}</p>{!loading&&<button className="button secondary" onClick={()=>failedAction.current()}>{tr('Reintentar','Reintentar')}</button>}</div>}
+ {error&&<div className="error" role="alert"><p>{error}</p>{!loading&&<button className="button secondary" onClick={()=>failedAction.current()}>{tr('Reintentar','Reintentar')}</button>}<CopyErrorDetails shown={error}/></div>}
  {!!hits.length&&sort==='Fecha'&&more&&!data?.globalSortAvailable&&<p className="result-note">{tr('Orde por data só entre as páxinas mostradas; carga máis resultados para completala.','Orden por fecha solo entre las páginas mostradas; carga más resultados para completarlo.')}</p>}
  {!!preset.section&&<p className="result-note">{tr('Tema orientativo','Tema orientativo')}: {preset.section}</p>}
  

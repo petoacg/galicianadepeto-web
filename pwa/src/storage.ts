@@ -8,6 +8,8 @@ import { canonical, fingerprint, jsonPref, prefJson, validatePreferences, type P
 export type SavedSearch = SearchPreset & {id:string;createdAt:number}
 export interface ArchiveSnapshot {hits:Hit[];annotated:Hit[];notes:Record<string,string>;folders:string[];folderMap:Record<string,string[]>;searches:SavedSearch[];recent:SavedSearch[];draft:SearchPreset|null;reading:Hit|null}
 export {hitKey} from './keys'
+/** What deleteFolder took away, to give it back: the folder list as it was and, per page, the folders it left. */
+export interface FolderUndo {order:string[];links:Record<string,string[]>}
 /** What most often stops a save in an installed PWA; said once, wherever a save can fail. */
 export const storageCause=()=>tr('Comproba que o dispositivo ten espazo e que o navegador non bloquea os datos do sitio.','Comprueba que el dispositivo tiene espacio y que el navegador no bloquea los datos del sitio.')
 const listeners=new Set<()=>void>()
@@ -127,7 +129,9 @@ export const store={
    const m=mapping(p,'fav_folder_map');for(const[k,v]of Object.entries(m))m[k]=names(v).map(moved);p.fav_folder_map=jsonPref(m)})},
  /** Rewrites the order of `fav_folders` (Reorganizar, 14 dec); the set of folders never changes here. */
  async arrangeFolders(change:(list:string[])=>string[]){await update(p=>{const list=names(prefJson(p,'fav_folders',[])),next=change(list);const key=(l:string[])=>l.map(n=>n.toLowerCase()).sort().join('\n');if(key(next)!==key(withParents(list)))throw Error(tr('Non se puido reordenar.','No se pudo reordenar.'));p.fav_folders=jsonPref(next)})},
- async deleteFolder(name:string){if(name.toLowerCase()==='archivador general')throw Error(tr('O arquivador xeral non se elimina.','El archivador general no se elimina.'));await update(p=>{p.fav_folders=jsonPref(names(prefJson(p,'fav_folders',[])).filter(n=>!within(n,name)));const m=mapping(p,'fav_folder_map');for(const[k,v]of Object.entries(m)){const keep=names(v).filter(n=>!within(n,name));if(keep.length)m[k]=keep;else delete m[k]}p.fav_folder_map=jsonPref(m)})},
+ async deleteFolder(name:string){if(name.toLowerCase()==='archivador general')throw Error(tr('O arquivador xeral non se elimina.','El archivador general no se elimina.'));const undo:FolderUndo={order:[],links:{}};await update(p=>{undo.order=names(prefJson(p,'fav_folders',[]));undo.links={};p.fav_folders=jsonPref(undo.order.filter(n=>!within(n,name)));const m=mapping(p,'fav_folder_map');for(const[k,v]of Object.entries(m)){const all=names(v),keep=all.filter(n=>!within(n,name));if(keep.length===all.length)continue;undo.links[k]=all.filter(n=>within(n,name));if(keep.length)m[k]=keep;else delete m[k]}p.fav_folder_map=jsonPref(m)});return undo},
+ /** Undoes deleteFolder: the folders return to their place and each page to its folders. Whatever changed in between is kept. */
+ async restoreFolder(undo:FolderUndo){await update(p=>{const now=names(prefJson(p,'fav_folders',[])),back=new Set(undo.order),gone=undo.order.filter(n=>!now.includes(n));p.fav_folders=jsonPref([...undo.order.filter(n=>now.includes(n)||gone.includes(n)),...now.filter(n=>!back.has(n))]);const rows=new Set(records(p).map(r=>rowKey(r))),m=mapping(p,'fav_folder_map');for(const[k,list]of Object.entries(undo.links)){if(!rows.has(k))continue;m[k]=[...new Set([...names(m[k]),...list])]}p.fav_folder_map=jsonPref(m)})},
  async saveSearch(s:SearchPreset){await update(p=>{p.search_saved_json=jsonPref([searchRecord(s),...records(p,'search_saved_json').filter(r=>criteria(r as SearchPreset)!==criteria(s))])})},
  /** Puts a saved search back where it was: «Desfacer» after removing it in Historial. */
  async restoreSearch(r:SavedSearch,at:number){await update(p=>{const list=records(p,'search_saved_json').filter(x=>x.id!==r.id);list.splice(Math.min(Math.max(at,0),list.length),0,r);p.search_saved_json=jsonPref(list)})},

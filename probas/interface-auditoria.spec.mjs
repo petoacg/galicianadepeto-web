@@ -1,0 +1,62 @@
+// Pedro, 14 dic: «las tres» propuestas de la auditoría DX: atajos de teclado en Axustes, «Copiar detalles do erro» y «Desfacer» al eliminar cartafol.
+import {test, expect} from '@playwright/test';
+import {fileURLToPath} from 'node:url';
+import {serve} from './servidor.mjs';
+import {simulate} from './galiciana.mjs';
+
+const root = fileURLToPath(new URL(process.env.GDP_SITE ?? '../', import.meta.url));
+let site;
+test.beforeAll(async () => { site = await serve(root); });
+test.afterAll(async () => { await site?.close(); });
+
+test('eliminar un cartafol ofrece Desfacer e devólveo ao seu sitio', async ({page, context}) => {
+  await simulate(context, []);
+  await page.goto(site.url + '#screen=search&preset=' + encodeURIComponent(JSON.stringify({query: 'mestre canteiro', fullText: true}))); await page.getByRole('button', {name: /^Gardar páxina/}).first().click();
+  await expect(page.getByRole('button', {name: /^Quitar de Gardados/}).first()).toBeVisible();
+  await page.goto(site.url + '#screen=saved');
+  for (const n of ['Conde', 'Gilberto', 'Quintas']) {
+    await page.getByRole('button', {name: 'Novo cartafol'}).first().click();
+    await page.getByRole('alertdialog').getByRole('textbox').fill(n);
+    await page.getByRole('alertdialog').getByRole('button', {name: 'Crear'}).click();
+    await expect(page.getByRole('button', {name: new RegExp('^' + n)})).toBeVisible();
+  }
+  const rows = page.locator('.archive-shelf-group .archive-folder-row-name>span:first-child');
+  await expect(rows).toHaveText(['Conde', 'Gilberto', 'Quintas']);
+  await page.getByRole('button', {name: /^Gilberto/}).click();
+  await page.getByRole('button', {name: 'Opcións do cartafol'}).click();
+  await page.getByRole('menuitem', {name: 'Eliminar cartafol'}).click();
+  await page.getByRole('alertdialog').getByRole('button', {name: 'Eliminar'}).click();
+  const snack = page.getByText('Cartafol «Gilberto» eliminado');
+  await expect(snack).toBeVisible();
+  await expect(rows).toHaveText(['Conde', 'Quintas']);
+  await page.getByRole('button', {name: 'Desfacer'}).click();
+  await expect(rows).toHaveText(['Conde', 'Gilberto', 'Quintas']);
+  await page.reload();
+  await expect(rows).toHaveText(['Conde', 'Gilberto', 'Quintas']);
+});
+
+test('os atallos de teclado só se ven con punteiro fino', async ({page, browser}) => {
+  const desktop = await browser.newContext({locale: 'gl-ES', viewport: {width: 1100, height: 800}, hasTouch: false, isMobile: false});
+  const wide = await desktop.newPage();
+  await wide.goto(site.url + '#screen=about');
+  const group = wide.locator('.about-shortcuts');
+  await expect(group.getByRole('heading', {name: 'Atallos de teclado'})).toBeVisible();
+  await expect(group.locator('kbd')).toContainText(['←', '→', '+', '−', '/', 'Intro', 'Esc']);
+  await desktop.close();
+  await page.goto(site.url + '#screen=about'); // o móvil (táctil) non os ve
+  await expect(page.locator('.about-shortcuts')).toBeHidden();
+});
+
+test('«Copiar detalles do erro» copia versión, modo e mensaxe, sen o que se buscou', async ({page, context}) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await context.route(/script\.google(usercontent)?\.com/, route => route.abort());
+  await page.goto(site.url + '#screen=search&preset=' + encodeURIComponent(JSON.stringify({query: 'segredo privado', fullText: true})));
+  const error = page.locator('.error[role="alert"]');
+  await expect(error).toBeVisible({timeout: 45000});
+  await error.getByRole('button', {name: 'Copiar detalles do erro'}).click();
+  await expect(error.getByRole('button', {name: 'Detalles copiados'})).toBeVisible();
+  const copied = await page.evaluate(() => navigator.clipboard.readText());
+  expect(copied).toMatch(/^Galiciana de Peto \d+\.\d+\.\d+/);
+  expect(copied).toMatch(/Mostrado: /);
+  expect(copied).not.toContain('segredo privado');
+});
