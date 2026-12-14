@@ -11,6 +11,14 @@ export type Resolution = 'KEEP_BOTH'|'KEEP_LOCAL'|'TAKE_INCOMING'
 export interface Counts { preferences:number; favorites:number; notes:number; folders:number; searches:number }
 export interface BackupPreview { payload:BackupPayload; fingerprint:string; counts:Counts; currentCounts:Counts; conflicts:Conflict[] }
 const MAX_BYTES = 8*1024*1024
+/** An error whose text is already for the reader (size limits, damaged copy). Any other failure while reading a file is technical. */
+export class BackupMessage extends Error {}
+/** One message for every file that cannot be read as a copy; the detail goes to the console, not to the reader. */
+export function importFailure(e:unknown):Error{
+  if(e instanceof BackupMessage)return e
+  console.warn('Copia non lida:',e)
+  return new BackupMessage(tr('Este ficheiro non é unha copia válida de Galiciana de Peto. Os teus datos actuais non cambiaron. Proba con outro ficheiro ou fai unha copia nova en Axustes.','Este archivo no es una copia válida de Galiciana de Peto. Tus datos actuales no han cambiado. Prueba con otro archivo o haz una copia nueva en Ajustes.'))
+}
 const encoder = new TextEncoder()
 const object = (v:unknown):v is Record<string,any> => !!v && typeof v==='object' && !Array.isArray(v)
 export function canonical(v:any):string {
@@ -30,11 +38,11 @@ async function sha256(bytes:Uint8Array):Promise<string> {
 }
 /** Strict JSON parsing: duplicate names, trailing input, unsafe integer truncation and deep nesting are rejected/preserved. */
 export function strictJson(source:string):any {
-  if(source.length>MAX_BYTES) throw new Error(tr('A copia supera o tamaño permitido.','La copia supera el tamaño permitido.'))
+  if(source.length>MAX_BYTES) throw new BackupMessage(tr('A copia supera o tamaño permitido.','La copia supera el tamaño permitido.'))
   let at=0
   const ws=()=>{while(/[ \t\r\n]/.test(source[at]??'!'))at++}
-  const string=()=>{const start=at++;let escaped=false;while(at<source.length){const c=source[at++];if(c==='"'&&!escaped)return JSON.parse(source.slice(start,at));if(c.charCodeAt(0)<32)throw Error(tr('Cadea non válida.','Cadena inválida.'));if(c==='\\'&&!escaped)escaped=true;else escaped=false}throw Error('Cadena incompleta.')}
-  const value=(depth:number):any=>{if(depth>32)throw Error(tr('Copia demasiado aniñada.','Copia demasiado anidada.'));ws();const c=source[at];if(c==='"')return string();if(c==='{'){at++;ws();const out=Object.create(null);if(source[at]==='}'){at++;return out}while(true){ws();if(source[at]!=='"')throw Error(tr('Campo non válido.','Campo inválido.'));const k=string();if(Object.hasOwn(out,k))throw Error(tr('Campo duplicado na copia.','Campo duplicado en la copia.'));ws();if(source[at++]!==':')throw Error(tr('Obxecto non válido.','Objeto inválido.'));out[k]=value(depth+1);ws();const end=source[at++];if(end==='}')return out;if(end!==',')throw Error('Objeto incompleto.')}}if(c==='['){at++;ws();const out:any[]=[];if(source[at]===']'){at++;return out}while(true){out.push(value(depth+1));ws();const end=source[at++];if(end===']')return out;if(end!==',')throw Error(tr('Lista non válida.','Lista inválida.'))}}for(const [literal,v] of [['true',true],['false',false],['null',null]]as const){if(source.startsWith(literal,at)){at+=literal.length;return v}}const n=/^-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?/.exec(source.slice(at))?.[0];if(!n)throw Error('Valor inválido en la copia.');at+=n.length;if(!/[.eE]/.test(n)){const big=BigInt(n);return big<=BigInt(Number.MAX_SAFE_INTEGER)&&big>=BigInt(Number.MIN_SAFE_INTEGER)?Number(big):big}const num=Number(n);if(!Number.isFinite(num))throw Error(tr('Número non válido.','Número inválido.'));return num}
+  const string=()=>{const start=at++;let escaped=false;while(at<source.length){const c=source[at++];if(c==='"'&&!escaped)return JSON.parse(source.slice(start,at));if(c.charCodeAt(0)<32)throw Error(tr('Cadea non válida.','Cadena inválida.'));if(c==='\\'&&!escaped)escaped=true;else escaped=false}throw Error(tr('Cadea incompleta.','Cadena incompleta.'))}
+  const value=(depth:number):any=>{if(depth>32)throw Error(tr('Copia demasiado aniñada.','Copia demasiado anidada.'));ws();const c=source[at];if(c==='"')return string();if(c==='{'){at++;ws();const out=Object.create(null);if(source[at]==='}'){at++;return out}while(true){ws();if(source[at]!=='"')throw Error(tr('Campo non válido.','Campo inválido.'));const k=string();if(Object.hasOwn(out,k))throw Error(tr('Campo duplicado na copia.','Campo duplicado en la copia.'));ws();if(source[at++]!==':')throw Error(tr('Obxecto non válido.','Objeto inválido.'));out[k]=value(depth+1);ws();const end=source[at++];if(end==='}')return out;if(end!==',')throw Error(tr('Obxecto incompleto.','Objeto incompleto.'))}}if(c==='['){at++;ws();const out:any[]=[];if(source[at]===']'){at++;return out}while(true){out.push(value(depth+1));ws();const end=source[at++];if(end===']')return out;if(end!==',')throw Error(tr('Lista non válida.','Lista inválida.'))}}for(const [literal,v] of [['true',true],['false',false],['null',null]]as const){if(source.startsWith(literal,at)){at+=literal.length;return v}}const n=/^-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?/.exec(source.slice(at))?.[0];if(!n)throw Error(tr('Valor non válido na copia.','Valor inválido en la copia.'));at+=n.length;if(!/[.eE]/.test(n)){const big=BigInt(n);return big<=BigInt(Number.MAX_SAFE_INTEGER)&&big>=BigInt(Number.MIN_SAFE_INTEGER)?Number(big):big}const num=Number(n);if(!Number.isFinite(num))throw Error(tr('Número non válido.','Número inválido.'));return num}
   const result=value(0);ws();if(at!==source.length)throw Error(tr('Contido adicional na copia.','Contenido adicional en la copia.'));return result
 }
 export function validatePreferences(raw:any):Preferences {
@@ -53,7 +61,7 @@ export function validatePreferences(raw:any):Preferences {
   }return out
 }
 export const prefJson = (prefs:Preferences,key:string,fallback:any):any => {
-  const p=prefs[key];if(!p)return structuredClone(fallback);if(p.type!=='STRING'||p.values.length!==1)throw Error(tr(`Non se pode ler ${key}. Consérvanse os datos orixinais.`,`No se puede ler ${key}. Los datos originales se conservan.`.replace('ler ','leer ')))
+  const p=prefs[key];if(!p)return structuredClone(fallback);if(p.type!=='STRING'||p.values.length!==1)throw Error(tr('Non se pode ler unha parte dos datos. Consérvanse os datos orixinais.','No se puede leer una parte de los datos. Los datos originales se conservan.'))
   return strictJson(p.values[0])
 }
 export const jsonPref=(v:any):Preference=>({type:'STRING',values:[canonical(v)]})
@@ -62,11 +70,11 @@ export async function exportBackup(preferences:Preferences,createdAt:number|bigi
   const prefs=validatePreferences(preferences)
   const unsigned={format:'galiciana-peto-preferences',version:1,createdAt,preferences:prefs}
   const bytes=utf8(canonical({...unsigned,sha256:await sha256(utf8(canonical(unsigned)))}))
-  if(bytes.length>MAX_BYTES)throw Error(tr('A copia supera o límite de 8 MiB.','La copia supera el límite de 8 MiB.'))
+  if(bytes.length>MAX_BYTES)throw new BackupMessage(tr('A copia supera o límite de 8 MiB.','La copia supera el límite de 8 MiB.'))
   return zipSync({'manifest.json':bytes},{level:6})
 }
 export async function readBackup(bytes:Uint8Array):Promise<BackupPayload> {
-  if(bytes.length>20*1024*1024)throw Error(tr('O ficheiro supera o límite de 20 MiB.','El archivo supera el límite de 20 MiB.'))
+  if(bytes.length>20*1024*1024)throw new BackupMessage(tr('O ficheiro supera o límite de 20 MiB.','El archivo supera el límite de 20 MiB.'))
   let count=0
   const files=unzipSync(bytes,{filter:file=>{count++;if(count!==1||file.name!=='manifest.json'||file.originalSize>MAX_BYTES)throw Error(tr('A copia contén ficheiros adicionais ou non permitidos.','La copia contiene archivos adicionales o no permitidos.'));return true}})
   if(count!==1||!files['manifest.json']||files['manifest.json'].length>MAX_BYTES)throw Error(tr('O ficheiro non contén unha copia válida.','El archivo no contiene una copia válida.'))
@@ -75,7 +83,7 @@ export async function readBackup(bytes:Uint8Array):Promise<BackupPayload> {
   if((typeof root.createdAt!=='number'&&typeof root.createdAt!=='bigint')||root.createdAt<0||typeof root.createdAt==='number'&&!Number.isSafeInteger(root.createdAt)||BigInt(root.createdAt)>9223372036854775807n)throw Error(tr('Data de copia non válida.','Fecha de copia inválida.'))
   if(typeof root.sha256!=='string'||!(/^[0-9a-f]{64}$/).test(root.sha256))throw Error(tr('Falta a comprobación de integridade.','Falta la comprobación de integridad.'))
   const {sha256:checksum,...unsigned}=root
-  if(await sha256(utf8(canonical(unsigned)))!==checksum)throw Error(tr('A copia está danada: non coincide a súa comprobación de integridade.','La copia está dañada: no coincide su comprobación de integridad.'))
+  if(await sha256(utf8(canonical(unsigned)))!==checksum)throw new BackupMessage(tr('A copia está danada: non coincide a súa comprobación de integridade.','La copia está dañada: no coincide su comprobación de integridad.'))
   return {preferences:validatePreferences(root.preferences),createdAt:root.createdAt}
 }
 const safe=(fn:()=>any,fallback:any)=>{try{return fn()}catch{return fallback}}
@@ -94,7 +102,7 @@ export async function mergePreferences(current:Preferences,incoming:Preferences,
   const notesOf=(p:Preferences)=>{const n:Record<string,string>=Object.create(null);for(const h of safe(()=>list(p,'fav_json'),[]))if(typeof h.note==='string'&&h.note.trim())n[rowKey(h)]=h.note;const m=safe(()=>map(p,'notes_json'),{});if(Object.values(m).some(v=>typeof v!=='string'))return n;return {...n,...m}}
   const notes=notesOf(current);for(const [key,value]of Object.entries(notesOf(incoming)))notes[key]=Object.hasOwn(notes,key)?await choose(key,tr('Nota de referencia','Nota de referencia'),notes[key],value):value
   // One folder may come as plain text; «[Vigo] fotos» is that, not a broken list.
-  const folders=(v:any):string[]=>{if(typeof v==='string'){if(v.trim().startsWith('['))try{const list=strictJson(v);if(Array.isArray(list))return folders(list)}catch{/* a plain name */}return v?[v]:[]}if(Array.isArray(v)&&v.every(n=>typeof n==='string'))return v;throw Error('Carpetas inválidas.')}
+  const folders=(v:any):string[]=>{if(typeof v==='string'){if(v.trim().startsWith('['))try{const list=strictJson(v);if(Array.isArray(list))return folders(list)}catch{/* a plain name */}return v?[v]:[]}if(Array.isArray(v)&&v.every(n=>typeof n==='string'))return v;throw Error(tr('Cartafoles non válidos.','Carpetas inválidas.'))}
   const unique=(a:string[])=>a.filter((s,i)=>a.findIndex(x=>x.toLowerCase()===s.toLowerCase())===i)
   for(const [key,value]of Object.entries(incoming)){
     if(key==='backup_conflicts_json'||key==='notes_json')continue;const old=current[key];if(!old){result[key]=structuredClone(value);continue}if(canonical(old)===canonical(value))continue
@@ -114,7 +122,7 @@ export async function mergePreferences(current:Preferences,incoming:Preferences,
   }
   if(Object.keys(notes).length||current.notes_json||incoming.notes_json)result.notes_json=jsonPref(notes)
   if(result.fav_json)try{result.fav_json=jsonPref(list(result,'fav_json').map(r=>{const k=rowKey(r);return Object.hasOwn(notes,k)?{...r,note:notes[k]}:r}))}catch{/* preserved typed bytes */}
-  for(const [i,p]of [current,incoming].entries())if(p.notes_json)try{const m=map(p,'notes_json');if(Object.values(m).some(v=>typeof v!=='string'))throw Error()}catch{await choose(`notes_json:${i}`,tr('Ficheiro de notas non interpretable','Archivo de notas no interpretable'),'',p.notes_json.values.join('\n'))}
+  for(const [i,p]of [current,incoming].entries())if(p.notes_json)try{const m=map(p,'notes_json');if(Object.values(m).some(v=>typeof v!=='string'))throw Error(tr('Notas non interpretables.','Notas no interpretables.'))}catch{await choose(`notes_json:${i}`,tr('Ficheiro de notas non interpretable','Archivo de notas no interpretable'),'',p.notes_json.values.join('\n'))}
   if(pending.size)result.backup_conflicts_json=jsonPref([...pending.values()]);else delete result.backup_conflicts_json
   return {preferences:result,conflicts:[...detected.values()].filter(c=>pending.has(c.id))}
 }
