@@ -59,10 +59,6 @@ function titleLines(ctx:CanvasRenderingContext2D,text:string,max:number,size:num
  return {size:next,lines};
 }
 
-/** JPEG of the chosen rectangle. The caption, when asked for, is a light paper strip under the crop: it is only for the file, not the dark reader. */
-export async function jpegFragmentDownload(hit:Hit,source:CanvasImageSource,image:{width:number;height:number},crop:{x:number;y:number;width:number;height:number},title:string,meta:string,caption=true){
- downloadBytes(await fragmentJpeg(source,image,crop,title,meta,caption),fragmentName(hit),'image/jpeg');
-}
 export const fragmentName=(hit:Hit)=>`galiciana-${hit.path}-${hit.position}-fragmento.jpg`;
 /** The clipping as a JPEG blob (Overdrive A shows it before it is kept or shared). */
 export async function fragmentJpeg(source:CanvasImageSource,image:{width:number;height:number},crop:{x:number;y:number;width:number;height:number},title:string,meta:string,caption=true):Promise<Blob>{

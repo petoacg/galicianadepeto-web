@@ -5,7 +5,7 @@ import {api} from './api';
  * few pages of this visit, in memory only: turning back shows the marks at once, and the
  * next page in the reading direction is asked for ahead. A failure is never kept.
  */
-export interface Box {left:number;top:number;width:number;height:number}
+interface Box {left:number;top:number;width:number;height:number}
 export interface Page {ocrText:string;alto:{pageSize:[number,number];matches:{boxes:Box[]}[];status:string};matchCount:number;ocrFailed?:boolean}
 export const NO_MARKS: Page = {ocrText: '', alto: {pageSize: [0, 0], matches: [], status: 'EMPTY'}, matchCount: 0};
 

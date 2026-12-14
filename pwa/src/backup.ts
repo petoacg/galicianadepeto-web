@@ -2,7 +2,7 @@ import {rowKey} from './keys'
 import {tr} from './i18n';
 import { strFromU8, unzipSync, zipSync } from 'fflate'
 
-export type PreferenceType = 'STRING'|'BOOLEAN'|'INT'|'LONG'|'FLOAT'|'STRING_SET'
+type PreferenceType = 'STRING'|'BOOLEAN'|'INT'|'LONG'|'FLOAT'|'STRING_SET'
 export interface Preference { type:PreferenceType; values:string[] }
 export type Preferences = Record<string,Preference>
 export interface BackupPayload { preferences:Preferences; createdAt:number|bigint }

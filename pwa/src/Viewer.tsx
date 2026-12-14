@@ -73,7 +73,7 @@ export function primeOpen(hit:Hit,query:string){
  if(query.trim())loadMarks(hit.path,hit.position,hit.imageId||undefined,query).catch(()=>{});
  if(hit.imageId)loadPage(hit.path,hit.position,hit.imageId).catch(()=>{});
 }
-export default function Viewer({hit,onBack,onChange,onHome=onBack,quiet=false,onQuiet=()=>{},guide,onShowFolder}:{onShowFolder?:(folder:string)=>void;hit:Hit;onBack:()=>void;onChange:(hit:Hit)=>void;onHome?:()=>void;quiet?:boolean;onQuiet?:(quiet:boolean)=>void;guide?:string}){
+export default function Viewer({hit,onBack,onChange,quiet=false,onQuiet=()=>{},guide,onShowFolder}:{onShowFolder?:(folder:string)=>void;hit:Hit;onBack:()=>void;onChange:(hit:Hit)=>void;quiet?:boolean;onQuiet?:(quiet:boolean)=>void;guide?:string}){
  // The page the viewer was opened on, with the extracts its result showed; another document starts again.
  const origin=useRef({path:hit.path,position:hit.position,imageId:hit.imageId,snippets:hit.snippets});
  if(origin.current.path!==hit.path)origin.current={path:hit.path,position:hit.position,imageId:hit.imageId,snippets:hit.snippets};

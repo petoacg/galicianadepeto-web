@@ -11,7 +11,7 @@ export interface Zone {x:number;y:number;w:number;h:number;ax:number;ay:number;t
 export interface Reco {path:string;position:number;imageId?:string;title:string;parentTitle?:string;note:string;whole?:boolean;zones:Zone[];crop?:string}
 export interface Published {items:Reco[];publicado:number}
 
-export const MAX_RECOS=8,MAX_ZONES=6,MAX_COMMENT=600,MAX_CROP=30000;
+export const MAX_RECOS=8,MAX_ZONES=6,MAX_COMMENT=600;const MAX_CROP=30000;
 /** The folder in Gardados, in either language of the app. */
 export const RECO_FOLDERS=['Recomendacións da casa','Recomendaciones de la casa'];
 export const isRecoFolder=(name:string)=>RECO_FOLDERS.some(f=>f.toLowerCase()===name.trim().toLowerCase());

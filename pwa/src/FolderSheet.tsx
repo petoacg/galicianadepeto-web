@@ -11,7 +11,6 @@ import {focusables,useFadeOut,useLayer,useScrollLock,keyboardInput} from './laye
 import {ARCHIVADOR,same,folderLabel,leafOf,depthOf,treeOrder,childName,recentFolder,childrenOf} from './folders';
 /** The iOS drawer curve (Emil): fast from the first frame, long gentle finish. Matches app.css. */
 const DRAWER='cubic-bezier(.32,.72,0,1)';
-export {folderLabel};
 
 /**
  * Material 3 ModalBottomSheet as Android draws it: scrim at 32 %, surface #15222D with 28 dp

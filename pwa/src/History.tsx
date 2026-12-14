@@ -24,7 +24,7 @@ function dayOf(at:number){
  return day===today?tr('Hoxe','Hoy'):day===today-864e5?tr('Onte','Ayer'):dateText(d,{short:true});
 }
 
-export function History({onBack,onOpen,onSearch,onSettings}:{onBack:()=>void;onOpen:(hit:Hit)=>void;onSearch:(preset:SearchPreset)=>void;onSettings:()=>void}){
+function History({onBack,onOpen,onSearch,onSettings}:{onBack:()=>void;onOpen:(hit:Hit)=>void;onSearch:(preset:SearchPreset)=>void;onSettings:()=>void}){
  const [data,setData]=useState<ArchiveSnapshot|null>(null),[visits,setVisits]=useState(readingHistory),[ask,setAsk]=useState(false),[notice,setNotice]=useState<{text:string;long:boolean;undo?:()=>void}|null>(null);
  const bottom=useSnackbarBottom();
  const [filter,setFilter]=useStepState<Filter>('historyFilter','all');

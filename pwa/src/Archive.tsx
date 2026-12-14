@@ -17,7 +17,7 @@ import {useLayer} from './layers';
 const ARCHIVE_BATCH=30
 import {importFailure,exportBackup,readBackup,previewBackup,mergePreferences,conflictsOf,counts,type BackupPreview,type Resolution,type Conflict,type Preferences,prefJson} from './backup'
 
-export interface ArchiveProps {route?:{screen:string;[key:string]:unknown};navigate?:(route:{screen:string;[key:string]:unknown},replace?:boolean)=>void;onOpen:(hit:Hit)=>void;onSearch:(preset:SearchPreset)=>void;onBack:()=>void;onBackup?:()=>void;onHome?:()=>void;restorePosition?:boolean;view:'saved'|'backup'}
+interface ArchiveProps {route?:{screen:string;[key:string]:unknown};navigate?:(route:{screen:string;[key:string]:unknown},replace?:boolean)=>void;onOpen:(hit:Hit)=>void;onSearch:(preset:SearchPreset)=>void;onBack:()=>void;onBackup?:()=>void;onHome?:()=>void;restorePosition?:boolean;view:'saved'|'backup'}
 const archiveFilterCache=new Map<string,string[]>();
 const empty:ArchiveSnapshot={hits:[],annotated:[],notes:{},folders:[],folderMap:{},searches:[],recent:[],draft:null,reading:null}
 const message=(e:unknown)=>e instanceof Error?e.message:tr('Non se puido completar a operación. Os teus datos consérvanse.','No se pudo completar la operación. Tus datos se conservan.')
@@ -37,7 +37,7 @@ function ago(at:number){if(!at)return '';const start=(d:Date)=>new Date(d.getFul
 // Gardados opens in its final form: the last snapshot and the last ranking are kept in memory, so
 // coming back draws the same list in the same order at once instead of local order, then reorder.
 let lastSnapshot:ArchiveSnapshot|null=null,lastPrefs:Preferences|null=null;const rankCache=new Map<string,{title:string;parentTitle?:string;pages:Hit[];occurrenceCount?:number}[]>();
-export function Archive({route,navigate,view,onOpen,onSearch,onBack,onBackup,onHome,restorePosition=true}:ArchiveProps){
+function Archive({route,navigate,view,onOpen,onSearch,onBack,onBackup,onHome,restorePosition=true}:ArchiveProps){
  // Folder tree: which folders are unfolded, kept on this device. The general folder starts open.
  const [opened,setOpened]=useState<string[]>(()=>{try{const v=JSON.parse(localStorage.getItem('gdpeto-cartafoles-abertos')||'null');return Array.isArray(v)?v:[ARCHIVADOR.toLocaleLowerCase()]}catch{return [ARCHIVADOR.toLocaleLowerCase()]}});
  const isOpen=(name:string)=>opened.includes(name.toLocaleLowerCase());
