@@ -6,7 +6,7 @@ test('Publication labels reproduce the Android reference cases without inventing
  assert.deepEqual(publicationIdentity(original),{fullTitle:original,shortTitle:'El Pueblo Gallego',date:'1975 xullo 1',dateLabel:'1 de julio de 1975',issue:'Número 18760'});
  assert.equal(publicationIdentity('El Progreso: Año LXVIII Número 21127 - 1975 julio 13').shortTitle,'El Progreso');
  assert.equal(publicationIdentity('El correo de Galicia: Num. 4902 (20/03/1917)').date,'20/03/1917');
- // Critique F11 (12 dec): a book keeps the catalogue's capitals; only newspaper issues are written as names.
+ // F11 (12 dec): a book keeps the catalogue's capitals; only newspaper issues are written as names.
  assert.equal(publicationIdentity('Galicia: mapas y territorios').shortTitle,'Galicia: mapas y territorios');
  assert.equal(publicationIdentity('Galicia: mapas y territorios').date,undefined);
  assert.equal(publicationIdentity('Número 42 - 1917-03-20','El correo de Galicia').shortTitle,'El correo de Galicia');
@@ -18,7 +18,7 @@ test('An unnumbered issue («Num. s.n.») is not shown as part of the title',()=
  assert.equal(t.issue,undefined);
 });
 
-test('a subtitle such as «órgano oficial…» is not part of the short title (polish 9 dec)', () => {
+test('a subtitle such as «órgano oficial…» is not part of the short title (9 dec)', () => {
   assert.equal(publicationIdentity('El agrario : órgano oficial del Centro Protección Agrícola de Salceda: Año I Número 3 - 1919 agosto 1').shortTitle, 'El Agrario');
   assert.ok(publicationDetails({title:'El agro : semanario independiente: Ano I Número 3 - 1930 xuño 15',position:3} as never).includes('\u00a0· '), 'the middle dot stays with the item before it');
 });

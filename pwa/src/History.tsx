@@ -9,7 +9,7 @@ import {store,storageCause,type ArchiveSnapshot} from './storage';
 import {historyOn,readingHistory,clearReadingHistory,type ReadingVisit} from './readingHistory';
 
 /**
- * Historial (Emil, 29 nov): one place for what you did, newest first and grouped by day: the
+ * Historial (29 nov): one place for what you did, newest first and grouped by day: the
  * searches you ran (always kept, the last 40, they travel in the backup) and, when it is on in
  * Axustes, the works you opened. Saved searches head the list as «Gardadas» (6 dec: they left Gardados, which keeps documents).
  */
@@ -32,11 +32,11 @@ function History({onBack,onOpen,onSearch,onSettings}:{onBack:()=>void;onOpen:(hi
  const entries:Entry[]=[...(filter!=='readings'?recent.map(search=>({kind:'search' as const,at:search.createdAt??0,search})):[]),...(filter!=='searches'?visits.map(visit=>({kind:'reading' as const,at:visit.at,visit})):[])].sort((a,b)=>b.at-a.at);
  const days=entries.reduce((m,e)=>{const k=dayOf(e.at);(m.get(k)??m.set(k,[]).get(k)!).push(e);return m},new Map<string,Entry[]>());
  const any=recent.length+visits.length>0;
- // Critique F19 (12 dec): with the reading log off and nothing read, there is no «Lecturas» to filter, and the offer to switch it on lives only in the empty view.
+ // F19 (12 dec): with the reading log off and nothing read, there is no «Lecturas» to filter, and the offer to switch it on lives only in the empty view.
  const readingsChip=historyOn()||visits.length>0;
  useEffect(()=>{if(!readingsChip&&filter==='readings')setFilter('all')},[readingsChip,filter]);
  return <><PageTitle title={tr('Historial','Historial')} onBack={onBack}/><div className="content history-screen">
-  {/* critique F16 (0.6.70): with only Todo and Buscas there is nothing to choose */}{readingsChip&&<div className="history-filters" role="group" aria-label={tr('Que mostrar','Qué mostrar')}>{([['all',tr('Todo','Todo')],['searches',tr('Buscas','Búsquedas')],['readings',tr('Lecturas','Lecturas')]] as const).filter(([code])=>code!=='readings'||readingsChip).map(([code,name])=><button key={code} type="button" className={'select-chip'+(filter===code?' selected':'')} aria-pressed={filter===code} onClick={()=>{setFilter(code);window.scrollTo(0,0)}}>{filter===code&&<MaterialIcon name="check" size={18}/>}{name}</button>)}</div>}
+  {/* F16 (0.6.70): with only Todo and Buscas there is nothing to choose */}{readingsChip&&<div className="history-filters" role="group" aria-label={tr('Que mostrar','Qué mostrar')}>{([['all',tr('Todo','Todo')],['searches',tr('Buscas','Búsquedas')],['readings',tr('Lecturas','Lecturas')]] as const).filter(([code])=>code!=='readings'||readingsChip).map(([code,name])=><button key={code} type="button" className={'select-chip'+(filter===code?' selected':'')} aria-pressed={filter===code} onClick={()=>{setFilter(code);window.scrollTo(0,0)}}>{filter===code&&<MaterialIcon name="check" size={18}/>}{name}</button>)}</div>}
   {/* Empty: one block, as in Gardados (6 dec 2026). With the reading history off, it says so and leads to Axustes. */}
   {data&&!entries.length&&!(filter!=='readings'&&data.searches.length)&&(()=>{const off=!historyOn()&&filter!=='searches';return <div className="archive-first history-first"><MaterialIcon name="history" size={48}/>
    <h2>{filter==='searches'?tr('Aínda non buscaches nada','Todavía no has buscado nada'):filter==='readings'?tr('Aínda non abriches ningunha obra','Todavía no has abierto ninguna obra'):tr('O historial está baleiro','El historial está vacío')}</h2>

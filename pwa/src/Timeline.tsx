@@ -34,7 +34,7 @@ export function Timeline({navigate}:{navigate:(r:Route)=>void}){
   e.preventDefault();next=Math.max(FIRST,Math.min(LAST,next));setYear(next);place(next)};
  const text=count?tr(`${year}: ${fmt(count)} ${count===1?'número':'números'}`,`${year}: ${fmt(count)} ${count===1?'número':'números'}`):tr(`${year}: sen números`,`${year}: sin números`);
  return <div className="timeline">
-  <div className="timeline-readout" aria-hidden="true"><strong>{year}</strong><span>{count?`${fmt(count)} ${count===1?tr('número','número'):tr('números','números')}`:tr('Sen números','Sin números')}</span>{/* Critique 13 dec F16: until the line is first moved, it says that it moves. */!moved&&<em className="timeline-hint">{tr('Arrastra para cambiar de ano','Arrastra para cambiar de año')}</em>}</div>
+  <div className="timeline-readout" aria-hidden="true"><strong>{year}</strong><span>{count?`${fmt(count)} ${count===1?tr('número','número'):tr('números','números')}`:tr('Sen números','Sin números')}</span>{/* 13 dec F16: until the line is first moved, it says that it moves. */!moved&&<em className="timeline-hint">{tr('Arrastra para cambiar de ano','Arrastra para cambiar de año')}</em>}</div>
   <div className="timeline-track">
    <div ref={strip} className="timeline-strip" onScroll={onScroll} tabIndex={0} role="slider" aria-label={tr('Liña do tempo da Hemeroteca','Línea del tiempo de la Hemeroteca')} aria-valuemin={FIRST} aria-valuemax={LAST} aria-valuenow={year} aria-valuetext={text} onKeyDown={e=>{touched();key(e)}} onPointerDown={touched} onWheel={touched}>
     {all.map(y=>{const n=YEARS[String(y)]?.[0]??0,h=n?Math.max(3,Math.round(Math.sqrt(n/MAX)*72)):1;
@@ -42,7 +42,7 @@ export function Timeline({navigate}:{navigate:(r:Route)=>void}){
    </div>
    <span className="timeline-centre" aria-hidden="true"/>
   </div>
-  <button type="button" className="text-button timeline-go" disabled={!data} onClick={()=>{const d=`${year}-${data![1]}`;if(d>=range.from&&d<=range.to)navigate({screen:'day',date:d})}}>{/* Critique 13 dec F16: «máis cheo» said nothing on its own. */tr(`Ver o día con máis números de ${year}`,`Ver el día con más números de ${year}`)}<MaterialIcon name="chevron_right" size={20}/></button>
+  <button type="button" className="text-button timeline-go" disabled={!data} onClick={()=>{const d=`${year}-${data![1]}`;if(d>=range.from&&d<=range.to)navigate({screen:'day',date:d})}}>{/* 13 dec F16: «máis cheo» said nothing on its own. */tr(`Ver o día con máis números de ${year}`,`Ver el día con más números de ${year}`)}<MaterialIcon name="chevron_right" size={20}/></button>
  </div>;
 }
 

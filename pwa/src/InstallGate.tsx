@@ -36,7 +36,7 @@ const OFFER='gdp_install_offer';
 export const installOfferSupported=()=>typeof window!=='undefined'&&!installedApp()&&!new URLSearchParams(location.search).has('captura');
 export function installOfferOn():boolean{if(!installOfferSupported())return false;try{return localStorage.getItem(OFFER)!=='0'}catch{return true}}
 export function setInstallOfferOn(on:boolean){try{localStorage.setItem(OFFER,on?'1':'0')}catch{/* stays as it was for this visit */}}
-// Opens the install screen in place, without reloading (Emil, 30 nov: nothing makes you wait). The screen keeps its own
+// Opens the install screen in place, without reloading (30 nov: nothing makes you wait). The screen keeps its own
 // history entry, so Back closes it and returns to the same screen, as when it was a page of its own.
 let pushedGate=false;
 const showGate=()=>{pushedGate=true;history.pushState(history.state,'',location.pathname+'?instalar'+location.hash);window.dispatchEvent(new Event('gdpeto-open-install'))};
@@ -136,7 +136,7 @@ export function InstallGate({onContinue}:{onContinue:()=>void}){
    {installed&&<p className="install-gate-done" role="status"><MaterialIcon name="download_done" size={22}/>{tr('Listo. Abre Galiciana de Peto desde a icona GdPeto.','Listo. Abre Galiciana de Peto desde el icono GdPeto.')}</p>}
    {!installed&&already&&<p className="install-gate-done" role="status"><MaterialIcon name="download_done" size={22}/>{tr('Xa a tes instalada. Ábrea desde a icona GdPeto da pantalla de inicio.','Ya la tienes instalada. Ábrela desde el icono GdPeto de la pantalla de inicio.')}</p>}
    {unsupported&&!installed&&!already&&<p className="install-gate-note">{g.note}</p>}
-   {primary&&/* Critique F22 (12 dec): never a grey, dead button while Chrome decides; a tap before its offer opens the guide. */<button type="button" className="m3-filled-button install-gate-primary" aria-busy={primary.busy||undefined} onClick={()=>void install()}>{primary.label}</button>}
+   {primary&&/* F22 (12 dec): never a grey, dead button while Chrome decides; a tap before its offer opens the guide. */<button type="button" className="m3-filled-button install-gate-primary" aria-busy={primary.busy||undefined} onClick={()=>void install()}>{primary.label}</button>}
    <button type="button" className="install-gate-continue" onClick={proceed}>{tr('Seguir no navegador','Seguir en el navegador')}</button>
   </div>
   {guideOpen&&<BottomSheet label={tr('Como instalala','Cómo instalarla')} onClose={()=>setGuideOpen(false)}>{close=><div className="install-guide">

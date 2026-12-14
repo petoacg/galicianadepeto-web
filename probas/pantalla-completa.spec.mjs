@@ -52,7 +52,7 @@ for (const theme of ['dark', 'light']) test(`instalada (${theme}): Inicio sen bo
   await context.close();
 });
 
-// mobile-native: o visor xa empeza baixo a zona segura (instalada: padding de .app; pantalla completa: --fullscreen-top).
+// o visor xa empeza baixo a zona segura (instalada: padding de .app; pantalla completa: --fullscreen-top).
 // Sumar env(safe-area-inset-top) outra vez baixaba o botón o dobre nun teléfono con recorte de cámara.
 test('o botón de saír de «quiet» non suma outra vez a zona segura de arriba', async ({browser}) => {
   const {context, page} = await abrirVisor(browser);

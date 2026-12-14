@@ -1,4 +1,4 @@
-// Delight (14 dec, /impeccable delight): small touches that come from the product itself.
+// (14 dec): small touches that come from the product itself.
 import {test, expect} from '@playwright/test';
 import {fileURLToPath} from 'node:url';
 import {serve} from './servidor.mjs';

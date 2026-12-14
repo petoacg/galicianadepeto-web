@@ -28,7 +28,7 @@ for (const saida of ['Atrás', 'botón']) test(`saír da pantalla completa (${sa
   await context.close();
 });
 
-// emil-design-eng, 14 dic: coa páxina ampliada arrastrar nunca pasa de páxina; no bordo cede un pouco e volve.
+// 14 dic: coa páxina ampliada arrastrar nunca pasa de páxina; no bordo cede un pouco e volve.
 test('coa páxina ampliada, arrastrar ata o bordo non pasa de páxina', async ({browser}) => {
   const context = await browser.newContext({viewport: {width: 412, height: 860}});
   await simulate(context, []); const page = await context.newPage();

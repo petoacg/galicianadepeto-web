@@ -26,7 +26,7 @@ export function todayLine(door:{asked:string;issue:string;years:number;exact:boo
  if(door.exact)return `${dayName(door.issue,true)} · ${tr(`hai ${door.years} anos`,`hace ${door.years} años`)}`;
  return tr(`O ${dayName(door.asked)} non saíu; este é o do ${dayName(door.issue)}.`,`El ${dayName(door.asked)} no salió; este es el del ${dayName(door.issue)}.`);
 }
-/** Delight (0.6.70): the two days Galicia keeps in its calendar are named beside the date. */
+/** (0.6.70): the two days Galicia keeps in its calendar are named beside the date. */
 export function markedDay(iso:string):string{const md=iso.slice(5);return md==='05-17'?tr('Día das Letras Galegas','Día de las Letras Gallegas'):md==='07-25'?tr('Día de Galicia','Día de Galicia'):''}
 /** Shown only for a wait the eye can see: this cover, not yet sharp, not failed, and at least 120 ms in. */
 export function todayLineVisible(state:{door:boolean;ready:boolean;elapsed:number;told:boolean;failed:boolean}):boolean{
@@ -91,7 +91,7 @@ export function TodayInHistory({onOpen}:{onOpen:(hit:Hit)=>void}){
   {error?<p className="on-this-day-error" role="alert">{error} <button className="text-button" onClick={()=>setRetry(n=>n+1)}>{tr('Reintentar','Reintentar')}</button><OfflineWayOut error={error}/></p>
   :<div ref={row} className="on-this-day-row" aria-busy={!data}>{data?items.map((issue,index)=><button key={issue.path} className="on-this-day-card" onClick={()=>void openIssue(issue,today,onOpen)}>
     <Thumbnail eager={index===0} src={issue.mini&&issue.imageId?`./hoxe/mini/${issue.imageId}.webp?${MINI_VERSION}`:thumb(issue)} fallback={thumb(issue)} title={tr(`Portada de ${issue.paper} do ${dayName(issue.day,true)}`,`Portada de ${issue.paper} del ${dayName(issue.day,true)}`)}/>
-    <span className="on-this-day-year"><strong>{issue.year}</strong>{/* Delight (14 dec): a round anniversary (25, 50, 75, 100 years) reads in the primary colour; a real fact, nothing staged. */}<span className={issue.years%25===0?'round':undefined}>{tr(`hai ${issue.years} anos`,`hace ${issue.years} años`)}</span></span>
+    <span className="on-this-day-year"><strong>{issue.year}</strong>{/* (14 dec): a round anniversary (25, 50, 75, 100 years) reads in the primary colour; a real fact, nothing staged. */}<span className={issue.years%25===0?'round':undefined}>{tr(`hai ${issue.years} anos`,`hace ${issue.years} años`)}</span></span>
     <small>{issue.exact?issue.paper:tr(`${issue.paper} · ${dayName(issue.day)}; o ${dayName(today)} non saíu`,`${issue.paper} · ${dayName(issue.day)}; el ${dayName(today)} no salió`)}</small>
    </button>):YEARS_AGO.map(years=><span key={years} className="on-this-day-card on-this-day-placeholder" aria-hidden="true"><span className="thumbnail"/><span className="on-this-day-year"><strong>{new Date().getFullYear()-years}</strong><span>{tr(`hai ${years} anos`,`hace ${years} años`)}</span></span><small>&nbsp;</small></span>)}</div>}
  {!error&&<RowArrows row={row} label={tr('Tal día como hoxe','Tal día como hoy')}/>}

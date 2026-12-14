@@ -10,7 +10,7 @@ import {focusables,useFadeOut,useLayer,useScrollLock,keyboardInput} from './laye
 
 import {ARCHIVADOR,same,leafOf,depthOf,treeOrder,childName,recentFolder,childrenOf,within,parentOf} from './folders';
 import {pageName} from './works';
-/** The iOS drawer curve (Emil): fast from the first frame, long gentle finish. Matches app.css. */
+/** The iOS drawer curve: fast from the first frame, long gentle finish. Matches app.css. */
 const DRAWER='cubic-bezier(.32,.72,0,1)';
 
 /**
@@ -90,7 +90,7 @@ export function AlertDialog({title,text,confirm,danger,onConfirm,onCancel,childr
  const cancel=useRef(onCancel);cancel.current=onCancel;
  useFadeOut(scrim,100);
  useBackDismiss(()=>cancel.current());
- // Opened by touch, the dialog itself takes the focus, so no button looks pressed; from the keyboard, the first button (Emil, 30 nov).
+ // Opened by touch, the dialog itself takes the focus, so no button looks pressed; from the keyboard, the first button (30 nov).
  useLayer(box,()=>cancel.current(),{first:el=>keyboardInput()?focusables(el)[0]:el});
  return <div className="m3-dialog-scrim" ref={scrim} onClick={e=>{if(e.target===e.currentTarget)onCancel()}}>
   <section ref={box} className="m3-dialog" role="alertdialog" aria-modal="true" aria-label={title} tabIndex={-1}>
@@ -106,7 +106,7 @@ export function AlertDialog({title,text,confirm,danger,onConfirm,onCancel,childr
  * field and «Engadir», and «Feito», which is the only moment anything is stored.
  */
 /**
- * «Gardar en» (rebuilt, Emil 29 nov): the general folder first and set apart, as the main drawer
+ * «Gardar en» (rebuilt, 29 nov): the general folder first and set apart, as the main drawer
  * everything goes to; below it the folders as a tree, indented by level, ✓ on the right; last a
  * «Novo cartafol» row that turns into its own field. A new folder can go inside the one chosen in
  * «Dentro de». Deleting folders is Gardados' job, so no trash cans here. Feito also creates a
@@ -132,11 +132,11 @@ function ShelfTree({folders,level,depth,show,open,onToggle,row,end}:{folders:str
    {isOpen&&<ShelfTree folders={folders} level={n} depth={depth+1} show={show} open={open} onToggle={onToggle} row={row} end={end}/>}</div>})}</>}
 const toggled=(list:string[],n:string)=>{const k=n.toLocaleLowerCase();return list.includes(k)?list.filter(x=>x!==k):[...list,k]};
 
-/** Critique 9 dec: what «Feito» did, said once it is done: «Gardada en «Seoane»», or in how many cartafoles. */
+/** 9 dec: what «Feito» did, said once it is done: «Gardada en «Seoane»», or in how many cartafoles. */
 export function savedIn(folders:string[]):string{return folders.length===1?tr(`Gardada en «${leafOf(folders[0])}»`,`Guardada en «${leafOf(folders[0])}»`):folders.length?tr(`Gardada en ${folders.length} cartafoles`,`Guardada en ${folders.length} carpetas`):tr('Páxina gardada','Página guardada')}
-/** Delight (0.6.70): the very first page saved on this device is greeted once, and told where it went; after that, the usual words. */
+/** (0.6.70): the very first page saved on this device is greeted once, and told where it went; after that, the usual words. */
 export function pageSavedText():string{const k='gdpeto-primeira-gardada';try{if(!localStorage.getItem(k)){localStorage.setItem(k,'1');return tr('A túa primeira páxina. Está en Gardados','Tu primera página. Está en Guardados')}}catch{/* private mode: the usual words */}return tr('Páxina gardada','Página guardada')}
-/** With `hits` (critique F8, 12 dec) it files a whole selection at once: the folders ticked are added to every page and nothing is taken away. */
+/** With `hits` (F8, 12 dec) it files a whole selection at once: the folders ticked are added to every page and nothing is taken away. */
 export function FolderSheet({hit,hits,onClose,onConfirmed}:{hit?:Hit;hits?:Hit[];onClose:()=>void;onConfirmed?:(folders:string[])=>void|Promise<void>}){
  const many=hits??[],bulk=!hit;
  const [folders,setFolders]=useState<string[]>([]),[selected,setSelected]=useState<string[]>([]),[draft,setDraft]=useState(''),[adding,setAdding]=useState(false),[parent,setParent]=useState(''),[error,setError]=useState(''),[fresh,setFresh]=useState(''),[picking,setPicking]=useState(false),[shelf,setShelf]=useState<Shelf>({hits:[],folderMap:{}}),[open,setOpen]=useState<string[]>([]);
@@ -151,7 +151,7 @@ export function FolderSheet({hit,hits,onClose,onConfirmed}:{hit?:Hit;hits?:Hit[]
  const newButton=useRef<HTMLButtonElement>(null),wasAdding=useRef(false);
  useEffect(()=>{if(adding)field.current?.focus();else if(wasAdding.current)newButton.current?.focus();wasAdding.current=adding},[adding]);
  const on=(name:string)=>selected.some(n=>same(n,name));
- // Critique F3 (0.6.70, Pedro: «Marcas al momento»): every tick is stored as it is made, like Gmail's
+ // F3 (0.6.70, Pedro: «Marcas al momento»): every tick is stored as it is made, like Gmail's
  // labels. Nothing waits for a button, so closing the sheet never loses a choice.
  const latest=useRef<string[]>([]),changed=useRef(false),queue=useRef<Promise<void>>(Promise.resolve());
  const apply=(next:string[],name:string,added:boolean)=>{setSelected(next);latest.current=next;changed.current=true;

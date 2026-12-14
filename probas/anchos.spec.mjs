@@ -10,7 +10,7 @@ test.beforeAll(async () => { site = await serve(root); });
 test.afterAll(async () => { await site?.close(); });
 
 for (const width of [320, 360, 412]) for (const screen of ['hemeroteca', 'data']) {
-  // Desde la crítica del 13 dic (noche, F6): el buscador común; la lupa va dentro del campo, que ocupa la fila.
+  // Desde el 13 dic (noche, F6): el buscador común; la lupa va dentro del campo, que ocupa la fila.
   test(`${screen} a ${width} px: o campo enche a fila e a lupa vai dentro`, async ({page}) => {
     await page.setViewportSize({width, height: 760});
     await page.goto(site.url + '#screen=' + screen);

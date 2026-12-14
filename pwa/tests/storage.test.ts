@@ -56,7 +56,7 @@ test('web anchor is additive and leaves native browse positions and unknown data
  await store.saveFavoritesBrowse({folder:'Prensa',query:'Vigo',notesOnly:false,sort:'Titulo',ascending:true})
  assert.deepEqual((await store.favoritesBrowse()).webAnchor,after.webAnchor)
 })
-test('critique 9 dec: a page saved under its printed number joins its image, keeping both notes and cartafoles',async()=>{
+test('9 dec: a page saved under its printed number joins its image, keeping both notes and cartafoles',async()=>{
  const printed={title:'A Academia',path:'1424858',position:9,imageId:'13745393',label:'9',snippets:['…Castelao e Rafael Dieste.'],savedQuery:'Castelao'}
  const image={...printed,position:11,label:undefined,snippets:['Castelao'],savedQuery:''}
  await store.saveNote(printed,'Nota de Resultados')

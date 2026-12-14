@@ -84,7 +84,7 @@ export function useFadeOut(ref:RefObject<HTMLElement|null>,duration:number){
 }
 
 /** Which input moved the interface last. What the keyboard opens or turns appears at once: keyboard
- * actions repeat, and motion on them reads as delay (Emil). Typing in a field does not count, so the
+ * actions repeat, and motion on them reads as delay. Typing in a field does not count, so the
  * phone keyboard's Enter in the search box keeps the usual motion; Escape always counts. */
 export function trackInputModality(){const root=document.documentElement;
  document.addEventListener('keydown',e=>{if(['Shift','Control','Alt','Meta','CapsLock'].includes(e.key))return;const t=e.target as Element|null;if(e.key!=='Escape'&&t?.closest?.('input,textarea,select,[contenteditable="true"]'))return;root.dataset.input='keyboard'},true);

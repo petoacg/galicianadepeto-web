@@ -41,7 +41,7 @@ function settled(h:Hit):Hit{if(!h.provisional)return h;const position=knownPosit
  // Audit 13 dic (nota que non se gardaba): sen o índice da obra, gárdase co número que deu o resultado e a imaxe; settleWork corrixe a clave cando chega o índice.
  return{...rest,position:position??h.position}}
 /**
- * Critique 9 dec: Results used to save a page under the number printed on it (9) and the viewer under its image (11),
+ * 9 dec: Results used to save a page under the number printed on it (9) and the viewer under its image (11),
  * so one page could be saved twice, and «Abrir orixinal» opened another image. A row whose image the work's index places
  * elsewhere moves there; rows that land on the same page become one, keeping both notes, searches and cartafoles.
  * Returns whether anything changed. When another page really sits at the old number, what was filed there is copied, not moved.

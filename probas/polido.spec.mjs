@@ -57,7 +57,7 @@ test('Explorar: ao volver segue o mesmo día e non pide outra plancha; «Outro d
   await expect(date).not.toHaveText(first);
 });
 
-// Crítica do 6 dec: as obras sen texto recoñecido van ao final, pregadas; as que teñen texto van diante.
+// 6 dec: as obras sen texto recoñecido van ao final, pregadas; as que teñen texto van diante.
 test('Resultados: as obras sen texto recoñecido quedan pregadas ao final', async ({page, context}) => {
   await context.addInitScript(() => localStorage.setItem('gdp_hint_result_actions', '1'));
   await page.setViewportSize({width: 390, height: 844});

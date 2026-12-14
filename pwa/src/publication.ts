@@ -17,7 +17,7 @@ export function publicationIdentity(title: string, parentTitle?: string | null) 
   const short = shorten(fullTitle);
   const shortTitle = short && !/^(?:p[áa]gina|documento)\s*\d*$/i.test(short)
     ? short : (parentTitle && shorten(parentTitle)) || fullTitle;
-  // Critique F11 (12 dec): only a newspaper issue is written as a name («El Pueblo Gallego»); a book or a work
+  // F11 (12 dec): only a newspaper issue is written as a name («El Pueblo Gallego»); a book or a work
   // without date or number keeps the catalogue's own capitals, the same on every screen.
   const periodical = !!(date || issue || (parentTitle && /^\s*(?:N[uú]mero|N[uú]m\.?|N[º°])/i.test(fullTitle)));
   return {fullTitle, shortTitle: periodical ? paperName(shortTitle) : shortTitle, date, dateLabel: longDate(date), issue: issueText(issue)};

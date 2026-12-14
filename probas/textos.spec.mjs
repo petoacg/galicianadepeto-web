@@ -1,4 +1,4 @@
-// Crítica do 13 dec (F1): un comentario de JSX mal pechado saíu en Resultados como texto, «/* … */».
+// 13 dec (F1): un comentario de JSX mal pechado saíu en Resultados como texto, «/* … */».
 // Cada pantalla, e Resultados e o visor cunha busca de verdade, non poden ensinar restos de código.
 import {test, expect} from '@playwright/test';
 import {fileURLToPath} from 'node:url';

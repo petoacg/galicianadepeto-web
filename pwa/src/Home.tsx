@@ -60,7 +60,7 @@ export default function Home({onOpen, onOpenReco, onSearch, navigate}: Props) {
     </TabRootBar>
     <div className="native-home-content">
       <section className="native-home-search">
-        {/* The main action is visible, not only the keyboard key (Pedro, 6 dec): the tonal square with the magnifier. Since the critique of 13 dec night (F6) this is the one search field of the app. */}
+        {/* The main action is visible, not only the keyboard key (Pedro, 6 dec): the tonal square with the magnifier. Since 13 dec night (F6) this is the one search field of the app. */}
         <ClearableField value={query} onChange={setQuery} label={tr('A túa busca','Tu búsqueda')} placeholder={tr('Un nome, un lugar, unha frase…','Un nombre, un lugar, una frase…')} clearLabel={tr('Borrar a túa busca','Borrar tu búsqueda')} inputRef={field} onFocus={warmUp} onSearch={search} onHelp={() => navigate({screen: 'searchhelp'})} go/>
         <div className="native-search-links">
           <button className="text-button" onClick={() => navigate({screen: 'history'})}><MaterialIcon name="history" size={18}/>{tr('Historial','Historial')}</button>
@@ -74,7 +74,7 @@ export default function Home({onOpen, onOpenReco, onSearch, navigate}: Props) {
       <Status error={dataError ? tr('Non se puideron ler as túas lecturas e páxinas gardadas neste navegador.','No se pudieron leer tus lecturas y páginas guardadas en este navegador.') : ''} retry={() => void refresh()}/>
       {/* Before anything is saved, Gardados already shows its shape: the same box, the same size, an icon
        * and one line on what will appear there. Not a button: nothing to press yet. */}
-      {/* Critique 13 dec night F12 (Pedro: decisions included): with nothing read yet the section waits; Gardados keeps the one teaching card. */}
+      {/* 13 dec night F12 (Pedro: decisions included): with nothing read yet the section waits; Gardados keeps the one teaching card. */}
       {data && reading && <section className="native-reading">
         <h2>{tr('Continuar lendo','Continuar leyendo')}</h2>
         <button className="native-continue" onClick={() => onOpen(reading)}>

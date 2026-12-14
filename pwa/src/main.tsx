@@ -42,7 +42,7 @@ if(/Macintosh|iPhone|iPad|iPod/.test(navigator.userAgent))document.documentEleme
 startLaunches();
 createRoot(document.getElementById('root')!).render(<App/>);
 startRipples();
-// mobile-native 13 dic: en Android, manter o dedo nunha miniatura que é un botón abría o menú do navegador («Descargar imaxe»). Un control non ofrece iso; o texto e as imaxes de contido seguen como estaban.
+// 13 dic: en Android, manter o dedo nunha miniatura que é un botón abría o menú do navegador («Descargar imaxe»). Un control non ofrece iso; o texto e as imaxes de contido seguen como estaban.
 document.addEventListener('contextmenu',e=>{const t=e.target as Element|null;if(t instanceof HTMLImageElement&&t.closest('button,[role=button],[data-ripple]'))e.preventDefault()});
 trackInputModality();
 // The startup screen leaves with a short fade once the first screen has been painted.

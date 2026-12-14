@@ -11,7 +11,7 @@ export function friendlyError(message:string):string{
  const m=message.trim(),known=(serverMessages as Record<string,string>)[m];
  if(known)return lang()==='gl'?known:m;
  if(/too many times|quota|cuota|rate limit|demasiadas (?:peticiones|solicitudes)/i.test(m))return tr('Galiciana está a recibir moitas buscas. Volve tentalo nun minuto.','Galiciana está recibiendo muchas búsquedas. Vuelve a intentarlo en un minuto.');
- // A stack trace or runtime error from the script is never shown as it came (critique F1, 12 dec).
+ // A stack trace or runtime error from the script is never shown as it came (F1, 12 dec).
  if(/\b(?:Exception|TypeError|ReferenceError|SyntaxError|RangeError)\b|^Error:|\bat \w+ \(|undefined|null/.test(m))return tr('Produciuse un erro inesperado. Téntao de novo.','Se produjo un error inesperado. Vuelve a intentarlo.');
  if(/failed to fetch|networkerror|load failed|network request failed|sen conexión|sin conexión/i.test(m))return tr('Non hai conexión con Galiciana. Comproba a rede e téntao de novo.','No hay conexión con Galiciana. Comprueba la red y vuelve a intentarlo.');
  if(/tardando|tarda demasiado|timeout|timed out/i.test(m))return tr('Galiciana tarda demasiado en responder. Téntao de novo.','Galiciana tarda demasiado en responder. Vuelve a intentarlo.');

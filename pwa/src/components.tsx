@@ -11,9 +11,9 @@ export function ShellIcon({size=28,selected=true,still=false}:{size?:number;sele
  const points=Array.from({length:8},(_,i)=>{const a=Math.PI+i*Math.PI/7;return `${i?'L':'M'}${cx+r*Math.cos(a)},${cy+r*.92*Math.sin(a)}`}).join(' ');
  const outline=`${points} L${28*.72},${28*.78} Q${cx},${28*.98} ${28*.28},${28*.78} Z`;
  const ink=selected?'var(--shell-ink,#12384F)':'var(--shell-idle,var(--muted))';
- // Saving (not removing, not drawing a saved list) gives the shell a small grow as confirmation (Emil).
+ // Saving (not removing, not drawing a saved list) gives the shell a small grow as confirmation.
  const svg=useRef<SVGSVGElement>(null),was=useRef(selected);
- useEffect(()=>{if(selected&&!was.current&&!still&&svg.current?.animate&&!keyboardInput()&&!matchMedia('(prefers-reduced-motion: reduce)').matches){svg.current.animate([{transform:'scale(.95)'},{transform:'scale(1)'}],{duration:150,easing:'cubic-bezier(.23,1,.32,1)'});/* delight (0.6.70): the shell fills as it grows */svg.current.querySelector('path')?.animate([{fillOpacity:0},{fillOpacity:1}],{duration:150,easing:'cubic-bezier(.23,1,.32,1)'})}was.current=selected},[selected]);
+ useEffect(()=>{if(selected&&!was.current&&!still&&svg.current?.animate&&!keyboardInput()&&!matchMedia('(prefers-reduced-motion: reduce)').matches){svg.current.animate([{transform:'scale(.95)'},{transform:'scale(1)'}],{duration:150,easing:'cubic-bezier(.23,1,.32,1)'});/* (0.6.70): the shell fills as it grows */svg.current.querySelector('path')?.animate([{fillOpacity:0},{fillOpacity:1}],{duration:150,easing:'cubic-bezier(.23,1,.32,1)'})}was.current=selected},[selected]);
  return <svg ref={svg} className="shell-icon" width={size} height={size} viewBox="0 0 28 28" aria-hidden="true"><path d={outline} style={{stroke:ink,fill:selected?'var(--shell-fill)':'none'}} strokeWidth={1.6/dpr} strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke"/>{Array.from({length:7},(_,i)=>{const a=Math.PI+i*Math.PI/6.2;return <path key={i} d={`M${cx},${28*.78} L${cx+r*.78*Math.cos(a)},${cy+r*.72*Math.sin(a)}`} style={{stroke:ink}} strokeWidth={1.15/dpr} strokeLinecap="round" vectorEffect="non-scaling-stroke"/>})}</svg>
 }
 /** Material Symbols paths for the few icons the bundled icon font subset lacks. */
@@ -76,7 +76,7 @@ export function useRowPlace(key:string,ready:boolean){
  useEffect(()=>{const el=row.current;if(!el)return;const keep=()=>{rowPlaces.set(key,el.scrollLeft)};el.addEventListener('scroll',keep,{passive:true});return()=>el.removeEventListener('scroll',keep)},[key,ready]);
  return row;
 }
-/** Critique 13 dec F10: with a mouse a sideways row cannot be swiped; two arrows under it step one screen of cards. Shown only on fine pointers, and only when the row overflows. */
+/** 13 dec F10: with a mouse a sideways row cannot be swiped; two arrows under it step one screen of cards. Shown only on fine pointers, and only when the row overflows. */
 export function RowArrows({row,label}:{row:React.RefObject<HTMLDivElement|null>;label:string}){
  const [ends,setEnds]=useState<[boolean,boolean]|null>(null);
  useEffect(()=>{const el=row.current;if(!el)return;const check=()=>{const max=el.scrollWidth-el.clientWidth;const next:[boolean,boolean]|null=max>2?[el.scrollLeft<=2,el.scrollLeft>=max-2]:null;/* same value, same state: no new render */setEnds(was=>was?.[0]===next?.[0]&&was?.[1]===next?.[1]&&!was===!next?was:next)};check();el.addEventListener('scroll',check,{passive:true});const ro=new ResizeObserver(check);ro.observe(el);/* cards that arrive later widen the row */const mo=new MutationObserver(check);mo.observe(el,{childList:true});return()=>{el.removeEventListener('scroll',check);ro.disconnect();mo.disconnect()}},[row]);
@@ -86,7 +86,7 @@ export function RowArrows({row,label}:{row:React.RefObject<HTMLDivElement|null>;
 }
 export function TabRootBar({title,children,heading=true}:{title:string;children?:ReactNode;heading?:boolean}){return <header className="tab-root-bar"><span className="tab-root-mark" aria-hidden="true"><ShellIcon size={24}/></span>{heading?<h1>{title}</h1>:<p className="tab-root-title">{title}</p>}{children}</header>}
 export function PageTitle({title,onBack,children}:{title:string;onBack?:()=>void;children?:ReactNode}){return <header className="page-title">{onBack&&<button className="icon-button" onClick={onBack} aria-label={tr('Atrás','Atrás')}><MaterialIcon name="arrow_back" filled/></button>}<h1>{title}</h1>{children}</header>}
-/** remote: Galiciana failed, not the reader (critique 13 dec night, F13): neutral ink, an icon, and the reassurance that nothing of theirs was lost. Red stays for the reader's own actions. */
+/** remote: Galiciana failed, not the reader (13 dec night, F13): neutral ink, an icon, and the reassurance that nothing of theirs was lost. Red stays for the reader's own actions. */
 /** «Copiar detalles do erro»: what a person needs to tell Pedro what failed (version, how the app runs, the text shown and the technical one), and nothing of what they read or searched. */
 export function CopyErrorDetails({shown}:{shown:string}){
  const [state,setState]=useState<'idle'|'done'|'failed'>('idle');
@@ -96,7 +96,7 @@ export function CopyErrorDetails({shown}:{shown:string}){
   setTimeout(()=>setState('idle'),3000)};
  return <button type="button" className="text-button" onClick={()=>void copy()}>{state==='done'?tr('Detalles copiados','Detalles copiados'):state==='failed'?tr('Non se puido copiar','No se pudo copiar'):tr('Copiar detalles do erro','Copiar detalles del error')}</button>}
 export function Status({loading,error,retry,remote=false}:{loading?:boolean;error?:string;retry?:()=>void;remote?:boolean}){return <>{loading&&<ListSkeleton/>}{error&&<div className={'error'+(remote?' remote-error':'')} role="alert">{remote?<p><CloudOff size={20} aria-hidden="true"/><span>{error}<small>{offline(error)?tr('Os teus Gardados ábrense sen conexión.','Tus Guardados se abren sin conexión.'):tr('O que gardaches segue aquí.','Lo que guardaste sigue aquí.')}</small></span></p>:<p>{error}</p>}{retry&&<button className="button secondary" onClick={retry}>{tr('Reintentar','Reintentar')}</button>}<OfflineWayOut error={error}/><CopyErrorDetails shown={error}/></div>}</>}
-/** Delight (14 dec): without a connection the error is not a dead end; what is saved opens offline (publicada.spec.mjs proves it). */
+/** (14 dec): without a connection the error is not a dead end; what is saved opens offline (publicada.spec.mjs proves it). */
 export function offline(error:string){return /conexión|conexion/i.test(error)||navigator.onLine===false}
 export function OfflineWayOut({error}:{error:string}){return offline(error)?<button type="button" className="text-button offline-way-out" onClick={()=>window.dispatchEvent(new Event('gdpeto-open-saved'))}><ShellIcon size={18} selected={false} still/>{tr('Abrir Gardados','Abrir Guardados')}</button>:null}
 export function Thumbnail({src,fallback,title='',className='',eager=false}:{src?:string|null;fallback?:string|null;title?:string;className?:string;/** The first image on screen: not lazy, and asked for first. */eager?:boolean}){const [failed,setFailed]=useState(0);useEffect(()=>setFailed(0),[src]);const second=fallback&&fallback!==src?fallback:null;const shown=failed===0?src:failed===1?second:null;return shown?<img className={'thumbnail '+className} src={shown.startsWith('http')?proxy(shown):shown} alt={title} loading={eager?undefined:"lazy"} fetchPriority={eager?"high":undefined} decoding="async" onLoad={e=>{const id=imageIdOf(shown);if(id)rememberRatio('img:'+id,e.currentTarget.naturalWidth,e.currentTarget.naturalHeight)}} onError={()=>setFailed(n=>n===0&&second?1:2)}/>:<span className={'thumbnail no-image '+className} role="img" aria-label={tr('Sen miniatura','Sin miniatura')}><ImageOff size={24}/></span>}
@@ -119,7 +119,7 @@ export function MaterialIcon({name,size=24,filled=false}:{name:string;size?:numb
  * indicator, a floating label when it has one, and ✕ to clear it as soon as there is text.
  */
 /**
- * The one search field (critique 13 dec night, F6, designed with Emil): the shape of Inicio's. A fixed slot at the end
+ * The one search field (13 dec night, F6): the shape of Inicio's. A fixed slot at the end
  * says how to search while empty (`onHelp`) and clears once there is text; with `go` the tonal square with the
  * magnifier sends it (empty, it goes to the field, unless `allowEmpty`: a catalogue sends «all» again). Nothing animates but the label and the press: it is used tens of times a day, often by keyboard.
  */

@@ -4,7 +4,7 @@ import {fileURLToPath} from 'node:url';
 import {serve} from './servidor.mjs';
 import {obra, simulate} from './galiciana.mjs';
 // The catalogue writes this title in sentence case; the app writes a title with no capitals as a name (auditoría 6 dec).
-const nome = 'Boletín de proba'; // crítica F11 (12 dec): só os números de xornal se escriben como nome
+const nome = 'Boletín de proba'; // F11 (12 dec): só os números de xornal se escriben como nome
 // WebKit en el Mac, como Safari, sólo pasa por botones y enlaces con Opción+Tab (Tab va de campo en campo).
 let TAB = 'Tab', SHIFT_TAB = 'Shift+Tab';
 base.beforeEach(({browserName}) => { if (browserName === 'webkit' && process.platform === 'darwin') { TAB = 'Alt+Tab'; SHIFT_TAB = 'Alt+Shift+Tab'; } });
@@ -72,9 +72,9 @@ test('el menú de orden: teclado, Escape, Atrás y toque fuera', async ({web: {p
   await button.press('ArrowDown'); expect(await foco(page)).toContain('Relevancia');
   await page.keyboard.press('ArrowDown'); expect(await foco(page)).toContain('Máis recentes');
   await page.keyboard.press('ArrowDown'); expect(await foco(page)).toContain('Máis antigos');
-  await page.keyboard.press('End'); expect(await foco(page)).toContain('Título Z–A'); // crítica F18: sen orde por autor nas páxinas
+  await page.keyboard.press('End'); expect(await foco(page)).toContain('Título Z–A'); // F18: sen orde por autor nas páxinas
   await page.keyboard.press('ArrowDown'); expect(await foco(page)).toContain('Relevancia');
-  await page.keyboard.press('ArrowUp'); expect(await foco(page)).toContain('Título Z–A'); // crítica F18: sen orde por autor nas páxinas
+  await page.keyboard.press('ArrowUp'); expect(await foco(page)).toContain('Título Z–A'); // F18: sen orde por autor nas páxinas
   await page.keyboard.press('Home'); expect(await foco(page)).toContain('Relevancia');
   // Tocar fuera sólo cierra: no abre el resultado que hay debajo.
   await page.locator('.m3-menu-scrim').click({position: {x: 200, y: 600}});
@@ -167,7 +167,7 @@ test('descartar una nota: Escape vuelve al texto y no repite la pregunta', async
   await expect(page.locator('#reference-note')).toHaveValue('Texto de proba');
   await page.getByRole('button', {name: 'Gardar', exact: true}).click();
   await expect(page.locator('.note-editor')).toHaveCount(0);
-  // Crítica 9 dic: con nota, el botón dice que la abre.
+  // 9 dic: con nota, el botón dice que la abre.
   await expect(page.getByRole('button', {name: 'Ver a nota de referencia da páxina 2'})).toBeFocused();
 });
 test('cambiar de pantalla dice cuál es y lleva el foco; volver lo devuelve', async ({web: {page, open}}) => {
@@ -199,7 +199,7 @@ test('las referencias salen en gallego', async ({web: {page, open}}) => {
   await open(resultados); await page.getByRole('button', {name: 'Gardar páxina 2'}).click();
   await expect(page.getByRole('button', {name: 'Quitar de Gardados a páxina 2'})).toBeVisible();
   await page.getByRole('navigation', {name: 'Navegación principal'}).getByRole('button', {name: 'Gardados', exact: true}).click();
-  await expect(page.getByRole('button', {name: /^Todo o gardado/})).toBeVisible(); // crítica F7: a portada é sempre o estante
+  await expect(page.getByRole('button', {name: /^Todo o gardado/})).toBeVisible(); // F7: a portada é sempre o estante
   await page.getByRole('button', {name: 'Máis accións de Gardados'}).click();
   const [file] = await Promise.all([page.waitForEvent('download'), page.getByRole('menuitem', {name: 'Exportar referencias'}).click()]);
   const text = await (await import('node:fs/promises')).readFile(await file.path(), 'utf8');
@@ -220,14 +220,14 @@ test.describe('sin instalar', () => {
     await page.evaluate(() => window.scrollBy(0, 300));
     await page.getByRole('button', {name: /Hemeroteca/}).first().click();
     await page.waitForTimeout(1200); await expect(dialog).toHaveCount(0);
-    // Crítica 9 dic: la franja sólo en Inicio; las pantallas de tarea guardan su sitio.
+    // 9 dic: la franja sólo en Inicio; las pantallas de tarea guardan su sitio.
     await expect(page.locator('.update-banner')).toHaveCount(0);
     await page.goBack(); await page.goBack();
     await expect(page.locator('.update-banner')).toContainText('Instala a aplicación');
     await page.locator('.update-banner').getByRole('button', {name: 'Instalar'}).click();
     const again = page.getByRole('alertdialog', {name: 'Instala a app de Galiciana de Peto'});
     await expect(again).toBeVisible();
-    // Abierto con el dedo, el foco va al diálogo y ningún botón parece pulsado (Emil, 30 nov).
+    // Abierto con el dedo, el foco va al diálogo y ningún botón parece pulsado (30 nov).
     expect(await page.evaluate(() => document.activeElement?.classList.contains('m3-dialog'))).toBe(true);
     // «Instalar» abre la pantalla de instalar sin recargar, y Atrás vuelve a la app.
     await page.evaluate(() => { window.sinRecargar = true; });
