@@ -189,13 +189,16 @@ export function Snackbar({message,action,onAction,onDismiss,long=false,bottom=0,
   void el.offsetWidth;
   el.removeAttribute('data-enter');
  },[message]);
+ // From the keyboard the action is the way out (14 dec audit): «Desfacer» takes the focus, and the clock waits while the focus is on the aviso.
+ useEffect(()=>{if(action&&keyboardInput())bar.current?.querySelector('button')?.focus()},[message,action]);
  // The clock only runs while the page is seen: a snackbar never runs out behind another app.
- useEffect(()=>{if(indefinite)return;let left=long?10000:4000,start=0,t=0;
-  const run=()=>{if(document.hidden)return;start=Date.now();t=window.setTimeout(()=>dismiss.current(),left)};
+ useEffect(()=>{if(indefinite)return;let left=long?10000:4000,start=0,t=0;const el=bar.current;
+  const run=()=>{if(document.hidden||el?.contains(document.activeElement))return;start=Date.now();t=window.setTimeout(()=>dismiss.current(),left)};
   const pause=()=>{if(!t)return;clearTimeout(t);t=0;left=Math.max(0,left-(Date.now()-start))};
   const onVis=()=>{if(document.hidden)pause();else if(!t)run()};
-  run();document.addEventListener('visibilitychange',onVis);
-  return()=>{clearTimeout(t);document.removeEventListener('visibilitychange',onVis)}},[message,long,indefinite]);
+  const onIn=()=>pause(),onOut=()=>{if(!t&&!document.hidden)run()};
+  run();document.addEventListener('visibilitychange',onVis);el?.addEventListener('focusin',onIn);el?.addEventListener('focusout',onOut);
+  return()=>{clearTimeout(t);document.removeEventListener('visibilitychange',onVis);el?.removeEventListener('focusin',onIn);el?.removeEventListener('focusout',onOut)}},[message,long,indefinite]);
  return <div className="m3-snackbar" ref={bar} role="status" style={{bottom:bottom+12}}><span>{message}</span>{action&&<button type="button" onClick={()=>{onAction?.();dismiss.current()}}>{action}</button>}</div>
 }
 

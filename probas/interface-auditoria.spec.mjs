@@ -79,3 +79,48 @@ test('Copia dos teus datos: gardar o ZIP, abrilo con vista previa e rexeitar un 
   await page.getByRole('button', {name: 'Volver'}).click();
   await expect(page.getByRole('heading', {name: 'Copia dos teus datos'})).toHaveCount(0);
 });
+
+// Auditoría de teclado y foco (14 dic): el foco no cae al fondo de la página ni deja fuera a quien usa teclado.
+const escritorio = {hasTouch: false, isMobile: false, viewport: {width: 1100, height: 800}};
+
+test('Copia dos teus datos: o foco non se perde ao gardar, abrir e cancelar, e a vista previa recibe o foco', async ({browser}) => {
+  const ctx = await browser.newContext(escritorio); const page = await ctx.newPage(); await simulate(ctx, []);
+  await page.goto(site.url + '#screen=backup');
+  const gardar = page.getByRole('button', {name: 'Gardar o ZIP'});
+  await gardar.focus();
+  const [zip] = await Promise.all([page.waitForEvent('download'), page.keyboard.press('Enter')]);
+  await expect(page.getByText(/^Copia gardada: /)).toBeVisible();
+  await expect(gardar).toBeFocused();
+  await page.locator('input[type=file]').setInputFiles(await zip.path());
+  const previa = page.getByRole('heading', {name: 'Vista previa da copia'});
+  await expect(previa).toBeFocused();
+  await page.getByRole('button', {name: 'Cancelar a importación'}).focus();
+  await page.keyboard.press('Enter');
+  await expect(previa).toHaveCount(0);
+  await expect(page.getByRole('button', {name: 'Abrir unha copia para importar'})).toBeFocused();
+  await ctx.close();
+});
+
+test('«Desfacer» recibe o foco co teclado e non se pecha mentres o ten', async ({browser}) => {
+  const ctx = await browser.newContext(escritorio); const page = await ctx.newPage(); await simulate(ctx, []);
+  await page.goto(site.url + '#screen=search&preset=' + encodeURIComponent(JSON.stringify({query: 'mestre canteiro', fullText: true})));
+  await page.getByRole('button', {name: /^Gardar páxina/}).first().click();
+  await expect(page.getByRole('button', {name: /^Quitar de Gardados/}).first()).toBeVisible();
+  await page.goto(site.url + '#screen=saved');
+  await page.getByRole('button', {name: 'Novo cartafol'}).first().click();
+  await page.getByRole('alertdialog').getByRole('textbox').fill('Conde');
+  await page.keyboard.press('Enter');
+  await page.getByRole('button', {name: /^Conde/}).click();
+  await page.getByRole('button', {name: 'Opcións do cartafol'}).focus();
+  await page.keyboard.press('Enter');
+  await page.getByRole('menuitem', {name: 'Eliminar cartafol'}).click();
+  await page.getByRole('alertdialog').getByRole('button', {name: 'Eliminar'}).focus();
+  await page.keyboard.press('Enter');
+  const desfacer = page.getByRole('button', {name: 'Desfacer'});
+  await expect(desfacer).toBeFocused();
+  await page.waitForTimeout(11000); // máis que os 10 s do aviso longo: co foco dentro non se pecha
+  await expect(desfacer).toBeVisible();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('button', {name: /^Conde/})).toBeVisible();
+  await ctx.close();
+});
