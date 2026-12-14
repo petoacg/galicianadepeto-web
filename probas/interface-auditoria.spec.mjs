@@ -2,7 +2,7 @@
 import {test, expect} from '@playwright/test';
 import {fileURLToPath} from 'node:url';
 import {serve} from './servidor.mjs';
-import {simulate} from './galiciana.mjs';
+import {simulate, consultaBaleira} from './galiciana.mjs';
 
 const root = fileURLToPath(new URL(process.env.GDP_SITE ?? '../', import.meta.url));
 let site;
@@ -156,4 +156,27 @@ test('quitar unha páxina con nota desde Gardados ofrece «Desfacer» e devolve 
   await page.getByRole('button', {name: 'Desfacer'}).click();
   await expect(page.locator('.archive-native-hit')).toHaveCount(1);
   await expect(page.getByText('Nota que non se debe perder')).toBeVisible();
+});
+
+// Auditoría UX R2 (14 dic): una busca sin resultados explica que es o OCR, non pinta «0 obras», non ofrece «Reintentar» e cabe a 320, 360 e 412 px, tamén cunha consulta longa sen espazos.
+test('busca sen resultados: mensaxe propia, sen erro falso e sen desbordar a 320, 360 e 412 px', async ({page, context}) => {
+  await simulate(context, []);
+  const longa = 'sen resultados ' + 'a'.repeat(90);
+  for (const query of [consultaBaleira, longa]) {
+    for (const width of [320, 360, 412]) {
+      await page.setViewportSize({width, height: 780});
+      await page.goto(site.url + '#screen=search&preset=' + encodeURIComponent(JSON.stringify({query, fullText: true})));
+      await expect(page.locator('.result-empty strong')).toContainText('nas páxinas de Galiciana');
+      await expect(page.locator('.result-empty')).toContainText('trabuca letras');
+      await expect(page.getByText(/\b0 obras?\b/)).toHaveCount(0);
+      await expect(page.getByRole('button', {name: 'Reintentar'})).toHaveCount(0);
+      await expect(page.getByRole('alert')).toHaveCount(0);
+      await expect(page.getByRole('button', {name: 'Buscar tamén páxinas sen todas as palabras'})).toBeVisible();
+      const [scroll, client] = await page.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.clientWidth]);
+      expect(scroll, `${query.length} caracteres a ${width}px`).toBeLessThanOrEqual(client);
+      // o texto mesmo, non só a caixa: unha palabra longa non pode saír polo bordo dereito
+      const letra = await page.locator('.result-empty strong').evaluate(e => {const r = document.createRange(); r.selectNodeContents(e); return Math.max(...[...r.getClientRects()].map(b => b.right));});
+      expect(letra, `texto de ${query.length} caracteres a ${width}px`).toBeLessThanOrEqual(width);
+    }
+  }
 });

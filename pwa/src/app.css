@@ -1427,7 +1427,7 @@ html body .m3-sheet-scrim.leaving,html body .m3-sheet-scrim.leaving>*{pointer-ev
 @media (max-width:359px){.search-screen .result-controls{column-gap:0}.search-screen .result-controls .text-button{padding:0 6px;gap:4px}.search-screen .result-controls>:first-child>:first-child{margin-left:-6px}.search-screen .result-controls .result-pick{margin-right:-6px}}
 .hit-note{display:inline-flex;align-items:center;gap:4px;min-height:48px;padding:0 10px;font-size:var(--sp-14,.875rem);font-weight:500}
 /* Onboard 29 nov (noche): primeiro uso con buscas de exemplo en Inicio; resultado baleiro que explica o OCR */
-.search-screen .result-empty{max-width:60ch;line-height:1.5;color:var(--muted)}
+.search-screen .result-empty{max-width:60ch;line-height:1.5;color:var(--muted);overflow-wrap:anywhere}/* 14 dec UX audit R2: a long query with no spaces broke out of the screen */
 .search-screen .result-empty strong{display:inline-block;margin-bottom:4px;color:var(--ink);font-weight:600}
 /* Árbore de cartafoles (30 nov): todo nace do Arquivador xeral; cada nivel despregase co seu chevrón */
 .archive-tree-row{display:flex;align-items:center;padding-inline-start:calc(var(--depth,0)*20px)}
