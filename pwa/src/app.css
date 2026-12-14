@@ -16,9 +16,6 @@
 .catalogue-page .icon-button,.native-viewer .icon-button{width:48px;height:48px;min-width:48px;min-height:48px;padding:12px}
 .catalogue-page .text-button,.native-viewer .text-button{min-height:48px;font-size:var(--sp-14, 0.875rem);line-height:calc(var(--native-lh-proportional, 0) * var(--sp-14, 0.875rem) * 1.428571428571429 + var(--native-lh-independent, 1) * var(--sp-20, 1.25rem));letter-spacing:var(--sp-0_1, 0.00625rem);font-weight:500}
 .catalogue-page>.loading,.catalogue-page>.error{margin:0 20px}
-.catalogue-query-field{position:relative;min-width:0;flex:1}
-.catalogue-query-field>.field{height:auto;min-height:56px;border:0;border-radius:12px;background:var(--muted-surface);font-size:var(--sp-16, 1rem);line-height:calc(var(--native-lh-proportional, 0) * var(--sp-16, 1rem) * 1.5 + var(--native-lh-independent, 1) * var(--sp-24, 1.5rem));letter-spacing:var(--sp-0_1, 0.00625rem);padding:16px 52px 16px 16px;margin:0}
-.catalogue-query-field>.icon-button{position:absolute;right:0;top:50%;transform:translateY(-50%)}
 .catalogue-search{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .catalogue-shell .catalogue-search{margin:0}
 .catalogue-description{font-size:var(--sp-14, 0.875rem);line-height:calc(var(--native-lh-proportional, 0) * var(--sp-14, 0.875rem) * 1.428571428571429 + var(--native-lh-independent, 1) * var(--sp-20, 1.25rem));letter-spacing:var(--sp-0_2, 0.0125rem);color:var(--muted)}
@@ -268,7 +265,6 @@
 .archive-saved .archive-native-content{padding:16px 20px}
 .archive-saved .archive-sort-row{justify-content:space-between;gap:4px;min-height:48px}
 .archive-saved .archive-sort-row>span{flex:1}
-.archive-saved .archive-bulk{flex-wrap:wrap}
 .archive-saved .archive-work-head{display:block;width:100%;background:transparent;color:var(--ink);text-align:left;border:0;border-bottom:1px solid var(--outline);padding:36px 0 12px;margin:0 0 8px}
 .archive-saved .archive-work-head h2{font-weight:650;margin:0 0 4px}
 .archive-saved .archive-work-head p{margin:4px 0 0}
@@ -685,8 +681,6 @@ html body .archive-sort-row .m3-menu-anchor>.text-button{min-width:calc(var(--sp
 html body .archive-sort-row .m3-menu-anchor+.text-button{min-width:calc(var(--sp-14,.875rem) * 6.5)}
 .archive-empty{margin:12px 0 0;color:var(--muted);font-size:var(--sp-14,.875rem);line-height:var(--sp-20,1.25rem)}
 .archive-select-all{padding:0 12px}
-.archive-bulk{gap:8px;padding:4px 0}
-.archive-bulk .m3-filled-button{flex:1;margin:0}
 .m3-outlined-button{min-height:48px;padding:0 24px;border:1px solid var(--native-outline);border-radius:20px;background:none;color:var(--primary);font-size:var(--sp-14,.875rem);font-weight:500}
 .m3-outlined-button:disabled{color:color-mix(in srgb,var(--md-on-surface) 38%,transparent);border-color:color-mix(in srgb,var(--md-on-surface) 12%,transparent);opacity:1}
 .m3-filled-button:disabled{background:color-mix(in srgb,var(--md-on-surface) 12%,transparent);color:color-mix(in srgb,var(--md-on-surface) 38%,transparent);opacity:1}
@@ -963,7 +957,7 @@ html body .m3-snackbar button::before{content:"";position:absolute;inset:-6px 0}
 /* High contrast: what colour alone was saying gets an edge. */
 @media (forced-colors:active){
  :is(.page-title,.archive-section-bar,.tab-root-bar){border-image:none}
- html body :is(.field,.native-search-field,.catalogue-query-field,.m3-menu,.m3-sheet,.m3-dialog,.modal,.m3-snackbar,.m3-filled-button,.button,.select-chip,.catalogue-chip,.letter-chip){border:1px solid CanvasText}
+ html body :is(.field,.native-search-field,.m3-menu,.m3-sheet,.m3-dialog,.modal,.m3-snackbar,.m3-filled-button,.button,.select-chip,.catalogue-chip,.letter-chip){border:1px solid CanvasText}
  :is(.select-chip.selected,.archive-segment[aria-pressed="true"],.catalogue-chip[aria-pressed="true"],.letter-chip.selected,.bottom-nav button.active>span){outline:2px solid Highlight;outline-offset:-2px}
 }
 /* Archive: marker that brings the next batch of works before the reader reaches it. */
@@ -1329,7 +1323,6 @@ html body .folder-sheet-add{display:flex;flex-direction:column;gap:8px;margin:8p
 html body .folder-sheet-parent{display:flex;align-items:center;gap:8px;min-height:48px;font-size:var(--sp-14,.875rem);color:var(--muted)}
 html body .folder-sheet-parent select{flex:1;min-width:0;min-height:40px;border:1px solid var(--md-outline-variant);border-radius:8px;background:transparent;color:var(--ink);font:inherit;padding:0 8px}
 html body .folder-sheet-add-actions{display:flex;justify-content:flex-end;gap:8px}
-html body .folder-sheet-done{display:flex;width:100%;justify-content:center;margin-top:24px}
 
 /* Gardados, rebuilt (Emil, 29 nov): folders are rows like bookmarks, not chips. The general folder
  * leads, set apart; each folder opens as its own step, so Back closes it. */
@@ -1358,8 +1351,6 @@ html body .folder-sheet-done{display:flex;width:100%;justify-content:center;marg
 
 /* Historial: searches and readings together, by day. */
 .history-filters{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 16px}
-.history-off{display:flex;flex-wrap:wrap;align-items:center;gap:0 8px;margin:0 0 8px}
-.history-off p{margin:0}
 .history-day h2{margin:24px 0 8px;font-size:var(--sp-14,.875rem);line-height:var(--sp-20,1.25rem);font-weight:600;color:var(--muted)}
 .history-list{list-style:none;margin:0;padding:0}
 .history-row{display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--md-outline-variant)}
@@ -1714,7 +1705,6 @@ html body .folder-sheet-parent select{min-height:48px}
 .native-viewer .match-pages>.match-scan{flex:none;min-height:44px;padding:0 12px;white-space:nowrap}
 .native-viewer .viewer-footer>.match-pages{padding-inline-end:24px}
 /* Polish (critique 6 dec): one search pattern on every catalogue screen, a field and a filled «Buscar» as tall as it, never grey while waiting for text. */
-.m3-filled-button.search-go{min-height:56px}
 /* Typeset (critique 6 dec): blue only for text that does something; the catalogue link reads as one. */
 
 /* Inicio (6 dec, Emil): the search key is a tonal rounded square at the end of the field, radius 8 inside the field's 12 (concentric), the same tone as the active tab below; the field stays one full-width bar. */
