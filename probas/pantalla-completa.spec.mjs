@@ -1,0 +1,109 @@
+// Pulido da pantalla completa (14 dic): visor en modo «quiet», botón de Inicio e saída con Atrás,
+// na app instalada e no navegador do móbil, en claro e escuro. DESIGN.md › Interacción.
+import {test, expect} from '@playwright/test';
+import {fileURLToPath} from 'node:url';
+import {serve} from './servidor.mjs';
+import {simulate} from './galiciana.mjs';
+
+const root = fileURLToPath(new URL(process.env.GDP_SITE ?? '../', import.meta.url));
+let site;
+test.beforeAll(async () => { site = await serve(root); });
+test.afterAll(async () => { await site?.close(); });
+const resultados = '#screen=search&preset=' + encodeURIComponent(JSON.stringify({query: 'mestre canteiro', fullText: true}));
+
+// App instalada simulada (docs/traspaso.md): as regras de `display-mode: standalone` e matchMedia en JS.
+const standalone = () => { const o = window.matchMedia.bind(window); window.matchMedia = q => /display-mode/.test(q) ? {matches: /standalone/.test(q), media: q, onchange: null, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {}, dispatchEvent() { return false; }} : o(q); };
+const reglasInstalada = page => page.evaluate(() => { let k = 0; const walk = list => { for (const r of list) { if (r instanceof CSSMediaRule && /^\(display-mode: ?standalone\)$/.test(r.media.mediaText)) { r.media.mediaText = 'all'; k++; } if (r.cssRules) walk(r.cssRules); } }; for (const s of document.styleSheets) { try { walk(s.cssRules); } catch { /* outra orixe */ } } return k; });
+
+async function abrirVisor(browser, {theme = 'dark', instalada = false} = {}) {
+  const context = await browser.newContext({viewport: {width: 412, height: 860}, isMobile: true, hasTouch: true});
+  await simulate(context, []);
+  await context.addInitScript(t => { localStorage.setItem('ui_theme', t); localStorage.setItem('gdp_fullscreen_offer', '0'); }, theme);
+  if (instalada) await context.addInitScript(standalone);
+  const page = await context.newPage();
+  await page.goto(site.url + resultados);
+  if (instalada) expect(await reglasInstalada(page)).toBeGreaterThan(0);
+  await page.locator('.thumb-button').first().click();
+  await expect(page).toHaveURL(/page=2/); await expect(page.locator('.facsimile img.ready')).toBeVisible();
+  await quieto(page);
+  const box = await page.locator('.viewer-viewport').boundingBox();
+  return {context, page, centro: [box.x + box.width / 2, box.y + box.height / 2]};
+}
+// Mídese co visor quieto: a entrada da pantalla e o xiro de páxina son animacións propias, non saltos
+// (as que van co scroll, como o filete das barras, non contan).
+const quieto = page => expect.poll(() => page.evaluate(() => document.getAnimations().filter(a => a.playState === 'running' && a.timeline === document.timeline).length)).toBe(0);
+const caixa = (page, sel) => page.locator(sel).evaluate(n => { const b = n.getBoundingClientRect(); return {x: Math.round(b.x), y: Math.round(b.y), w: Math.round(b.width), h: Math.round(b.height)}; });
+
+for (const theme of ['dark', 'light']) test(`instalada (${theme}): Inicio sen botón de pantalla completa; entrar e saír de «quiet» non move a páxina`, async ({browser}) => {
+  const {context, page, centro} = await abrirVisor(browser, {theme, instalada: true});
+  const antes = await caixa(page, '.facsimile img');
+  await page.touchscreen.tap(...centro);
+  await expect(page.locator('.restore-controls')).toBeVisible(); await expect(page).toHaveURL(/quiet=1/); await quieto(page);
+  expect(await caixa(page, '.facsimile img')).toEqual(antes);
+  // O botón de saír vai 12 px por debaixo do comezo do visor, que xa está baixo a zona segura.
+  const visor = await caixa(page, '.viewer'), saír = await caixa(page, '.restore-controls');
+  expect(saír.y - visor.y).toBe(12);
+  await page.goBack();
+  await expect(page.locator('.restore-controls')).toHaveCount(0); await expect(page).toHaveURL(/page=2/); await quieto(page);
+  expect(await caixa(page, '.facsimile img')).toEqual(antes);
+  await page.goBack(); await expect(page).toHaveURL(/screen=search/);
+  await page.goBack(); await expect(page.locator('.tab-root-bar')).toBeVisible();
+  await expect(page.getByRole('button', {name: 'Pantalla completa'})).toHaveCount(0);
+  await context.close();
+});
+
+// mobile-native: o visor xa empeza baixo a zona segura (instalada: padding de .app; pantalla completa: --fullscreen-top).
+// Sumar env(safe-area-inset-top) outra vez baixaba o botón o dobre nun teléfono con recorte de cámara.
+test('o botón de saír de «quiet» non suma outra vez a zona segura de arriba', async ({browser}) => {
+  const {context, page} = await abrirVisor(browser);
+  const tops = await page.evaluate(() => { const out = []; const walk = list => { for (const r of list) { if (r.selectorText === '.native-viewer .restore-controls' && r.style.top) out.push(r.style.top); if (r.cssRules) walk(r.cssRules); } }; for (const s of document.styleSheets) { try { walk(s.cssRules); } catch { /* outra orixe */ } } return out; });
+  expect(tops.length).toBeGreaterThan(0);
+  for (const top of tops) expect(top).not.toMatch(/safe-area-inset-top/);
+  await context.close();
+});
+
+for (const theme of ['dark', 'light']) test(`navegador a pantalla completa (${theme}): a franxa da cámara leva a cor da barra do visor e fúndese con ela`, async ({browser}) => {
+  const {context, page, centro} = await abrirVisor(browser, {theme});
+  await page.evaluate(() => document.documentElement.requestFullscreen());
+  await expect.poll(() => page.evaluate(() => !!document.fullscreenElement)).toBe(true);
+  const franxa = () => page.evaluate(() => { const s = getComputedStyle(document.querySelector('.app'), '::after'); return {cor: s.backgroundColor, opacidade: s.opacity, alto: s.height}; });
+  const barra = await page.evaluate(() => { const probe = document.createElement('div'); probe.style.background = 'var(--reader-bar)'; document.body.append(probe); const c = getComputedStyle(probe).backgroundColor; probe.remove(); return c; });
+  await expect.poll(franxa).toEqual({cor: barra, opacidade: '1', alto: '24px'});
+  await page.touchscreen.tap(...centro);
+  await expect(page.locator('.restore-controls')).toBeVisible();
+  await expect.poll(async () => (await franxa()).opacidade).toBe('0');
+  const visor = await caixa(page, '.viewer'), saír = await caixa(page, '.restore-controls');
+  expect(visor.y).toBe(24); expect(saír.y - visor.y).toBe(12);
+  // Atrás de Android só saca o navegador da pantalla completa: a app tómao como o paso atrás e sae tamén de «quiet».
+  await page.evaluate(() => document.exitFullscreen());
+  await expect(page.locator('.restore-controls')).toHaveCount(0); await expect(page).toHaveURL(/page=2/);
+  await page.goBack(); await expect(page).toHaveURL(/screen=search/);
+  await context.close();
+});
+
+// gestures + interrupt-ui: en «quiet» o dedo pasa páxinas sen saír dela; Atrás sae na páxina que se le e o seguinte vai a Resultados.
+test('en «quiet» deslizar pasa páxinas e Atrás non repite ningunha', async ({browser}) => {
+  const {context, page, centro: [cx, cy]} = await abrirVisor(browser);
+  const cdp = await context.newCDPSession(page);
+  const toque = (type, pts) => cdp.send('Input.dispatchTouchEvent', {type, touchPoints: pts.map(([x, y], id) => ({x, y, id}))});
+  const deslizar = async (x0, x1) => { await toque('touchStart', [[x0, cy]]); for (let i = 1; i <= 10; i++) { await toque('touchMove', [[x0 + (x1 - x0) * i / 10, cy]]); await page.waitForTimeout(16); } await toque('touchEnd', []); };
+  await page.touchscreen.tap(cx, cy); await expect(page).toHaveURL(/quiet=1/);
+  await deslizar(cx + 150, cx - 150); await expect(page).toHaveURL(/page=3.*quiet=1/); await quieto(page);
+  await deslizar(cx + 150, cx - 150); await expect(page).toHaveURL(/page=4.*quiet=1/); await quieto(page);
+  await deslizar(cx - 150, cx + 150); await expect(page).toHaveURL(/page=3.*quiet=1/);
+  await page.goBack(); await expect(page).toHaveURL(/page=3/); await expect(page).not.toHaveURL(/quiet=1/);
+  await page.goBack(); await expect(page).toHaveURL(/screen=search/);
+  await context.close();
+});
+
+// Co teclado nada se anima, e o foco non se perde cando o botón de saír desaparece.
+test('saír de «quiet» co teclado: sen animación e co foco na páxina', async ({browser}) => {
+  const {context, page, centro} = await abrirVisor(browser);
+  await page.touchscreen.tap(...centro); await expect(page.locator('.restore-controls')).toBeVisible();
+  await page.locator('.restore-controls').focus(); await page.keyboard.press('Enter');
+  await expect(page.locator('.restore-controls')).toHaveCount(0);
+  expect(await page.locator('.viewer-top').evaluate(n => getComputedStyle(n).transitionDuration)).toMatch(/^0s/);
+  await expect(page.locator('.viewer-viewport')).toBeFocused();
+  await page.keyboard.press('ArrowRight'); await expect(page).toHaveURL(/page=3/);
+  await context.close();
+});

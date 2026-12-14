@@ -102,7 +102,8 @@
 .native-viewer .viewer-footer{gap:0;border-top:1px solid var(--native-outline-variant,var(--outline));background:var(--surface)}
 .native-viewer .viewer-footer>.text-button{flex:1;font-size:var(--sp-14, 0.875rem);line-height:calc(var(--native-lh-proportional, 0) * var(--sp-14, 0.875rem) * 1.428571428571429 + var(--native-lh-independent, 1) * var(--sp-20, 1.25rem));gap:0}
 .native-viewer .viewer-footer>span{font-size:var(--sp-14, 0.875rem);line-height:calc(var(--native-lh-proportional, 0) * var(--sp-14, 0.875rem) * 1.428571428571429 + var(--native-lh-independent, 1) * var(--sp-20, 1.25rem));font-weight:500;letter-spacing:var(--sp-0_1, 0.00625rem)}
-.native-viewer .restore-controls{top:calc(12px + env(safe-area-inset-top));right:12px;bottom:auto;padding:12px;width:48px;height:48px;min-height:48px;border:0;border-radius:16px;background:var(--surface);color:var(--ink)}
+/* 14 dec (polish of full screen): the viewer already starts under the safe area (installed: .app padding; full screen: --fullscreen-top), so adding env() again put the button twice as low on a phone with a cutout. Turned sideways, it keeps clear of the cutout. */
+.native-viewer .restore-controls{top:12px;right:max(12px,env(safe-area-inset-right,0px));bottom:auto;padding:12px;width:48px;height:48px;min-height:48px;border:0;border-radius:16px;background:var(--surface);color:var(--ink)}
 .native-viewer .viewer-actions{padding:0}
 .viewer-actions .viewer-action-publication{font-size:var(--sp-14, 0.875rem);line-height:calc(var(--native-lh-proportional, 0) * var(--sp-14, 0.875rem) * 1.428571428571429 + var(--native-lh-independent, 1) * var(--sp-20, 1.25rem));color:var(--muted);margin:4px 0 20px}
 .viewer-actions>h3{font-size:var(--sp-14, 0.875rem);line-height:calc(var(--native-lh-proportional, 0) * var(--sp-14, 0.875rem) * 1.428571428571429 + var(--native-lh-independent, 1) * var(--sp-20, 1.25rem));font-weight:500;color:var(--muted);margin:0}
@@ -1383,6 +1384,14 @@ html body .app.reading .m3-snackbar button{color:var(--reader-snackbar-action)}
 /* Pantalla completa (Emil, 29 nov): a franxa da cámara leva a mesma cor que a cabeceira e as
    cabeceiras fixas páranse debaixo dela; antes, ao baixar, o título quedaba baixo a cámara. */
 html:fullscreen .app:not(.reading)::after{content:'';position:fixed;top:0;left:0;right:0;height:var(--fullscreen-top);z-index:21;background:var(--surface);pointer-events:none}
+/* 14 dec (polish of full screen): reading, the strip over the cutout wears the reader bar, so bar and cutout read as one band
+   (before it showed the stage, a brown line over the blue bar). With the controls hidden it fades with them and the stage
+   runs to the top; installed (iPhone strip, see display-mode:standalone) it does the same. Same times as the bars. */
+html:fullscreen .app.reading::after{content:'';position:fixed;top:0;left:0;right:0;height:var(--fullscreen-top);z-index:21;background:var(--reader-bar);pointer-events:none}
+.app.reading::after{transition:opacity .16s var(--ease-out)}
+.app.reading.quiet::after{opacity:0;transition-duration:.12s}
+/* Nothing animates when the keyboard drives (DESIGN.md): leaving full screen with Intro on its button included. */
+html[data-input=keyboard] body .app.reading::after,html[data-input=keyboard] body .native-viewer :is(.viewer-top,.viewer-bottom,.restore-controls,.zone-marks){transition:none}
 @supports (backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px)){html:fullscreen .app:not(.reading)::after{background:color-mix(in srgb,var(--surface) 82%,transparent);-webkit-backdrop-filter:blur(16px) saturate(160%);backdrop-filter:blur(16px) saturate(160%)}}
 html:fullscreen body :is(.page-title,.tab-root-bar,.archive.archive-saved>.toolbar.archive-section-bar,.archive:not(.archive-saved)>.archive-section-bar,.catalogue-shell .catalogue-page>.page-title){top:var(--fullscreen-top)}
 
@@ -1993,7 +2002,10 @@ html body .native-search-field>.icon-button.home-search-go{transition-duration:.
 
 /* choreograph (14 dic): ao entrar en pantalla completa, o botón de saír chega xunto coas barras que se van
    (mesmos 120 ms e a mesma curva), en vez de aparecer de golpe mentres elas se esvaen. Só opacidade: vale tamén con «reducir movemento». */
-.native-viewer .restore-controls{transition:opacity .12s var(--ease-out)}
+.native-viewer .restore-controls{transition:opacity .12s var(--ease-out),transform 160ms var(--ease-out)}
+/* emil-design-eng, 14 dec: the one button of full screen answers the press like every other button. */
+.native-viewer .restore-controls:active{transform:scale(.97)}
+@media (prefers-reduced-motion:reduce){.native-viewer .restore-controls:active{transform:none}}
 @starting-style{.native-viewer .restore-controls{opacity:0}}
 /* 14 dic (Pedro, «Engadir a Conde»): na folla «Gardar en», o cartafol no que estás traballando vai primeiro, nunha fila tonal, a un toque. */
 html body .folder-sheet-current{display:flex;align-items:center;gap:16px;min-height:56px;margin:0 0 12px;padding:4px 0 4px 12px;border-radius:12px;background:color-mix(in srgb,var(--primary) 10%,transparent);color:var(--ink);cursor:pointer;font-size:var(--sp-16,1rem);line-height:var(--sp-24,1.5rem)}
