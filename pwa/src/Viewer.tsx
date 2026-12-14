@@ -9,7 +9,7 @@ import {api,BASE,errorText,keyOf,original,proxy,thumb} from './api';
 import {Status,ShellIcon,MaterialIcon,actionsHintDone} from './components';
 import {store,hitKey,type ArchiveSnapshot} from './storage';
 import {leafOf} from './folders';
-import {NoteEditor} from './Archive';
+import {NoteEditor} from './NoteEditor';
 import {FolderSheet,Snackbar,BottomSheet,AlertDialog,savedIn,pageSavedText} from './FolderSheet';
 import {imageBytes,jpegDownload,fragmentJpeg,fragmentName,pdfDownload} from './downloads';
 

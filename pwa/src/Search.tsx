@@ -8,7 +8,7 @@ import {api,emptyPreset,errorText,hitAliases,keyOf,thumb,type SearchHit,type Sea
 import {PageTitle,CopyErrorDetails,Status,Thumbnail,Mark,ShellIcon,MaterialIcon,ClearableField,SortMenu,sortItems,sortLabel,visitedPages,markVisited,ListSkeleton,actionsHintSeen,actionsHintDone,BackToTop} from './components';
 import {store,hitKey} from './storage';
 import {firstResults,keptSearch} from './searches';
-import {NoteEditor} from './Archive';
+import {NoteEditor} from './NoteEditor';
 import {FolderSheet,Snackbar,AlertDialog,useSnackbarBottom,savedIn,pageSavedText} from './FolderSheet';
 import {readAhead,primeOpen} from './Viewer';
 /** impeccable polish (14 dec): what was saved, filed and noted the last time, so coming back to Resultados never shows a saved page

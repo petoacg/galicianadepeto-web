@@ -10,6 +10,8 @@ export interface ArchiveSnapshot {hits:Hit[];annotated:Hit[];notes:Record<string
 export {hitKey} from './keys'
 /** What deleteFolder took away, to give it back: the folder list as it was and, per page, the folders it left. */
 export interface FolderUndo {order:string[];links:Record<string,string[]>}
+/** What a screen shows for a store failure: our own text, already in the reader's language. */
+export const failureText=(e:unknown)=>e instanceof Error?e.message:tr('Non se puido completar a operación. Os teus datos consérvanse.','No se pudo completar la operación. Tus datos se conservan.')
 /** What most often stops a save in an installed PWA; said once, wherever a save can fail. */
 export const storageCause=()=>tr('Comproba que o dispositivo ten espazo e que o navegador non bloquea os datos do sitio.','Comprueba que el dispositivo tiene espacio y que el navegador no bloquea los datos del sitio.')
 const listeners=new Set<()=>void>()
