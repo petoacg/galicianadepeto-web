@@ -8,6 +8,8 @@ export interface CropPinch {phase:'start'|'move'|'end';distance:number;x:number;
 type Handle='nw'|'ne'|'sw'|'se'|'n'|'e'|'s'|'w';
 
 const clamp=(value:number,min:number,max:number)=>Math.min(max,Math.max(min,value));
+/** Android and iOS take a swipe that starts this close to a side of the screen as «back»: the frame keeps its edges and handles out of it (14 dec, Pedro). */
+export const CROP_GUTTER=28;
 
 /** The rectangle the reader adjusts. The caption is not drawn here; it is added under the file. */
 export function CropFrame({imageRef,top,norm,busy,barRef,cite,onChange,onCancel,onDownload,onPinch,onZoomAt,onWheelZoom}:{
@@ -61,6 +63,10 @@ export function CropFrame({imageRef,top,norm,busy,barRef,cite,onChange,onCancel,
   w=clamp(w,Math.min(minW,1),1);
   h=clamp(h,Math.min(minH,1),1);
   x=clamp(x,0,1-w);
+  // Sideways, the frame stays inside the safe band: a handle dragged towards a side stops at it; the whole frame moved there keeps its size.
+  const seen=imageRef.current?.getBoundingClientRect(),band=layer.current?.getBoundingClientRect();
+  if(seen?.width&&band){const lo=Math.max(0,(band.left+CROP_GUTTER-seen.left)/seen.width),hi=Math.min(1,(band.right-CROP_GUTTER-seen.left)/seen.width);
+   if(hi-lo>=Math.min(minW,1)){if(drag.current?.handle){const l=Math.max(x,lo),r=Math.min(x+w,hi);if(r-l>=Math.min(minW,1)){x=l;w=r-l}}else{w=Math.min(w,hi-lo);x=clamp(x,lo,hi-w)}}}
   // The layer ends where the system bar begins. The edge may sit under the card; it may not sit in that bar.
   const shown=imageRef.current?.getBoundingClientRect(),layerBox=layer.current?.getBoundingClientRect();
   const maxBottom=shown?.height&&layerBox?clamp((layerBox.bottom-shown.top)/shown.height,0,1):1;
@@ -101,10 +107,10 @@ export function CropFrame({imageRef,top,norm,busy,barRef,cite,onChange,onCancel,
   if(openBottom-openTop<64){placed.current=true;return}
   const topEdge=shown.top+norm.y*shown.height,bottomEdge=topEdge+norm.h*shown.height;
   placed.current=true;
-  if(topEdge>=openTop-1&&bottomEdge<=openBottom+1)return;
+  if(topEdge>=openTop-1&&bottomEdge<=openBottom+1){const sideways=fit(norm);if(!same(sideways,norm))onChange(sideways);return}
   const y=clamp((openTop-shown.top)/shown.height,0,1);
   const h=clamp((openBottom-openTop)/shown.height,0.05,1-y);
-  onChange({...norm,y,h});
+  onChange(fit({...norm,y,h}));
  });
  function move(e:React.PointerEvent){
   const gesture=drag.current,shown=imageRef.current?.getBoundingClientRect();

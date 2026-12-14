@@ -2007,3 +2007,24 @@ html body .shelf-sheet-section{margin:24px 0 8px}
 /* (14 dec): without a connection, the way out to what is saved sits under the error, left with its text. */
 .offline-way-out{gap:8px}
 .error .offline-note{font:var(--md-body-m);color:var(--muted);margin-top:-4px}
+/* «Organizar» (14 dec, Pedro): one page, its Nota and its cartafoles in one sheet. The sheet keeps one height
+   however many cartafoles there are (its list scrolls inside) and closes with «Feito» in its fixed head. */
+html body .m3-sheet.fixed{height:min(78dvh,calc(100dvh - 72px))}
+html body .m3-sheet.fixed .m3-sheet-body{flex:1}
+.shelf-sheet-head>.shelf-done{flex:none;align-self:center;min-height:48px;margin-inline-end:-12px}
+.shelf-note{display:flex;align-items:center;gap:16px;width:100%;min-height:64px;margin:0 0 8px;padding:8px 16px;border:0;border-radius:16px;background:var(--md-surface-container-high);color:var(--primary);font:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.shelf-note .shelf-name>small{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
+.shelf-note.filled .shelf-name>small{color:var(--reco-voice,var(--ink));font-size:var(--sp-14,.875rem);line-height:var(--sp-20,1.25rem)}
+.shelf-note-action{flex:none;font-weight:500;font-size:var(--sp-14,.875rem);color:var(--primary)}
+.shelf-note:active{background:color-mix(in srgb,var(--ink) 7%,var(--md-surface-container-high))}
+.shelf-note:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+/* Viewer capsule (14 dec, Pedro: «afianzar y delimitar de forma fija todo»): three fixed lines. The search
+   (field, count, ↑ ↓ always in place), its scope (a note or the pages with matches, one action at the end, one
+   line that never wraps), and the footer, only ‹ Páx. N / M ›, whose arrows keep their 48 px at the edges. */
+.native-viewer .match-scope{min-height:48px;overflow:hidden}
+.native-viewer .match-scope.with-chips{padding-left:12px}
+.native-viewer .match-scope.with-chips>.match-pages{flex:1 1 auto;min-width:0;min-height:48px;padding:0;gap:4px;-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent)}
+.native-viewer .match-scope>.match-scan{flex:none;min-height:48px;padding:0 12px;white-space:nowrap}
+.native-viewer .viewer-footer{display:grid;grid-template-columns:48px minmax(0,1fr) 48px;align-items:center}
+.native-viewer .viewer-footer>.icon-button{width:48px;height:48px}
+.native-viewer .viewer-footer>.viewer-page-count{min-width:0;overflow:hidden;text-overflow:ellipsis;justify-content:center}

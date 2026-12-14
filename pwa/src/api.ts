@@ -44,10 +44,10 @@ export const emptyPreset:SearchPreset={query:'',title:'',author:'',place:'',year
 export const keyOf=(h:SearchHit)=>`${h.path}|${h.position===null||(h.provisional&&h.imageId)?(h.imageId?'image:'+h.imageId:'unknown:'+h.unknownId):h.position}`;
 export const hitAliases=(h:SearchHit)=>[keyOf(h),...(h.imageId?[`${h.path}|image:${h.imageId}`]:[])];
 export function identity(title:string){return title.replace(/\s*:\s*(rotativo|diario|semanario|periódico|periodico|revista)[\s\S]*/i,'').trim()||title;}
-let last:{shown:string;raw:string}|null=null
+let last:{shown:string;raw:string;at:number}|null=null
 /** The last failure told to the reader and the technical text behind it, for «Copiar detalles do erro». Never a search or a page. */
 export const lastFailure=()=>last
-export const errorText=(e:unknown)=>{const shown=e instanceof Error?friendlyError(e.message):tr('Produciuse un erro inesperado. Téntao de novo.','Se produjo un error inesperado. Vuelve a intentarlo.');last={shown,raw:(e instanceof Error?e.message:String(e)).slice(0,300)};return shown};
+export const errorText=(e:unknown)=>{const shown=e instanceof Error?friendlyError(e.message):tr('Produciuse un erro inesperado. Téntao de novo.','Se produjo un error inesperado. Vuelve a intentarlo.');last={shown,raw:(e instanceof Error?e.message:String(e)).slice(0,300),at:Date.now()};return shown};
 
 /**
  * The published web reaches Galiciana through Apps Script, whose connection and first answer are

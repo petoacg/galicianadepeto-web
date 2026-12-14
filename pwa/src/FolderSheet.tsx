@@ -10,6 +10,7 @@ import {focusables,useFadeOut,useLayer,useScrollLock,keyboardInput} from './laye
 
 import {ARCHIVADOR,same,leafOf,depthOf,treeOrder,childName,recentFolder,childrenOf,within,parentOf} from './folders';
 import {pageName} from './works';
+import {NoteEditor} from './NoteEditor';
 /** The iOS drawer curve: fast from the first frame, long gentle finish. Matches app.css. */
 const DRAWER='cubic-bezier(.32,.72,0,1)';
 
@@ -19,7 +20,7 @@ const DRAWER='cubic-bezier(.32,.72,0,1)';
  * back down on dismissal (scrim tap, Escape, or a downward drag or flick on the handle or on
  * content scrolled to the top).
  */
-export function BottomSheet({label,onClose,children,tall=false}:{label:string;onClose:()=>void;children:(close:()=>void)=>ReactNode;tall?:boolean}){
+export function BottomSheet({label,onClose,children,tall=false,fixed=false}:{label:string;onClose:()=>void;children:(close:()=>void)=>ReactNode;tall?:boolean;/** One height whatever the list holds: the sheet never climbs as cartafoles are added; its list scrolls inside (14 dec). */fixed?:boolean}){
  const [leaving,setLeaving]=useState(false),[flung,setFlung]=useState(false),sheet=useRef<HTMLElement>(null),body=useRef<HTMLDivElement>(null),veil=useRef<HTMLDivElement>(null);
  const drag=useRef<{y:number;y0:number;dy:number;samples:{y:number;t:number}[]}|null>(null);
  const closeRef=useRef(onClose);closeRef.current=onClose;
@@ -75,7 +76,7 @@ export function BottomSheet({label,onClose,children,tall=false}:{label:string;on
   return()=>{area.removeEventListener('touchstart',down);area.removeEventListener('touchmove',move);area.removeEventListener('touchend',up);area.removeEventListener('touchcancel',up)}},[]);
  return <div className={'m3-sheet-scrim'+(leaving?' leaving':'')+(flung?' flung':'')} onClick={e=>{if(e.target===e.currentTarget||e.target===veil.current)close()}}>
   <div className="m3-sheet-veil" ref={veil} aria-hidden="true"/>
-  <section ref={sheet} className={'m3-sheet'+(tall?' tall':'')+(leaving?' leaving':'')+(flung?' flung':'')} role="dialog" aria-modal="true" aria-label={label} tabIndex={-1}>
+  <section ref={sheet} className={'m3-sheet'+(tall?' tall':'')+(fixed?' fixed':'')+(leaving?' leaving':'')+(flung?' flung':'')} role="dialog" aria-modal="true" aria-label={label} tabIndex={-1}>
    <div className="m3-sheet-handle" onPointerDown={e=>{begin(e.clientY);e.currentTarget.setPointerCapture(e.pointerId)}} onPointerMove={e=>follow(e.clientY)} onPointerUp={()=>release()} onPointerCancel={()=>release(true)}>
     <button type="button" aria-label={tr('Pechar folla','Cerrar hoja')} onClick={close}><span/></button>
    </div>
@@ -140,10 +141,11 @@ export function pageSavedText():string{const k='gdpeto-primeira-gardada';try{if(
 export function FolderSheet({hit,hits,onClose,onConfirmed}:{hit?:Hit;hits?:Hit[];onClose:()=>void;onConfirmed?:(folders:string[])=>void|Promise<void>}){
  const many=hits??[],bulk=!hit;
  const [folders,setFolders]=useState<string[]>([]),[selected,setSelected]=useState<string[]>([]),[draft,setDraft]=useState(''),[adding,setAdding]=useState(false),[parent,setParent]=useState(''),[error,setError]=useState(''),[fresh,setFresh]=useState(''),[picking,setPicking]=useState(false),[shelf,setShelf]=useState<Shelf>({hits:[],folderMap:{}}),[open,setOpen]=useState<string[]>([]);
+ const [note,setNote]=useState<string|null>(null),[writing,setWriting]=useState(false);
  const field=useRef<HTMLInputElement>(null),addForm=useRef<HTMLFormElement>(null);
  // With the keyboard up the sheet is shorter: keep the new folder's «Crear» in sight (Pedro's video, 30 nov).
  useEffect(()=>{if(!adding)return;const show=()=>addForm.current?.scrollIntoView({block:'end'});const vv=window.visualViewport;vv?.addEventListener('resize',show);const t=setTimeout(show,350);return()=>{vv?.removeEventListener('resize',show);clearTimeout(t)}},[adding]);
- useEffect(()=>{let alive=true;void store.snapshot().then(s=>{if(!alive)return;const list=treeOrder(s.folders);setFolders(list);setShelf({hits:s.hits,folderMap:s.folderMap});let now:string[]=[];if(hit){now=(s.folderMap[hitKey(hit)]??[]).filter(n=>!same(n,ARCHIVADOR));setSelected(now);latest.current=now}
+ useEffect(()=>{let alive=true;void store.snapshot().then(s=>{if(!alive)return;const list=treeOrder(s.folders);setFolders(list);setShelf({hits:s.hits,folderMap:s.folderMap});let now:string[]=[];if(hit){now=(s.folderMap[hitKey(hit)]??[]).filter(n=>!same(n,ARCHIVADOR));setSelected(now);latest.current=now;setNote(Object.hasOwn(s.notes,hitKey(hit))?s.notes[hitKey(hit)]:hit.note??'')}
   // Open only the branches that lead to a ticked cartafol or to the one in use: nothing chosen is ever folded out of sight.
   setOpen(ancestorsOf([...now,recentFolder(list)].filter(Boolean)))}).catch(e=>setError(errorText(e)));return()=>{alive=false}},[]);
  // The field opens with the cursor in it; closing it (Crear or Cancelar) gives focus back to
@@ -177,12 +179,16 @@ export function FolderSheet({hit,hits,onClose,onConfirmed}:{hit?:Hit;hits?:Hit[]
   </label>};
  const tick=(n:string,tone='')=><input id={'fs'+(tone?'-current':'')+'-'+n.toLocaleLowerCase().replace(/[^a-z0-9áéíóúñü]+/gi,'-')} type="checkbox" className="m3-checkbox shelf-tick" aria-label={tone?tr(`${leafOf(n)} (cartafol actual)`,`${leafOf(n)} (carpeta actual)`):undefined} checked={on(n)} onChange={()=>toggle(n)}/>;
  const pages=hit?[hit]:many.slice(0,3);
- return <BottomSheet label={tr('Gardar en','Guardar en')} onClose={finish}>{()=><>
-  {/* The page itself heads the sheet, as a clipping on the shelf: what is being filed, and that it is already in «Todo o gardado». */}
+ // 14 dec (Pedro: «hacer una nota de referencia también significa organizar»): one page is organised in one place, its Nota and its cartafoles together.
+ const title=hit?tr('Organizar','Organizar'):tr('Gardar en','Guardar en');
+ return <><BottomSheet label={title} onClose={finish} fixed>{close=><>
+  {/* The page itself heads the sheet, as a clipping on the shelf: what is being filed, and that it is already in «Todo o gardado». «Feito» closes it where the thumb is, as the handle does. */}
   <div className="shelf-sheet-head">
    <span className={'shelf-clip'+(pages.length>1?' many':'')} aria-hidden="true">{pages.map(h=><Thumbnail key={hitKey(h)} src={thumb(h)}/>)}</span>
-   <span className="shelf-name"><strong>{tr('Gardar en','Guardar en')}</strong><small>{hit?`${hit.parentTitle||hit.title} · ${pageName(hit)}`:tr(`${many.length} páxinas`,`${many.length} páginas`)}</small></span>
+   <span className="shelf-name"><strong>{title}</strong><small>{hit?`${hit.parentTitle||hit.title} · ${pageName(hit)}`:tr(`${many.length} páxinas`,`${many.length} páginas`)}</small></span>
+   <button type="button" className="text-button shelf-done" onClick={close}>{tr('Feito','Hecho')}</button>
   </div>
+  {hit&&note!==null&&<button type="button" className={'shelf-note'+(note?' filled':'')} onClick={()=>setWriting(true)}><MaterialIcon name="notes" size={20}/><span className="shelf-name"><span>{tr('Nota de referencia','Nota de referencia')}</span><small>{note||tr('Engade o achado, nomes ou unha pista para seguir','Añade el hallazgo, nombres o una pista para seguir')}</small></span><span className="shelf-note-action">{note?tr('Editar','Editar'):tr('Engadir','Añadir')}</span></button>}
   <div className="shelf-always"><MaterialIcon name="inventory_2" size={20}/><span className="shelf-name"><span>{tr('Todo o gardado','Todo lo guardado')}</span><small>{bulk?tr('Cada cartafol que marques recibe as páxinas ao momento.','Cada carpeta que marques recibe las páginas al momento.'):tr('Sempre está aquí. Cada cambio gárdase ao momento.','Siempre está aquí. Cada cambio se guarda al momento.')}</small></span><MaterialIcon name="check" size={20}/></div>
   {/* 14 dec (Pedro, «Engadir a Conde»): the cartafol you are working in (open now or in the last half hour) leads, one tap away. */}
   {current&&<div className="shelf-current shelf-row">{pick(current,' current')}{tick(current,' current')}</div>}
@@ -199,6 +205,7 @@ export function FolderSheet({hit,hits,onClose,onConfirmed}:{hit?:Hit;hits?:Hit[]
    :!adding&&<p className="shelf-empty">{tr('Aínda non tes cartafoles. Con «Novo» fas o primeiro e a páxina entra nel.','Aún no tienes carpetas. Con «Nueva» haces la primera y la página entra en ella.')}</p>}
   {error&&<p className="folder-sheet-error" role="alert">{error}</p>}
  </>}</BottomSheet>
+ {writing&&hit&&<NoteEditor hit={{...hit,note:note??''}} onClose={()=>setWriting(false)} onSaved={h=>{setNote(h.note??'');setWriting(false)}}/>}</>
 }
 
 /**
@@ -211,8 +218,8 @@ export function MoveSheet({name,folders,shelf,onMove,onClose}:{name:string;folde
  const home=parentOf(name),[open,setOpen]=useState<string[]>(()=>home?[...ancestorsOf([home]),home.toLocaleLowerCase()]:[]),chosen=useRef<string|null>(null);
  const list=treeOrder(folders),show=(n:string)=>!within(n,name);
  const dest=(n:string,close:()=>void)=>{const here=same(n,home);return <button type="button" className="shelf-pick" disabled={here} onClick={()=>{chosen.current=n;close()}}><FolderCover hit={shelfCover(shelf,n)}/><span className="shelf-name"><span>{leafOf(n)}</span><small>{here?tr('Está aquí','Está aquí'):shelfCount(shelf,list,n)}</small></span>{here&&<MaterialIcon name="check" size={20}/>}</button>};
- return <BottomSheet label={tr(`Mover «${leafOf(name)}»`,`Mover «${leafOf(name)}»`)} onClose={()=>{const t=chosen.current;onClose();if(t!==null)onMove(t)}}>{close=><>
-  <div className="shelf-sheet-head"><FolderCover hit={shelfCover(shelf,name)}/><span className="shelf-name"><strong>{tr(`Mover «${leafOf(name)}»`,`Mover «${leafOf(name)}»`)}</strong><small>{home?tr(`Agora en «${leafOf(home)}». Toca onde queres levalo.`,`Ahora en «${leafOf(home)}». Toca dónde quieres llevarla.`):tr('Agora no primeiro nivel. Toca o cartafol onde queres metelo.','Ahora en el primer nivel. Toca la carpeta donde quieres meterla.')}</small></span></div>
+ return <BottomSheet label={tr(`Mover «${leafOf(name)}»`,`Mover «${leafOf(name)}»`)} fixed onClose={()=>{const t=chosen.current;onClose();if(t!==null)onMove(t)}}>{close=><>
+  <div className="shelf-sheet-head"><FolderCover hit={shelfCover(shelf,name)}/><span className="shelf-name"><strong>{tr(`Mover «${leafOf(name)}»`,`Mover «${leafOf(name)}»`)}</strong><small>{home?tr(`Agora en «${leafOf(home)}». Toca onde queres levalo.`,`Ahora en «${leafOf(home)}». Toca dónde quieres llevarla.`):tr('Agora no primeiro nivel. Toca o cartafol onde queres metelo.','Ahora en el primer nivel. Toca la carpeta donde quieres meterla.')}</small></span><button type="button" className="text-button shelf-done" onClick={close}>{tr('Cancelar','Cancelar')}</button></div>
   <div className="shelf-sheet-group">
    {home&&<div className="shelf-node"><div className="shelf-row" style={{'--depth':0} as React.CSSProperties}><button type="button" className="shelf-pick" onClick={()=>{chosen.current='';close()}}><FolderCover icon="vertical_align_top"/><span className="shelf-name"><span>{tr('Primeiro nivel','Primer nivel')}</span><small>{tr('Fóra de calquera cartafol','Fuera de cualquier carpeta')}</small></span></button></div></div>}
    <ShelfTree folders={list} level="" depth={0} show={show} open={open} onToggle={n=>setOpen(o=>toggled(o,n))} row={n=>dest(n,close)}/>

@@ -91,7 +91,7 @@ export function PageTitle({title,onBack,children}:{title:string;onBack?:()=>void
 export function CopyErrorDetails({shown}:{shown:string}){
  const [state,setState]=useState<'idle'|'done'|'failed'>('idle');
  const copy=async()=>{const f=lastFailure(),standalone=typeof matchMedia!=='undefined'&&matchMedia('(display-mode: standalone)').matches;
-  const lines=['Galiciana de Peto '+APP_VERSION,new Date().toISOString(),(standalone?'app instalada':'navegador')+' · '+navigator.userAgent,'Mostrado: '+shown,...(f&&f.shown===shown&&f.raw?['Técnico: '+f.raw]:[])];
+  const lines=['Galiciana de Peto '+APP_VERSION,new Date().toISOString(),(standalone?'app instalada':'navegador')+' · '+navigator.userAgent,'Mostrado: '+shown,/* 14 dec (Pedro's copy from Índices had no «Técnico»): a screen may word the failure its own way; the technical text of the failure just before still goes with it. */...(f&&f.raw&&(f.shown===shown||Date.now()-f.at<120000)?[...(f.shown!==shown?['Aviso: '+f.shown]:[]),'Técnico: '+f.raw]:[])];
   try{await navigator.clipboard.writeText(lines.join('\n'));setState('done')}catch{setState('failed')}
   setTimeout(()=>setState('idle'),3000)};
  return <button type="button" className="text-button" onClick={()=>void copy()}>{state==='done'?tr('Detalles copiados','Detalles copiados'):state==='failed'?tr('Non se puido copiar','No se pudo copiar'):tr('Copiar detalles do erro','Copiar detalles del error')}</button>}
