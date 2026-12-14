@@ -542,7 +542,6 @@ html body .m3-linear-progress::after{content:'';position:absolute;top:0;bottom:0
 .search-screen .tier-heading+.result-note{margin-bottom:8px}
 /* critique 9 dec: Results name the paper like Gardados, with the date and number under it */
 .search-screen .work-title .work-when{display:block;margin-top:2px;font-size:var(--sp-14,.875rem);line-height:var(--sp-20,1.25rem);font-weight:400;color:var(--md-on-surface-variant)}
-.archive-folders.archive-tree.archive-tree-end{margin-top:0;border-top:0}
 .search-screen .hit-page{flex:1;font-size:var(--sp-14,.875rem);line-height:var(--sp-20,1.25rem);font-weight:500;letter-spacing:var(--sp-0_1,.00625rem)}
 
 
@@ -1104,6 +1103,8 @@ html.apple body *{letter-spacing:normal!important}
 .native-about .about-part{margin:32px 0 8px;padding-top:24px;border-top:1px solid var(--md-outline-variant,#253746);font-size:1.375rem;font-weight:600;color:var(--ink)}
 .native-about .about-identity .about-name{font-size:1.25rem;line-height:1.4}
 .native-about .about-tagline,.native-about .about-version{margin:0;color:var(--muted)}
+/* 14 dic (crítica): a versión sepárase un pouco do lema e o parágrafo, da versión. */
+.native-about .about-identity .about-version{margin-top:4px}.native-about .about-identity>p:not(.about-name,.about-tagline,.about-version){margin-top:16px}
 .native-about .about-note{margin:8px 0 0;color:var(--muted);font-size:.875rem;line-height:1.45}
 /* Visor, rediseño 28 nov 2026 (maqueta «Visor: só deseño»). Sólo aspecto: las transiciones, los gestos,
  * el zoom, el círculo que localiza la palabra y las cargas son los de Copilot y no se tocan aquí. */
@@ -1916,10 +1917,12 @@ html body .native-search-field>.icon-button.home-search-go{transition-duration:.
 /* 14 dic (Pedro, «Engadir a Conde»): na folla «Gardar en», o cartafol no que estás traballando vai primeiro, nunha fila tonal, a un toque. */
 /* 14 dic (Pedro: «todas las carpetas con el mismo formato»; /impeccable layout): as mesmas pezas en todas as vistas de Gardados,
    como en Resultados: o número enriba; debaixo «Con nota», «Orde» e, ao final, «Seleccionar». */
-html body .archive-saved .archive-sort-row{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"count count" "chip tools";align-items:center;gap:4px 12px;min-height:0}
+html body .archive-saved .archive-sort-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"count count select" "chip tools tools";align-items:center;gap:4px 12px;min-height:0}
 html body .archive-saved .archive-sort-row>.archive-count{grid-area:count}
 html body .archive-saved .archive-sort-row>.select-chip{grid-area:chip}
-html body .archive-saved .archive-sort-row>.row{grid-area:tools;justify-content:space-between;gap:4px;min-width:0}
+html body .archive-saved .archive-sort-row>.row{grid-area:tools;justify-content:flex-start;gap:4px;min-width:0}
+/* 14 dic (115 % no Pixel): «Seleccionar» vai na liña do número, á dereita; así a fila de abaixo nunca se amorea. */
+html body .archive-saved .archive-sort-row>.archive-select{grid-area:select;justify-self:end;margin-inline-end:-8px}html body .archive-saved .archive-sort-row>.row{margin-inline-end:-8px}
 html body .archive-saved .archive-sort-row:not(:has(>.select-chip))>.row{grid-column:1/-1}
 /* As tarxetas de obra: o título e a data ocupan todo o ancho da columna; as accións van na súa fila, o ⋮ ao final. */
 html body .archive-saved .archive-page-actions{flex-wrap:wrap;row-gap:0;align-items:flex-start}
