@@ -27,5 +27,5 @@ test('gardar despois de estar nun cartafol ofrece Organizar, co cartafol actual 
   await page.getByRole('button', {name: 'Organizar', exact: true}).click();
   const actual = page.getByRole('checkbox', {name: 'Conde (cartafol actual)'});
   await actual.check(); await expect(actual).toBeChecked();
-  await expect(page.locator('.folder-sheet-row', {hasText: 'Conde'})).toHaveCount(0);
+  await expect(page.locator('.shelf-sheet-group .shelf-pick', {hasText: 'Conde'})).toHaveCount(0);
 });

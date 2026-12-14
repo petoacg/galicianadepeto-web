@@ -140,9 +140,9 @@ test('«Gardar en» crea un cartafol dentro doutro, retén o foco e Escape a pec
   await page.getByRole('button', {name: /^Dentro de/}).click();
   await page.getByRole('radio', {name: 'Prensa'}).click();
   await page.getByRole('button', {name: 'Crear', exact: true}).click();
-  // The child sits under its parent, indented, and comes already ticked.
-  const child = page.locator('.folder-sheet-row', {hasText: 'Faro'});
-  await expect(child).toHaveCSS('padding-left', '24px'); await expect(child.getByRole('checkbox')).toBeChecked();
+  // The child sits inside its parent's branch, opened for it, one step in (20 px), and comes already ticked.
+  const child = page.locator('.shelf-node .shelf-node > .shelf-row', {hasText: 'Faro'});
+  await expect(child.locator('.shelf-pick')).toHaveCSS('padding-left', '32px'); await expect(child.getByRole('checkbox')).toBeChecked();
   await encerrado(page, '.m3-sheet', 20);
   await page.keyboard.press('Escape'); await expect(page.locator('.m3-sheet')).toHaveCount(0);
 });
@@ -156,7 +156,7 @@ test('«Gardar en»: pechar a folla crea o cartafol que quedou escrito e garda a
   await expect(page.locator('.m3-sheet')).toHaveCount(0);
   await page.getByRole('button', {name: 'Accións desta páxina'}).click();
   await page.getByRole('button', {name: /^Cartafol/}).click();
-  await expect(page.locator('.folder-sheet-row', {hasText: 'Sen premer Crear'}).getByRole('checkbox')).toBeChecked();
+  await expect(page.locator('.shelf-row', {hasText: 'Sen premer Crear'}).getByRole('checkbox')).toBeChecked();
 });
 test('descartar una nota: Escape vuelve al texto y no repite la pregunta', async ({web: {page, open}}) => {
   await open(resultados); await expect(page.locator('.hit')).toHaveCount(2);
