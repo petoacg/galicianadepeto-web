@@ -726,7 +726,18 @@
     if (p.get('kind') === 'sparql') {
       const url = 'https://datos-abertos.galiciana.gal/arpad-bibdix-lod/es/sparql?' +
         new URLSearchParams({query:p.get('q') || '',format:'application/sparql-results+json'});
-      return JSON.parse(await rpc(signal, 'catalogoReferencia',url));
+      // El SPARQL se pide desde el navegador: Apps Script no llega a ese servidor (error a los ~52 s)
+      // y él permite cualquier origen. GET simple, sin cabeceras ni cookies.
+      const controller = new AbortController();
+      const leave = () => controller.abort(signal.reason);
+      const timer = setTimeout(() => controller.abort(new DOMException('signal timed out', 'TimeoutError')), LIMIT_MS);
+      signal?.throwIfAborted();
+      signal?.addEventListener('abort', leave);
+      try {
+        const response = await fetchOriginal(url, {credentials: 'omit', signal: controller.signal});
+        if (!response.ok) throw Error('No se puede consultar el catálogo: HTTP ' + response.status + '.');
+        return await response.json();
+      } finally { clearTimeout(timer); signal?.removeEventListener('abort', leave); }
     }
     const next = p.get('next') === 'true';
     if (next && !oaiToken) throw Error('No quedan más registros.');
