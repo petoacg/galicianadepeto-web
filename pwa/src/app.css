@@ -1990,3 +1990,8 @@ html body .native-search-field>.icon-button.home-search-go{transition-duration:.
 @media (prefers-reduced-motion:no-preference){.back-to-top:active{transform:scale(.97)}}
 @media (prefers-reduced-motion:reduce){.back-to-top{translate:-50% 0;transition:opacity .15s linear,visibility 0s .15s}.back-to-top[data-shown]{transition-delay:0s}}
 @media (min-width:600px){.app:not(.reading) .back-to-top{left:calc(50% + 40px);bottom:calc(16px + var(--bottom-inset,0px))}}
+
+/* choreograph (14 dic): ao entrar en pantalla completa, o botón de saír chega xunto coas barras que se van
+   (mesmos 120 ms e a mesma curva), en vez de aparecer de golpe mentres elas se esvaen. Só opacidade: vale tamén con «reducir movemento». */
+.native-viewer .restore-controls{transition:opacity .12s var(--ease-out)}
+@starting-style{.native-viewer .restore-controls{opacity:0}}
