@@ -107,3 +107,17 @@ test('saír de «quiet» co teclado: sen animación e co foco na páxina', async
   await page.keyboard.press('ArrowRight'); await expect(page).toHaveURL(/page=3/);
   await context.close();
 });
+
+// Pedro, 14 dic («1»): xusto despois de xirar, a páxina que chega aínda entra dende un lado; un dedo que pousaba ao seu
+// carón caía en .viewer e o navegador cancelaba o xesto. Agora a capa da páxina que sae pásalle o toque ao visor.
+for (const quiet of [false, true]) test(`un deslizamento xusto despois de xirar a páxina non se perde${quiet ? ' (quiet)' : ''}`, async ({browser}) => {
+  const {context, page, centro: [cx, cy]} = await abrirVisor(browser);
+  const cdp = await context.newCDPSession(page);
+  const toque = (type, pts) => cdp.send('Input.dispatchTouchEvent', {type, touchPoints: pts.map(([x, y], id) => ({x, y, id}))});
+  const deslizar = async (x0, x1) => { await toque('touchStart', [[x0, cy]]); for (let i = 1; i <= 10; i++) { await toque('touchMove', [[x0 + (x1 - x0) * i / 10, cy]]); await page.waitForTimeout(16); } await toque('touchEnd', []); };
+  if (quiet) { await page.touchscreen.tap(cx, cy); await expect(page).toHaveURL(/quiet=1/); await quieto(page); }
+  await deslizar(cx + 150, cx - 150); await page.waitForURL(/page=3/);
+  await deslizar(cx - 150, cx + 150); await expect(page).toHaveURL(/page=2/);
+  if (quiet) await expect(page).toHaveURL(/quiet=1/);
+  await context.close();
+});

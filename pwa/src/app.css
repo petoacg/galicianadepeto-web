@@ -169,6 +169,7 @@
 /* Page turn: the page and its neighbour move together, even while the neighbour loads. */
 .native-viewer .turn-layer{position:absolute;inset:0;z-index:1;display:flex;align-items:center;justify-content:center;padding:var(--frame-pad,64px) 0 var(--frame-bottom,var(--frame-pad,64px));box-sizing:border-box;pointer-events:none}
 .native-viewer .turn-layer img{display:block;height:auto;max-width:none}
+.native-viewer .turn-layer.leaving{pointer-events:auto;touch-action:none}
 .native-viewer .blank-sheet{position:relative;background:var(--reader-wait)}
 /* Hemeroteca (Android 0.4.5): the alphabet is the index itself, every letter one tap away;
    a title search shows as a line that Back or "Limpar título" leaves. */
