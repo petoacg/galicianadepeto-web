@@ -52,16 +52,6 @@ jobs:
           p.write_text(t)
           print('visor restaurado')
           PY
-      - name: Contraste del ocre y chips de 44 px
-        run: |
-          set -eu
-          if grep -q -- '--reco-mark:#A98230' pwa/src/app.css; then
-            echo "ya aplicado"
-            exit 0
-          fi
-          patch -p1 --forward --input=.github/audit-fix.patch
-          grep -q -- '--reco-mark:#A98230' pwa/src/app.css
-          grep -q 'min-height:44px' pwa/src/app.css
       - name: Ritmo de pestañas, páginas y menús
         run: |
           # Layout, then polish: empty result and the zoom hint. Both idempotent.
