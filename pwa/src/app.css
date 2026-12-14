@@ -2036,3 +2036,5 @@ p,li,small{text-wrap:pretty}
 /* impeccable polish (14 dic): co teclado, o anel do campo de busca só cando o foco está no texto; se está nun botón de dentro
    (axuda, borrar, buscar), ese botón leva o seu anel e o campo non debuxa un segundo. */
 html[data-input=keyboard] body .native-search-field:focus-within:not(:has(input:focus)){outline:0}
+/* impeccable polish na app instalada (14 dic): «Borrar o historial» aliña o seu texto co da lista (o botón ten 8 px de recheo). */
+.history-clear{margin-inline-start:-8px}
