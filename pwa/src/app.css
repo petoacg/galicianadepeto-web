@@ -2058,6 +2058,8 @@ html[data-input=keyboard] body .native-search-field:focus-within:not(:has(input:
 /* Atajos de teclado (14 dic): sólo donde manda un ratón o un teclado; en el móvil no se ven */
 .about-shortcuts{display:none}
 @media (hover:hover) and (pointer:fine){.about-shortcuts{display:block}}
+.about-gestures{display:none}
+@media (hover:none) and (pointer:coarse){.about-gestures{display:block}}
 .about-shortcuts-note{display:block;font:var(--md-body-m);color:var(--muted);margin-bottom:4px}
 .about-row>span.about-keys{flex:none;flex-direction:row;gap:4px}
 .about-keys kbd{min-width:32px;padding:2px 8px;border:1px solid var(--md-outline-variant);border-radius:8px;font:var(--md-body-m);color:var(--ink);text-align:center}

@@ -180,3 +180,18 @@ test('busca sen resultados: mensaxe propia, sen erro falso e sen desbordar a 320
     }
   }
 });
+
+// Auditoría UX R3 (14 dic): «Xestos no visor» en Axustes, só onde o dedo é a entrada principal (e os atallos de teclado, só con rato ou teclado).
+test('Axustes: «Xestos no visor» só en táctil e «Atallos de teclado» só con rato', async ({page, context, browser}) => {
+  await simulate(context, []);
+  await page.goto(site.url + '#screen=about');
+  await expect(page.getByRole('heading', {name: 'Xestos no visor'})).toBeVisible();
+  await expect(page.getByText('Mantén o dedo quedo sobre a páxina')).toBeVisible();
+  await expect(page.getByRole('heading', {name: 'Atallos de teclado'})).toBeHidden();
+  const escritorio = await browser.newContext({hasTouch: false, isMobile: false, viewport: {width: 1100, height: 800}});
+  const p2 = await escritorio.newPage(); await simulate(escritorio, []);
+  await p2.goto(site.url + '#screen=about');
+  await expect(p2.getByRole('heading', {name: 'Atallos de teclado'})).toBeVisible();
+  await expect(p2.getByRole('heading', {name: 'Xestos no visor'})).toBeHidden();
+  await escritorio.close();
+});

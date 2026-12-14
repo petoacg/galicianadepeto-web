@@ -65,6 +65,12 @@ export function About({onBack,onLegal,onHistory,onBackup}:{onBack:()=>void;onLeg
       <div className="about-row"><span><strong>{tr('Agochar ou amosar as barras','Ocultar o mostrar las barras')}</strong></span><span className="about-keys"><kbd>Intro</kbd></span></div>
       <div className="about-row"><span><strong>{tr('Pechar o que está aberto','Cerrar lo que está abierto')}</strong></span><span className="about-keys"><kbd>Esc</kbd></span></div>
     </section>
+    {/* 14 dec UX audit R3: the reading loupe had no hint anywhere; the gestures of the viewer, only where the finger is the main input */}
+    <section className="about-group about-gestures"><h2>{tr('Xestos no visor','Gestos en el visor')}</h2>
+      <div className="about-row"><span><strong>{tr('Achegar','Acercar')}</strong><small>{tr('Belisca ou toca dúas veces a páxina.','Pellizca o toca dos veces la página.')}</small></span></div>
+      <div className="about-row"><span><strong>{tr('Lupa de lectura','Lupa de lectura')}</strong><small>{tr('Mantén o dedo quedo sobre a páxina: unha lupa amplía o que tes debaixo e vai co dedo.','Mantén el dedo quieto sobre la página: una lupa amplía lo que tienes debajo y sigue al dedo.')}</small></span></div>
+      <div className="about-row"><span><strong>{tr('Pasar de páxina','Pasar de página')}</strong><small>{tr('Desliza o dedo cara aos lados, co zoom no mínimo.','Desliza el dedo hacia los lados, con el zoom al mínimo.')}</small></span></div>
+    </section>
     {(!installedApp()||installOfferSupported()||fullscreenSupported())&&<section className="about-group"><h2>{tr('Esta app no teléfono','Esta app en el teléfono')}</h2>
       {!installedApp()&&<div className="about-row"><span><strong>{tr('Instalar GdPeto','Instalar GdPeto')}</strong><small>{tr('Como unha app, coa súa icona.','Como una app, con su icono.')}</small></span><button className="m3-outlined-button" onClick={openInstall}>{tr('Instalar','Instalar')}</button></div>}
       {installOfferSupported()&&<label className="m3-switch-row about-row"><span><strong>{tr('Lembrarme instalala','Recordarme instalarla')}</strong><small>{tr('Unha franxa arriba e un aviso ao abrir a aplicación.','Una franja arriba y un aviso al abrir la aplicación.')}</small></span><input type="checkbox" role="switch" className="m3-switch" checked={installOn} onChange={e=>{setInstallOfferOn(e.target.checked);setInstallOn(e.target.checked)}}/></label>}
