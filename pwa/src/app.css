@@ -2026,3 +2026,5 @@ html body .archive-saved .archive-arrange-row:active{transform:none;background:n
 .archive-arrange-tools{display:flex;flex:none;align-items:center}
 .archive-arrange-tools>.icon-button:disabled{opacity:.32}
 .archive-shelf-head .archive-arrange-done{color:var(--primary);font-weight:600}
+/* 14 dic: «Arriba» en toda lista larga; cede o sitio a un aviso ou á barra de selección, que van no mesmo lugar. */
+body:has(.m3-snackbar,.pick-bar) .back-to-top{opacity:0;visibility:hidden;pointer-events:none}

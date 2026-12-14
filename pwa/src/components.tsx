@@ -233,3 +233,15 @@ export function useBackDismiss(onDismiss:()=>void){
    if(!overlays.length&&overlayEntry)pendingBack=window.setTimeout(()=>{pendingBack=undefined;if(!overlays.length&&overlayEntry&&isOverlayState())leaveEntry()},0)};
  },[]);
 }
+
+/** «Arriba» (13 dec, Resultados; 14 dec, every long list): shows when you scroll back up after going down a lot, hides as you go down, and jumps to the top with focus on the title. */
+export function BackToTop({hidden}:{hidden:boolean}){
+ const [shown,setShown]=useState(false);
+ useEffect(()=>{let last=scrollY,up=0,down=0,frame=0;
+  const check=()=>{frame=0;const y=scrollY,d=y-last;last=y;if(d<0){up-=d;down=0}else if(d>0){down+=d;up=0}
+   if(y<innerHeight)setShown(false);else if(down>32)setShown(false);else if(up>32&&y>2*innerHeight)setShown(true)};
+  const on=()=>{if(!frame)frame=requestAnimationFrame(check)};
+  addEventListener('scroll',on,{passive:true});return()=>{removeEventListener('scroll',on);cancelAnimationFrame(frame)}},[]);
+ const visible=shown&&!hidden;
+ return <button type="button" className="back-to-top" data-shown={visible||undefined} tabIndex={visible?0:-1} aria-hidden={!visible||undefined} onClick={e=>{window.scrollTo({top:0,behavior:'instant'});setShown(false);const h=(e.currentTarget.closest('.kept-search')??document.getElementById('main'))?.querySelector<HTMLElement>('h1');if(h){h.tabIndex=-1;h.focus({preventScroll:true})}}}><MaterialIcon name="arrow_upward"/>{tr('Arriba','Arriba')}</button>;
+}

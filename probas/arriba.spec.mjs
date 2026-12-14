@@ -29,3 +29,20 @@ test('«Arriba» aparece ao subir tras baixar moito e leva ao principio', async 
   await expect(page.locator('h1').filter({visible: true})).toBeFocused();
   await expect(arriba).toBeHidden();
 });
+
+// 14 dic (learn-taste, «write all»): «Arriba» en toda lista longa, non só en Resultados. Aquí, «Todo o gardado».
+test('«Arriba» tamén en Gardados', async ({page, context}) => {
+  await simulate(context, []);
+  await page.goto(site.url + resultados);
+  for (const n of [0, 1]) { await page.getByRole('button', {name: /^Gardar páxina/}).first().click(); await expect(page.getByRole('button', {name: /^Quitar de Gardados/})).toHaveCount(n + 1); }
+  await page.goto(site.url + '#screen=saved'); await page.locator('.archive-shelf-lead').click();
+  await expect(page.locator('.archive-work').first()).toBeVisible();
+  await page.setViewportSize({width: 412, height: 200});
+  const arriba = page.locator('.back-to-top');
+  await page.mouse.move(200, 120);
+  await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight)); await page.waitForTimeout(150);
+  await page.mouse.wheel(0, -60); await expect(arriba).toBeVisible();
+  await arriba.click();
+  await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
+  await expect(arriba).toBeHidden();
+});

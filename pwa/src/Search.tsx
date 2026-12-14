@@ -5,7 +5,7 @@ import {rememberPages} from './pageHints';
 import {useEffect,useLayoutEffect,useRef,useState} from 'react';
 import type {Hit,SearchPreset} from './types';
 import {api,emptyPreset,errorText,hitAliases,keyOf,thumb,type SearchHit,type SearchResult,type Group,type CatalogueRecord} from './api';
-import {PageTitle,Status,Thumbnail,Mark,ShellIcon,MaterialIcon,ClearableField,SortMenu,sortItems,sortLabel,visitedPages,markVisited,ListSkeleton,actionsHintSeen,actionsHintDone} from './components';
+import {PageTitle,Status,Thumbnail,Mark,ShellIcon,MaterialIcon,ClearableField,SortMenu,sortItems,sortLabel,visitedPages,markVisited,ListSkeleton,actionsHintSeen,actionsHintDone,BackToTop} from './components';
 import {store,hitKey} from './storage';
 import {firstResults,keptSearch} from './searches';
 import {NoteEditor} from './Archive';
@@ -223,13 +223,3 @@ onSubmit({...draft,advanced:filtered},form)};
 /** «Arriba» (Pedro, 13 dic: «cuando se baja mucho luego hay que recorrer todo el scroll contrario»). Aparece só cando,
  * despois de baixar máis de dúas pantallas, a persoa empeza a subir; un toque leva ao principio de golpe (sen animar
  * miles de píxeles) e o foco pasa ao título. Non tapa o aviso de abaixo nin a barra de selección. */
-function BackToTop({hidden}:{hidden:boolean}){
- const [shown,setShown]=useState(false);
- useEffect(()=>{let last=scrollY,up=0,down=0,frame=0;
-  const check=()=>{frame=0;const y=scrollY,d=y-last;last=y;if(d<0){up-=d;down=0}else if(d>0){down+=d;up=0}
-   if(y<innerHeight)setShown(false);else if(down>32)setShown(false);else if(up>32&&y>2*innerHeight)setShown(true)};
-  const on=()=>{if(!frame)frame=requestAnimationFrame(check)};
-  addEventListener('scroll',on,{passive:true});return()=>{removeEventListener('scroll',on);cancelAnimationFrame(frame)}},[]);
- const visible=shown&&!hidden;
- return <button type="button" className="back-to-top" data-shown={visible||undefined} tabIndex={visible?0:-1} aria-hidden={!visible||undefined} onClick={e=>{window.scrollTo({top:0,behavior:'instant'});setShown(false);const h=(e.currentTarget.closest('.kept-search')??document.getElementById('main'))?.querySelector<HTMLElement>('h1');if(h){h.tabIndex=-1;h.focus({preventScroll:true})}}}><MaterialIcon name="arrow_upward"/>{tr('Arriba','Arriba')}</button>;
-}

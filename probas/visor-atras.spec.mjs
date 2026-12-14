@@ -27,3 +27,23 @@ for (const saida of ['Atrás', 'botón']) test(`saír da pantalla completa (${sa
   await page.goBack(); await expect(page).toHaveURL(/screen=search/);
   await context.close();
 });
+
+// emil-design-eng, 14 dic: coa páxina ampliada arrastrar nunca pasa de páxina; no bordo cede un pouco e volve.
+test('coa páxina ampliada, arrastrar ata o bordo non pasa de páxina', async ({browser}) => {
+  const context = await browser.newContext({viewport: {width: 412, height: 860}});
+  await simulate(context, []); const page = await context.newPage();
+  await page.goto(site.url + resultados); await page.locator('.thumb-button').first().click();
+  await expect(page).toHaveURL(/page=2/); await expect(page.locator('.facsimile img.ready')).toBeVisible();
+  const box = await page.locator('.viewer-viewport').boundingBox(), cx = box.x + box.width / 2, cy = box.y + box.height / 2;
+  await page.mouse.dblclick(cx, cy);
+  await expect.poll(() => page.locator('.facsimile').evaluate(n => n.offsetWidth)).toBeGreaterThan(box.width * 1.5);
+  const stage = page.locator('.facsimile-stage');
+  for (let i = 0; i < 3; i++) {
+    await page.mouse.move(cx + 150, cy); await page.mouse.down(); await page.mouse.move(cx - 150, cy, {steps: 8});
+    if (i === 2) expect(await stage.evaluate(n => n.style.transform)).toMatch(/translate\(-/);
+    await page.mouse.up(); await page.waitForTimeout(400);
+  }
+  await expect(page).toHaveURL(/page=2/);
+  expect(await stage.evaluate(n => n.style.transform)).toBe('');
+  await context.close();
+});
