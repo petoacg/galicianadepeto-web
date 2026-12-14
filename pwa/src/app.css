@@ -96,14 +96,14 @@
 .native-viewer .viewer-matchbar>.icon-button{color:var(--ink)}
 .viewer-search-status{font-size:var(--sp-12, 0.75rem);line-height:calc(var(--native-lh-proportional, 0) * var(--sp-12, 0.75rem) * 1.333333333333333 + var(--native-lh-independent, 1) * var(--sp-16, 1rem));letter-spacing:var(--sp-0_4, 0.025rem);color:var(--muted);margin:0;padding:0 16px 8px;background:var(--surface)}
 .viewer-progress{position:absolute;top:64px;left:0;z-index:6;height:4px;width:100%;border:0;border-radius:0;accent-color:var(--primary)}
-.native-viewer .viewer-footer{gap:0;border-top:1px solid var(--native-outline-variant,var(--outline));background:var(--surface)}
+.native-viewer .viewer-footer{gap:0}
 .native-viewer .viewer-footer>.text-button{flex:1;font-size:var(--sp-14, 0.875rem);line-height:calc(var(--native-lh-proportional, 0) * var(--sp-14, 0.875rem) * 1.428571428571429 + var(--native-lh-independent, 1) * var(--sp-20, 1.25rem));gap:0}
 .native-viewer .viewer-footer>span{font-size:var(--sp-14, 0.875rem);line-height:calc(var(--native-lh-proportional, 0) * var(--sp-14, 0.875rem) * 1.428571428571429 + var(--native-lh-independent, 1) * var(--sp-20, 1.25rem));font-weight:500;letter-spacing:var(--sp-0_1, 0.00625rem)}
 /* 14 dec (polish of full screen): the viewer already starts under the safe area (installed: .app padding; full screen: --fullscreen-top), so adding env() again put the button twice as low on a phone with a cutout. Turned sideways, it keeps clear of the cutout. */
 .native-viewer .restore-controls{top:12px;right:max(12px,env(safe-area-inset-right,0px));bottom:auto;padding:12px;width:48px;height:48px;min-height:48px;border:0;border-radius:16px;background:var(--surface);color:var(--ink)}
 .native-viewer .viewer-actions{padding:0}
 .viewer-actions .viewer-action-publication{font-size:var(--sp-14, 0.875rem);line-height:calc(var(--native-lh-proportional, 0) * var(--sp-14, 0.875rem) * 1.428571428571429 + var(--native-lh-independent, 1) * var(--sp-20, 1.25rem));color:var(--muted);margin:4px 0 20px}
-.viewer-actions>h3{font-size:var(--sp-14, 0.875rem);line-height:calc(var(--native-lh-proportional, 0) * var(--sp-14, 0.875rem) * 1.428571428571429 + var(--native-lh-independent, 1) * var(--sp-20, 1.25rem));font-weight:500;color:var(--muted);margin:0}
+.viewer-actions>h3{font-size:var(--sp-14, 0.875rem);line-height:calc(var(--native-lh-proportional, 0) * var(--sp-14, 0.875rem) * 1.428571428571429 + var(--native-lh-independent, 1) * var(--sp-20, 1.25rem));font-weight:500;color:var(--muted)}
 .native-viewer .viewer-actions>.destination{min-height:64px;padding:10px 0;gap:8px;border:0}
 .viewer-action-icon{display:flex;align-items:center;justify-content:center;width:48px;min-width:48px;flex:0 0 48px!important;color:var(--muted)}
 .viewer-actions .destination>span:last-child{flex:1;min-width:0}
@@ -140,15 +140,15 @@
 .native-viewer .facsimile{min-width:0;flex:none}
 .native-viewer .viewer-top,.native-viewer .viewer-bottom{position:absolute;left:0;right:0;z-index:5;background:var(--surface);transition:opacity .16s var(--ease-out)}
 .native-viewer .viewer-top{top:0}
-.native-viewer .viewer-bottom{bottom:0}
-.native-viewer .viewer-bottom>.viewer-matchbar{border-top:1px solid var(--native-outline-variant,var(--outline))}
+
+
 .native-viewer.quiet .viewer-top,.native-viewer.quiet .viewer-bottom{opacity:0;pointer-events:none;visibility:hidden;transition:opacity .12s var(--ease-out),visibility 0s .12s}
 
 /* Marks and locator as in Android: one amber for matches, a deeper one for the current
    match, outlines that stay readable on grey paper, and a halo that points at the
    match once, briefly, then gets out of the way. */
-.native-viewer .ocr-overlay .match{fill:var(--ocr-fill);stroke:var(--ocr-stroke);stroke-width:1px;vector-effect:non-scaling-stroke}
-.native-viewer .ocr-overlay .match.active{fill:var(--ocr-fill-active);stroke:var(--ocr-stroke-active);stroke-width:2.5px}
+.native-viewer .ocr-overlay .match{stroke-width:1px;vector-effect:non-scaling-stroke}
+
 .native-viewer .ocr-overlay .locator circle{fill:none;vector-effect:non-scaling-stroke;transform-box:fill-box;transform-origin:center}
 .native-viewer .ocr-overlay .locator-ring{stroke:var(--ocr-ring);stroke-width:2px}
 .native-viewer .ocr-overlay .locator-pulse{stroke:var(--ocr-pulse);stroke-width:3px;opacity:0;animation:locator-pulse .2s var(--ease-out)}
@@ -157,8 +157,8 @@
 
 /* Pages with matches, one scrolling line under the query (Android MatchPagesRow). */
 .native-viewer .match-pages{display:flex;align-items:center;gap:6px;padding:0 16px 4px;overflow-x:auto;white-space:nowrap;scrollbar-width:none}
-.native-viewer .match-page-chip{flex:none;min-width:44px;min-height:44px;padding:4px 10px;border-radius:8px;border:1px solid var(--native-outline,var(--outline));background:transparent;color:var(--ink);font:inherit;font-size:var(--sp-14,.875rem);font-weight:500;font-feature-settings:"tnum"}
-.native-viewer .match-page-chip.selected{background:var(--selection);border-color:var(--selection);color:var(--on-selection)}
+.native-viewer .match-page-chip{flex:none;padding:4px 10px;background:transparent;font:inherit;font-size:var(--sp-14,.875rem);font-weight:500;font-feature-settings:"tnum"}
+
 .native-viewer .match-pages>.text-button{flex:none;min-height:48px}
 /* break-ui 9 dec: no room for one whole page chip → the strip stays as an empty spacer rather than a clipped sliver. */
 .native-viewer .match-pages[data-cramped]{visibility:hidden}
@@ -247,7 +247,7 @@
 /* Reduced motion means gentler, not none: what moves across the screen becomes a short fade, and
    what tells the reader something is happening (the loading bars) keeps going, only slower. */
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
-.archive{max-width:760px;padding:24px 20px 40px;margin:auto}.archive>.toolbar:first-child{margin-bottom:24px;gap:16px}.archive>.toolbar:first-child>.button{background:transparent;color:var(--primary);padding:8px}.archive>.toolbar:first-child h1{font-size:var(--sp-24, 1.5rem);margin:0}.archive>input{margin-bottom:16px}.archive .toolbar .button[aria-pressed]{background:none;color:var(--muted);border:1px solid var(--outline);border-radius:10px}.archive .toolbar .button[aria-pressed=true]{color:var(--primary);background:var(--selection);border-color:var(--selection)}.archive>section{padding:16px 0}.catalogue-shell>section{max-width:760px;margin:auto;padding:0 20px 40px}.catalogue-shell .page-title{padding:12px 16px;margin:0 -20px 24px}.catalogue-shell .toolbar{gap:8px;margin:12px 0}.catalogue-shell .toolbar .button{font-size:var(--sp-14, 0.875rem);min-height:42px;padding:8px 12px}.catalogue-shell dl{margin:16px 0}.catalogue-shell dt{color:var(--muted);font-size:var(--sp-14, .875rem);padding-top:16px}.catalogue-shell dd{margin:4px 0 12px;white-space:pre-wrap}.catalogue-shell form{margin:20px 0}.catalogue-shell>section>img{max-width:100%;max-height:340px;object-fit:contain}.viewer-search .field{min-height:44px}.app main:focus{outline:none}
+.archive{max-width:760px;padding:24px 20px 40px;margin:auto}.archive>.toolbar:first-child{margin-bottom:24px;gap:16px}.archive>.toolbar:first-child>.button{background:transparent;color:var(--primary);padding:8px}.archive>.toolbar:first-child h1{font-size:var(--sp-24, 1.5rem);margin:0}.archive>input{margin-bottom:16px}.archive .toolbar .button[aria-pressed]{background:none;color:var(--muted);border:1px solid var(--outline);border-radius:10px}.archive .toolbar .button[aria-pressed=true]{color:var(--primary);background:var(--selection);border-color:var(--selection)}.archive>section{padding:16px 0}.catalogue-shell>section{max-width:760px;margin:auto;padding:0 20px 40px}.catalogue-shell .page-title{padding:12px 16px;margin:0 -20px 24px}.catalogue-shell .toolbar{gap:8px;margin:12px 0}.catalogue-shell .toolbar .button{font-size:var(--sp-14, 0.875rem);padding:8px 12px}.catalogue-shell dl{margin:16px 0}.catalogue-shell dt{color:var(--muted);font-size:var(--sp-14, .875rem);padding-top:16px}.catalogue-shell dd{margin:4px 0 12px;white-space:pre-wrap}.catalogue-shell form{margin:20px 0}.catalogue-shell>section>img{max-width:100%;max-height:340px;object-fit:contain}.viewer-search .field{min-height:44px}.app main:focus{outline:none}
 .storage-safety{padding-top:0}.field:invalid:not(:placeholder-shown){border-color:var(--danger)}.viewer .modal .button{margin-top:12px}
 .restore-controls{position:absolute;z-index:8;bottom:calc(16px + env(safe-area-inset-bottom));right:16px;display:flex;align-items:center;gap:8px;background:var(--reader-controls);border:1px solid var(--outline);color:var(--primary);padding:10px 14px;border-radius:10px;min-height:44px;font-size:var(--sp-14, 0.875rem)}
 
@@ -265,11 +265,11 @@
 .archive-saved .archive-native-content{padding:16px 20px}
 .archive-saved .archive-sort-row{justify-content:space-between;gap:4px;min-height:48px}
 .archive-saved .archive-sort-row>span{flex:1}
-.archive-saved .archive-work-head{display:block;width:100%;background:transparent;color:var(--ink);text-align:left;border:0;border-bottom:1px solid var(--outline);padding:36px 0 12px;margin:0 0 8px}
-.archive-saved .archive-work-head h2{font-weight:650;margin:0 0 4px}
+.archive-saved .archive-work-head{display:block;width:100%;background:transparent;color:var(--ink);text-align:left;border:0;border-bottom:1px solid var(--outline);margin:0 0 8px}
+.archive-saved .archive-work-head h2{margin:0 0 4px}
 .archive-saved .archive-work-head p{margin:4px 0 0}
-.archive-saved .archive-native-hit{padding:16px 0 0;border-bottom:1px solid var(--outline)}
-.archive-saved .archive-native-hit-content{display:flex;gap:14px;align-items:flex-start}
+
+.archive-saved .archive-native-hit-content{display:flex;align-items:flex-start}
 .archive-saved .archive-preview .thumbnail{width:60px;height:84px;border-radius:8px;object-fit:cover}
 .archive-saved .archive-native-hit-text{min-width:0;flex:1}
 .archive-saved .archive-native-note{display:block;width:100%;text-align:left;padding:12px;border:0;border-radius:8px;background:var(--muted-surface);color:var(--ink);margin:0 0 10px}
@@ -302,7 +302,7 @@
 .search-screen .hit>.row .row{gap:0}
 .search-screen .hit .icon-button{min-width:48px;min-height:48px;padding:12px;background:transparent}
 .archive:not(.archive-saved){padding:0 0 40px}
-.archive:not(.archive-saved)>.archive-section-bar{background:var(--surface);min-height:56px;padding:0 8px;margin:0}
+.archive:not(.archive-saved)>.archive-section-bar{background:var(--surface);padding:0 8px;margin:0}
 .archive:not(.archive-saved)>.archive-section-bar h1{font-size:var(--sp-22, 1.375rem);margin:0}
 .archive:not(.archive-saved)>:not(.archive-section-bar){margin-left:20px;margin-right:20px}
 .note-editor{padding:0 20px 24px;max-width:840px;display:block}
@@ -350,7 +350,7 @@
 /* Language choice in Acerca de, as Android's SelectChip: outlined, filled with a check when chosen. */
 .about-language-chips{display:flex;gap:8px;flex-wrap:wrap}
 .select-chip{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:6px 14px;border-radius:8px;border:1px solid var(--outline);background:transparent;color:var(--ink);font:inherit;font-size:var(--sp-14,.875rem);font-weight:500;cursor:pointer}
-.select-chip.selected{background:var(--container);border-color:var(--container);color:var(--primary)}
+
 .select-chip:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
 /* Search form (Android 0.4.5): where to search as two chips, and the active filters
    repeated above the button. */
@@ -383,7 +383,7 @@
 .native-search-field:focus-within{outline-offset:1px}
 .native-search-field>.icon-button{color:var(--muted);margin-right:-12px}
 
-.native-search-links{display:flex;align-items:center;justify-content:space-between;min-height:48px}
+.native-search-links{display:flex;align-items:center}
 .native-home .text-button{font-size:var(--sp-14, 0.875rem);line-height:calc(var(--native-lh-proportional, 0) * var(--sp-14, 0.875rem) * 1.428571428571429 + var(--native-lh-independent, 1) * var(--sp-20, 1.25rem));letter-spacing:var(--sp-0_1, 0.00625rem);font-weight:500;padding:10px 12px;min-height:48px;color:var(--primary)}
 .native-reading{margin-top:12px}
 .native-home h2{font-size:var(--sp-16, 1rem);line-height:calc(var(--native-lh-proportional, 0) * var(--sp-16, 1rem) * 1.5 + var(--native-lh-independent, 1) * var(--sp-24, 1.5rem));font-weight:600;letter-spacing:var(--sp-0_15, 0.009375rem);margin:0}
@@ -392,7 +392,7 @@
 .native-continue .thumbnail{width:56px;height:56px;border-radius:8px;object-fit:cover;flex:none}
 .native-continue>.native-continue-copy{flex:1;min-width:0;padding:4px 0}
 .native-continue strong{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:var(--sp-16, 1rem);line-height:calc(var(--native-lh-proportional, 0) * var(--sp-16, 1rem) * 1.5 + var(--native-lh-independent, 1) * var(--sp-24, 1.5rem));font-weight:400;letter-spacing:var(--sp-0_1, 0.00625rem)}
-.native-continue small{display:block;font-size:var(--sp-14, 0.875rem);line-height:calc(var(--native-lh-proportional, 0) * var(--sp-14, 0.875rem) * 1.428571428571429 + var(--native-lh-independent, 1) * var(--sp-20, 1.25rem));color:var(--on-selection);letter-spacing:var(--sp-0_25, 0.015625rem)}
+.native-continue small{font-size:var(--sp-14, 0.875rem);line-height:calc(var(--native-lh-proportional, 0) * var(--sp-14, 0.875rem) * 1.428571428571429 + var(--native-lh-independent, 1) * var(--sp-20, 1.25rem));letter-spacing:var(--sp-0_25, 0.015625rem)}
 .native-continue>.material-icon{color:var(--on-selection)}
 .native-saved{margin-top:20px}
 .native-saved-heading{display:flex;align-items:center;min-height:48px}
@@ -403,11 +403,11 @@
 .native-saved-gallery{display:flex;overflow-x:auto;scrollbar-width:none;align-items:flex-start;scroll-snap-type:x proximity}
 .native-saved-gallery::-webkit-scrollbar{display:none}
 .native-saved-gallery{gap:12px;margin-top:12px;overscroll-behavior-x:contain}
-.native-saved-item{background:none;border:0;padding:0;text-align:left;color:var(--ink);flex:none;scroll-snap-align:start;overflow:hidden;border-radius:12px;font-weight:400}
+.native-saved-item{background:none;border:0;padding:0;text-align:left;color:var(--ink);flex:none;scroll-snap-align:start;font-weight:400}
 .native-saved-item{width:144px}
 .native-saved-item .thumbnail{height:80px;width:144px;object-fit:cover}
-.native-saved-item strong{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;margin-top:6px;font-size:var(--sp-12, 0.75rem);line-height:calc(var(--native-lh-proportional, 0) * var(--sp-12, 0.75rem) * 1.333333333333333 + var(--native-lh-independent, 1) * var(--sp-16, 1rem));font-weight:500;letter-spacing:var(--sp-0_5, 0.03125rem)}
-.native-saved-item small{display:block;font-size:var(--sp-11, 0.6875rem);line-height:calc(var(--native-lh-proportional, 0) * var(--sp-11, 0.6875rem) * 1.454545454545455 + var(--native-lh-independent, 1) * var(--sp-16, 1rem));letter-spacing:var(--sp-0_5, 0.03125rem);font-weight:500}
+.native-saved-item strong{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:6px;font-size:var(--sp-12, 0.75rem);line-height:calc(var(--native-lh-proportional, 0) * var(--sp-12, 0.75rem) * 1.333333333333333 + var(--native-lh-independent, 1) * var(--sp-16, 1rem));font-weight:500;letter-spacing:var(--sp-0_5, 0.03125rem)}
+.native-saved-item small{display:block;font-size:var(--sp-11, 0.6875rem);line-height:calc(var(--native-lh-proportional, 0) * var(--sp-11, 0.6875rem) * 1.454545454545455 + var(--native-lh-independent, 1) * var(--sp-16, 1rem));letter-spacing:var(--sp-0_5, 0.03125rem)}
 .explore{font-family:var(--app-font);max-width:none;padding:24px}
 .explore h1{line-height:calc(var(--native-lh-proportional, 0) * var(--sp-34, 2.125rem) * 1.176470588235294 + var(--native-lh-independent, 1) * var(--sp-40, 2.5rem));font-weight:700;letter-spacing:0;margin:0 0 8px}
 .explore>p{font-size:var(--sp-16, 1rem);line-height:calc(var(--native-lh-proportional, 0) * var(--sp-16, 1rem) * 1.5 + var(--native-lh-independent, 1) * var(--sp-24, 1.5rem));letter-spacing:var(--sp-0_1, 0.00625rem);margin:0 0 32px}
@@ -416,7 +416,7 @@
  * the free height is shared out above and below the four entries. Only this screen; the rest scroll from the top. */
 .app:has(>main>.content.explore){display:flex;flex-direction:column}
 .app:has(>main>.content.explore)>main{flex:1;display:flex;flex-direction:column}
-.app>main>.content.explore{flex:0 0 auto;margin-block:auto;width:100%;box-sizing:border-box}
+.app>main>.content.explore{flex:0 0 auto;width:100%;box-sizing:border-box}
 .explore .destination>span:not(.material-icon){flex:1}
 .explore .destination>.material-icon{color:var(--primary)}
 .explore .destination strong{font-size:var(--sp-16, 1rem);line-height:calc(var(--native-lh-proportional, 0) * var(--sp-16, 1rem) * 1.5 + var(--native-lh-independent, 1) * var(--sp-24, 1.5rem));font-weight:600;letter-spacing:var(--sp-0_15, 0.009375rem)}
@@ -448,7 +448,7 @@ body{font-family:var(--app-font);font-optical-sizing:none}
 .native-about .full{margin:0;min-height:48px}
 .native-source{display:flex;align-items:center;gap:12px;min-height:48px;padding:8px 0;color:var(--primary);font-size:var(--sp-16, 1rem);line-height:calc(var(--native-lh-proportional, 0) * var(--sp-16, 1rem) * 1.5 + var(--native-lh-independent, 1) * var(--sp-24, 1.5rem));letter-spacing:var(--sp-0_1, 0.00625rem);text-decoration:none}
 .native-source>span:first-child{flex:1}
-.native-about>.text-button{align-self:flex-start;padding:10px 12px;min-height:40px}
+.native-about>.text-button{align-self:flex-start;padding:10px 12px}
 .native-legal{gap:18px;user-select:text}
 .native-legal .legal-title{font-size:var(--sp-24, 1.5rem);line-height:calc(var(--native-lh-proportional, 0) * var(--sp-24, 1.5rem) * 1.333333333333333 + var(--native-lh-independent, 1) * var(--sp-32, 2rem));font-weight:600;letter-spacing:0;margin:0}
 .native-legal h2{font-size:var(--sp-16, 1rem);line-height:calc(var(--native-lh-proportional, 0) * var(--sp-16, 1rem) * 1.5 + var(--native-lh-independent, 1) * var(--sp-24, 1.5rem));font-weight:600;letter-spacing:var(--sp-0_15, 0.009375rem);margin:0}
@@ -457,7 +457,7 @@ body{font-family:var(--app-font);font-optical-sizing:none}
 
 body{font-size:var(--sp-16,1rem);line-height:calc(var(--native-lh-proportional, 0) * var(--sp-16,1rem) * 1.5 + var(--native-lh-independent, 1) * var(--sp-24,1.5rem))}
 /* Compose TextField measures the expanded body line plus 16dp padding on each side. */
-.native-search-field{min-height:56px;padding:16px;align-items:center}
+.native-search-field{padding:16px;align-items:center}
 .native-search-field input{height:1.5em;line-height:1.5}
 .native-search-field:focus-within,.native-search-field.has-value{padding-top:calc(8px + var(--sp-12,.75rem) * 1.3333333333);padding-bottom:8px}
 
@@ -497,7 +497,7 @@ html body .tab-root-menu{position:relative;display:inline-flex}
 
 /* Hemeroteca: 20 dp margin, 48 dp letters without outline 4 dp apart, filled Buscar. */
 .hemeroteca-content{padding:16px 20px}
-.letter-strip{gap:4px}
+
 .letter-chip{min-width:48px;min-height:48px;border:0}
 
 /* Gardados: SelectChip tabs with a tick, folders as Android's chips, 56 dp field, sort as a
@@ -507,7 +507,7 @@ html body .tab-root-menu{position:relative;display:inline-flex}
 /* Viewer: title 600; bottom panel rows 56 + 48 + 56 as Android. */
 .native-viewer .viewer-heading strong{font-weight:600}
 .native-viewer .match-pages{min-height:48px;padding-bottom:0}
-.native-viewer .viewer-footer{min-height:56px;box-sizing:border-box;padding:0 8px var(--bottom-inset,0px)}
+.native-viewer .viewer-footer{box-sizing:border-box}
 .native-viewer .viewer-vieira{width:48px;height:48px;min-width:48px;padding:12px}
 .svg-icon{display:inline-block;flex:none;vertical-align:middle}
 
@@ -594,8 +594,8 @@ html body .m3-linear-progress::after{content:'';position:absolute;top:0;bottom:0
 /* critique 9 dec: Results name the paper like Gardados, with the date and number under it */
 .search-screen .work-title .work-when{display:block;margin-top:2px;font-size:var(--sp-14,.875rem);line-height:var(--sp-20,1.25rem);font-weight:400;color:var(--md-on-surface-variant)}
 .archive-folders.archive-tree.archive-tree-end{margin-top:0;border-top:0}
-.search-screen .hit-page{flex:1;color:var(--primary);font-size:var(--sp-14,.875rem);line-height:var(--sp-20,1.25rem);font-weight:500;letter-spacing:var(--sp-0_1,.00625rem)}
-.search-screen .hit-page.visited{color:var(--md-tertiary)}
+.search-screen .hit-page{flex:1;font-size:var(--sp-14,.875rem);line-height:var(--sp-20,1.25rem);font-weight:500;letter-spacing:var(--sp-0_1,.00625rem)}
+
 .search-screen .hit>.row{align-items:center}
 /* Consello da vieira (4 dec): un globo sobre a primeira vieira que flota sobre a lista en vez de empuxala. Sae unha vez; vaise con «Entendido» ou ao tocar a vieira. */
 .search-screen .hit>.row{position:relative}
@@ -671,7 +671,7 @@ html body .archive-sort-row{justify-content:space-between;flex-wrap:wrap}
 .archive-sort-row .archive-count{font-size:var(--sp-12,.75rem);color:var(--ink)}
 .archive-sort-row .text-button{gap:4px;font-size:var(--sp-14,.875rem);font-weight:500;white-space:nowrap}
 /* The count gives way (it is the dynamic text); the order and Seleccionar keep the room of their longest label. */
-.archive-saved .archive-sort-row>.archive-count{flex:1 0 auto;white-space:nowrap;display:flex;align-items:center;min-height:48px}html body .archive-saved .archive-sort-row>.row{flex-wrap:wrap;justify-content:flex-end;max-width:100%}/* break-ui 6 dec: a count is never cut; the row wraps instead */
+.archive-saved .archive-sort-row>.archive-count{flex:1 0 auto;white-space:nowrap;display:flex;align-items:center;min-height:48px}html body .archive-saved .archive-sort-row>.row{flex-wrap:wrap;max-width:100%}/* break-ui 6 dec: a count is never cut; the row wraps instead */
 .archive-saved .archive-sort-row>span.row{flex:none;flex-wrap:nowrap}
 html body .archive-sort-row .m3-menu-anchor>.text-button{min-width:calc(var(--sp-14,.875rem) * 7.5);justify-content:flex-end}
 html body .archive-sort-row .m3-menu-anchor+.text-button{min-width:calc(var(--sp-14,.875rem) * 6.5)}
@@ -780,7 +780,7 @@ html body .m3-switch:focus-visible{outline:2px solid var(--primary);outline-offs
 /* One top margin only (home.css pads .app), painted in the bar colour so bar and cutout read as one, as in the app. */
 html:fullscreen body .app{background:linear-gradient(var(--surface) 0 var(--fullscreen-top,0px),var(--canvas) 0)}
 html:fullscreen body .bottom-nav{padding-bottom:calc(8px + env(safe-area-inset-bottom,0px))}
-html:fullscreen body .native-viewer .viewer-footer{padding-bottom:env(safe-area-inset-bottom,0px)}
+
 /* ClearableField with its own search button: ✕ then 🔍, side by side (MatteControls trailing Row). */
 .native-search-field>.icon-button:has(+ .icon-button){right:60px}
 .native-search-field:has(> .icon-button + .icon-button) input{padding-right:96px!important}
@@ -1114,7 +1114,7 @@ html.apple body *{letter-spacing:normal!important}
 /* Rediseño 28 nov 2026 (maqueta aprobada por Pedro): cada cosa en un solo sitio, «Tal día como hoxe»,
    Gardados con pestañas. Sólo estructura y color: el movimiento sigue siendo el de arriba. */
 .native-home-search{margin-top:0}
-.native-search-links{justify-content:flex-end;min-height:40px}
+
 .on-this-day{margin:20px -20px 0;padding:20px 0 24px;background:var(--md-surface-container-low)}
 .on-this-day-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:0 20px}
 .on-this-day-head h2{margin:0;font:var(--md-title-l);color:var(--ink)}
@@ -1167,7 +1167,7 @@ html.apple body *{letter-spacing:normal!important}
 
 /* Acerca de: una lista agrupada; cada ajuste una vez. */
 .about-group{margin-top:28px}
-.about-group h2{margin:0 0 4px;font:var(--md-title-s);color:var(--primary)}
+.about-group h2{margin:0 0 4px;font:var(--md-title-s)}
 .about-row{display:flex;align-items:center;gap:16px;min-height:64px;padding:8px 0;border-bottom:1px solid var(--md-outline-variant)}
 .about-row>span:not(.material-icon){flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}
 .about-row strong{font:var(--md-body-l);font-weight:500;color:var(--ink)}
@@ -1293,7 +1293,7 @@ html[data-input=keyboard] body .native-search-field:focus-within{outline:2px sol
 .search-help-query::before{content:"";position:absolute;inset:-4px 0}
 /* Un día na hemeroteca: o que saíu ese día e, debaixo, o que aínda circulaba. */
 .day-page-heading{margin:4px 0 14px;font:var(--md-title-m);color:var(--ink)}
-.day-page section+section{margin-top:36px}
+
 .day-page-note{margin:-8px 0 16px;font:var(--md-body-s);color:var(--muted)}
 /* El aviso de fechas tiene su sitio fijo: aparecer no mueve nada. */
 .day-picker-desc.invalid{color:var(--md-error,#FFB4AB)}
@@ -1306,8 +1306,8 @@ html[data-input=keyboard] body .native-search-field:focus-within{outline:2px sol
 /* «Gardar en», rebuilt (Emil, 29 nov): one 8/16/24 rhythm, rows of 48, the general folder set apart. */
 
 html body .folder-sheet-add{display:flex;flex-direction:column;gap:8px;margin:8px 0 0}
-html body .folder-sheet-parent{display:flex;align-items:center;gap:8px;min-height:48px;font-size:var(--sp-14,.875rem);color:var(--muted)}
-html body .folder-sheet-parent select{flex:1;min-width:0;min-height:40px;border:1px solid var(--md-outline-variant);border-radius:8px;background:transparent;color:var(--ink);font:inherit;padding:0 8px}
+html body .folder-sheet-parent{align-items:center;gap:8px;font-size:var(--sp-14,.875rem);color:var(--muted)}
+html body .folder-sheet-parent select{flex:1;min-width:0;border:1px solid var(--md-outline-variant);border-radius:8px;background:transparent;color:var(--ink);font:inherit;padding:0 8px}
 html body .folder-sheet-add-actions{display:flex;justify-content:flex-end;gap:8px}
 
 /* Gardados, rebuilt (Emil, 29 nov): folders are rows like bookmarks, not chips. The general folder
@@ -1412,9 +1412,9 @@ html body .m3-sheet-scrim.leaving,html body .m3-sheet-scrim.leaving>*{pointer-ev
 .archive-tree-node.main>.archive-tree-row{border-bottom:1px solid var(--md-outline-variant)}
 .archive-tree-node.main>.archive-tree-row>.archive-folder-row{border-bottom:0}
 .archive-tree-node.main>.archive-tree-children{padding-top:4px}
-.archive-tree-toggle{flex:none;display:grid;place-items:center;width:40px;height:48px;margin-inline-start:-12px;padding:0;border:0;background:none;color:var(--muted);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.archive-tree-toggle{flex:none;display:grid;place-items:center;margin-inline-start:-12px;padding:0;border:0;color:var(--muted);cursor:pointer;-webkit-tap-highlight-color:transparent}
 button.archive-tree-toggle>*{transition:transform .18s var(--ease-out,cubic-bezier(.23,1,.32,1))}
-button.archive-tree-toggle[aria-expanded="true"]>*{transform:rotate(90deg)}
+
 button.archive-tree-toggle:focus-visible{outline:2px solid var(--primary);outline-offset:-6px;border-radius:12px}
 .archive-tree-children{transition:opacity .18s var(--ease-out,ease-out),transform .18s var(--ease-out,ease-out)}
 @starting-style{.archive-tree-children{opacity:0;transform:translateY(-4px)}}
@@ -1435,7 +1435,7 @@ html body .app.reading .m3-snackbar[data-enter]{transform:translateY(6px)}
 
 /* Tree arrow: a state layer the instant the finger lands, gone in 0.2 s once it lifts. */
 button.archive-tree-toggle{position:relative}
-button.archive-tree-toggle::before{content:'';position:absolute;inset:4px 0;border-radius:20px;background:currentColor;opacity:0;transition:opacity .2s var(--ease-out,ease-out)}
+button.archive-tree-toggle::before{content:'';position:absolute;background:currentColor;opacity:0;transition:opacity .2s var(--ease-out,ease-out)}
 button.archive-tree-toggle:active::before{opacity:.14;transition-duration:0s}
 
 /* Slow page: the blurred thumbnail fades away over the sharp page, which reads as focusing
@@ -1554,14 +1554,14 @@ button.house-rec{transition:transform 160ms var(--ease-out)}button.house-rec:act
    accent, a dot that dips once when it appears (opacity only) and the button filled, so it reads
    at a glance without moving anything. */
 .update-banner{background:var(--md-primary-container);color:var(--md-on-primary-container)}
-.update-banner>span{display:flex;align-items:center;gap:10px;font-weight:600}
+.update-banner>span{display:flex;align-items:center;gap:10px}
 .update-banner>span::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:var(--primary);animation:update-dot .2s cubic-bezier(.23,1,.32,1)}
 @keyframes update-dot{50%{opacity:.25}}
-.update-banner .text-button{background:var(--primary);color:var(--on-primary);transition:transform 160ms var(--ease-out)}
+.update-banner .text-button{transition:transform 160ms var(--ease-out)}
 .update-banner .text-button:active{transform:scale(.97)}
 /* Polish 6 dec: the button keeps its 40 px drawing inside the slim band but answers at 48 px, like the chips. */
 .update-banner .text-button{position:relative}.update-banner .text-button::before{content:"";position:absolute;inset:-4px 0}
-@media (hover:hover) and (pointer:fine){.update-banner .text-button:hover{background:color-mix(in srgb,var(--primary) 88%,var(--md-on-primary-container))}}
+@media (hover:hover) and (pointer:fine){}
 @media (prefers-reduced-motion:reduce){.update-banner>span::before{animation:none}
  /* Colour may still change. The press scale is movement, so it does not. */
  :is(.on-this-day-card,.day-page-issue,.viewer-action-tile,.archive-segment,.about-link,.archive-folder-row,.archive-found-with,.history-open){transition:background .15s}
@@ -1578,14 +1578,14 @@ button.house-rec{transition:transform 160ms var(--ease-out)}button.house-rec:act
 /* 1 dic 2026, layout. Phone only: 16px of air between the last line and the tab bar.
    From 600px the bar is a rail on the left and this padding stays 0 (the rule above). */
 @media (max-width:599px){
- html{scroll-padding-bottom:calc(var(--nav,80px) + 16px)}
- .app:not(.reading){padding-bottom:calc(var(--nav,80px) + var(--bottom-inset,0px) + 16px)}
+
+
 }
 /* The two ways out of the field share its edges: Historial with the label, filters with the clear. */
 .native-search-links{justify-content:space-between;min-height:48px;margin-top:4px}
 /* A section is a group. More air before the next heading than inside the one you are in. */
-.native-home :is(.house-recs,.native-reading,.native-saved){margin-top:32px}
-.on-this-day{margin-top:32px}
+
+
 /* A result heading uses the same step as a saved work, not 36px. */
 .search-screen .work-title{padding-top:24px}
 /* The publication name is the label of the page under it. Two lines, then the page. */
@@ -1597,7 +1597,7 @@ button.house-rec{transition:transform 160ms var(--ease-out)}button.house-rec:act
 html body .folder-sheet-parent select{min-height:48px}
 /* Explorar was the only tab floating in the middle. The hole under the title weighed as much as the list, and the first row started late. It now starts under the bar, like the others; the free space stays below. */
 .app>main>.content.explore{margin-block:0}
-.content.explore{padding-top:8px}
+
 .explore .destination{padding-top:16px;padding-bottom:16px}
 
 /* 1 dic 2026, layout 2. The block above added 16px on top of each screen's own
@@ -1851,7 +1851,7 @@ p{text-wrap:pretty}
 .viewer-bottom>.viewer-matchbar{border-radius:24px 24px 0 0}
 
 /* Critique 12 dec. F16: while the search is edited the capsule has nothing to hold, so its 8 px of padding does not stay as a sliver. */
-.native-viewer .viewer-bottom:empty{display:none}
+
 /* F4: when the page chips are showing, the selected chip already says the page, so «2 / 6» leaves them its room (a cramped strip keeps it). Critique 13 dec F4: kept, because at 412 px chips, «Buscar nas N páxinas» and the count do not fit together; the header says «Páxina 2 de 6» and the current chip now always scrolls into view. */
 .native-viewer .viewer-footer:has(.match-pages:not([data-cramped]) .match-page-chip)>.viewer-page-count{display:none}
 .archive .archive-pick-bar{justify-content:flex-start}.archive .archive-pick-bar .pick-save{margin-left:auto}
