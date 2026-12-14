@@ -78,7 +78,7 @@ export default function Home({onOpen, onOpenReco, onSearch, navigate}: Props) {
       {data && reading && <section className="native-reading">
         <h2>{tr('Continuar lendo','Continuar leyendo')}</h2>
         <button className="native-continue" onClick={() => onOpen(reading)}>
-          {reading.imageId && <Thumbnail src={thumb(reading)}/>}
+          {/* DESIGN.md › Contenido (14 dec): the page's picture always, or its «Sen miniatura» frame, never a card without one */}<Thumbnail src={thumb(reading)}/>
           <span className="native-continue-copy"><strong>{publicationIdentity(reading.title, reading.parentTitle).shortTitle || 'Documento'}</strong>
             <small>{publicationDetails(reading)}</small></span>
           <MaterialIcon name="arrow_forward"/>
