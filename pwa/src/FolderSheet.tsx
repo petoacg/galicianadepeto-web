@@ -199,6 +199,13 @@ export function Snackbar({message,action,onAction,onDismiss,long=false,bottom=0,
  return <div className="m3-snackbar" ref={bar} role="status" style={{bottom:bottom+12}}><span>{message}</span>{action&&<button type="button" onClick={()=>{onAction?.();dismiss.current()}}>{action}</button>}</div>
 }
 
+/** A notice a screen keeps in state: its text and, when it can be taken back, what «Desfacer» does. */
+export type Notice={text:string;long:boolean;undo?:()=>void}
+/** The snackbar of a screen's `notice`: «Desfacer» when it has an undo, and it clears itself on any answer. Gardados and Historial share it. */
+export function NoticeSnackbar({notice,onClose}:{notice:Notice|null;onClose:()=>void}){
+ const bottom=useSnackbarBottom();
+ return notice?<Snackbar message={notice.text} long={notice.long} bottom={bottom} action={notice.undo?tr('Desfacer','Deshacer'):undefined} onAction={()=>{notice.undo?.();onClose()}} onDismiss={onClose}/>:null
+}
 /** Phone: sit 12 px above the bottom bar. Wide screen: that bar is a rail on the left, so the aviso stays at the bottom edge. */
 export function useSnackbarBottom(){
  const [bottom,setBottom]=useState(0);

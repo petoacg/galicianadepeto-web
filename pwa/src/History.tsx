@@ -1,7 +1,7 @@
 import {tr,dateText} from './i18n';
 import {useEffect,useState} from 'react';
 import {MaterialIcon,PageTitle,Thumbnail,useStepState} from './components';
-import {AlertDialog,Snackbar,useSnackbarBottom} from './FolderSheet';
+import {AlertDialog,NoticeSnackbar,type Notice} from './FolderSheet';
 import type {Hit,SearchPreset} from './types';
 import {thumb} from './api';
 import {publicationIdentity} from './publication';
@@ -25,8 +25,7 @@ function dayOf(at:number){
 }
 
 function History({onBack,onOpen,onSearch,onSettings}:{onBack:()=>void;onOpen:(hit:Hit)=>void;onSearch:(preset:SearchPreset)=>void;onSettings:()=>void}){
- const [data,setData]=useState<ArchiveSnapshot|null>(null),[visits,setVisits]=useState(readingHistory),[ask,setAsk]=useState(false),[notice,setNotice]=useState<{text:string;long:boolean;undo?:()=>void}|null>(null);
- const bottom=useSnackbarBottom();
+ const [data,setData]=useState<ArchiveSnapshot|null>(null),[visits,setVisits]=useState(readingHistory),[ask,setAsk]=useState(false),[notice,setNotice]=useState<Notice|null>(null);
  const [filter,setFilter]=useStepState<Filter>('historyFilter','all');
  useEffect(()=>{const load=()=>void store.snapshot().then(setData).catch(()=>{setData(null);setNotice({text:tr('Non se puido ler o historial gardado no teléfono.','No se pudo leer el historial guardado en el teléfono.'),long:true})});load();return store.subscribe(load)},[]);
  const recent=data?.recent??[],saved=new Set((data?.searches??[]).map(criteria));
@@ -50,7 +49,7 @@ function History({onBack,onOpen,onSearch,onSettings}:{onBack:()=>void;onOpen:(hi
    :(()=>{const v=e.visit,id=publicationIdentity(v.title,v.parentTitle);return <li key={'r'+v.path} className="history-row"><button type="button" className="history-open" onClick={()=>onOpen({path:v.path,position:v.position,imageId:v.imageId,title:v.title,parentTitle:v.parentTitle,snippets:[]})}><Thumbnail src={thumb({imageId:v.imageId})}/><span className="history-text"><strong>{id.shortTitle||v.title}</strong><small>{[id.dateLabel,tr(`páx. ${v.position}`,`pág. ${v.position}`),clock(e.at)].filter(Boolean).join('\u00a0· ')}</small></span></button></li>})())}</ol></section>)}
   {any&&<button type="button" className="text-button history-clear" onClick={()=>setAsk(true)}>{tr('Borrar o historial','Borrar el historial')}</button>}
   {ask&&<AlertDialog title={tr('Borrar o historial?','¿Borrar el historial?')} text={tr('Quítanse as buscas recentes e as obras abertas. As buscas gardadas, os gardados e as notas non se tocan.','Se quitan las búsquedas recientes y las obras abiertas. Las búsquedas guardadas, los guardados y las notas no se tocan.')} confirm={tr('Borrar','Borrar')} onConfirm={()=>{setAsk(false);clearReadingHistory();setVisits([]);void store.clearRecent().catch(()=>setNotice({text:tr('Non se puideron borrar as buscas recentes.','No se pudieron borrar las búsquedas recientes.'),long:true}))}} onCancel={()=>setAsk(false)}/>}
-  {notice&&<Snackbar message={notice.text} long={notice.long} bottom={bottom} action={notice.undo?tr('Desfacer','Deshacer'):undefined} onAction={()=>{notice.undo?.();setNotice(null)}} onDismiss={()=>setNotice(null)}/>}
+  <NoticeSnackbar notice={notice} onClose={()=>setNotice(null)}/>
  </div></>;
 }
 export default History;
