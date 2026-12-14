@@ -121,3 +121,31 @@ for (const quiet of [false, true]) test(`un deslizamento xusto despois de xirar 
   if (quiet) await expect(page).toHaveURL(/quiet=1/);
   await context.close();
 });
+
+async function abrirInicio(browser, {theme = 'dark'} = {}) {
+  const context = await browser.newContext({viewport: {width: 412, height: 860}, isMobile: true, hasTouch: true});
+  await simulate(context, []);
+  await context.addInitScript(t => { localStorage.setItem('ui_theme', t); localStorage.setItem('gdp_fullscreen_offer', '0'); }, theme);
+  const page = await context.newPage();
+  await page.goto(site.url + '#screen=home');
+  return {context, page};
+}
+
+// Pedro, 14 dic («Franja igual que las barras»): en Inicio, a pantalla completa del navegador, la franja «Instala a aplicación»
+// leva a cor da franxa da cámara; sen pantalla completa conserva o seu ton.
+for (const theme of ['dark', 'light']) test(`Inicio a pantalla completa (${theme}): a franja de instalar leva a cor da franxa da cámara`, async ({browser}) => {
+  const {context, page} = await abrirInicio(browser, {theme});
+  const banner = page.locator('.update-banner');
+  await expect(banner).toBeVisible();
+  const cor = () => page.evaluate(() => ({banda: getComputedStyle(document.querySelector('.update-banner')).backgroundColor, franxa: getComputedStyle(document.querySelector('.app'), '::after').backgroundColor}));
+  const antes = await cor();
+  await page.evaluate(() => document.documentElement.requestFullscreen());
+  await expect.poll(() => page.evaluate(() => !!document.fullscreenElement)).toBe(true);
+  const dentro = await cor();
+  expect(dentro.banda).toBe(dentro.franxa);
+  expect(antes.banda).not.toBe(dentro.banda);
+  await page.evaluate(() => document.exitFullscreen());
+  await expect.poll(() => page.evaluate(() => !!document.fullscreenElement)).toBe(false);
+  expect((await cor()).banda).toBe(antes.banda);
+  await context.close();
+});

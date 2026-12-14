@@ -1385,6 +1385,9 @@ html body .app.reading .m3-snackbar button{color:var(--reader-snackbar-action)}
 /* Pantalla completa (Emil, 29 nov): a franxa da cámara leva a mesma cor que a cabeceira e as
    cabeceiras fixas páranse debaixo dela; antes, ao baixar, o título quedaba baixo a cámara. */
 html:fullscreen .app:not(.reading)::after{content:'';position:fixed;top:0;left:0;right:0;height:var(--fullscreen-top);z-index:21;background:var(--surface);pointer-events:none}
+/* 14 dec (Pedro: «Franja igual que las barras»): in Inicio the «Instala a aplicación» band sits right under the camera strip; there it wears the bar colour, so cutout and band read as one, as in the viewer. Without full screen it keeps its own tone. */
+html:fullscreen body .update-banner{background:var(--surface)}
+html:fullscreen body .update-banner .text-button{background:color-mix(in srgb,var(--primary) 8%,var(--surface))}
 /* 14 dec (polish of full screen): reading, the strip over the cutout wears the reader bar, so bar and cutout read as one band
    (before it showed the stage, a brown line over the blue bar). With the controls hidden it fades with them and the stage
    runs to the top; installed (iPhone strip, see display-mode:standalone) it does the same. Same times as the bars. */
