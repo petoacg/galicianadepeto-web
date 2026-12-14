@@ -123,6 +123,8 @@ export const store={
    const moved=(n:string)=>within(n,old)?next+n.slice(old.length):n;
    p.fav_folders=jsonPref(list.map(moved));
    const m=mapping(p,'fav_folder_map');for(const[k,v]of Object.entries(m))m[k]=names(v).map(moved);p.fav_folder_map=jsonPref(m)})},
+ /** Rewrites the order of `fav_folders` (Reorganizar, 14 dec); the set of folders never changes here. */
+ async arrangeFolders(change:(list:string[])=>string[]){await update(p=>{const list=names(prefJson(p,'fav_folders',[])),next=change(list);const key=(l:string[])=>l.map(n=>n.toLowerCase()).sort().join('\n');if(key(next)!==key(withParents(list)))throw Error(tr('Non se puido reordenar.','No se pudo reordenar.'));p.fav_folders=jsonPref(next)})},
  async deleteFolder(name:string){if(name.toLowerCase()==='archivador general')throw Error(tr('O arquivador xeral non se elimina.','El archivador general no se elimina.'));await update(p=>{p.fav_folders=jsonPref(names(prefJson(p,'fav_folders',[])).filter(n=>!within(n,name)));const m=mapping(p,'fav_folder_map');for(const[k,v]of Object.entries(m)){const keep=names(v).filter(n=>!within(n,name));if(keep.length)m[k]=keep;else delete m[k]}p.fav_folder_map=jsonPref(m)})},
  async saveSearch(s:SearchPreset){await update(p=>{p.search_saved_json=jsonPref([searchRecord(s),...records(p,'search_saved_json').filter(r=>criteria(r as SearchPreset)!==criteria(s))])})},
  /** Puts a saved search back where it was: «Desfacer» after removing it in Historial. */

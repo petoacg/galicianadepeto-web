@@ -23,10 +23,26 @@ export function withParents(names:string[]):string[]{
  for(const name of names){const parts=name.split(SEP);for(let i=1;i<=parts.length;i++){const path=parts.slice(0,i).join(SEP);if(!out.some(n=>same(n,path)))out.push(path)}}
  return out;
 }
-/** The folders directly inside `parent` ('' is the top), the general one never among them, A–Z. */
+/** The folders directly inside `parent` ('' is the top), the general one never among them, in the order
+ * they are kept (14 dec, Pedro: «que no se cambie el orden de las carpetas ya fijo»; Reorganizar changes it). */
 export function childrenOf(names:string[],parent:string):string[]{
- return withParents(names).filter(n=>!isArchivador(n)&&same(parentOf(n),parent)).sort((a,b)=>a.localeCompare(b,'es',{numeric:true,sensitivity:'base'}));
+ return withParents(names).filter(n=>!isArchivador(n)&&same(parentOf(n),parent));
 }
+/** The stored list rewritten as the tree reads, siblings in the order `order` gives them. */
+export function arranged(names:string[],order:(parent:string,kids:string[])=>string[]=(_,k)=>k):string[]{
+ const walk=(p:string):string[]=>order(p,childrenOf(names,p)).flatMap(n=>[n,...walk(n)]);
+ return [...names.filter(isArchivador),...walk('')];
+}
+/** One step up (-1) or down (+1) among its siblings; everything inside travels with it. */
+export function stepFolder(names:string[],name:string,delta:number):string[]{
+ return arranged(names,(p,kids)=>{if(!same(p,parentOf(name)))return kids;const i=kids.findIndex(n=>same(n,name)),j=i+delta;if(i<0||j<0||j>=kids.length)return kids;const out=[...kids];[out[i],out[j]]=[out[j],out[i]];return out});
+}
+/** Where a folder can go with «Mover a…»: the top or any folder outside itself, not where it already is. */
+export function moveTargets(names:string[],name:string):string[]{
+ return [...(parentOf(name)?['']:[]),...arranged(names).filter(n=>!isArchivador(n)&&!within(n,name)&&!same(n,parentOf(name)))];
+}
+/** The stored leaf of a path (not translated, unlike leafOf). */
+export const rawLeaf=(name:string)=>name.slice(name.lastIndexOf(SEP)<0?0:name.lastIndexOf(SEP)+SEP.length);
 /** The whole tree in reading order, each folder followed by what it holds. */
 export function treeOrder(names:string[],parent=''):string[]{
  return childrenOf(names,parent).flatMap(n=>[n,...treeOrder(names,n)]);

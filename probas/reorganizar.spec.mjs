@@ -1,0 +1,43 @@
+// Pedro, 14 dic: «que cuando se entre en una carpeta y se vuelva atrás al principal de Gardados, que no se cambie el
+// orden de las carpetas ya fijo, pero que añada la opción de reorganizar y mover las carpetas arriba, abajo o dentro de otras».
+import {test, expect} from '@playwright/test';
+import {fileURLToPath} from 'node:url';
+import {serve} from './servidor.mjs';
+import {simulate} from './galiciana.mjs';
+
+const root = fileURLToPath(new URL(process.env.GDP_SITE ?? '../', import.meta.url));
+let site;
+test.beforeAll(async () => { site = await serve(root); });
+test.afterAll(async () => { await site?.close(); });
+const resultados = '#screen=search&preset=' + encodeURIComponent(JSON.stringify({query: 'mestre canteiro', fullText: true}));
+
+test('a orde dos cartafoles non cambia ao entrar e volver; Reorganizar sobe, baixa e move dentro', async ({page, context}) => {
+  await simulate(context, []);
+  await page.goto(site.url + resultados); await page.getByRole('button', {name: /^Gardar páxina/}).first().click();
+  await expect(page.getByRole('button', {name: /^Quitar de Gardados/}).first()).toBeVisible();
+  await page.goto(site.url + '#screen=saved');
+  for (const n of ['Conde', 'Gilberto', 'Quintas']) {
+    await page.getByRole('button', {name: 'Novo cartafol'}).first().click();
+    await page.getByRole('alertdialog').getByRole('textbox').fill(n);
+    await page.getByRole('alertdialog').getByRole('button', {name: 'Crear'}).click();
+    await expect(page.getByRole('button', {name: new RegExp('^' + n)})).toBeVisible();
+  }
+  const rows = page.locator('.archive-shelf-group .archive-folder-row-name>span:first-child');
+  await expect(rows).toHaveText(['Conde', 'Gilberto', 'Quintas']);
+  await page.getByRole('button', {name: /^Quintas/}).click();
+  await expect(page.locator('.page-title h1')).toHaveText('Quintas');
+  await page.goBack();
+  await expect(rows).toHaveText(['Conde', 'Gilberto', 'Quintas']);
+
+  await page.getByRole('button', {name: 'Reorganizar'}).click();
+  await page.getByRole('button', {name: 'Subir «Quintas»'}).click();
+  await expect(rows).toHaveText(['Conde', 'Quintas', 'Gilberto']);
+  await page.getByRole('button', {name: 'Mover «Gilberto» a…'}).click();
+  await page.getByRole('menuitem', {name: 'Conde'}).click();
+  await expect(rows).toHaveText(['Conde', 'Quintas']);
+  await page.getByRole('button', {name: 'Feito'}).click();
+  await page.reload();
+  await expect(rows).toHaveText(['Conde', 'Quintas']);
+  await page.getByRole('button', {name: /^Conde/}).click();
+  await expect(page.getByRole('button', {name: /^Gilberto/})).toBeVisible();
+});

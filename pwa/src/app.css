@@ -2002,3 +2002,27 @@ html body .folder-sheet-current>.m3-checkbox{flex:none;margin-left:auto}
 html body .folder-sheet-current .folder-sheet-name{display:flex;flex-direction:column;min-width:0}
 html body .folder-sheet-current .folder-sheet-name>span{font-weight:500}
 html body .folder-sheet-current small{font-size:var(--sp-12,.75rem);line-height:var(--sp-16,1rem);color:var(--muted)}
+/* 14 dic (Pedro: «todas las carpetas con el mismo formato»; /impeccable layout): as mesmas pezas en todas as vistas de Gardados,
+   como en Resultados: o número enriba; debaixo «Con nota», «Orde» e, ao final, «Seleccionar». */
+html body .archive-saved .archive-sort-row{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"count count" "chip tools";align-items:center;gap:4px 12px;min-height:0}
+html body .archive-saved .archive-sort-row>.archive-count{grid-area:count}
+html body .archive-saved .archive-sort-row>.select-chip{grid-area:chip}
+html body .archive-saved .archive-sort-row>.row{grid-area:tools;justify-content:space-between;gap:4px;min-width:0}
+html body .archive-saved .archive-sort-row:not(:has(>.select-chip))>.row{grid-column:1/-1}
+/* As tarxetas de obra: o título e a data ocupan todo o ancho da columna; as accións van na súa fila, o ⋮ ao final. */
+html body .archive-saved .archive-page-actions{flex-wrap:wrap;row-gap:0;align-items:flex-start}
+html body .archive-saved .archive-page-actions>.archive-page-label{flex:1 1 100%;min-width:0}
+html body .archive-saved .archive-page-actions>.archive-item-menu{display:flex;align-items:center;flex:1 1 100%;margin:4px -12px -8px -12px}
+html body .archive-saved .archive-page-actions>.archive-item-menu>.icon-button:last-of-type{margin-inline-start:auto}
+/* 14 dic (Pedro: «añada la opción de reorganizar y mover las carpetas arriba, abajo o dentro de otras»): «Reorganizar»
+   no título do nivel; mentres, cada fila deixa de abrir o cartafol e leva ↑ ↓ e «Mover a…». A orde gardada non se move soa. */
+.archive-shelf-tools{display:flex;align-items:center;gap:4px;margin-inline-end:-8px}
+.archive-shelf-head .archive-shelf-tools>.text-button{margin-inline-end:0}
+html body .archive-saved .archive-arrange-row{display:flex;align-items:center;position:relative;gap:14px;min-height:72px;padding:10px 4px 10px 12px;border:0;cursor:default}
+html body .archive-saved .archive-arrange-row:active{transform:none;background:none}
+.archive-tree-block>.archive-arrange-row+.archive-arrange-row::before{content:"";position:absolute;top:0;right:0;left:70px;border-top:1px solid var(--outline)}
+.archive-arrange-row .archive-folder-row-name{flex:1 1 auto;min-width:0}
+.archive-arrange-row .archive-folder-row-name>span{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.archive-arrange-tools{display:flex;flex:none;align-items:center}
+.archive-arrange-tools>.icon-button:disabled{opacity:.32}
+.archive-shelf-head .archive-arrange-done{color:var(--primary);font-weight:600}
