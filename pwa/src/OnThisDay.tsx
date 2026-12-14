@@ -3,7 +3,7 @@ import {paperName} from './publication';
 import {useEffect,useRef,useState} from 'react';
 import type {Hit} from './types';
 import {api,errorText,identity,thumb} from './api';
-import {MaterialIcon,PageTitle,RowArrows,Thumbnail,useRowPlace} from './components';
+import {MaterialIcon,OfflineWayOut,PageTitle,RowArrows,Thumbnail,useRowPlace} from './components';
 import {store} from './storage';
 import bundled from './hoxe-mes.json';
 import range from './hemeroteca-rango.json';
@@ -88,10 +88,10 @@ export function TodayInHistory({onOpen}:{onOpen:(hit:Hit)=>void}){
  if(data&&!items.length)return null;
  return <section className="on-this-day" aria-labelledby="on-this-day-title">
   <div className="on-this-day-head"><h2 id="on-this-day-title">{tr('Tal día como hoxe','Tal día como hoy')}</h2><span>{dayName(today)}{markedDay(today)&&` · ${markedDay(today)}`}</span></div>
-  {error?<p className="on-this-day-error" role="alert">{error} <button className="text-button" onClick={()=>setRetry(n=>n+1)}>{tr('Reintentar','Reintentar')}</button></p>
+  {error?<p className="on-this-day-error" role="alert">{error} <button className="text-button" onClick={()=>setRetry(n=>n+1)}>{tr('Reintentar','Reintentar')}</button><OfflineWayOut error={error}/></p>
   :<div ref={row} className="on-this-day-row" aria-busy={!data}>{data?items.map((issue,index)=><button key={issue.path} className="on-this-day-card" onClick={()=>void openIssue(issue,today,onOpen)}>
     <Thumbnail eager={index===0} src={issue.mini&&issue.imageId?`./hoxe/mini/${issue.imageId}.webp?${MINI_VERSION}`:thumb(issue)} fallback={thumb(issue)} title={tr(`Portada de ${issue.paper} do ${dayName(issue.day,true)}`,`Portada de ${issue.paper} del ${dayName(issue.day,true)}`)}/>
-    <span className="on-this-day-year"><strong>{issue.year}</strong><span>{tr(`hai ${issue.years} anos`,`hace ${issue.years} años`)}</span></span>
+    <span className="on-this-day-year"><strong>{issue.year}</strong>{/* Delight (14 dec): a round anniversary (25, 50, 75, 100 years) reads in the primary colour; a real fact, nothing staged. */}<span className={issue.years%25===0?'round':undefined}>{tr(`hai ${issue.years} anos`,`hace ${issue.years} años`)}</span></span>
     <small>{issue.exact?issue.paper:tr(`${issue.paper} · ${dayName(issue.day)}; o ${dayName(today)} non saíu`,`${issue.paper} · ${dayName(issue.day)}; el ${dayName(today)} no salió`)}</small>
    </button>):YEARS_AGO.map(years=><span key={years} className="on-this-day-card on-this-day-placeholder" aria-hidden="true"><span className="thumbnail"/><span className="on-this-day-year"><strong>{new Date().getFullYear()-years}</strong><span>{tr(`hai ${years} anos`,`hace ${years} años`)}</span></span><small>&nbsp;</small></span>)}</div>}
  {!error&&<RowArrows row={row} label={tr('Tal día como hoxe','Tal día como hoy')}/>}

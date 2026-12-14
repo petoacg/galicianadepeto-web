@@ -1999,3 +1999,8 @@ html body .shelf-sheet-section{margin:24px 0 8px}
 .shelf-row>.archive-tree-toggle+.shelf-tick{margin-inline-start:-4px}
 /* Audit 14 dec: a long address in the legal text breaks inside the column instead of running off the screen. */
 .native-legal :is(p,h2){overflow-wrap:break-word}
+/* Delight (14 dec): a round anniversary in «Tal día como hoxe» keeps the primary colour the other years lose. */
+.on-this-day-year span.round{color:var(--primary);font-weight:600}
+/* Delight (14 dec): without a connection, the way out to what is saved sits under the error, left with its text. */
+.offline-way-out{gap:8px}
+.error .offline-note{font:var(--md-body-m);color:var(--muted);margin-top:-4px}

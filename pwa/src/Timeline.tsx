@@ -26,7 +26,11 @@ export function Timeline({navigate}:{navigate:(r:Route)=>void}){
  const touched=()=>{if(moved)return;setMoved(true);try{localStorage.setItem('gdp-timeline-moved','1')}catch{/* shows again next visit */}};
  const place=(y:number,smooth=false)=>{const el=strip.current;if(!el)return;el.scrollTo({left:(y-FIRST)*STEP,behavior:smooth&&!matchMedia('(prefers-reduced-motion: reduce)').matches?'smooth':'instant' as ScrollBehavior})};
  useLayoutEffect(()=>place(start),[]);
- const onScroll=()=>{if(frame.current)return;frame.current=requestAnimationFrame(()=>{frame.current=0;const el=strip.current;if(!el)return;const y=Math.max(FIRST,Math.min(LAST,FIRST+Math.round(el.scrollLeft/STEP)));setYear(v=>v===y?v:y)})};
+ // Delight (14 dec): under the finger the strip ticks like a microfilm dial, one short pulse per decade crossed. Only while a finger
+ // drives it (drag or its fling), never from keys or taps on a bar, and never with reduced motion; phones without vibrate ignore it.
+ const finger=useRef(false),held=useRef(false),decade=useRef(Math.floor(start/10));
+ const tick=(y:number)=>{const d=Math.floor(y/10);if(d===decade.current)return;decade.current=d;if(finger.current&&navigator.vibrate&&!matchMedia('(prefers-reduced-motion: reduce)').matches)navigator.vibrate(8)};
+ const onScroll=()=>{if(frame.current)return;frame.current=requestAnimationFrame(()=>{frame.current=0;const el=strip.current;if(!el)return;const y=Math.max(FIRST,Math.min(LAST,FIRST+Math.round(el.scrollLeft/STEP)));tick(y);setYear(v=>v===y?v:y)})};
  useEffect(()=>()=>cancelAnimationFrame(frame.current),[]);
  const data=YEARS[String(year)],count=data?.[0]??0;
  const key=(e:React.KeyboardEvent)=>{const by:{[k:string]:number}={ArrowLeft:-1,ArrowDown:-1,ArrowRight:1,ArrowUp:1,PageDown:-10,PageUp:10};let next=year;
@@ -36,7 +40,7 @@ export function Timeline({navigate}:{navigate:(r:Route)=>void}){
  return <div className="timeline">
   <div className="timeline-readout" aria-hidden="true"><strong>{year}</strong><span>{count?`${fmt(count)} ${count===1?tr('número','número'):tr('números','números')}`:tr('Sen números','Sin números')}</span>{/* Critique 13 dec F16: until the line is first moved, it says that it moves. */!moved&&<em className="timeline-hint">{tr('Arrastra para cambiar de ano','Arrastra para cambiar de año')}</em>}</div>
   <div className="timeline-track">
-   <div ref={strip} className="timeline-strip" onScroll={onScroll} tabIndex={0} role="slider" aria-label={tr('Liña do tempo da Hemeroteca','Línea del tiempo de la Hemeroteca')} aria-valuemin={FIRST} aria-valuemax={LAST} aria-valuenow={year} aria-valuetext={text} onKeyDown={e=>{touched();key(e)}} onPointerDown={touched} onWheel={touched}>
+   <div ref={strip} className="timeline-strip" onScroll={onScroll} tabIndex={0} role="slider" aria-label={tr('Liña do tempo da Hemeroteca','Línea del tiempo de la Hemeroteca')} aria-valuemin={FIRST} aria-valuemax={LAST} aria-valuenow={year} aria-valuetext={text} onKeyDown={e=>{touched();key(e)}} onPointerDown={touched} onTouchStart={()=>{finger.current=held.current=true}} onTouchEnd={()=>{held.current=false}} onScrollEnd={()=>{if(!held.current)finger.current=false}} onKeyDownCapture={()=>{finger.current=false}} onWheel={touched}>
     {all.map(y=>{const n=YEARS[String(y)]?.[0]??0,h=n?Math.max(3,Math.round(Math.sqrt(n/MAX)*72)):1;
      return <span key={y} className={'timeline-year'+(y===year?' on':Math.abs(y-year)<=2?' near':'')+(y%10===0?' decade':'')} style={{'--h':`${h}px`} as React.CSSProperties} onClick={()=>{setYear(y);place(y,true)}}>{y%10===0&&<small>{y}</small>}</span>})}
    </div>
