@@ -294,7 +294,7 @@
 .search-screen .work-count{padding-bottom:12px;border-bottom:1px solid var(--outline);margin:6px 0 8px}
 .search-screen .hit{padding:16px 0 0;border-bottom:1px solid var(--outline)}
 .search-screen .hit-content{gap:14px;align-items:flex-start}
-.search-screen .thumb-button .thumbnail{width:92px;height:132px;object-fit:cover;object-position:top;border-radius:4px}
+.search-screen .thumb-button .thumbnail{width:92px;height:132px;object-fit:cover;object-position:top;border-radius:6px}
 .search-screen .snippet{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;margin-bottom:6px}
 .search-screen .snippet.expanded{-webkit-line-clamp:unset;display:block}
 .search-screen .excerpt-toggle{font-size:var(--sp-14, 0.875rem);min-height:44px}
@@ -841,7 +841,7 @@ html body .install-gate-language .select-chip{min-height:48px;margin:8px 0;borde
 html body .list-skeleton>.m3-linear-progress{margin:0 0 8px;height:2px}
 .skeleton-row{display:flex;align-items:center;gap:14px;min-height:72px;padding:12px 0;border-bottom:1px solid var(--muted-surface);animation:gdp-breathe 1.6s ease-in-out infinite}
 .skeleton-row.with-thumb{min-height:132px}
-.skeleton-thumb{width:92px;height:132px;flex:none;border-radius:4px;background:var(--muted-surface)}
+.skeleton-thumb{width:92px;height:132px;flex:none;border-radius:6px;background:var(--muted-surface)}
 .skeleton-lines{flex:1;display:flex;flex-direction:column;gap:10px}
 .skeleton-line{display:block;height:14px;border-radius:7px;background:var(--muted-surface)}
 .skeleton-line.short{height:11px;background:var(--md-surface-container)}
@@ -937,7 +937,7 @@ html body .m3-sheet-body{padding-left:max(20px,env(safe-area-inset-left,0px));pa
 .native-viewer .viewer-top>.error{padding:8px 16px 12px;max-width:760px;margin:0 auto}
 /* A work kept as one PDF: said plainly, with its cover and one way to open it. */
 .pdf-only{position:absolute;inset:var(--frame-pad,64px) 0 0;z-index:1;overflow:auto;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:12px;padding:24px 24px calc(24px + env(safe-area-inset-bottom,0px));text-align:center}
-.pdf-only>img{max-height:min(38svh,320px);max-width:min(70%,240px);margin-bottom:8px;border-radius:4px;background:var(--reader-paper)}
+.pdf-only>img{max-height:min(38svh,320px);max-width:min(70%,240px);margin-bottom:8px;border-radius:6px;background:var(--reader-paper)}
 .pdf-only>h2{margin:0;font-size:var(--sp-22,1.375rem);line-height:var(--sp-28,1.75rem);font-weight:600;color:var(--ink);text-wrap:balance}
 .pdf-only>p{margin:0;max-width:44ch;font-size:var(--sp-16,1rem);line-height:var(--sp-24,1.5rem);color:var(--muted);text-wrap:pretty}
 /* With a mouse there is no swiping sideways: the alphabet shows whole, on as many lines as it needs. */
@@ -1142,7 +1142,7 @@ html.apple body *{letter-spacing:normal!important}
 .day-picker input{flex:1;min-width:0;min-height:48px;box-sizing:border-box;padding:0 14px;border-radius:12px;border:1px solid var(--md-outline-variant);background:var(--canvas);color:var(--ink);font:400 16px var(--md-font);color-scheme:inherit}
 .day-page-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(124px,1fr));gap:20px 14px}
 .day-page-issue{display:flex;flex-direction:column;gap:6px;padding:0;border:0;background:none;color:var(--ink);text-align:left;font:inherit;cursor:pointer}
-.day-page-issue .thumbnail{width:100%;aspect-ratio:2/2.9;height:auto;object-fit:cover;object-position:top;border-radius:4px;background:var(--paper)}
+.day-page-issue .thumbnail{width:100%;aspect-ratio:2/2.9;height:auto;object-fit:cover;object-position:top;border-radius:6px;background:var(--paper)}
 .day-page-issue strong{font:var(--md-title-s)}
 .day-page-issue small{font:var(--md-body-s);color:var(--muted)}
 
@@ -1156,7 +1156,7 @@ html.apple body *{letter-spacing:normal!important}
 .archive-saved .archive-work-head{padding:24px 0 8px}
 .archive-saved .archive-native-hit{padding:16px 0;border-bottom:1px solid var(--md-outline-variant)}
 .archive-saved .archive-native-hit-content{gap:16px}
-.archive-saved .archive-preview .thumbnail,.search-screen .thumb-button .thumbnail{width:92px;height:132px;border-radius:4px;object-fit:cover;object-position:top}
+.archive-saved .archive-preview .thumbnail,.search-screen .thumb-button .thumbnail{width:92px;height:132px;border-radius:6px;object-fit:cover;object-position:top}
 .search-screen .thumb-button{flex:0 0 92px}
 .archive-saved .archive-page-actions{padding:0;margin:-8px -10px 4px 0;min-height:40px}
 .archive-saved .archive-page-label{font:var(--md-title-s);color:var(--ink)}
@@ -1297,7 +1297,7 @@ html[data-input=keyboard] body .native-search-field:focus-within{outline:2px sol
 .day-page-note{margin:-8px 0 16px;font:var(--md-body-s);color:var(--muted)}
 /* El aviso de fechas tiene su sitio fijo: aparecer no mueve nada. */
 .day-picker-desc.invalid{color:var(--md-error,#FFB4AB)}
-.day-page-issue:focus-visible{outline:2px solid var(--primary);outline-offset:4px;border-radius:6px}
+.day-page-issue:focus-visible{outline:2px solid var(--primary);outline-offset:4px;border-radius:10px}
 .day-page-issue strong{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;overflow-wrap:anywhere}
 .search-screen .record-results{margin-top:24px}
 .search-screen .record-results .tier-heading+.result-note{margin-bottom:4px}
@@ -2043,7 +2043,7 @@ html body .shelf-sheet-head{position:sticky;top:0;z-index:2;display:flex;align-i
 .shelf-name>small{font-size:var(--sp-12,.75rem);line-height:var(--sp-16,1rem);color:var(--muted);font-variant-numeric:tabular-nums}
 .shelf-sheet-head .shelf-name>small{font-size:var(--sp-14,.875rem);line-height:var(--sp-20,1.25rem)}
 .shelf-clip{flex:none;position:relative;width:52px;height:68px}
-.shelf-clip>.thumbnail{position:absolute;top:2px;right:2px;width:46px;height:62px;object-fit:cover;object-position:top;border-radius:8px;border:1px solid var(--outline);box-shadow:0 2px 6px rgba(0,0,0,.28);transform:rotate(-3deg)}
+.shelf-clip>.thumbnail{position:absolute;top:2px;right:2px;width:46px;height:62px;object-fit:cover;object-position:top;border-radius:6px;border:1px solid var(--outline);box-shadow:0 2px 6px rgba(0,0,0,.28);transform:rotate(-3deg)}
 .shelf-clip.many{width:76px}
 .shelf-clip.many>:nth-child(1){z-index:3;transform:rotate(3deg)}
 .shelf-clip.many>:nth-child(2){right:14px;z-index:2;transform:rotate(-2deg)}
