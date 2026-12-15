@@ -8,7 +8,7 @@ import {enterFullscreen, exitFullscreen, fullscreenSupported} from './Fullscreen
 import {TodayInHistory} from './OnThisDay';
 import {store, hitKey, type ArchiveSnapshot} from './storage';
 import {publicationIdentity, publicationDetails} from './publication';
-import {pageName} from './works';
+import {indexesAhead,pageName} from './works';
 import {ARCHIVADOR} from './folders';
 
 
@@ -52,6 +52,8 @@ export default function Home({onOpen, onOpenReco, onSearch, navigate}: Props) {
   }
   const reading = data?.reading;
   const saved = data?.hits || [];
+  // 15 dec: what Inicio offers to open next («Continuar lendo», «Gardado hai pouco») has its page index ready, so the page can be turned at once.
+  useEffect(() => { if (data) indexesAhead([data.reading?.path, ...(data.hits || []).slice(0, 6).map(h => h.path)]); }, [data]);
   return <div className="native-home">
     {/* Axustes (language, theme, install, full screen, about) from the gear; install and «As túas buscas» are also here, where a first visit looks. */}
     <TabRootBar title="Galiciana de Peto">

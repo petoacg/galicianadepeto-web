@@ -13,8 +13,8 @@ test.afterAll(async () => { await site?.close(); });
 // Como desde Gardados: a páxina e a súa imaxe, sen busca e sen o índice da obra.
 const visor = `#screen=viewer&path=${obra.path}&page=3&imageId=7003&title=${encodeURIComponent(obra.title)}`;
 
-async function abrir(browser, options = {}) {
-  const context = await browser.newContext({viewport: {width: 412, height: 860}});
+async function abrir(browser, options = {}, device = {viewport: {width: 412, height: 860}}) {
+  const context = await browser.newContext(device);
   let release; const gate = new Promise(resolve => { release = resolve; });
   await simulate(context, [], undefined, {waitMets: () => gate, ...options});
   const page = await context.newPage();
@@ -108,5 +108,39 @@ test('Gardados pide de antemán os índices das obras gardadas', async ({browser
     await expect.poll(() => page.evaluate(p => (localStorage.getItem('gdp-works') || '').includes(`"${p}"`), obra.path)).toBe(true);
     await page.goto(site.url + visor);
     await expect(page.locator('.viewer-page-count')).toHaveText('Páx. 3 / 6');
+  } finally { await context.close(); }
+});
+
+// Como no Pixel: app táctil a 412 × 915, co dedo de verdade (CDP), tamén coa páxina en «quiet».
+for (const quiet of [false, true]) test(`co dedo, deslizar antes do índice apunta o paso${quiet ? ' (quiet)' : ''}`, async ({browser}) => {
+  const {context, page, release} = await abrir(browser, {}, {viewport: {width: 412, height: 915}, isMobile: true, hasTouch: true, deviceScaleFactor: 2.6});
+  try {
+    const box = await page.locator('.viewer-viewport').boundingBox(), cx = box.x + box.width / 2, cy = box.y + box.height / 2;
+    if (quiet) { await page.touchscreen.tap(cx, cy); await expect(page).toHaveURL(/quiet=1/); }
+    const cdp = await context.newCDPSession(page);
+    const toque = (type, pts) => cdp.send('Input.dispatchTouchEvent', {type, touchPoints: pts.map(([x, y], id) => ({x, y, id}))});
+    await toque('touchStart', [[cx + 150, cy]]);
+    for (let i = 1; i <= 10; i++) { await toque('touchMove', [[cx + 150 - 30 * i, cy]]); await page.waitForTimeout(16); }
+    const x = await page.locator('.viewer-viewport').evaluate(n => new DOMMatrixReadOnly(getComputedStyle(n).transform).m41);
+    expect(x).toBeLessThan(-280);
+    await toque('touchEnd', []);
+    await page.waitForTimeout(300); await expect(page).toHaveURL(/page=3/);
+    release();
+    await expect(page).toHaveURL(/page=4/);
+    if (quiet) await expect(page).toHaveURL(/quiet=1/);
+  } finally { release(); await context.close(); }
+});
+
+test('Inicio pide de antemán o índice de «Continuar lendo» e «Gardado hai pouco»', async ({browser}) => {
+  const context = await browser.newContext({viewport: {width: 412, height: 860}});
+  await simulate(context, []); const page = await context.newPage();
+  try {
+    await page.goto(site.url + '#screen=search&preset=' + encodeURIComponent(JSON.stringify({query: 'mestre canteiro', fullText: true})));
+    await page.getByRole('button', {name: /^Gardar páxina/}).first().click();
+    await expect(page.getByRole('button', {name: /^Quitar de Gardados/})).toHaveCount(1);
+    await page.evaluate(() => localStorage.removeItem('gdp-works'));
+    await page.goto(site.url + '#screen=home'); await page.reload();
+    await expect(page.locator('.native-saved-item').first()).toBeVisible();
+    await expect.poll(() => page.evaluate(p => (localStorage.getItem('gdp-works') || '').includes(`"${p}"`), obra.path)).toBe(true);
   } finally { await context.close(); }
 });

@@ -5,6 +5,7 @@ import type {Hit} from './types';
 import {api,errorText,identity,thumb} from './api';
 import {MaterialIcon,OfflineWayOut,PageTitle,RowArrows,Thumbnail,useRowPlace} from './components';
 import {store} from './storage';
+import {indexesAhead} from './works';
 import bundled from './hoxe-mes.json';
 import range from './hemeroteca-rango.json';
 
@@ -174,7 +175,7 @@ function IssueCard({issue,year,onOpen}:{issue:Found;year:string;onOpen:(hit:Hit)
 export function DayPage({date,onBack,onOpen,onPick}:{date:string;onBack:()=>void;onOpen:(hit:Hit)=>void;onPick:(date:string)=>void}){
  const [data,setData]=useState<Found[]>(),[error,setError]=useState(''),[retry,setRetry]=useState(0);
  const valid=/^\d{4}-\d{2}-\d{2}$/.test(date);
- useEffect(()=>{if(!valid)return;let live=true;setData(undefined);setError('');void dayContents(date).then(d=>{if(live)setData(d)}).catch(e=>{if(live)setError(errorText(e))});return()=>{live=false}},[date,retry]);
+ useEffect(()=>{if(!valid)return;let live=true;setData(undefined);setError('');void dayContents(date).then(d=>{if(live){setData(d);/* 15 dec: the day the reader chose: the issues that came out that day get their page index ready, in one batch */indexesAhead(d.filter(i=>i.exact).map(i=>i.path))}}).catch(e=>{if(live)setError(errorText(e))});return()=>{live=false}},[date,retry]);
  const title=valid?dayName(date,true):tr('Un día na hemeroteca','Un día en la hemeroteca');
  const exact=data?.filter(i=>i.exact)??[],before=data?.filter(i=>!i.exact)??[];
  const grid=(items:Found[])=><div className="day-page-grid">{items.map(issue=><IssueCard key={issue.path} issue={issue} year={date.slice(0,4)} onOpen={onOpen}/>)}</div>;

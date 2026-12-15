@@ -1,3 +1,6 @@
 node_modules/
 test-results/
 .limpieza/
+
+# Excepciones locales del detector de diseño
+.impeccable/

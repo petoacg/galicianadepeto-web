@@ -1,7 +1,7 @@
 import {tr,dateText} from './i18n';
 import {holdBackground} from './network';
 import {publicationIdentity} from './publication';
-import {cachedWork,pageName,pageNumber,workForSearch} from './works';
+import {indexesAhead,pageName,pageNumber,workForSearch} from './works';
 import {useEffect,useLayoutEffect,useRef,useState} from 'react'
 import type {Hit,SearchPreset} from './types'
 import {jpegDownload,pdfDownload,downloadBytes} from './downloads'
@@ -64,7 +64,7 @@ function Archive({route,navigate,onOpen,onSearch,onBack,onBackup,onHome,restoreP
    const snap=await store.snapshot(),paths=[...new Set(snap.hits.filter(h=>h.imageId).map(h=>h.path))].filter(path=>!done.has(path));
    // 15 dec (Pedro, vídeo): the indexes of the most recently saved works are asked for together, in the same instant, so they travel
    // to the script as one batch and a page opened from Gardados can be turned at once. Kept on the device like any other index.
-   if(!alive)return;for(const path of [...new Set([...snap.hits].sort((a,b)=>(b.savedAt||0)-(a.savedAt||0)).map(h=>h.path))].filter(path=>path&&!cachedWork(path)).slice(0,25))void workForSearch(path).catch(()=>{});
+   if(!alive)return;indexesAhead([...snap.hits].sort((a,b)=>(b.savedAt||0)-(a.savedAt||0)).map(h=>h.path),25);
    for(const path of paths){if(!alive)return;try{const work=await workForSearch(path);if(!alive)return;await store.settleWork(path,work.pages);done.add(path);try{localStorage.setItem(KEY,JSON.stringify([...done].slice(-4000)))}catch{/* only a shortcut */}}catch{/* tried again on the next visit */}}
   })().catch(()=>{});return()=>{alive=false}},[]);
  // «Ver todos» in Inicio (6 dec) opens «Todo o gardado» by last activity.

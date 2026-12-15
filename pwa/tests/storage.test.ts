@@ -81,6 +81,11 @@ test('9 dec: a page saved under its printed number joins its image, keeping both
  assert.equal(snap.notes['1424858|9'],undefined)
  assert.equal(await store.settleWork('1424858',[{position:11,imageId:'13745393',label:'9'}]),false,'nothing to write the second time')
 })
-test('a provisional result is never saved under its printed number',async()=>{
- await assert.rejects(store.toggleSaved({title:'X',path:'555',position:3,imageId:'77',provisional:true,snippets:[]}),/imaxe|imagen/)
+// 13 dec: without the work's index a provisional result is saved with its image and the number it showed; settleWork moves it to the image's place when the index arrives.
+test('a provisional result is saved with its image and settled when the index arrives',async()=>{
+ await store.toggleSaved({title:'X',path:'555',position:3,imageId:'77',provisional:true,snippets:[]})
+ assert.ok((await store.snapshot()).hits.some(h=>h.path==='555'&&h.imageId==='77'))
+ await store.settleWork('555',[{position:5,imageId:'77',label:'3'}])
+ const kept=(await store.snapshot()).hits.filter(h=>h.path==='555')
+ assert.deepEqual(kept.map(h=>[h.position,h.imageId]),[[5,'77']])
 })

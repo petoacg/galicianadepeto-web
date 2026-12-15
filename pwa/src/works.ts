@@ -1,5 +1,6 @@
 import {tr} from './i18n';
 import {api} from './api';
+import {holdBackground} from './network';
 
 /** The page index (METS) costs seconds through the script and rarely changes: the last ones are kept here. */
 const WORKS='gdp-works';
@@ -7,7 +8,7 @@ const WORKS='gdp-works';
 // phone when results arrive. It is read once; another tab that changes it makes it be read again.
 let memo:Record<string,any>|undefined;
 const index=():Record<string,any>=>{if(memo)return memo;try{memo=JSON.parse(localStorage.getItem(WORKS)||'{}')}catch{memo={}}return memo!};
-addEventListener('storage',e=>{if(e.key===WORKS||e.key===null)memo=undefined});
+globalThis.addEventListener?.('storage',e=>{if(e.key===WORKS||e.key===null)memo=undefined});
 /** Entries from earlier versions do not say whether the work has text, nor carry the printed page numbers, so they are read again. */
 export function cachedWork(path:string):any{const work=index()[path];return work&&typeof work.hasText==='boolean'&&work.printed===true?work:undefined}
 /** (6 dec): the image a result names, as the viewer counts it, once the work's index is known, so results and viewer agree. */
@@ -44,4 +45,11 @@ export function workForSearch(path:string):Promise<{pages:{position:number;image
   request.catch(()=>workAhead.delete(path));
  }
  return request;
+}
+
+/** 15 dec: the indexes of the works a reader is most likely to open next, asked for in the same instant so they travel to the
+ * script as one batch; kept on the device like any other. Nothing is asked offline or on saved data. */
+export function indexesAhead(paths:(string|undefined|null)[],max=12){
+ if(holdBackground())return;
+ for(const path of [...new Set(paths.filter((p):p is string=>!!p))].filter(p=>!cachedWork(p)).slice(0,max))void workForSearch(path).catch(()=>{});
 }
