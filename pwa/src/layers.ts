@@ -28,6 +28,8 @@ const opener=()=>{const a=document.activeElement as HTMLElement|null;return a&&a
 export const focusLost=()=>{const a=document.activeElement;return !a||a===document.body||a.id==='main'||!!a.closest('.kept-search.away')};
 /** The element the user was on before opening what is on top, if anything is. */
 // A menu item that changes screen closes its menu first: the menu's opener is still the origin.
+/** The control that opened the layer around el, while that layer is still there (also while it leaves). */
+export const layerOpener=(el:HTMLElement|null)=>layers.find(l=>l.el===el)?.back[0]??null;
 export const originElement=()=>(layers[0]?.back[0]??recent(closed,closedAt)??opener()) as HTMLElement|null;
 function trap(el:HTMLElement,e:KeyboardEvent){
  const list=focusables(el),at=list.indexOf(document.activeElement as HTMLElement);
@@ -42,9 +44,12 @@ export interface LayerOptions{
  native?:boolean;
  /** Keys of its own, before Escape and Tab. Returns true when it has dealt with the key. */
  keys?:(e:KeyboardEvent,el:HTMLElement)=>boolean;
+ /** On its way out: the page behind takes taps again at once, not when the exit has finished (15 dec). */
+ leaving?:boolean;
 }
 export function useLayer(ref:RefObject<HTMLElement|null>,onEscape:()=>void,options:LayerOptions={}){
  const now=useRef({onEscape,options});now.current={onEscape,options};
+ const release=useRef<(()=>void)|undefined>(undefined);
  useEffect(()=>{
   const el=ref.current;if(!el)return;
   const active=opener(),owner=layers.find(l=>l.el.contains(active));
@@ -56,14 +61,16 @@ export function useLayer(ref:RefObject<HTMLElement|null>,onEscape:()=>void,optio
    else if(e.key==='Tab')trap(el,e);
   };
   layers.push(layer);
-  const show=native?undefined:hideOthers(el);
+  release.current=native?undefined:hideOthers(el);
   if(!native)(first?.(el)??el).focus({preventScroll:true});
   return()=>{
-   layers.splice(layers.indexOf(layer),1);show?.();closed=layer.back[0];closedAt=performance.now();
+   layers.splice(layers.indexOf(layer),1);release.current?.();release.current=undefined;closed=layer.back[0];closedAt=performance.now();
    if(!focusLost())return;
    (layer.back.find(x=>x.isConnected&&!x.closest('[inert]'))??document.getElementById('main'))?.focus({preventScroll:true});
   };
  },[]);
+ // Turned back while leaving (its opener tapped again): the page behind is held again.
+ useEffect(()=>{const el=ref.current;if(options.leaving){release.current?.();release.current=undefined}else if(!release.current&&el&&!options.native&&layers.some(l=>l.el===el))release.current=hideOthers(el)},[options.leaving]);
 }
 /** The page behind does not scroll while something covers it. */
 let locks=0,overflow='';

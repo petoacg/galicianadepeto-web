@@ -6,14 +6,13 @@ import type {Hit} from './types';
 import {MaterialIcon,Thumbnail,useBackDismiss} from './components';
 import {errorText,thumb} from './api';
 import {project,rubberband,springFrames} from './spring';
-import {focusables,useFadeOut,useLayer,useScrollLock,keyboardInput} from './layers';
+import {focusables,useFadeOut,useLayer,useScrollLock,keyboardInput,layerOpener} from './layers';
 
 import {ARCHIVADOR,same,leafOf,depthOf,treeOrder,childName,recentFolder,childrenOf,within,parentOf} from './folders';
 import {pageName} from './works';
 import {publicationIdentity} from './publication';
 import {NoteEditor} from './NoteEditor';
 /** The iOS drawer curve: fast from the first frame, long gentle finish. Matches app.css. */
-const DRAWER='cubic-bezier(.32,.72,0,1)';
 
 /**
  * Material 3 ModalBottomSheet as Android draws it: scrim at 32 %, surface #15222D with 28 dp
@@ -25,10 +24,22 @@ export function BottomSheet({label,onClose,children,tall=false,fixed=false}:{lab
  const [leaving,setLeaving]=useState(false),[flung,setFlung]=useState(false),sheet=useRef<HTMLElement>(null),body=useRef<HTMLDivElement>(null),veil=useRef<HTMLDivElement>(null);
  const drag=useRef<{y:number;y0:number;dy:number;samples:{y:number;t:number}[]}|null>(null);
  const closeRef=useRef(onClose);closeRef.current=onClose;
+ const timer=useRef<number|undefined>(undefined);
  const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
  // Closed while it is still rising: it turns back from where it is, not from fully open.
- const close=()=>{if(leaving)return;const el=sheet.current,entry=el&&!reduced()?el.getAnimations().find(a=>(a as CSSAnimation).animationName==='m3-sheet-in'&&a.playState==='running'):undefined;
-  if(el&&entry){freeze();leave(200,DRAWER)}else setLeaving(true);setTimeout(()=>closeRef.current(),reduced()||keyboardInput()?0:200)};
+ // 15 dec (interrupt test): it turned back at full speed in one frame (~200 px); now a spring takes the rise's own speed and carries it down.
+ const close=()=>{if(leaving)return;const el=sheet.current,entry=el&&!reduced()&&!keyboardInput()?el.getAnimations().find(a=>(a as CSSAnimation).animationName==='m3-sheet-in'&&a.playState==='running'):undefined;
+  if(el&&entry){const v=speedOf(el,entry);freeze();const ms=fall(v);timer.current=window.setTimeout(()=>closeRef.current(),ms);return}
+  setLeaving(true);timer.current=window.setTimeout(()=>closeRef.current(),reduced()||keyboardInput()?0:200)};
+ /** How fast the entrance is moving the sheet right now, in px/ms (negative: rising). */
+ function speedOf(el:HTMLElement,a:Animation){const t=Number(a.currentTime)||0;if(t<2)return 0;const y=()=>new DOMMatrixReadOnly(getComputedStyle(el).transform).m42;
+  const dt=Math.min(8,t);a.currentTime=t-dt;const y0=y();a.currentTime=t;return (y()-y0)/dt}
+ /** Leaves on a spring from where the sheet is, at the speed it has; gone as soon as it is out of sight. Returns its time in ms. */
+ function fall(velocity:number){const el=sheet.current,v=veil.current;if(!el)return 0;const h=el.offsetHeight||1,from=offset();
+  const {values}=springFrames(from,h*1.2,velocity,{response:.28}),cut=values.findIndex(y=>y>=h),path=cut>0?[...values.slice(0,cut),h]:values,ms=Math.round((path.length-1)*1000/60);
+  el.style.transition='none';el.style.transform='translateY(100%)';el.animate(path.map(y=>({transform:`translateY(${y}px)`})),{duration:ms,easing:'linear'});
+  if(v){v.style.transition='none';v.style.opacity='0';v.animate(path.map(y=>({opacity:Math.max(0,Math.min(1,1-y/h))})),{duration:ms,easing:'linear'})}
+  setFlung(true);setLeaving(true);return ms}
  /** Stops the entrance (sheet and veil) where it is, so a finger or a close can take over from there. */
  function freeze(){const el=sheet.current,v=veil.current;if(!el)return;
   const now=getComputedStyle(el).transform,shade=v?getComputedStyle(v).opacity:'1';
@@ -41,9 +52,20 @@ export function BottomSheet({label,onClose,children,tall=false,fixed=false}:{lab
   el.style.transition='transform '+t;el.style.transform='translateY(100%)';if(v){v.style.transition='opacity '+t;v.style.opacity='0'}setFlung(true);setLeaving(true)}
  const offset=()=>{const m=sheet.current&&new DOMMatrixReadOnly(getComputedStyle(sheet.current).transform);return m?m.m42:0};
  const shade=(dy:number)=>{const v=veil.current,h=sheet.current?.offsetHeight||1;if(v)v.style.opacity=String(Math.max(0,Math.min(1,1-dy/h)))};
+ // 15 dec (interrupt test): tapping the control that opened it while the sheet goes down brings it back up from
+ // where it is, at the speed it was falling, instead of the tap being lost and the sheet ending closed.
+ function rise(){const el=sheet.current,v=veil.current;if(!el)return;const a=el.getAnimations()[0],speed=a?speedOf(el,a):0,from=offset(),h=el.offsetHeight||1;
+  freeze();el.style.animation='none';el.style.transition='';el.style.transform='';if(v){v.style.animation='none';v.style.transition='';v.style.opacity=''}
+  if(!reduced()){const {values,duration}=springFrames(from,0,speed);el.animate(values.map(y=>({transform:`translateY(${y}px)`})),{duration,easing:'linear'});
+   v?.animate(values.map(y=>({opacity:Math.max(0,Math.min(1,1-y/h))})),{duration,easing:'linear'})}
+  setFlung(false);setLeaving(false)}
+ useEffect(()=>{if(!leaving)return;const back=layerOpener(sheet.current);if(!back)return;
+  const again=(e:Event)=>{if(!(e.target instanceof Node)||!back.contains(e.target))return;e.preventDefault();e.stopPropagation();clearTimeout(timer.current);rise()};
+  document.addEventListener('click',again,true);return()=>document.removeEventListener('click',again,true)},[leaving]);
+ useEffect(()=>()=>clearTimeout(timer.current),[]);
  const closeNow=useRef(close);closeNow.current=close;
  useBackDismiss(()=>closeNow.current());
- useLayer(sheet,()=>closeNow.current());useScrollLock();
+ useLayer(sheet,()=>closeNow.current(),{leaving});useScrollLock();
  // While the finger is down the sheet is the finger. On release it closes if the flick would carry it
  // far enough (see release), and it leaves or returns from where it was let go, at the finger's speed.
  const begin=(y:number)=>{if(leaving)return;freeze();const from=Math.max(0,offset());drag.current={y:y-from,y0:y,dy:from,samples:[{y,t:performance.now()}]};shade(from)};
@@ -60,7 +82,7 @@ export function BottomSheet({label,onClose,children,tall=false,fixed=false}:{lab
   const v=veil.current;
   if(reduced()){el.style.transition='';el.style.transform='';if(v){v.style.transition='';v.style.opacity=''}if(away)close();return}
   // A flick leaves at the finger's speed: the time is what is left of the way at that speed (120–250 ms).
-  if(away){const ms=Math.round(Math.max(120,Math.min(250,velocity>0?(el.offsetHeight-d.dy)/velocity:200)));leave(ms);setTimeout(()=>closeRef.current(),ms);return}
+  if(away){const ms=Math.round(Math.max(120,Math.min(250,velocity>0?(el.offsetHeight-d.dy)/velocity:200)));leave(ms);timer.current=window.setTimeout(()=>closeRef.current(),ms);return}
   // It returns on a spring that starts at the finger's speed, so letting go has no seam.
   const h=el.offsetHeight||1,{values,duration}=springFrames(offset(),0,velocity);
   el.style.transition='';el.style.transform='';el.animate(values.map(y=>({transform:`translateY(${y}px)`})),{duration,easing:'linear'});

@@ -1113,6 +1113,8 @@ html.apple body *{letter-spacing:normal!important}
 .native-viewer .viewer-matchbar .match-query{flex-direction:row;align-items:center;gap:10px;min-height:44px;margin:0 4px;padding:0 14px 0 12px;border-radius:22px;background:var(--glass-soft);color:var(--muted)}
 .native-viewer .viewer-matchbar .match-query>span:not(.sr-only):not(.material-icon){min-width:min(10ch,100%);text-align:left;flex:1;font-size:var(--sp-16,1rem);font-weight:500;color:var(--ink)}
 .native-viewer .viewer-matchbar .match-query>small{flex:none;font-size:var(--sp-14,.875rem);color:var(--muted)}
+.match-query>small{display:inline-grid;justify-items:end}.match-query>small>:not(.sr-only){grid-area:1/1}.match-query>small>.match-sizer{visibility:hidden}
+.native-viewer .match-query:not(.viewer-matchbar .match-query)>small{justify-items:start}
 .native-viewer .viewer-footer{min-height:52px;padding:0;border-top:0;background:none}
 html:fullscreen body .native-viewer .viewer-footer{padding-bottom:0}
 .native-viewer .viewer-footer>.icon-button{flex:none;color:var(--ink)}
@@ -1841,7 +1843,8 @@ html body .folder-sheet-parent{display:block;min-height:0}
 .loupe-page{position:absolute;left:0;top:0;transform-origin:0 0}
 .loupe-page>img{display:block;width:100%;height:100%;max-width:none;user-select:none}
 .loupe-marks,.loupe-marks>svg{position:absolute;inset:0;width:100%;height:100%}
-.timeline-wait{height:208px}
+/* 15 dec (layout-shift test): measured, 205 px (228 below 360 px, where the labels wrap); 208 left a 3 px jump */
+.timeline-wait{height:205px}@media (max-width:359px){.timeline-wait{height:228px}}
 
 /* Las capturas del iPhone (12 dec): the list of one collection keeps the page margin like every other screen;
    the grid already insets its cards. An empty answer from Galiciana is said, with Reintentar. */
@@ -1862,6 +1865,7 @@ html body .folder-sheet-parent{display:block;min-height:0}
 /* 13 dec F10: arrows under a sideways row, for a mouse only; touch keeps the swipe and nothing else. */
 .row-arrows{display:none}
 @media (hover:hover) and (pointer:fine){.row-arrows{display:flex;justify-content:flex-end;gap:4px;padding:4px 8px 0}}
+.row-arrows[data-idle]{visibility:hidden}
 /* 13 dec F13: a group label belongs to the actions under it: more room above than below. */
 .viewer-actions>h3{margin:16px 0 4px}
 /* 13 dec F14 (Pedro: «Vieira con color»): in the results the unsaved vieira is drawn in the primary ink, so it reads as the first action beside «Nota», not as a disabled grey. */

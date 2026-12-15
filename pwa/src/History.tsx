@@ -6,6 +6,7 @@ import type {Hit,SearchPreset} from './types';
 import {thumb} from './api';
 import {publicationIdentity} from './publication';
 import {store,storageCause,type ArchiveSnapshot} from './storage';
+import {cache} from './archiveCache';
 import {historyOn,readingHistory,clearReadingHistory,type ReadingVisit} from './readingHistory';
 
 /**
@@ -26,17 +27,19 @@ function dayOf(at:number){
 }
 
 function History({onBack,onOpen,onSearch,onSettings}:{onBack:()=>void;onOpen:(hit:Hit)=>void;onSearch:(preset:SearchPreset)=>void;onSettings:()=>void}){
- const [data,setData]=useState<ArchiveSnapshot|null>(null),[visits,setVisits]=useState(readingHistory),[ask,setAsk]=useState(false),[notice,setNotice]=useState<Notice|null>(null);
+ // 15 dec (layout-shift test): the readings (localStorage) drew first and the searches (IndexedDB) arrived a moment later above them,
+ // pushing the whole list 109 px down. Both are drawn together, from the last snapshot in memory when there is one.
+ const [data,setData]=useState<ArchiveSnapshot|null>(()=>cache.snapshot),[read,setRead]=useState(()=>!!cache.snapshot),[visits,setVisits]=useState(readingHistory),[ask,setAsk]=useState(false),[notice,setNotice]=useState<Notice|null>(null);
  const [filter,setFilter]=useStepState<Filter>('historyFilter','all');
- useEffect(()=>{const load=()=>void store.snapshot().then(setData).catch(()=>{setData(null);setNotice({text:tr('Non se puido ler o historial gardado no teléfono.','No se pudo leer el historial guardado en el teléfono.'),long:true})});load();return store.subscribe(load)},[]);
+ useEffect(()=>{const load=()=>void store.snapshot().then(v=>{setData(v);setRead(true)}).catch(()=>{setData(null);setRead(true);setNotice({text:tr('Non se puido ler o historial gardado no teléfono.','No se pudo leer el historial guardado en el teléfono.'),long:true})});load();return store.subscribe(load)},[]);
  const recent=data?.recent??[],saved=new Set((data?.searches??[]).map(criteria));
  // 15 dec (worst-case test): 500 readings were painted at once (86,000 px at 320). Like «Todo o gardado», 50 at first and 50 more as the end comes near; no button.
  const [shown,setShown]=useState(HISTORY_BATCH),more=useRef<HTMLDivElement>(null);
  useEffect(()=>setShown(HISTORY_BATCH),[filter]);
- const entries:Entry[]=[...(filter!=='readings'?recent.map(search=>({kind:'search' as const,at:search.createdAt??0,search})):[]),...(filter!=='searches'?visits.map(visit=>({kind:'reading' as const,at:visit.at,visit})):[])].sort((a,b)=>b.at-a.at);
+ const entries:Entry[]=!read?[]:[...(filter!=='readings'?recent.map(search=>({kind:'search' as const,at:search.createdAt??0,search})):[]),...(filter!=='searches'?visits.map(visit=>({kind:'reading' as const,at:visit.at,visit})):[])].sort((a,b)=>b.at-a.at);
  const days=entries.slice(0,shown).reduce((m,e)=>{const k=dayOf(e.at);(m.get(k)??m.set(k,[]).get(k)!).push(e);return m},new Map<string,Entry[]>());
  useEffect(()=>{const node=more.current;if(!node||typeof IntersectionObserver==='undefined')return;const watcher=new IntersectionObserver(list=>{if(list.some(e=>e.isIntersecting))setShown(n=>n+HISTORY_BATCH)},{rootMargin:'1200px 0px'});watcher.observe(node);return()=>watcher.disconnect()},[shown,entries.length]);
- const any=recent.length+visits.length>0;
+ const any=read&&recent.length+visits.length>0;
  // F19 (12 dec): with the reading log off and nothing read, there is no «Lecturas» to filter, and the offer to switch it on lives only in the empty view.
  const readingsChip=historyOn()||visits.length>0;
  useEffect(()=>{if(!readingsChip&&filter==='readings')setFilter('all')},[readingsChip,filter]);
