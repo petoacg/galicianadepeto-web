@@ -2028,3 +2028,6 @@ html body .m3-sheet.fixed .m3-sheet-body{flex:1}
 .native-viewer .viewer-footer{display:grid;grid-template-columns:48px minmax(0,1fr) 48px;align-items:center}
 .native-viewer .viewer-footer>.icon-button{width:48px;height:48px}
 .native-viewer .viewer-footer>.viewer-page-count{min-width:0;overflow:hidden;text-overflow:ellipsis;justify-content:center}
+/* 15 dec (Pedro, vídeo): while the page index is on its way the count is not «disabled», it is waiting: full ink, and the arrow asked for meanwhile shows it is kept. */
+.native-viewer .viewer-footer>.viewer-page-count.pending:disabled{opacity:1}
+.native-viewer .viewer-footer>.icon-button.queued{color:var(--primary)}

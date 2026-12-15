@@ -1,0 +1,112 @@
+// Pedro, 15 dic (vídeo): en Gardados e na Hemeroteca a páxina cargaba, pero non se podía pasar á seguinte e nada
+// dicía que houbese máis: só «Páx. 4 / …» en gris. Mentres chega o índice de páxinas, a barra segue, o contador
+// non parece desactivado, as frechas seguen vivas e un paso pedido entre tanto gárdase e faise ao chegar o índice.
+import {test, expect} from '@playwright/test';
+import {fileURLToPath} from 'node:url';
+import {serve} from './servidor.mjs';
+import {simulate, obra} from './galiciana.mjs';
+
+const root = fileURLToPath(new URL(process.env.GDP_SITE ?? '../', import.meta.url));
+let site;
+test.beforeAll(async () => { site = await serve(root); });
+test.afterAll(async () => { await site?.close(); });
+// Como desde Gardados: a páxina e a súa imaxe, sen busca e sen o índice da obra.
+const visor = `#screen=viewer&path=${obra.path}&page=3&imageId=7003&title=${encodeURIComponent(obra.title)}`;
+
+async function abrir(browser, options = {}) {
+  const context = await browser.newContext({viewport: {width: 412, height: 860}});
+  let release; const gate = new Promise(resolve => { release = resolve; });
+  await simulate(context, [], undefined, {waitMets: () => gate, ...options});
+  const page = await context.newPage();
+  await page.goto(site.url + visor);
+  await expect(page.locator('.facsimile img.ready')).toBeVisible();
+  return {context, page, release};
+}
+
+test('mentres chega o índice, a barra segue e o contador non parece desactivado', async ({browser}) => {
+  const {context, page, release} = await abrir(browser);
+  try {
+    await expect(page.locator('.viewer-progress')).toBeVisible();
+    const contador = page.locator('.viewer-page-count');
+    await expect(contador).toHaveText('Páx. 3 / …');
+    expect(await contador.evaluate(n => getComputedStyle(n).opacity)).toBe('1');
+    await expect(page.getByRole('button', {name: 'Seguinte'})).toBeEnabled();
+    await expect(page.getByRole('button', {name: 'Anterior'})).toBeEnabled();
+    release();
+    await expect(contador).toHaveText('Páx. 3 / 6');
+    await expect(page.locator('.viewer-progress')).toHaveCount(0);
+  } finally { release(); await context.close(); }
+});
+
+test('«Seguinte» antes do índice queda apuntado e pasa ao chegar', async ({browser}) => {
+  const {context, page, release} = await abrir(browser);
+  try {
+    const seguinte = page.getByRole('button', {name: 'Seguinte'});
+    await seguinte.click();
+    await expect(seguinte).toHaveClass(/queued/);
+    await page.waitForTimeout(300);
+    await expect(page).toHaveURL(/page=3/);
+    release();
+    await expect(page).toHaveURL(/page=4/);
+    await expect(page.locator('.viewer-page-count')).toHaveText('Páx. 4 / 6');
+    await expect(seguinte).not.toHaveClass(/queued/);
+  } finally { release(); await context.close(); }
+});
+
+test('coas frechas do teclado, igual', async ({browser}) => {
+  const {context, page, release} = await abrir(browser);
+  try {
+    await page.keyboard.press('ArrowLeft');
+    await expect(page.getByRole('button', {name: 'Anterior'})).toHaveClass(/queued/);
+    release();
+    await expect(page).toHaveURL(/page=2/);
+  } finally { release(); await context.close(); }
+});
+
+test('deslizar antes do índice segue o dedo sen resistencia e deixa o paso apuntado', async ({browser}) => {
+  const {context, page, release} = await abrir(browser);
+  try {
+    const box = await page.locator('.viewer-viewport').boundingBox(), cx = box.x + box.width / 2, cy = box.y + box.height / 2;
+    await page.mouse.move(cx + 100, cy); await page.mouse.down(); await page.mouse.move(cx - 100, cy, {steps: 10});
+    // 1:1 co dedo (200 px), non a resistencia do final, e ao lado asoma unha folla en branco.
+    const x = await page.locator('.viewer-viewport').evaluate(n => new DOMMatrixReadOnly(getComputedStyle(n).transform).m41);
+    expect(x).toBeLessThan(-190);
+    await expect(page.locator('.turn-layer .blank-sheet')).toBeVisible();
+    await page.mouse.up();
+    await expect(page.getByRole('button', {name: 'Seguinte'})).toHaveClass(/queued/);
+    await expect(page).toHaveURL(/page=3/);
+    release();
+    await expect(page).toHaveURL(/page=4/);
+  } finally { release(); await context.close(); }
+});
+
+test('se o índice falla, o paso apuntado esquécese', async ({browser}) => {
+  const {context, page, release} = await abrir(browser, {fallos: args => args[0] === 'mets'});
+  try {
+    const seguinte = page.getByRole('button', {name: 'Seguinte'});
+    await seguinte.click(); await expect(seguinte).toHaveClass(/queued/);
+    release();
+    await expect(page.getByText('Non se puido consultar o índice de páxinas', {exact: false})).toBeVisible({timeout: 10000});
+    await expect(seguinte).not.toHaveClass(/queued/);
+    await expect(seguinte).toBeDisabled();
+    await expect(page).toHaveURL(/page=3/);
+    await expect(page.locator('.viewer-progress')).toHaveCount(0);
+  } finally { release(); await context.close(); }
+});
+
+test('Gardados pide de antemán os índices das obras gardadas', async ({browser}) => {
+  const context = await browser.newContext({viewport: {width: 412, height: 860}}), log = [];
+  await simulate(context, log); const page = await context.newPage();
+  try {
+    await page.goto(site.url + '#screen=search&preset=' + encodeURIComponent(JSON.stringify({query: 'mestre canteiro', fullText: true})));
+    await page.getByRole('button', {name: /^Gardar páxina/}).first().click();
+    await expect(page.getByRole('button', {name: /^Quitar de Gardados/})).toHaveCount(1);
+    // Sen o índice gardado, e coa obra xa asentada (o repaso de unha vez non o pediría).
+    await page.evaluate(p => { localStorage.removeItem('gdp-works'); localStorage.setItem('gdp-settled', JSON.stringify([p])); }, obra.path);
+    await page.goto(site.url + '#screen=saved'); await page.reload(); log.length = 0;
+    await expect(page.locator('.archive-shelf-lead')).toBeVisible();
+    await expect.poll(() => page.evaluate(p => (localStorage.getItem('gdp-works') || '').includes(`"${p}"`), obra.path)).toBe(true);
+    await page.goto(site.url + visor);
+    await expect(page.locator('.viewer-page-count')).toHaveText('Páx. 3 / 6');
+  } finally { await context.close(); }
+});
