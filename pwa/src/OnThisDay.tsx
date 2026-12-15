@@ -86,6 +86,8 @@ export function TodayInHistory({onOpen}:{onOpen:(hit:Hit)=>void}){
   return()=>{clearTimeout(start);controller.abort()}},[retry]);
  const items=[...(data?.items??[])].sort((a,b)=>a.years-b.years);
  const row=useRowPlace('hoxe',items.length>0);
+ // 15 dec: the front pages of «Tal día como hoxe» are the first thing Inicio offers to open: their page index comes ready, in one batch.
+ useEffect(()=>{if(data?.items?.length)indexesAhead(data.items.map(i=>i.path))},[data]);
  if(data&&!items.length)return null;
  return <section className="on-this-day" aria-labelledby="on-this-day-title">
   <div className="on-this-day-head"><h2 id="on-this-day-title">{tr('Tal día como hoxe','Tal día como hoy')}</h2><span>{dayName(today)}{markedDay(today)&&` · ${markedDay(today)}`}</span></div>

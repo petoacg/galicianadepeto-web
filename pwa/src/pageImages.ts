@@ -66,6 +66,9 @@ function loadImage(url: string, signal?: AbortSignal): Promise<{url: string; wid
   });
 }
 
+/** The gateway does not forward a page this large (C3): opening it in Galiciana is the way out. */
+export const TOO_LARGE = 'too-large';
+
 /** The page image, from memory, from a download already on its way, or downloaded now. */
 export function loadPage(path: string, position: number, imageId?: string, full = false): Promise<PageImage> {
   const key = pageKey(path, position, imageId);
@@ -78,7 +81,12 @@ export function loadPage(path: string, position: number, imageId?: string, full 
   // Measured: asking the gateway for a width returns this same file, a few seconds later.
   // One plate is the reading image. A second copy, started together, only shares the connection.
   const viaScript = (signal?: AbortSignal) => fetch('/api/image?' + params, {credentials: 'same-origin', signal})
-    .then(response => { if (!response.ok) throw new Error(String(response.status)); return response.blob(); })
+    .then(async response => {
+      if (response.ok) return response.blob();
+      // 15 dec (C3): a page too large for the gateway is said at once, so the viewer offers Galiciana instead of retrying.
+      const said = await response.json().then(body => String(body?.error || ''), () => '');
+      throw new Error(/demasiado grande/i.test(said) ? TOO_LARGE : String(response.status));
+    })
     .then(async blob => {
       const url = URL.createObjectURL(blob);
       try { return {...await decode(url), full: true}; } catch { URL.revokeObjectURL(url); throw new Error('decode'); }
