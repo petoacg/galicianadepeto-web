@@ -10,6 +10,7 @@ import {focusables,useFadeOut,useLayer,useScrollLock,keyboardInput} from './laye
 
 import {ARCHIVADOR,same,leafOf,depthOf,treeOrder,childName,recentFolder,childrenOf,within,parentOf} from './folders';
 import {pageName} from './works';
+import {publicationIdentity} from './publication';
 import {NoteEditor} from './NoteEditor';
 /** The iOS drawer curve: fast from the first frame, long gentle finish. Matches app.css. */
 const DRAWER='cubic-bezier(.32,.72,0,1)';
@@ -122,7 +123,7 @@ export function AlertDialog({title,text,confirm,danger,onConfirm,onCancel,childr
 type Shelf={hits:Hit[];folderMap:Record<string,string[]>};
 export function shelfCover(shelf:Shelf,name:string){let best:Hit|undefined,at=-Infinity;shelf.hits.forEach((h,i)=>{const t=h.savedAt??-i;if(t>at&&(shelf.folderMap[hitKey(h)]??[]).some(n=>within(n,name))){best=h;at=t}});return best}
 export function shelfCount(shelf:Shelf,folders:string[],name:string){const pages=shelf.hits.filter(h=>(shelf.folderMap[hitKey(h)]??[]).some(n=>same(n,name))).length,subs=childrenOf(folders,name).length;
- return [`${pages} ${pages===1?tr('páxina','página'):tr('páxinas','páginas')}`,subs?`${subs} ${subs===1?tr('cartafol','carpeta'):tr('cartafoles','carpetas')}`:''].filter(Boolean).join('\u00a0· ')}
+ return [pages?`${pages} ${pages===1?tr('páxina','página'):tr('páxinas','páginas')}`:'',subs?`${subs} ${subs===1?tr('cartafol','carpeta'):tr('cartafoles','carpetas')}`:''].filter(Boolean).join('\u00a0· ')||tr('Baleiro','Vacía')}
 export function FolderCover({hit,icon='folder'}:{hit?:Hit;icon?:string}){return <span className={'archive-shelf-cover'+(hit?'':' empty')} aria-hidden="true">{hit&&<Thumbnail src={thumb(hit)}/>}<MaterialIcon name={icon} filled={icon==='folder'} size={hit?16:24}/></span>}
 /** Which branches start open: the ones that lead to what matters here (a ticked cartafol, where a folder now lives), never more. */
 export const ancestorsOf=(names:string[])=>{const open=new Set<string>();for(const n of names)for(let p=parentOf(n);p;p=parentOf(p))open.add(p.toLocaleLowerCase());return [...open]};
@@ -185,7 +186,7 @@ export function FolderSheet({hit,hits,onClose,onConfirmed}:{hit?:Hit;hits?:Hit[]
   {/* The page itself heads the sheet, as a clipping on the shelf: what is being filed, and that it is already in «Todo o gardado». «Feito» closes it where the thumb is, as the handle does. */}
   <div className="shelf-sheet-head">
    <span className={'shelf-clip'+(pages.length>1?' many':'')} aria-hidden="true">{pages.map(h=><Thumbnail key={hitKey(h)} src={thumb(h)}/>)}</span>
-   <span className="shelf-name"><strong>{title}</strong><small>{hit?`${hit.parentTitle||hit.title} · ${pageName(hit)}`:tr(`${many.length} páxinas`,`${many.length} páginas`)}</small></span>
+   <span className="shelf-name"><strong>{title}</strong>{/* 15 dec (worst-case test): the short title and the date, not Galiciana's whole title: 200 characters filled half the sheet at 320 px. The title keeps two lines at most (the whole one in the tooltip); the date and the page always show, on their own line. */}{hit?(()=>{const id=publicationIdentity(hit.title,hit.parentTitle);return <><small title={hit.parentTitle||hit.title}>{id.shortTitle||hit.title}</small><small className="shelf-sheet-page">{[id.dateLabel,pageName(hit)].filter(Boolean).join(' · ')}</small></>})():<small>{tr(`${many.length} páxinas`,`${many.length} páginas`)}</small>}</span>
    <button type="button" className="text-button shelf-done" onClick={close}>{tr('Feito','Hecho')}</button>
   </div>
   {hit&&note!==null&&<button type="button" className={'shelf-note'+(note?' filled':'')} onClick={()=>setWriting(true)}><MaterialIcon name="notes" size={20}/><span className="shelf-name"><span>{tr('Nota de referencia','Nota de referencia')}</span><small>{note||tr('Engade o achado, nomes ou unha pista para seguir','Añade el hallazgo, nombres o una pista para seguir')}</small></span><span className="shelf-note-action">{note?tr('Editar','Editar'):tr('Engadir','Añadir')}</span></button>}

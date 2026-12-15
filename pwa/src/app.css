@@ -54,7 +54,7 @@
 .collection-preview{height:120px;width:100%;background:var(--muted-surface);display:flex;align-items:center;justify-content:center}
 .collection-preview>.thumbnail{height:100%;width:100%;object-fit:cover}
 .collection-preview>span{display:flex;flex-direction:column;align-items:center;color:var(--muted);font-size:var(--sp-11, 0.6875rem);line-height:calc(var(--native-lh-proportional, 0) * var(--sp-11, 0.6875rem) * 1.454545454545455 + var(--native-lh-independent, 1) * var(--sp-16, 1rem))}
-.collection-work>strong{font-size:var(--sp-14, 0.875rem);line-height:calc(var(--native-lh-proportional, 0) * var(--sp-14, 0.875rem) * 1.428571428571429 + var(--native-lh-independent, 1) * var(--sp-20, 1.25rem));letter-spacing:var(--sp-0_1, 0.00625rem);font-weight:500;margin-top:8px;min-height:60px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.collection-work>strong{font-size:var(--sp-14, 0.875rem);line-height:calc(var(--native-lh-proportional, 0) * var(--sp-14, 0.875rem) * 1.428571428571429 + var(--native-lh-independent, 1) * var(--sp-20, 1.25rem));letter-spacing:var(--sp-0_1, 0.00625rem);font-weight:500;margin-top:8px;min-height:60px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
 .collection-work>small{font-size:var(--sp-12, 0.75rem);line-height:calc(var(--native-lh-proportional, 0) * var(--sp-12, 0.75rem) * 1.333333333333333 + var(--native-lh-independent, 1) * var(--sp-16, 1rem));letter-spacing:var(--sp-0_4, 0.025rem);color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .collection-work>small:last-child{padding-top:4px;margin-bottom:12px}
 .catalogue-record{padding:20px}
@@ -348,7 +348,7 @@
 .native-saved-heading>.icon-button{width:48px;height:48px;padding:0;min-width:48px;min-height:48px;flex:none}
 .native-saved-heading>div{flex:1;min-width:0;margin-left:8px}
 .native-saved-heading p{font-size:var(--sp-12, 0.75rem);line-height:calc(var(--native-lh-proportional, 0) * var(--sp-12, 0.75rem) * 1.333333333333333 + var(--native-lh-independent, 1) * var(--sp-16, 1rem));color:var(--muted);letter-spacing:var(--sp-0_4, 0.025rem);margin:0}
-.native-saved-heading>.text-button{flex:none}
+.native-saved-heading>.text-button{flex:none;margin-inline-end:-12px}/* 15 dec (worst-case test): its text ends on the 20 px margin, as «Buscar con filtros» above */
 
 .native-saved-gallery::-webkit-scrollbar{display:none}
 .native-saved-gallery{display:flex;overflow-x:auto;scrollbar-width:none;align-items:flex-start;scroll-snap-type:x proximity;gap:12px;margin-top:12px;overscroll-behavior-x:contain}
@@ -1254,8 +1254,9 @@ html body .folder-sheet-add-actions{display:flex;justify-content:flex-end;gap:8p
 .archive-folder-row.new>.material-icon,.archive-folder-row.new>.svg-icon{color:var(--primary)}
 .archive-folder-row.new .archive-folder-row-name>span{font-size:var(--sp-14,.875rem)}
 .archive-saved .archive-folders+ :is(.archive-sort-row,.archive-empty,.archive-groups){margin-top:24px}
-.archive-folder-trail{display:flex;align-items:center;gap:4px;margin:0 0 8px;font-size:var(--sp-12,.75rem);color:var(--muted);overflow-wrap:anywhere}
-.archive-folder-trail>.material-icon{color:var(--folder-amber)}
+.archive-folder-trail{display:flex;align-items:flex-start;gap:4px;margin:0 0 8px;font-size:var(--sp-12,.75rem);color:var(--muted);overflow-wrap:anywhere}
+.archive-folder-trail>.material-icon{flex:none;color:var(--folder-amber);margin-top:calc((1lh - 16px) / 2)}
+.archive-folder-trail>span{min-width:0}
 
 .archive-found-with{display:inline-flex;align-items:center;gap:8px;max-width:100%;min-height:40px;margin:0 0 4px;padding:0;border:0;background:none;color:var(--primary);font:inherit;font-size:var(--sp-14,.875rem);text-align:left;cursor:pointer;align-self:flex-start}.archive-found-with>span{min-width:0;overflow-wrap:anywhere}/* 9 dec: the query wraps instead of cutting «Vicente Risc…» */
 .archive-found-with q{font-weight:600}
@@ -1274,6 +1275,8 @@ html body .folder-sheet-add-actions{display:flex;justify-content:flex-end;gap:8p
 .history-text{min-width:0;display:flex;flex-direction:column;gap:2px}
 .history-text strong{font-weight:500;overflow-wrap:anywhere}
 .history-text small{color:var(--muted);font-variant-numeric:tabular-nums}
+/* 15 dec (worst-case test): a search with every field (a 200-character title, author, years) ran to 13 lines at 320 px: the query keeps three lines and the details two; the whole search is in the tooltip */
+.history-text strong,.history-text small{display:-webkit-box;-webkit-box-orient:vertical;overflow:hidden}.history-text strong{-webkit-line-clamp:3}.history-text small{-webkit-line-clamp:2;overflow-wrap:anywhere}
 .history-saved{flex:none;width:48px;display:flex;justify-content:center;color:var(--primary)}
 .history-clear{margin:24px 0}
 
@@ -1729,6 +1732,8 @@ p{text-wrap:pretty}
 .archive-shelf-stack>.thumbnail{position:absolute;top:4px;width:50px;height:68px;object-fit:cover;object-position:top;border-radius:6px;border:1px solid var(--outline);box-shadow:0 2px 6px rgba(0,0,0,.28)}
 .archive-shelf-stack>:nth-child(1){right:0;z-index:3;transform:rotate(3deg)}
 .archive-shelf-stack>:nth-child(2){right:19px;z-index:2;transform:rotate(-2deg)}
+/* 15 dec (worst-case test): offline, the cards behind showed slivers of the «no image» icon; only the front card carries it */
+.archive-shelf-stack>.thumbnail.no-image:not(:first-child)>*{visibility:hidden}
 .archive-shelf-stack>:nth-child(3){right:38px;z-index:1;transform:rotate(-6deg)}
 .archive-shelf-stack>.thumbnail.no-image>*{width:18px;height:18px}
 .archive-shelf-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:28px 0 8px;min-height:40px}
@@ -1771,6 +1776,7 @@ p{text-wrap:pretty}
 
 /* break-ui 6 dec: one line per page for its cartafol; a long cartafol name in the title stops at two lines (the trail below shows it whole) */
 .archive-item-folders>span[title]{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.archive-item-folders-more{flex:none;font-variant-numeric:tabular-nums}
 .archive .page-title h1{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
 /* 9 dec: a cartafol with no subfolders leaves no empty ruled box above its pages */
 .archive-tree:empty{display:none}
@@ -1937,7 +1943,8 @@ html body .archive-saved .archive-arrange-row{display:flex;align-items:center;po
 html body .archive-saved .archive-arrange-row:active{transform:none;background:none}
 .archive-tree-block>.archive-arrange-row+.archive-arrange-row::before{content:"";position:absolute;top:0;right:0;left:70px;border-top:1px solid var(--outline)}
 .archive-arrange-row .archive-folder-row-name{flex:1 1 auto;min-width:0}
-.archive-arrange-row .archive-folder-row-name>span{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* 15 dec (worst-case test): one line left «Prensa agraria e …»; two lines name the cartafol being moved */
+.archive-arrange-row .archive-folder-row-name>span{font-weight:500;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
 .archive-arrange-tools{display:flex;flex:none;align-items:center}
 .archive-arrange-tools>.icon-button:disabled{opacity:.32}
 .archive-shelf-head .archive-arrange-done{color:var(--primary);font-weight:600}
@@ -1972,6 +1979,7 @@ html body .shelf-sheet-head{position:sticky;top:0;z-index:2;display:flex;align-i
 .shelf-name>strong{font-size:var(--sp-18,1.125rem);line-height:var(--sp-24,1.5rem);font-weight:600;color:var(--ink);overflow-wrap:anywhere}
 .shelf-name>small{font-size:var(--sp-12,.75rem);line-height:var(--sp-16,1rem);color:var(--muted);font-variant-numeric:tabular-nums}
 .shelf-sheet-head .shelf-name>small{font-size:var(--sp-14,.875rem);line-height:var(--sp-20,1.25rem)}
+.shelf-sheet-head .shelf-name>small:not(.shelf-sheet-page){display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
 .shelf-clip{flex:none;position:relative;width:52px;height:68px}
 .shelf-clip>.thumbnail{position:absolute;top:2px;right:2px;width:46px;height:62px;object-fit:cover;object-position:top;border-radius:6px;border:1px solid var(--outline);box-shadow:0 2px 6px rgba(0,0,0,.28);transform:rotate(-3deg)}
 .shelf-clip.many{width:76px}

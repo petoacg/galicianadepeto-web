@@ -52,11 +52,14 @@ await ctx.route(u => u.hostname !== '127.0.0.1', async route => {
   const url = new URL(route.request().url());
   if (url.hostname === 'script.google.com') {
     const {name, args} = JSON.parse(route.request().postData());
-    const value = name === 'buscarReferencia' ? {estado: 200, html: html(), cursor: null}
-      : name === 'leerRecomendaciones' ? {items: [], publicado: 0}
-      : name === 'recursoReferencia' ? (args[0] === 'mets' ? {mets: b64(mets(obras[args[1]] ?? 4))} : args[0] === 'alto' ? {alto: b64(alto)} : args[0] === 'ocr' ? {ocr: b64('Irmandade da Fala')} : undefined)
-      : name === 'catalogoReferencia' ? '<html><body><p>Sen números</p></body></html>' : undefined;
-    return route.fulfill({json: value ? {ok: true, value} : {ok: false, error: 'simulado'}, headers: cors}).catch(() => {});
+    const one = (name, args) => {
+      const value = name === 'buscarReferencia' ? {estado: 200, html: html(), cursor: null}
+        : name === 'leerRecomendaciones' ? {items: [], publicado: 0}
+        : name === 'recursoReferencia' ? (args[0] === 'mets' ? {mets: b64(mets(obras[args[1]] ?? 4))} : args[0] === 'alto' ? {alto: b64(alto)} : args[0] === 'ocr' ? {ocr: b64('Irmandade da Fala')} : undefined)
+        : name === 'catalogoReferencia' ? '<html><body><p>Sen números</p></body></html>' : undefined;
+      return value ? {ok: true, value} : {ok: false, error: 'simulado'}; };
+    const json = name === 'lote' ? {ok: true, value: args[0].map(x => one(x.name, x.args))} : one(name, args);
+    return route.fulfill({json, headers: cors}).catch(() => {});
   }
   if (/imagen_id|object-miniature/.test(url.pathname)) return route.fulfill({contentType: 'image/svg+xml', body: svg});
   return route.abort();
