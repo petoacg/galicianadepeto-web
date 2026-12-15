@@ -73,8 +73,9 @@ await writeFile(new URL('Index.txt', output), html);
 
 const endpoint = process.env.GDP_APPS_SCRIPT_URL;
 // GitHub Pages needs only the client. The standalone Apps Script build also needs the gateway source.
-if (!endpoint) {
-  await writeFile(new URL('Code.txt', output), await readFile(new URL('../../../docs/apps-script/Code.gs', import.meta.url)));
+// The gateway source is not in this repository: GDP_CODE_GS names it when a copy is wanted next to Index.txt.
+if (!endpoint && process.env.GDP_CODE_GS) {
+  await writeFile(new URL('Code.txt', output), await readFile(process.env.GDP_CODE_GS));
 }
 if (endpoint) {
   const apiUrl = new URL(endpoint);

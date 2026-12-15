@@ -187,6 +187,7 @@
 "Tipo de datos no válido": "Tipo de datos non válido",
 "URL no válida": "URL non válida",
 "Clave de admin incorrecta.": "A clave de admin non é correcta.",
+"Demasiados intentos. Prueba dentro de un rato.": "Demasiados intentos. Volve tentalo nun anaco.",
 "Falta CLAVE_ADMIN en las propiedades del script.": "Falta CLAVE_ADMIN nas propiedades do script.",
 "Las recomendaciones ocupan demasiado.": "As recomendacións ocupan demasiado."
 }

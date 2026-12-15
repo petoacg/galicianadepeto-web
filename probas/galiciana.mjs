@@ -27,21 +27,29 @@ export async function simulate(context, log, slow = () => 0, options = {}) {
     const request = route.request(), url = new URL(request.url());
     if (url.hostname === 'script.google.com') {
       const {name, args} = JSON.parse(request.postData());
-      // The warm-up when the search field gets focus (api.ts warmUp): answered like Apps Script, not logged.
-      if (name === 'calentar') return route.fulfill({json: {ok: false, error: 'Operación no admitida.'}, headers: {'access-control-allow-origin': '*'}}).catch(() => {});
-      // «Tal día como hoxe» on Inicio asks for the year lists of the dailies: an empty year, not logged, unless a test gives one.
-      if (name === 'catalogoReferencia' && /numeros_por_mes/.test(args[0])) return route.fulfill({json: {ok: true, value: options.ano?.(args[0]) ?? '<html><body><p>Sen números</p></body></html>'}, headers: {'access-control-allow-origin': '*'}}).catch(() => {});
-      // «Recomendacións da casa»: what the test publishes, or nothing; publishing needs the test key.
-      if (name === 'leerRecomendaciones') return route.fulfill({json: {ok: true, value: options.recos ?? {items: [], publicado: 0}}, headers: {'access-control-allow-origin': '*'}}).catch(() => {});
-      if (name === 'publicarRecomendaciones') { log.push('publicar:' + args[0]); const ok = args[0] === 'clave-de-proba'; if (ok) options.recos = {items: args[1], publicado: 2};
-        return route.fulfill({json: ok ? {ok: true, value: {publicado: 2}} : {ok: false, error: 'Clave de admin incorrecta.'}, headers: {'access-control-allow-origin': '*'}}).catch(() => {}); }
-      if (name === 'imagenReferencia' && /imagen_id/.test(args[0])) return route.fulfill({json: {ok: true, value: {mime: 'image/jpeg', base64: paxinaJpeg}}, headers: {'access-control-allow-origin': '*'}}).catch(() => {});
-      log.push(name + (name === 'recursoReferencia' ? ':' + args[0] + ':' + args[2] : name === 'buscarReferencia' ? ':' + args[0].query : ''));
-      if (name === 'buscarReferencia') { await new Promise(done => setTimeout(done, slow(args[0].query))); log.push('resposta:' + args[0].query); }
-      if (name === 'recursoReferencia' && args[0] === 'mets' && options.waitMets) await options.waitMets();
-      const value = name === 'buscarReferencia' ? {estado: 200, html: resultsFor(args[0].query), cursor: null}
-        : name === 'recursoReferencia' ? (options.fallos?.(args) ? undefined : args[0] === 'mets' ? {mets: b64(args[1] === obraPdf ? metsPdf : args[1] === obraSenTexto ? metsSenTexto : mets)} : args[0] === 'alto' ? {alto: b64(alto)} : args[0] === 'ocr' ? {ocr: b64('O mestre canteiro')} : undefined) : name === 'catalogoReferencia' && options.ficha ? options.ficha : undefined;
-      return route.fulfill({json: value ? {ok: true, value} : {ok: false, error: 'simulado'}, headers: {'access-control-allow-origin': '*'}}).catch(() => log.push('cancelada'));
+      const cors = {'access-control-allow-origin': '*'};
+      // What Apps Script answers to one call; «lote» (several quick reads in one request) answers each the same way.
+      let logged = false;
+      const reply = async (name, args) => {
+        // The warm-up when the search field gets focus (api.ts warmUp): answered like Apps Script, not logged.
+        if (name === 'calentar') return {ok: false, error: 'Operación no admitida.'};
+        // «Tal día como hoxe» on Inicio asks for the year lists of the dailies: an empty year, not logged, unless a test gives one.
+        if (name === 'catalogoReferencia' && /numeros_por_mes/.test(args[0])) return {ok: true, value: options.ano?.(args[0]) ?? '<html><body><p>Sen números</p></body></html>'};
+        // «Recomendacións da casa»: what the test publishes, or nothing; publishing needs the test key.
+        if (name === 'leerRecomendaciones') return {ok: true, value: options.recos ?? {items: [], publicado: 0}};
+        if (name === 'publicarRecomendaciones') { log.push('publicar:' + args[0]); const ok = args[0] === 'clave-de-proba'; if (ok) options.recos = {items: args[1], publicado: 2};
+          return ok ? {ok: true, value: {publicado: 2}} : {ok: false, error: 'Clave de admin incorrecta.'}; }
+        if (name === 'imagenReferencia' && /imagen_id/.test(args[0])) return {ok: true, value: {mime: 'image/jpeg', base64: paxinaJpeg}};
+        log.push(name + (name === 'recursoReferencia' ? ':' + args[0] + ':' + args[2] : name === 'buscarReferencia' ? ':' + args[0].query : ''));
+        logged = true;
+        if (name === 'buscarReferencia') { await new Promise(done => setTimeout(done, slow(args[0].query))); log.push('resposta:' + args[0].query); }
+        if (name === 'recursoReferencia' && args[0] === 'mets' && options.waitMets) await options.waitMets();
+        const value = name === 'buscarReferencia' ? {estado: 200, html: resultsFor(args[0].query), cursor: null}
+          : name === 'recursoReferencia' ? (options.fallos?.(args) ? undefined : args[0] === 'mets' ? {mets: b64(args[1] === obraPdf ? metsPdf : args[1] === obraSenTexto ? metsSenTexto : mets)} : args[0] === 'alto' ? {alto: b64(alto)} : args[0] === 'ocr' ? {ocr: b64('O mestre canteiro')} : undefined) : name === 'catalogoReferencia' && options.ficha ? options.ficha : undefined;
+        return value ? {ok: true, value} : {ok: false, error: 'simulado'};
+      };
+      const json = name === 'lote' ? {ok: true, value: await Promise.all(args[0].map(call => reply(call.name, call.args)))} : await reply(name, args);
+      return route.fulfill({json, headers: cors}).catch(() => { if (logged) log.push('cancelada'); });
     }
     if (url.pathname.endsWith('imagen_id.do') && url.searchParams.get('idImagen') !== '8001') {
       log.push('imaxe:' + url.searchParams.get('idImagen'));

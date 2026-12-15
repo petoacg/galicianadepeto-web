@@ -28,6 +28,39 @@
     if (!result.ok) throw Error(result.error || 'La pasarela no devolvió una respuesta válida.');
     return result.value;
   };
+  // Lecturas rápidas pedidas en el mismo instante viajan juntas en una sola llamada («lote»): cada
+  // llamada a la pasarela cuesta un arranque de Apps Script aunque la respuesta esté en su caché.
+  // Una pasarela anterior responde «Operación no admitida.» y entonces se piden una a una.
+  const LOTE_MAX = 25;
+  let queued = [], flushing = null, batches = true;
+  const one = item => rpc(item.signal, item.name, ...item.args).then(item.resolve, item.reject);
+  const flush = async () => {
+    flushing = null;
+    const items = queued.filter(item => !item.signal?.aborted);
+    queued = [];
+    if (!items.length) return;
+    if (!batches || items.length === 1) { items.forEach(one); return; }
+    let results;
+    try { results = await rpc(undefined, 'lote', items.map(({name, args}) => ({name, args}))); }
+    catch (error) {
+      if (/Operación no admitida/.test(error?.message || '')) { batches = false; items.forEach(one); return; }
+      items.forEach(item => item.reject(error));
+      return;
+    }
+    items.forEach((item, i) => {
+      const result = results?.[i];
+      if (result?.ok) item.resolve(result.value);
+      else item.reject(Error(result?.error || 'La pasarela no devolvió una respuesta válida.'));
+    });
+  };
+  const batched = (signal, name, ...args) => new Promise((resolve, reject) => {
+    if (signal?.aborted) { reject(signal.reason); return; }
+    const item = {signal, name, args, resolve, reject};
+    signal?.addEventListener('abort', () => reject(signal.reason), {once: true});
+    queued.push(item);
+    if (queued.length >= LOTE_MAX) flush();
+    else flushing ??= setTimeout(flush, 0);
+  });
   const xml = (source, tag) => {
     const doc = new DOMParser().parseFromString(source || '', 'application/xml');
     return Array.from(doc.getElementsByTagNameNS('*', tag));
@@ -76,7 +109,12 @@
   };
   const resource = async (name, path, position, imageId, signal, width) => {
     // The optional fifth argument is only sent when asked for: older scripts ignore it, and the full size stays the default.
-    const data = await rpc(signal, 'recursoReferencia', name, path, position, imageId, ...(width ? [width] : []));
+    // Text resources ask for «texto» (sixth argument): no base64 on the way. An older script ignores it and sends base64.
+    // The page index (METS) travels in batches; OCR and ALTO of the open page stay two calls in parallel.
+    const data = name === 'jpeg'
+      ? await rpc(signal, 'recursoReferencia', name, path, position, imageId, ...(width ? [width] : []))
+      : await (name === 'mets' ? batched : rpc)(signal, 'recursoReferencia', name, path, position, imageId, '', 'texto');
+    if (typeof data.texto === 'string' && !data.error) return new TextEncoder().encode(data.texto);
     if (data.error || !data[name]) throw Error(data.error || 'Galiciana no devolvió el recurso.');
     return decode(data[name]);
   };
@@ -406,7 +444,8 @@
   };
   const base = 'https://biblioteca.galiciana.gal/es/';
   const catalogueDoc = async (signal, url, form = null) =>
-    new DOMParser().parseFromString(await rpc(signal, 'catalogoReferencia', url, form), 'text/html');
+    new DOMParser().parseFromString(await (form === null ? batched(signal, 'catalogoReferencia', url)
+      : rpc(signal, 'catalogoReferencia', url, form)), 'text/html');
   const nextLink = (doc, url) => {
     const href = doc.querySelector('#boton_siguiente[href], a[rel=next][href]')?.getAttribute('href');
     return href ? new URL(href, url).href : null;
