@@ -286,6 +286,36 @@ test('lo guardado y sus notas se abren sin conexión', async ({app, context, bro
   await page.getByRole('menuitem', {name: /nota de referencia/i}).click();
   await expect(page.getByRole('dialog')).toBeVisible();
 });
+// 17 dic (crítica F3): no visor sen rede, unha páxina gardada non manda a Gardados (de onde se veu): di que se verá
+// cando volva a rede, que a nota está a salvo, e abre a nota.
+test('una página guardada sin conexión ofrece su nota, no «Abrir Gardados»', async ({app, context, browserName}) => {
+  test.skip(browserName === 'webkit', 'WebKit no simula la red tras el service worker');
+  await simulate(context, []);
+  const {page} = app;
+  await page.goto(app.site.url); await app.ready(); await app.controlled();
+  await busca(page, 'mestre canteiro');
+  await page.getByRole('button', {name: /^Abrir a páxina/}).first().click();
+  // A imaxe da páxina seguinte non chega nunca ao dispositivo: gárdase con nota e pídese de novo sen rede.
+  await expect(page.locator('.facsimile img.ready')).toBeVisible();
+  await context.route(url => url.searchParams?.get('idImagen') === '7003', route => route.abort());
+  await page.getByRole('button', {name: 'Seguinte', exact: true}).click();
+  await expect(page.locator('.viewer-page-count')).toHaveText('Páx. 3 / 6');
+  await page.getByRole('button', {name: 'Gardar páxina'}).click();
+  await page.getByRole('button', {name: 'Accións desta páxina'}).click();
+  await page.getByRole('button', {name: 'Nota de referencia'}).click();
+  await page.getByRole('dialog').getByRole('textbox').fill('Cita para o capítulo 2');
+  await page.getByRole('dialog').getByRole('button', {name: 'Gardar', exact: true}).click();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await page.getByRole('button', {name: 'Anterior', exact: true}).click();
+  await expect(page.locator('.viewer-page-count')).toHaveText('Páx. 2 / 6');
+  await context.setOffline(true);
+  await page.getByRole('button', {name: 'Seguinte', exact: true}).click();
+  const erro = page.locator('.native-viewer .error');
+  await expect(erro).toContainText('Esta páxina vese cando volva a rede. A túa nota está a salvo.');
+  await expect(erro.getByRole('button', {name: 'Abrir Gardados'})).toHaveCount(0);
+  await erro.getByRole('button', {name: 'Ver a nota'}).click();
+  await expect(page.getByRole('dialog').getByRole('textbox')).toHaveValue('Cita para o capítulo 2');
+});
 test('todo lo que nombra el service worker existe', async ({site, request}) => {
   const worker = await (await request.get(site.url + 'sw.js')).text();
   for (const [, path] of worker.matchAll(/"(\.\/[^"]*)"/g)) expect((await request.get(new URL(path, site.url).href)).status(), path).toBe(200);
