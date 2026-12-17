@@ -11,7 +11,7 @@ test.beforeAll(async () => { site = await serve(root); });
 test.afterAll(async () => { await site?.close(); });
 const resultados = '#screen=search&preset=' + encodeURIComponent(JSON.stringify({query: 'mestre canteiro', fullText: true}));
 
-for (const saida of ['Atrás', 'botón']) test(`saír da pantalla completa (${saida}) despois de pasar páxinas non repite páxinas`, async ({browser}) => {
+for (const saida of ['Atrás', 'botón']) test(`lectura sen controis (${saida}): páxinas actuais e regreso sen pasos extra`, async ({browser}) => {
   const context = await browser.newContext({viewport: {width: 412, height: 860}, isMobile: true, hasTouch: true});
   await simulate(context, []); const page = await context.newPage();
   await page.goto(site.url + resultados); await page.locator('.thumb-button').first().click();
@@ -21,9 +21,11 @@ for (const saida of ['Atrás', 'botón']) test(`saír da pantalla completa (${sa
   await expect(page.locator('.restore-controls')).toBeVisible();
   await page.keyboard.press('ArrowRight'); await expect(page).toHaveURL(/page=3/);
   await page.keyboard.press('ArrowRight'); await expect(page).toHaveURL(/page=4/);
-  if (saida === 'Atrás') await page.goBack(); else await page.locator('.restore-controls').click();
-  await expect(page.locator('.restore-controls')).toHaveCount(0);
-  await expect(page).toHaveURL(/page=4/);
+  if (saida === 'botón') {
+    await page.locator('.restore-controls').click();
+    await expect(page.locator('.restore-controls')).toHaveCount(0);
+    await expect(page).toHaveURL(/page=4/);
+  }
   await page.goBack(); await expect(page).toHaveURL(/screen=search/);
   await context.close();
 });

@@ -43,7 +43,7 @@ for (const theme of ['dark', 'light']) test(`instalada (${theme}): Inicio sen bo
   // O botón de saír vai 12 px por debaixo do comezo do visor, que xa está baixo a zona segura.
   const visor = await caixa(page, '.viewer'), saír = await caixa(page, '.restore-controls');
   expect(saír.y - visor.y).toBe(12);
-  await page.goBack();
+  await page.locator('.restore-controls').click();
   await expect(page.locator('.restore-controls')).toHaveCount(0); await expect(page).toHaveURL(/page=2/); await quieto(page);
   expect(await caixa(page, '.facsimile img')).toEqual(antes);
   await page.goBack(); await expect(page).toHaveURL(/screen=search/);
@@ -74,10 +74,9 @@ for (const theme of ['dark', 'light']) test(`navegador a pantalla completa (${th
   await expect.poll(async () => (await franxa()).opacidade).toBe('0');
   const visor = await caixa(page, '.viewer'), saír = await caixa(page, '.restore-controls');
   expect(visor.y).toBe(24); expect(saír.y - visor.y).toBe(12);
-  // Atrás de Android só saca o navegador da pantalla completa: a app tómao como o paso atrás e sae tamén de «quiet».
+  // Saír da pantalla completa polo sistema tamén volve á pantalla anterior.
   await page.evaluate(() => document.exitFullscreen());
-  await expect(page.locator('.restore-controls')).toHaveCount(0); await expect(page).toHaveURL(/page=2/);
-  await page.goBack(); await expect(page).toHaveURL(/screen=search/);
+  await expect(page).toHaveURL(/screen=search/);
   await context.close();
 });
 
@@ -91,7 +90,6 @@ test('en «quiet» deslizar pasa páxinas e Atrás non repite ningunha', async (
   await deslizar(cx + 150, cx - 150); await expect(page).toHaveURL(/page=3.*quiet=1/); await quieto(page);
   await deslizar(cx + 150, cx - 150); await expect(page).toHaveURL(/page=4.*quiet=1/); await quieto(page);
   await deslizar(cx - 150, cx + 150); await expect(page).toHaveURL(/page=3.*quiet=1/);
-  await page.goBack(); await expect(page).toHaveURL(/page=3/); await expect(page).not.toHaveURL(/quiet=1/);
   await page.goBack(); await expect(page).toHaveURL(/screen=search/);
   await context.close();
 });
