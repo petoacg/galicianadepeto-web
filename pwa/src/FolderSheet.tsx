@@ -3,7 +3,7 @@ import {useEffect,useLayoutEffect,useRef,useState,type ReactNode} from 'react';
 import {store} from './storage';
 import {hitKey} from './keys';
 import type {Hit} from './types';
-import {MaterialIcon,Thumbnail,useBackDismiss} from './components';
+import {MaterialIcon,ShellIcon,Thumbnail,useBackDismiss} from './components';
 import {errorText,thumb} from './api';
 import {project,rubberband,springFrames} from './spring';
 import {focusables,useFadeOut,useLayer,useScrollLock,keyboardInput,layerOpener} from './layers';
@@ -213,7 +213,7 @@ export function FolderSheet({hit,hits,onClose,onConfirmed}:{hit?:Hit;hits?:Hit[]
    <button type="button" className="text-button shelf-done" onClick={close}>{tr('Feito','Hecho')}</button>
   </div>
   {hit&&note!==null&&<button type="button" className={'shelf-note'+(note?' filled':'')} onClick={()=>setWriting(true)}><MaterialIcon name="notes" size={20}/><span className="shelf-name"><span>{tr('Nota de referencia','Nota de referencia')}</span><small>{note||tr('Engade o achado, nomes ou unha pista para seguir','Añade el hallazgo, nombres o una pista para seguir')}</small></span><span className="shelf-note-action">{note?tr('Editar','Editar'):tr('Engadir','Añadir')}</span></button>}
-  <div className="shelf-always"><MaterialIcon name="inventory_2" size={20}/><span className="shelf-name"><span>{tr('Todo o gardado','Todo lo guardado')}</span><small>{bulk?tr('Cada cartafol que marques recibe as páxinas ao momento.','Cada carpeta que marques recibe las páginas al momento.'):tr('Sempre está aquí. Cada cambio gárdase ao momento.','Siempre está aquí. Cada cambio se guarda al momento.')}</small></span><MaterialIcon name="check" size={20}/></div>
+  <div className="shelf-always">{/* 17 dec (critique F12): the outline vieira, as on the tab and the shelf; not an archive box */}<ShellIcon size={20} selected={false} still/><span className="shelf-name"><span>{tr('Todo o gardado','Todo lo guardado')}</span><small>{bulk?tr('Cada cartafol que marques recibe as páxinas ao momento.','Cada carpeta que marques recibe las páginas al momento.'):tr('Sempre está aquí. Cada cambio gárdase ao momento.','Siempre está aquí. Cada cambio se guarda al momento.')}</small></span><MaterialIcon name="check" size={20}/></div>
   {/* 14 dec (Pedro, «Engadir a Conde»): the cartafol you are working in (open now or in the last half hour) leads, one tap away. */}
   {current&&<div className="shelf-current shelf-row">{pick(current,' current')}{tick(current,' current')}</div>}
   <div className="archive-shelf-head shelf-sheet-section"><h3>{tr('Cartafoles','Carpetas')}</h3>{!adding&&<button type="button" ref={newButton} className="text-button" aria-label={tr('Novo cartafol','Nueva carpeta')} onClick={()=>setAdding(true)}><MaterialIcon name="create_new_folder" size={20}/>{tr('Novo','Nueva')}</button>}</div>
