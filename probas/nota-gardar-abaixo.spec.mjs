@@ -24,6 +24,8 @@ test('«Gardar» á altura do polgar mentres hai cambios, tamén co teclado aber
   await expect(abaixo).toBeVisible();
   // O teclado: a páxina encolle 330 px; o botón segue enteiro, pegado ao bordo de abaixo.
   await page.setViewportSize({width: 412, height: 530});
+  // main.tsx copies visualViewport.height to --visible-height on the next animation frame.
+  await expect.poll(() => page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--visible-height')))).toBe(530);
   const box = await abaixo.boundingBox();
   expect(box.y + box.height).toBeLessThanOrEqual(530);
   expect(box.y + box.height).toBeGreaterThan(530 - 72);

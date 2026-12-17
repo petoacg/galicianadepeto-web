@@ -182,7 +182,7 @@ test('o admin activa o modo con sete toques, sinala unha zona e publica', async 
   await expect(admin).toContainText('1 zona');
   // The picture only loads in view (2 dec 2026): in Axustes it sits further down.
   await admin.locator('.admin-reco').first().scrollIntoViewIfNeeded();
-  await expect(admin.locator('img.house-rec-frame.framed')).toBeVisible();
+  await expect(admin.locator('.admin-reco').first().locator('img[src^="data:image/jpeg;base64,"]')).toBeVisible();
   // A second page in the folder comes first (the newest saved); the arrows put it second.
   await page.goto(app.site.url + `#screen=viewer&path=${obra.path}&page=3&title=${encodeURIComponent(obra.title)}`);
   await expect(page.locator('.facsimile img.ready')).toBeVisible();
@@ -207,7 +207,8 @@ test('o admin activa o modo con sete toques, sinala unha zona e publica', async 
   const [item, second] = app.options.recos.items;
   expect(item.zones).toHaveLength(1);
   expect(item.zones[0].text).toBe('Velaquí a parvada.');
-  expect(item.crop).toBeUndefined();
+  expect(item.crop).toMatch(/^data:image\/jpeg;base64,/);
+  expect(item.crop.length).toBeLessThanOrEqual(30000);
   expect(second.position).toBe(3);
   expect(second.whole).toBe(true);
   await page.goto(app.site.url);

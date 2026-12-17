@@ -211,10 +211,12 @@ export async function addToRecoFolder(hit: Hit) {
   if (!snap.hits.some(h => hitKey(h) === hitKey(hit))) await store.toggleSaved(hit);
   await store.addToFolder([hitKey(hit)], folder);
 }
-export async function saveZones(hit: Hit, zones: Zone[], whole: boolean) {
+export async function saveZones(hit: Hit, zones: Zone[], whole: boolean, img?: HTMLImageElement | null) {
   const clean = zones.map(cleanZone).filter((z): z is Zone => !!z);
-  // No picture is cut any more: the card frames the page image itself (frameOf).
-  saveDraft(hitKey(hit), {zones: whole ? [] : clean, whole});
+  // Save the card-sized derivative beside the zones, so visitors need not fetch the full page image.
+  let crop: string | undefined;
+  if (!whole && clean[0] && img) crop = await import('./recoCrop').then(({cropZone}) => cropZone(img, clean[0]!)).catch(() => undefined);
+  saveDraft(hitKey(hit), {zones: whole ? [] : clean, crop, whole});
 }
 
 /* ───────────── Axustes: modo admin y Publicar ───────────── */
