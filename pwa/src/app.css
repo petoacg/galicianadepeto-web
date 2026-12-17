@@ -637,6 +637,8 @@ html body .m3-dialog-actions.stacked{flex-direction:column;align-items:flex-end;
 html body .m3-dialog-actions.stacked>button:first-child{order:9}
 html body .m3-dialog .m3-outlined-field{margin-bottom:8px}
 .m3-field-error{margin:0 0 8px 16px!important;color:var(--danger)!important;font-size:var(--sp-12,.75rem)!important}
+/* 17 dec (critique F1): under «Ir á páxina», which image the printed number leads to. */
+.m3-field-help{margin:4px 0 8px 16px;color:var(--muted);font-size:var(--sp-12,.75rem);font-variant-numeric:tabular-nums}
 
 /* Coleccións (ColeccionesScreen.Tile): equal 88 dp tiles, outline, symbol box and name side by side. */
 .catalogue-grid.section-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:0;padding:0 14px 8px;margin:0}
