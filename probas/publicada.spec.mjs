@@ -298,6 +298,11 @@ test('una página guardada sin conexión ofrece su nota, no «Abrir Gardados»',
   // A imaxe da páxina seguinte non chega nunca ao dispositivo: gárdase con nota e pídese de novo sen rede.
   await expect(page.locator('.facsimile img.ready')).toBeVisible();
   await context.route(url => url.searchParams?.get('idImagen') === '7003', route => route.abort());
+  // A vía alternativa tampouco debe entregar a páxina antes de quedar sen rede.
+  await context.route(/script\.google\.com/, route => {
+    const {name, args} = JSON.parse(route.request().postData());
+    return name === 'imagenReferencia' && args[0].includes('idImagen=7003&') ? route.abort() : route.fallback();
+  });
   await page.getByRole('button', {name: 'Seguinte', exact: true}).click();
   await expect(page.locator('.viewer-page-count')).toHaveText('Páx. 3 / 6');
   await page.getByRole('button', {name: 'Gardar páxina'}).click();

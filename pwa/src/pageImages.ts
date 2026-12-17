@@ -3,7 +3,7 @@
  * Going back is instant and pages read ahead are ready when the reader gets there. Kept
  * in memory only, for the session: no document library is stored.
  */
-export interface PageImage {url: string; width: number; height: number; full?: boolean;
+export interface PageImage {url: string; width: number; height: number;
   /** The image that downloaded it, held while the page is kept. Optimize (13 dec): without it the browser
    * drops a large page from its memory as soon as nothing points to it, and a page read ahead was
    * downloaded a second time when the reader turned to it a few seconds later. */
@@ -50,71 +50,63 @@ function keep(key: string, image: PageImage) {
   }
 }
 
-function loadImage(url: string, signal?: AbortSignal): Promise<{url: string; width: number; height: number; hold: HTMLImageElement}> {
+function loadImage(url: string): Promise<PageImage> {
   return new Promise((resolve, reject) => {
-    if (signal?.aborted) { reject(new Error('load')); return; }
     const image = new Image();
     image.referrerPolicy = 'no-referrer';
-    const fail = () => reject(new Error('load'));
-    const stop = () => { image.onload = null; image.onerror = null; image.src = ''; fail(); };
-    signal?.addEventListener('abort', stop, {once: true});
-    // onload is enough to draw. decode() waits again on the main thread and, in a
-    // background tab, rejects for a reason that is not a failed download.
     image.onload = () => resolve({url, width: image.naturalWidth, height: image.naturalHeight, hold: image});
-    image.onerror = fail;
+    image.onerror = () => reject(new Error('load'));
     image.src = url;
   });
 }
 
-/** The gateway does not forward a page this large (C3): opening it in Galiciana is the way out. */
-export const TOO_LARGE = 'too-large';
+const originalUrl = (id: string) =>
+  `https://biblioteca.galiciana.gal/es/catalogo_imagenes/imagen_id.do?idImagen=${encodeURIComponent(id)}`;
 
-/** The page image, from memory, from a download already on its way, or downloaded now. */
-export function loadPage(path: string, position: number, imageId?: string, full = false): Promise<PageImage> {
+// Share only the direct request. Turning a page must never start a multi-megabyte
+// Apps Script transfer for a neighbour the reader might never open.
+export function preloadPage(path: string, position: number, imageId: string): Promise<PageImage> {
   const key = pageKey(path, position, imageId);
   const ready = cachedPage(key);
-  if (ready && (!full || ready.full)) return Promise.resolve(ready);
+  if (ready) return Promise.resolve(ready);
   const pending = reading.get(key);
   if (pending) return pending;
-  const decode = (url: string, signal?: AbortSignal) => loadImage(url, signal);
-  const params = new URLSearchParams({path, position: String(position), imageId: imageId || ''});
-  // Keep the original URL as the first choice; the gateway fallback below can request a smaller rendition.
-  const viaScript = async (signal?: AbortSignal) => {
-    let lastError: Error | undefined;
-    // Galiciana sometimes ignores the requested width. Try smaller full-page renditions until one
-    // fits through Apps Script's response limit; the original direct image remains the first choice.
-    for (const width of [2400, 1600, 1200]) {
-      const request = new URLSearchParams(params);
-      request.set('width', String(width));
-      try {
-        const response = await fetch('/api/image?' + request, {credentials: 'same-origin', signal});
-        let blob: Blob;
-        if (response.ok) blob = await response.blob();
-        else {
-          const said = await response.json().then(body => String(body?.error || ''), () => '');
-          throw new Error(/demasiado grande/i.test(said) ? TOO_LARGE : String(response.status));
-        }
-        const url = URL.createObjectURL(blob);
-        try { return {...await decode(url), full: true}; } catch { URL.revokeObjectURL(url); throw new Error('decode'); }
-      } catch (error) {
-        if ((error as Error)?.message !== TOO_LARGE) throw error;
-        lastError = error as Error;
-      }
-    }
-    throw lastError || new Error(TOO_LARGE);
-  };
-  const request = (imageId
-    ? decode(`https://biblioteca.galiciana.gal/es/catalogo_imagenes/imagen_id.do?idImagen=${encodeURIComponent(imageId)}`).then(image => ({...image, full: true})).catch(() => viaScript())
-    : viaScript())
-    .then(page => {
-      const current = images.get(key);
-      if (current?.full && !page.full) return current;
-      keep(key, page);
-      return page;
-    })
-    .finally(() => reading.delete(key));
+  const request = loadImage(originalUrl(imageId)).then(page => {
+    keep(key, page);
+    return page;
+  }).finally(() => reading.delete(key));
   reading.set(key, request);
   return request;
+}
+
+async function fromResponse(response: Response, key: string, signal?: AbortSignal): Promise<PageImage> {
+  const url = URL.createObjectURL(await response.blob());
+  try {
+    const page = await loadImage(url);
+    signal?.throwIfAborted();
+    keep(key, page);
+    return page;
+  } catch (error) {
+    URL.revokeObjectURL(url);
+    throw error;
+  }
+}
+
+export const TOO_LARGE = 'too-large';
+
+export async function loadPage(path: string, position: number, imageId?: string, viewerSignal?: AbortSignal): Promise<PageImage> {
+  const key = pageKey(path, position, imageId);
+  const ready = cachedPage(key);
+  if (ready) return ready;
+  if (imageId) {
+    try { return await preloadPage(path, position, imageId); }
+    catch { viewerSignal?.throwIfAborted(); }
+  }
+
+  // The fallback is only needed after a failed direct load, never during startup.
+  const {gatewayPage} = await import('./pageGateway');
+  return gatewayPage(path, position, imageId, viewerSignal,
+    response => fromResponse(response, key, viewerSignal));
 }
 
 /** Direction of the last page turn, so reading ahead starts on the side the reader is going. */
