@@ -78,19 +78,31 @@ export function loadPage(path: string, position: number, imageId?: string, full 
   if (pending) return pending;
   const decode = (url: string, signal?: AbortSignal) => loadImage(url, signal);
   const params = new URLSearchParams({path, position: String(position), imageId: imageId || ''});
-  // Measured: asking the gateway for a width returns this same file, a few seconds later.
-  // One plate is the reading image. A second copy, started together, only shares the connection.
-  const viaScript = (signal?: AbortSignal) => fetch('/api/image?' + params, {credentials: 'same-origin', signal})
-    .then(async response => {
-      if (response.ok) return response.blob();
-      // 15 dec (C3): a page too large for the gateway is said at once, so the viewer offers Galiciana instead of retrying.
-      const said = await response.json().then(body => String(body?.error || ''), () => '');
-      throw new Error(/demasiado grande/i.test(said) ? TOO_LARGE : String(response.status));
-    })
-    .then(async blob => {
-      const url = URL.createObjectURL(blob);
-      try { return {...await decode(url), full: true}; } catch { URL.revokeObjectURL(url); throw new Error('decode'); }
-    });
+  // Keep the original URL as the first choice; the gateway fallback below can request a smaller rendition.
+  const viaScript = async (signal?: AbortSignal) => {
+    let lastError: Error | undefined;
+    // Galiciana sometimes ignores the requested width. Try smaller full-page renditions until one
+    // fits through Apps Script's response limit; the original direct image remains the first choice.
+    for (const width of [2400, 1600, 1200]) {
+      const request = new URLSearchParams(params);
+      request.set('width', String(width));
+      try {
+        const response = await fetch('/api/image?' + request, {credentials: 'same-origin', signal});
+        let blob: Blob;
+        if (response.ok) blob = await response.blob();
+        else {
+          const said = await response.json().then(body => String(body?.error || ''), () => '');
+          throw new Error(/demasiado grande/i.test(said) ? TOO_LARGE : String(response.status));
+        }
+        const url = URL.createObjectURL(blob);
+        try { return {...await decode(url), full: true}; } catch { URL.revokeObjectURL(url); throw new Error('decode'); }
+      } catch (error) {
+        if ((error as Error)?.message !== TOO_LARGE) throw error;
+        lastError = error as Error;
+      }
+    }
+    throw lastError || new Error(TOO_LARGE);
+  };
   const request = (imageId
     ? decode(`https://biblioteca.galiciana.gal/es/catalogo_imagenes/imagen_id.do?idImagen=${encodeURIComponent(imageId)}`).then(image => ({...image, full: true})).catch(() => viaScript())
     : viaScript())
