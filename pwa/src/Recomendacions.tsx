@@ -7,30 +7,16 @@ import {store, hitKey} from './storage';
 import type {Hit} from './types';
 import {MAX_RECOS, MAX_ZONES, MAX_COMMENT, RECO_FOLDERS, adminKey, cachedRecos, cleanZone, draftFor, inRecoOrder, isRecoFolder, loadRecos, publishRecos, recoHit, recoKey, saveDraft, setAdminKey, setRecoOrder, type Reco, type Zone} from './recoData';
 
+import {frameKey, frameOf, staticCrop} from './recoFrame';
+import {jpegUrl, preloadPage} from './pageImages';
+import {holdBackground} from './network';
+
 /* ───────────── Inicio ───────────── */
 
-/**
- * Where the card's 4:3 window sits on the page so the first zone fills it with a little air round it.
- * A very small zone (one word) is widened to a fifth of the page, so the fragment is read in its place.
- * Fractions of the window: `width` is the page's width, `left`/`top` how far it moves.
- */
-function frameOf(z: Zone, W: number, H: number) {
-  let w = Math.max(z.w * W * 1.3, W * .22), h = z.h * H * 1.3;
-  if (w / h > 4 / 3) h = w * 3 / 4; else w = h * 4 / 3;
-  const k = Math.min(1, W / w, H / h); w *= k; h *= k;
-  const left = Math.max(0, Math.min(W - w, (z.x + z.w / 2) * W - w / 2)), top = Math.max(0, Math.min(H - h, (z.y + z.h / 2) * H - h / 2));
-  return {width: W / w, left: left / w, top: top / h};
-}
-const pageImage = (id: string) => `https://biblioteca.galiciana.gal/es/catalogo_imagenes/imagen_id.do?idImagen=${encodeURIComponent(id)}`;
-
-/**
- * Galiciana keeps one JPEG of the page. The published list (7 cards, 3 KB, no
- * pre-cut picture) does not carry a smaller one, so the card frames that file.
- * The one on screen asks first. The next, the one already peeking, asks too,
- * but behind it: waiting until the card is mostly in view left a blank box
- * after the swipe. The rest wait until the row brings them in.
- */
-function FragmentImage({reco, zone, eager}: {reco: Reco; zone: Zone; eager?: boolean}) {
+// Keep the next preview ready as it peeks in. Only a settled card warms the viewer.
+function FragmentImage({reco, zone, eager}: {reco: Reco; zone?: Zone; eager?: boolean}) {
+  const [broken, setBroken] = useState<string>();
+  const crop = reco.crop || staticCrop(reco);
   const hold = useRef<HTMLSpanElement>(null);
   const [on, setOn] = useState(!!eager), [size, setSize] = useState<[number, number]>(), [failed, setFailed] = useState(false);
   useEffect(() => {
@@ -45,15 +31,13 @@ function FragmentImage({reco, zone, eager}: {reco: Reco; zone: Zone; eager?: boo
     io.observe(box);
     return () => io.disconnect();
   }, [on]);
-  if (reco.crop) return <img src={reco.crop} alt="" draggable={false} decoding="async" fetchPriority={eager ? 'high' : 'low'}/>;
+  if (!on) return <span ref={hold} hidden/>;
+  if (crop && broken !== crop) return <img src={crop} alt="" draggable={false} decoding="async" fetchPriority={eager ? 'high' : 'low'} onError={() => setBroken(crop)}/>;
   if (failed || !reco.imageId) return <Thumbnail src={thumb(reco)} eager={eager}/>;
   const f = size && frameOf(zone, size[0], size[1]);
-  return <>
-    <span ref={hold} hidden/>
-    {on && <img className={'house-rec-frame' + (f ? ' framed' : '')} src={pageImage(reco.imageId)} alt="" draggable={false} referrerPolicy="no-referrer" loading="eager" fetchPriority={eager ? 'high' : 'low'} decoding="async"
-      style={f ? {width: `${f.width * 100}%`, left: `${-f.left * 100}%`, top: `${-f.top * 100}%`} : undefined}
-      onLoad={e => {const img = e.currentTarget; if (img.naturalWidth) setSize([img.naturalWidth, img.naturalHeight]); else setFailed(true);}} onError={() => setFailed(true)}/>}
-  </>;
+  return <img className={'house-rec-frame' + (f ? ' framed' : '')} src={jpegUrl(reco.imageId)} alt="" draggable={false} referrerPolicy="no-referrer" loading="eager" fetchPriority={eager ? 'high' : 'low'} decoding="async"
+      style={f && size ? {width: `${size[0] / f.w * 100}%`, left: `${-f.left / f.w * 100}%`, top: `${-f.top / f.h * 100}%`} : undefined}
+      onLoad={e => {const img = e.currentTarget; if (img.naturalWidth) setSize([img.naturalWidth, img.naturalHeight]); else setFailed(true);}} onError={() => setFailed(true)}/>;
 }
 
 /** One recommendation as a card: the marked fragment itself when there is one, the page otherwise. */
@@ -61,14 +45,34 @@ function RecoCard({reco, onOpen, eager}: {reco: Reco; onOpen?: () => void; eager
   const identity = publicationIdentity(reco.title, reco.parentTitle);
   const date = reco.whole ? '' : identity.dateLabel;
   const zone = reco.whole ? undefined : reco.zones[0];
+  const button = useRef<HTMLButtonElement>(null);
+  const {path, position, imageId} = recoHit(reco);
+  useEffect(() => {
+    const target = button.current;
+    if (!target || !imageId || typeof IntersectionObserver !== 'function' || holdBackground()) return;
+    const connection = (navigator as Navigator & {connection?: {effectiveType?: string}}).connection;
+    if (connection?.effectiveType && connection.effectiveType !== '4g') return;
+    let timer: number | undefined;
+    const io = new IntersectionObserver(entries => {
+      clearTimeout(timer);
+      if (entries[entries.length - 1].intersectionRatio >= .75) timer = window.setTimeout(() => {
+        if (!document.hidden && !holdBackground()) void preloadPage(path, position, imageId, 'visible').catch(() => {});
+      }, 450);
+    }, {threshold: .75});
+    io.observe(target);
+    return () => {clearTimeout(timer); io.disconnect();};
+  }, [path, position, imageId]);
   const body = <>
     <span className={'house-rec-image' + (zone ? ' fragment' : '')}>
-      {zone ? <FragmentImage key={recoKey(reco) + zone.x + zone.y} reco={reco} zone={zone} eager={eager}/> : <Thumbnail src={thumb(reco)} eager={eager}/>}
+      {zone || reco.crop ? <FragmentImage key={frameKey(reco)} reco={reco} zone={zone} eager={eager}/> : <Thumbnail src={thumb(reco)} eager={eager}/>}
     </span>
     <span className="house-rec-source"><strong>{identity.shortTitle || reco.title}</strong>{date && <small>{date}</small>}{reco.whole && <small>{tr('Toda a publicación','Toda la publicación')}</small>}</span>
     {reco.note && <span className="house-rec-note">{reco.note}</span>}
   </>;
-  return onOpen ? <button type="button" className="house-rec" onClick={onOpen}>{body}</button> : <div className="house-rec">{body}</div>;
+  return onOpen ? <button ref={button} type="button" className="house-rec" onClick={() => {
+    if (imageId) void preloadPage(path, position, imageId, 'open').catch(() => {});
+    onOpen();
+  }}>{body}</button> : <div className="house-rec">{body}</div>;
 }
 
 export function HouseRecs({onOpen}: {onOpen: (hit: Hit, guide: string) => void}) {
@@ -225,9 +229,16 @@ export async function saveZones(hit: Hit, zones: Zone[], whole: boolean, img?: H
 async function draftList(): Promise<{items: Reco[]; extra: Reco[]; keys: string[]}> {
   const snap = await store.snapshot();
   const inFolder = inRecoOrder(snap.hits.filter(h => (snap.folderMap[hitKey(h)] ?? []).some(isRecoFolder)), hitKey);
+  const published = cachedRecos()?.items ?? [];
   const all = inFolder.map(h => {
     const d = draftFor(hitKey(h));
-    return {path: h.path, position: h.position, imageId: h.imageId || undefined, title: h.title, parentTitle: h.parentTitle || undefined, note: (h.note || '').trim(), whole: d?.whole, zones: d?.whole ? [] : d?.zones ?? [], crop: d?.whole ? undefined : d?.crop} as Reco;
+    const r: Reco = {path: h.path, position: h.position, imageId: h.imageId || undefined, title: h.title, parentTitle: h.parentTitle || undefined, note: (h.note || '').trim(), whole: d?.whole, zones: d?.whole ? [] : d?.zones ?? [], crop: d?.crop};
+    const previous = published.find(p => recoKey(p) === recoKey(r) && !!p.whole === !!r.whole);
+    if (previous) {
+      r.imageId ||= previous.imageId;
+      if (frameKey(previous) === frameKey(r)) r.crop ||= previous.crop;
+    }
+    return r;
   });
   return {items: all.slice(0, MAX_RECOS), extra: all.slice(MAX_RECOS), keys: inFolder.map(hitKey)};
 }
@@ -268,7 +279,14 @@ export function AdminSection() {
   }
   async function publish() {
     setState('publishing'); setError('');
-    try {await publishRecos(adminKey(), items); setState('done');}
+    try {
+      const key = adminKey();
+      const {prepareCards} = await import('./recoCrop');
+      const ready = await prepareCards(items);
+      if (!key || key !== adminKey()) {setState('idle'); return;}
+      await publishRecos(key, ready);
+      setState('done');
+    }
     catch (e) {setError(errorText(e)); setState('error');}
   }
   return <section className="about-group admin-recos" aria-labelledby="admin-recos-title">
@@ -281,9 +299,9 @@ export function AdminSection() {
         return <div key={recoKey(r)} data-key={recoKey(r)} role="listitem" className={'admin-reco' + (out ? ' out' : '')}>
           <RecoCard reco={r}/>
           <div className="admin-reco-foot">
-            <button type="button" className="icon-button" data-move="-1" disabled={i === 0} onClick={() => move(i, -1)} aria-label={tr(`Mover antes (agora no posto ${place})`,`Mover antes (ahora en el puesto ${place})`)}><MaterialIcon name="chevron_left"/></button>
+            <button type="button" className="icon-button" data-move="-1" disabled={state === 'publishing' || i === 0} onClick={() => move(i, -1)} aria-label={tr(`Mover antes (agora no posto ${place})`,`Mover antes (ahora en el puesto ${place})`)}><MaterialIcon name="chevron_left"/></button>
             <small className={out || !r.note || (!r.whole && !r.zones.length) ? 'warn' : ''}><strong>{place}</strong>{' · '}{out ? tr(`Non entra: máximo ${MAX_RECOS}`,`No entra: máximo ${MAX_RECOS}`) : [r.note ? '' : tr('Sen nota','Sin nota'), r.whole ? tr('Toda a publicación','Toda la publicación') : r.zones.length ? tr(`${r.zones.length} ${r.zones.length === 1 ? 'zona' : 'zonas'}`,`${r.zones.length} ${r.zones.length === 1 ? 'zona' : 'zonas'}`) : tr('Sen zonas','Sin zonas')].filter(Boolean).join(' · ')}</small>
-            <button type="button" className="icon-button" data-move="1" disabled={i === all.length - 1} onClick={() => move(i, 1)} aria-label={tr(`Mover despois (agora no posto ${place})`,`Mover después (ahora en el puesto ${place})`)}><MaterialIcon name="chevron_right"/></button>
+            <button type="button" className="icon-button" data-move="1" disabled={state === 'publishing' || i === all.length - 1} onClick={() => move(i, 1)} aria-label={tr(`Mover despois (agora no posto ${place})`,`Mover después (ahora en el puesto ${place})`)}><MaterialIcon name="chevron_right"/></button>
           </div>
         </div>;
       })}
@@ -291,7 +309,7 @@ export function AdminSection() {
     <p className="admin-recos-status" role="status">{state === 'publishing' ? tr('Publicando…','Publicando…') : state === 'done' ? tr('Publicado. Xa o ve todo o mundo en Inicio.','Publicado. Ya lo ve todo el mundo en Inicio.') : ''}</p>
     {error && <p className="admin-recos-error" role="alert">{error}</p>}
     <div className="admin-recos-actions">
-      <button type="button" className="text-button" onClick={() => {if (confirm(tr('Saír do modo admin neste teléfono? A clave esquécese; as zonas marcadas consérvanse.','¿Salir del modo admin en este teléfono? La clave se olvida; las zonas marcadas se conservan.'))) setAdminKey('');}}>{tr('Saír do modo admin','Salir del modo admin')}</button>
+      <button type="button" className="text-button" disabled={state === 'publishing'} onClick={() => {if (confirm(tr('Saír do modo admin neste teléfono? A clave esquécese; as zonas marcadas consérvanse.','¿Salir del modo admin en este teléfono? La clave se olvida; las zonas marcadas se conservan.'))) setAdminKey('');}}>{tr('Saír do modo admin','Salir del modo admin')}</button>
       <button type="button" className="m3-filled-button" disabled={!list || state === 'publishing'} onClick={() => void publish()}>{tr('Publicar','Publicar')}</button>
     </div>
   </section>;

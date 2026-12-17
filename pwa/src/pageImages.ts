@@ -50,9 +50,10 @@ function keep(key: string, image: PageImage) {
   }
 }
 
-function loadImage(url: string): Promise<PageImage> {
+function loadImage(url: string, background = false): Promise<PageImage> {
   return new Promise((resolve, reject) => {
     const image = new Image();
+    if (background) image.fetchPriority = 'low';
     image.referrerPolicy = 'no-referrer';
     image.onload = () => resolve({url, width: image.naturalWidth, height: image.naturalHeight, hold: image});
     image.onerror = () => reject(new Error('load'));
@@ -62,16 +63,17 @@ function loadImage(url: string): Promise<PageImage> {
 
 const originalUrl = (id: string) =>
   `https://biblioteca.galiciana.gal/es/catalogo_imagenes/imagen_id.do?idImagen=${encodeURIComponent(id)}`;
+export const jpegUrl = (id: string) => originalUrl(id) + '&formato=jpg&ancho=7000';
 
 // Share only the direct request. Turning a page must never start a multi-megabyte
 // Apps Script transfer for a neighbour the reader might never open.
-export function preloadPage(path: string, position: number, imageId: string): Promise<PageImage> {
+export function preloadPage(path: string, position: number, imageId: string, recommendation?: 'visible' | 'open'): Promise<PageImage> {
   const key = pageKey(path, position, imageId);
   const ready = cachedPage(key);
   if (ready) return Promise.resolve(ready);
   const pending = reading.get(key);
   if (pending) return pending;
-  const request = loadImage(originalUrl(imageId)).then(page => {
+  const request = loadImage(recommendation ? jpegUrl(imageId) : originalUrl(imageId), recommendation === 'visible').then(page => {
     keep(key, page);
     return page;
   }).finally(() => reading.delete(key));

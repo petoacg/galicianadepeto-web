@@ -1,7 +1,7 @@
-import { build } from 'esbuild';
+import { build, transform } from 'esbuild';
 import { createHash } from 'node:crypto';
 import { gzipSync } from 'node:zlib';
-import { mkdir, readFile, writeFile, copyFile, rm } from 'node:fs/promises';
+import { mkdir, readFile, readdir, writeFile, copyFile, rm } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 
 const project = new URL('../../', import.meta.url);
@@ -97,6 +97,17 @@ if (endpoint) {
   await mkdir(new URL('assets/',site),{recursive:true});
   await mkdir(new URL('fonts/',site),{recursive:true});
   const files = [];
+  // Cards published before crops were included. Keep on demand, outside the startup cache.
+  const crops = {};
+  const directory = new URL('public/recomendacions/', project);
+  for (const file of (await readdir(directory)).sort()) {
+    if (!/^\d{1,12}(-\d{1,7}){4}\.webp$/.test(file)) continue;
+    const bytes = await readFile(new URL(file, directory));
+    const name = './assets/reco-' + createHash('sha256').update(bytes).digest('hex').slice(0,12) + '.webp';
+    await writeFile(new URL(name, site), bytes);
+    files.push(name);
+    crops[file.slice(0,-5)] = name;
+  }
   let entryJs, entryCss;
   // Fonts carry their fingerprint too: an update downloads only what really changed.
   const fontFiles = new Set(), startupFonts = [];
@@ -137,10 +148,12 @@ if (endpoint) {
   const iconFont = startupFonts.find(f => f.startsWith('MaterialSymbols-AndroidUI'));
   const filledFont = startupFonts.find(f => f.startsWith('MaterialSymbols-AndroidFilled'));
   if (!textFont || !iconFont || !filledFont) throw Error('No se encontraron las fuentes de arranque.');
-  const pagesTransport = alto + (await readFile(new URL('./transport.js', import.meta.url), 'utf8')).replace(
+  const transportSource = alto + (await readFile(new URL('./transport.js', import.meta.url), 'utf8')).replace(
     "return new Response(decode('GDP_PDF_FONT_BASE64'), {headers:{'Content-Type':'font/ttf'}});",
     "return fetchOriginal(new URL('fonts/" + pdfFontName + "', document.baseURI));");
-  if (pagesTransport.includes('GDP_PDF_FONT_BASE64')) throw Error('transport.js: no se pudo cambiar la fuente del PDF.');
+  if (transportSource.includes('GDP_PDF_FONT_BASE64')) throw Error('transport.js: no se pudo cambiar la fuente del PDF.');
+  const pagesTransport = (await transform(transportSource, {target:'es2022',minifyWhitespace:true})).code
+    + 'globalThis.gdpCrops=' + JSON.stringify(crops) + ';';
   const transportName = 'transport-' + createHash('sha256').update(pagesTransport).digest('hex').slice(0,8) + '.js';
   await writeFile(new URL('assets/' + transportName, site), pagesTransport);
   files.push('./assets/' + transportName);
