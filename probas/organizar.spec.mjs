@@ -70,3 +70,46 @@ test('o marco do recorte nace lonxe dos bordos de xestos', async ({browser}) => 
   expect(412 - (r.x + r.width)).toBeGreaterThanOrEqual(24);
   await context.close();
 });
+
+test('o recorte ampliado deixa mover o papel con dous dedos e estender o marco no bordo', async ({browser}) => {
+  const {context, page} = await abrir(browser);
+  await page.getByRole('button', {name: 'Accións desta páxina'}).click();
+  await page.getByRole('button', {name: /Recortar fragmento/}).click();
+  const view = page.locator('.viewer-viewport');
+  await expect(page.locator('.crop-frame')).toBeVisible();
+  // Reduce the initial selection so its right handle remains reachable after zoom.
+  const east = await page.locator('.crop-handle.e').boundingBox();
+  await page.mouse.move(east.x + east.width / 2, east.y + east.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(165, east.y + east.height / 2, {steps: 8});
+  await page.mouse.up();
+  await page.mouse.dblclick(15, 400);
+  await expect(page.locator('.facsimile-stage')).toHaveClass(/zoomed/);
+  await expect.poll(() => view.evaluate(n => n.scrollHeight - n.clientHeight)).toBeGreaterThan(100);
+  await expect.poll(() => view.evaluate(n => n.scrollWidth - n.clientWidth)).toBeGreaterThan(100);
+
+  const selection = () => page.locator('.crop-frame').evaluate(n => {
+    const image=document.querySelector('.facsimile img').getBoundingClientRect(),frame=n.getBoundingClientRect();
+    return frame.width/image.width;
+  });
+  const initialWidth = await selection(), beforeEdge = await view.evaluate(n => n.scrollLeft);
+  const handle = await page.locator('.crop-handle.e').boundingBox();
+  await page.mouse.move(handle.x + handle.width / 2, handle.y + handle.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(405, handle.y + handle.height / 2, {steps: 8});
+  await page.waitForTimeout(450);
+  await page.mouse.up();
+  await expect.poll(() => view.evaluate(n => n.scrollLeft)).toBeGreaterThan(beforeEdge + 15);
+  expect(await selection()).toBeGreaterThan(initialWidth + .02);
+
+  const cdp = await context.newCDPSession(page);
+  const touch = (type, points) => cdp.send('Input.dispatchTouchEvent', {type, touchPoints: points.map(([id,x,y]) => ({id,x,y}))});
+  const before = await view.evaluate(n => ({x:n.scrollLeft,y:n.scrollTop}));
+  await touch('touchStart', [[1,165,450],[2,245,450]]);
+  for (let step=1;step<=5;step++) await touch('touchMove', [[1,165-step*14,450-step*12],[2,245-step*14,450-step*12]]);
+  await touch('touchEnd', []);
+  await expect.poll(() => view.evaluate(n => n.scrollLeft)).toBeGreaterThan(before.x + 30);
+  await expect.poll(() => view.evaluate(n => n.scrollTop)).toBeGreaterThan(before.y + 20);
+  await expect(page.locator('.crop-frame')).toBeVisible();
+  await context.close();
+});

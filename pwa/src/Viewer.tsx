@@ -440,7 +440,7 @@ export default function Viewer({hit,onBack,onChange,quiet=false,onQuiet=()=>{},g
  const capsulePrinted=(l=>l&&l!==String(hit.position)?l:undefined)(printedOf(hit.position));
  // 17 dec (critique F1): «Ir á páxina» takes the printed number when the work has it; otherwise the image's.
  const printedHit=goText?pages.find((p:any)=>printedLabel(p.label)===goText)?.position:undefined,wanted=printedHit??Number(goText),goValid=!!goText&&Number.isInteger(wanted)&&wanted>=1&&wanted<=pages.length,anyPrinted=pages.some((p:any)=>printedLabel(p.label)&&printedLabel(p.label)!==String(p.position));
- const cropPinch=useRef<{distance:number;zoom:number;anchor:{x:number;y:number};point:{x:number;y:number}}|null>(null);
+ const cropPinch=useRef<{distance:number;zoom:number;anchor:{x:number;y:number}}|null>(null);
  function cropFocus(){
   const area=viewport.current,img=imgRef.current;
   if(!area||!img||!crop)return;
@@ -453,11 +453,15 @@ export default function Viewer({hit,onBack,onChange,quiet=false,onQuiet=()=>{},g
   return {anchor,point:{x:Math.min(right,Math.max(left,cx))-view.left,y:Math.min(bottom,Math.max(top,cy))-view.top}};
  }
  function onCropPinch(gesture:{phase:'start'|'move'|'end';distance:number;x:number;y:number}){
-  const area=viewport.current,element=area?.querySelector<HTMLElement>('.facsimile');if(!area||!element||!fitWidth)return;
-  if(gesture.phase==='start'){const focus=cropFocus();if(!focus)return;cropPinch.current={distance:Math.max(1,gesture.distance),zoom:zoomLive.current,...focus};return}
+  const area=viewport.current,img=imgRef.current;if(!area||!img||!fitWidth)return;
+  const view=area.getBoundingClientRect();
+  if(gesture.phase==='start'){
+   cropPinch.current={distance:Math.max(1,gesture.distance),zoom:zoomLive.current,anchor:imageAnchor({x:gesture.x,y:gesture.y},img.getBoundingClientRect())};
+   return;
+  }
   if(gesture.phase==='end'){cropPinch.current=null;if(zoomLive.current!==zoom)setZoom(zoomLive.current);return}
   const g=cropPinch.current;if(!g)return;
-  applyZoom(g.zoom*gesture.distance/g.distance,g.anchor,g.point,false);
+  applyZoom(g.zoom*gesture.distance/g.distance,g.anchor,{x:gesture.x-view.left,y:gesture.y-view.top},false);
  }
  function onCropZoomAt(){const focus=cropFocus();if(focus)applyZoom(zoomLive.current>1?1:2.5,focus.anchor,focus.point)}
  function onCropWheel(_x:number,_y:number,deltaY:number){const focus=cropFocus();if(focus)applyZoom(zoom*Math.exp(-deltaY*.01),focus.anchor,focus.point)}
