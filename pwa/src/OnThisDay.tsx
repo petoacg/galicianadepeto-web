@@ -70,7 +70,8 @@ function keep(key:string,value:DayAnswer){try{for(let i=localStorage.length-1;i>
 /** Inicio: the front page of a Galician daily of this same day, 60, 80 and 100 years ago. */
 export function TodayInHistory({onOpen}:{onOpen:(hit:Hit)=>void}){
  const today=isoToday(),key=`gdpeto-hoxe-${today}`;
- const [data,setData]=useState<DayAnswer|undefined>(()=>precomputed(today)??cached(key)),[error,setError]=useState(''),[retry,setRetry]=useState(0);
+ const varietyKey=`gdpeto-hoxe-variedade-${today}`;
+ const [data,setData]=useState<DayAnswer|undefined>(()=>cached(varietyKey)??precomputed(today)??cached(key)),[error,setError]=useState(''),[retry,setRetry]=useState(0);
  useEffect(()=>{const controller=new AbortController();setError('');
   // After Inicio has drawn: it never holds up the search field. This month's file if it is not in
   // the phone yet, and from the 20th the next one too, so the 1st already opens with it.
@@ -85,6 +86,12 @@ export function TodayInHistory({onOpen}:{onOpen:(hit:Hit)=>void}){
    if(+today.slice(8)>=20)await fetchMonth(nextMonth(today),controller.signal).catch(()=>{});
   })(),300);
   return()=>{clearTimeout(start);controller.abort()}},[retry]);
+ useEffect(()=>{if(!data?.items.length||cached(varietyKey)||holdBackground())return;
+  const controller=new AbortController();let live=true,expiry=0;
+  // Keep the already visible cards while each alternate cover is resolved; cache only complete results.
+  const timer=setTimeout(()=>{expiry=window.setTimeout(()=>controller.abort(),8000);void varietyForDay(today,data.items,controller.signal).then(items=>{if(live&&items.some((item,i)=>item.path!==data.items[i]?.path)){const answer={date:today,items};keep(varietyKey,answer);setData(answer)}}).catch(()=>{/* the existing editions remain */}).finally(()=>clearTimeout(expiry))},3000);
+  return()=>{live=false;clearTimeout(timer);clearTimeout(expiry);controller.abort()};
+ },[today,!!data?.items.length]);
  const items=[...(data?.items??[])].sort((a,b)=>a.years-b.years);
  const row=useRowPlace('hoxe',items.length>0);
  // 15 dec: the front pages of «Tal día como hoxe» are the first thing Inicio offers to open: their page index comes ready, in one batch.
@@ -95,7 +102,7 @@ export function TodayInHistory({onOpen}:{onOpen:(hit:Hit)=>void}){
   {error?<p className="on-this-day-error" role="alert">{error} <button className="text-button" onClick={()=>setRetry(n=>n+1)}>{tr('Reintentar','Reintentar')}</button><OfflineWayOut error={error}/></p>
   :<div ref={row} className="on-this-day-row" aria-busy={!data}>{data?items.map((issue,index)=><button key={issue.path} className="on-this-day-card" onClick={()=>void openIssue(issue,today,onOpen)}>
     <Thumbnail eager={index===0} src={issue.mini&&issue.imageId?`./hoxe/mini/${issue.imageId}.webp?${MINI_VERSION}`:thumb(issue)} fallback={thumb(issue)} title={tr(`Portada de ${issue.paper} do ${dayName(issue.day,true)}`,`Portada de ${issue.paper} del ${dayName(issue.day,true)}`)}/>
-    <span className="on-this-day-year"><strong>{issue.year}</strong>{/* (14 dec): a round anniversary (25, 50, 75, 100 years) reads in the primary colour; a real fact, nothing staged. */}<span className={issue.years%25===0?'round':undefined}>{tr(`hai ${issue.years} anos`,`hace ${issue.years} años`)}</span></span>
+    <span className="on-this-day-year"><strong>{issue.year}</strong><span>{tr(`hai ${issue.years} anos`,`hace ${issue.years} años`)}</span></span>
     <small>{issue.exact?issue.paper:tr(`${issue.paper} · ${dayName(issue.day)}; o ${dayName(today)} non saíu`,`${issue.paper} · ${dayName(issue.day)}; el ${dayName(today)} no salió`)}</small>
    </button>):YEARS_AGO.map(years=><span key={years} className="on-this-day-card on-this-day-placeholder" aria-hidden="true"><span className="thumbnail"/><span className="on-this-day-year"><strong>{new Date().getFullYear()-years}</strong><span>{tr(`hai ${years} anos`,`hace ${years} años`)}</span></span><small>&nbsp;</small></span>)}</div>}
  {!error&&<RowArrows row={row} label={tr('Tal día como hoxe','Tal día como hoy')}/>}
@@ -145,6 +152,23 @@ async function dayContents(date:string):Promise<Found[]>{
   }
  }
  return [...found.values()].sort((a,b)=>Number(b.exact)-Number(a.exact)||a.order-b.order);
+}
+
+/** Rotate among digitised daily newspapers that actually appeared on that date. */
+async function varietyForDay(today:string,items:DayIssue[],signal:AbortSignal):Promise<DayIssue[]>{
+ const daily=new Set(['2342','215','128','10043','157','3762','3144','172','147','182','74','922','200','146','170','120','71','1862','108','155','187','2883','4323','103','254','6863','99','3162','7962']);
+ publications??=loadJson('./dias/publicacions.json').catch(e=>{publications=undefined;throw e});
+ const pubs=await publications;
+ return Promise.all(items.map(async issue=>{
+  try{
+   const y=issue.year,md=today.slice(5),file=await yearFile(y),entries=(file[md]??[]).filter(([p,path,,monthOnly])=>!monthOnly&&path!==issue.path&&daily.has(pubs[p]?.[0]));
+   if(!entries.length)return issue;
+   const [p,path,number]=entries[(Number(today.slice(8))+issue.years)%entries.length],pub=pubs[p];
+   const work=await api<{pages?:{imageId?:string}[]}>(`work?path=${encodeURIComponent(path)}`,undefined,signal),imageId=work.pages?.[0]?.imageId;
+   if(!imageId)return issue;
+   return {...issue,path,imageId,mini:undefined,paper:identity(pub[1]),publicationId:pub[0],label:number?`Número ${number}`:'',day:`${y}-${md}`,exact:true};
+  }catch{signal.throwIfAborted();return issue}
+ }));
 }
 
 /** A front page asked for only when its card is on screen, three at a time, and kept for good. */

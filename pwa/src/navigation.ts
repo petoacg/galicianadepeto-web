@@ -70,7 +70,7 @@ export class RootHistoryNavigator<R extends NavigationRoute>{
  selectTab(target:RootTab):void{
   if(this.pending!==undefined){this.pending=target;return}
   const index=this.current.gdpetoIndex;
-  if(this.current.route.screen===target&&(target==='home'?index===0:index===1))return;
+  if(this.current.route.screen===target&&(target==='home'?index===0:index===1)&&!(target==='saved'&&this.current.route.folder))return;
   this.saveCurrent();
   if(index>0){this.pending=target;this.adapter.go(-index);return}
   this.finishTab(target);

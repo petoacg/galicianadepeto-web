@@ -54,4 +54,5 @@ const all = list.flatMap(p => p.days);
 const range = {from: all.reduce((a, b) => a < b ? a : b), to: all.reduce((a, b) => a > b ? a : b), publications: list.length, issues: total};
 await writeFile(new URL('publicacions.json', out), JSON.stringify(list.map(p => [p.id, p.title, p.window])));
 await writeFile(new URL('../../src/hemeroteca-rango.json', import.meta.url), JSON.stringify(range));
+await writeFile(new URL('../../src/hemeroteca-anos.json', import.meta.url), JSON.stringify([...years.keys()].map(Number).sort((a,b)=>a-b))+'\n');
 console.log(range, 'anos', years.size, 'sen data', undated, 'MB', (bytes / 1048576).toFixed(1));

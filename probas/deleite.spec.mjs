@@ -19,13 +19,28 @@ test('sen conexión, o erro leva a Gardados', async ({page, context}) => {
   await expect(page.getByRole('heading', {level: 1, name: 'Gardados'})).toBeVisible();
 });
 
-test('«Tal día como hoxe» marca o aniversario redondo, e só ese', async ({page, context}) => {
+test('«Tal día como hoxe» presenta os tres aniversarios coa mesma xerarquía', async ({page, context}) => {
   await simulate(context, []);
   await page.goto(site.url);
-  const cien = page.locator('.on-this-day-card:not(.on-this-day-placeholder) .on-this-day-year span', {hasText: 'hai 100 anos'});
-  await expect(cien).toHaveClass(/round/);
-  const primary = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--primary').trim());
-  expect(await cien.evaluate(e => getComputedStyle(e).color)).not.toBe(await page.locator('.on-this-day-card:not(.on-this-day-placeholder) .on-this-day-year span', {hasText: 'hai 60 anos'}).evaluate(e => getComputedStyle(e).color));
-  await expect(page.locator('.on-this-day-card:not(.on-this-day-placeholder) .on-this-day-year span', {hasText: 'hai 60 anos'})).not.toHaveClass(/round/);
-  expect(primary).not.toBe('');
+  const labels = page.locator('.on-this-day-card:not(.on-this-day-placeholder) .on-this-day-year span');
+  await expect(labels).toHaveCount(3);
+  const styles = await labels.evaluateAll(els => els.map(e=>({color:getComputedStyle(e).color,weight:getComputedStyle(e).fontWeight,below:e.getBoundingClientRect().top>=e.previousElementSibling.getBoundingClientRect().bottom-1})));
+  expect(new Set(styles.map(s=>s.color)).size).toBe(1);
+  expect(styles.every(s=>s.weight==='600'&&s.below)).toBe(true);
+});
+
+test('as efemérides elixen outros diarios que saíron na data e conservan a selección', async ({page, context}) => {
+  await simulate(context, []);
+  await page.clock.setFixedTime(new Date('2026-12-17T12:00:00Z'));
+  await page.goto(site.url);
+  const cards = page.locator('.on-this-day-card:not(.on-this-day-placeholder)');
+  await expect(cards).toHaveCount(3);
+  await expect.poll(async()=>page.evaluate(()=>localStorage.getItem('gdpeto-hoxe-variedade-2026-12-17')),{timeout:15000}).not.toBeNull();
+  const saved = await page.evaluate(()=>JSON.parse(localStorage.getItem('gdpeto-hoxe-variedade-2026-12-17')));
+  expect(saved.items).toHaveLength(3);
+  expect(saved.items.every(i=>i.day.slice(5)==='12-17'&&i.exact&&i.imageId)).toBe(true);
+  expect(new Set(saved.items.map(i=>i.paper)).size).toBeGreaterThan(1);
+  const names = await cards.allTextContents();
+  await page.reload();
+  await expect.poll(()=>cards.allTextContents()).toEqual(names);
 });

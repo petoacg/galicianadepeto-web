@@ -1065,7 +1065,7 @@ html.apple body *{letter-spacing:normal!important}
 .on-this-day-card{flex:0 0 min(196px,calc((100vw - 82px)/2));display:flex;flex-direction:column;gap:8px;padding:0;border:0;background:none;color:var(--ink);text-align:left;scroll-snap-align:start;cursor:pointer;font:inherit}
 .on-this-day-card .thumbnail{display:block;width:100%;aspect-ratio:2/2.9;height:auto;object-fit:cover;object-position:top;border-radius:6px;background:var(--paper)}
 .on-this-day-placeholder .thumbnail{background:var(--md-surface-container-high);animation:gdp-breathe 1.6s ease-in-out infinite}
-.on-this-day-year{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:8px;row-gap:0}
+.on-this-day-year{display:flex;flex-direction:column;align-items:flex-start;gap:0}
 .on-this-day-year strong{font:700 calc(28/16*1rem)/calc(32/16*1rem) var(--md-font);letter-spacing:-.4px}
 .on-this-day-year span{font:var(--md-label-l);color:var(--primary);white-space:nowrap}
 .on-this-day-card small{margin-top:-6px;font:var(--md-body-m);color:var(--muted)}
@@ -1634,7 +1634,7 @@ html body .folder-sheet-parent select{flex:1;min-width:0;border:1px solid var(--
 .native-continue small{color:color-mix(in srgb,var(--on-selection) 72%,transparent)}
 .native-saved-item small{font-weight:400;color:var(--muted)}
 /* Blue means «tap me»: dates and «hai N anos» are information, not actions (6 dec). */
-.house-rec-source small,.on-this-day-year span{color:var(--muted)}
+.house-rec-source small{color:var(--muted)}
 /* Copia shares the common frame: the 64 px title bar and the 20 px margin of every other screen. */
 .archive:not(.archive-saved)>.archive-section-bar{min-height:64px}
 /* Hemeroteca: «Buscar» as tall as its field; the alphabet lets the next letter peek so it reads as scrollable. */
@@ -2039,8 +2039,7 @@ html body .shelf-sheet-section{margin:24px 0 8px}
 .shelf-row>.archive-tree-toggle+.shelf-tick{margin-inline-start:-4px}
 /* Audit 14 dec: a long address in the legal text breaks inside the column instead of running off the screen. */
 .native-legal :is(p,h2){overflow-wrap:break-word}
-/* (14 dec): a round anniversary in «Tal día como hoxe» keeps the primary colour the other years lose. */
-.on-this-day-year span.round{color:var(--primary);font-weight:600}
+.on-this-day-year span{color:var(--primary);font-weight:600}
 /* (14 dec): without a connection, the way out to what is saved sits under the error, left with its text. */
 .offline-way-out{gap:8px}
 /* 17 dec (critique F11): «Copiar detalles do erro» gets its own line and its text, not its box, starts on the error's column. */

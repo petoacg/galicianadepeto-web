@@ -57,6 +57,26 @@ test('Explorar: ao volver segue o mesmo día e non pide outra plancha; «Outro d
   await expect(date).not.toHaveText(first);
 });
 
+test('o sorteo de Explorar pode escoller anos afastados do mes de hoxe', async ({page}) => {
+  await page.addInitScript(() => { Math.random = () => 0; });
+  await page.goto(site.url + '#screen=explore');
+  const date = page.locator('.explore-day-date');
+  await expect(date).toContainText('1800');
+  await page.evaluate(() => { Math.random = () => .99999; });
+  await page.getByRole('button', {name: /Outro día/}).click();
+  await expect(date).toContainText('2003');
+  await page.reload();
+  await expect(date).toContainText('2003');
+});
+
+test('se falla o índice do sorteo, Explorar mostra un aviso e deixa reintentar', async ({page}) => {
+  await page.route('**/dias/publicacions.json', route => route.abort());
+  await page.goto(site.url + '#screen=explore');
+  await expect(page.getByText('Non se atopou outro número. Téntao de novo.')).toBeVisible();
+  await expect(page.getByRole('button', {name: /Outro día/})).toBeEnabled();
+  await expect(page.getByRole('heading', {name: 'Hemeroteca', exact: true})).toBeVisible();
+});
+
 // 6 dec: as obras sen texto recoñecido van ao final, pregadas; as que teñen texto van diante.
 test('Resultados: as obras sen texto recoñecido quedan pregadas ao final', async ({page, context}) => {
   await context.addInitScript(() => localStorage.setItem('gdp_hint_result_actions', '1'));

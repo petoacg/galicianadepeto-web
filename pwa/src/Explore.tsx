@@ -1,16 +1,17 @@
 import {tr,dateText} from './i18n';
 import {Suspense,lazy,useEffect,useRef,useState} from 'react';
 import type {Route} from './types';
-import {api,localized,thumb} from './api';
+import {api,identity,localized,thumb} from './api';
 import {MaterialIcon,TabRootBar,Thumbnail} from './components';
 import {loadPage} from './pageImages';
 import {useOnline} from './network';
 import bundled from './hoxe-mes.json';
 import range from './hemeroteca-rango.json';
+import yearIndex from './hemeroteca-anos.json';
 
 /**
  * Explorar as a shelf (frontend-design, 6 dec 2026): the archive's own material is the decoration.
- * A day picked at random from the bundled month shows its paper's masthead; Hemeroteca says what it
+ * A day picked at random from the Hemeroteca's indexed years shows its paper's masthead; Hemeroteca says what it
  * holds; Coleccións shows its real sections; the catalogue indexes are three doors.
  */
 interface Issue {path:string;label:string;day:string;paper:string;imageId:string|null;year:number}
@@ -25,31 +26,49 @@ const pick=(not?:Issue)=>{const from=pool.filter(i=>i!==not);return from[Math.fl
 /** The day stays until midnight or «Outro día» (optimize, 6 dec 2026): coming back to Explorar asks for nothing,
  * and reopening the app finds the plate in the browser's cache. A plate is ~2.3 MB; the strip shows only its top. */
 const KEPT='gdpeto-explorar-dia';
-const kept=():Issue|undefined=>{try{const [on,path]=(localStorage.getItem(KEPT)||'').split('|');return on===today?pool.find(i=>i.path===path):undefined}catch{return undefined}};
-const keep=(i:Issue)=>{try{localStorage.setItem(KEPT,today+'|'+i.path)}catch{/* only the memory is lost */}};
-/** On a fast connection that does not save data, the next «Outro día» is fetched once the current one is seen. */
-/** The day read ahead, kept across visits to Explorar so leaving and coming back does not waste it. */
-let ahead:Issue|undefined;
-const roomy=()=>{const c=(navigator as Navigator&{connection?:{saveData?:boolean;effectiveType?:string}}).connection;return !!c&&!c.saveData&&c.effectiveType==='4g'};
+const kept=():Issue|undefined=>{try{const raw=localStorage.getItem(KEPT)||'',v=JSON.parse(raw);return v.on===today&&v.issue?.imageId&&v.issue?.path&&v.issue?.day?v.issue:undefined}catch{return undefined}};
+const keep=(i:Issue)=>{try{localStorage.setItem(KEPT,JSON.stringify({on:today,issue:i}))}catch{/* only the memory is lost */}};
+/** Pick a year, an actual publication date and an issue from the local day index. */
+async function randomIssue(except?:Issue,signal?:AbortSignal):Promise<Issue>{
+ const choose=<T,>(v:T[])=>v[Math.floor(Math.random()*v.length)];
+ const pubs=await fetch('./dias/publicacions.json',{signal}).then(r=>{if(!r.ok)throw Error('publicacions');return r.json()}) as [string,string,number][];
+ const remaining=[...yearIndex];
+ let attempts=0;
+ while(remaining.length&&attempts<6){
+  const y=choose(remaining);remaining.splice(remaining.indexOf(y),1);
+  const response=await fetch(`./dias/${y}.json`,{signal});if(!response.ok)continue;
+  const file=await response.json() as Record<string,[number,string,string,1?][]>;
+  const entries=Object.entries(file).flatMap(([md,items])=>items.filter(e=>!e[3]&&e[1]!==except?.path&&pubs[e[0]]).map(e=>({md,e})));
+  while(entries.length&&attempts<6){
+   const chosen=choose(entries);entries.splice(entries.indexOf(chosen),1);
+   attempts++;
+   try{const [p,path,number]=chosen.e,pub=pubs[p];const work=await api<{pages?:{imageId?:string}[]}>(`work?path=${encodeURIComponent(path)}`,undefined,signal);const imageId=work.pages?.[0]?.imageId;
+    if(imageId)return {path,imageId,paper:identity(pub[1]),label:number?`Número ${number}`:'',day:`${y}-${chosen.md}`,year:y};
+   }catch{signal?.throwIfAborted();/* A missing cover does not prevent another issue being chosen. */}
+  }
+ }
+ throw Error('random issue unavailable');
+}
 const numberOf=(label:string)=>/N[uú]m(?:ero|\.)\s*([0-9][^·]*)/i.exec(label)?.[1]?.trim();
 /** 390.899: the dot every 3 digits, as Galician and Spanish write it (no locale needed). */
 const fmt=(n:number)=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g,'.');
 
 function OneDay({navigate}:{navigate:(r:Route)=>void}){
- const [issue,setIssue]=useState<Issue|undefined>(()=>{const i=kept()??pick();if(i)keep(i);return i});
+ const [issue,setIssue]=useState<Issue|undefined>(()=>kept()??(!navigator.onLine?pick():undefined));
+ const [choosing,setChoosing]=useState(false),[chooseError,setChooseError]=useState(false);
+ const request=useRef<AbortController|null>(null);
  const [src,setSrc]=useState<string>(),[loaded,setLoaded]=useState(false),[dateFallback,setDateFallback]=useState(false),failures=useRef(0),field=useRef<HTMLInputElement>(null);
  const online=useOnline();
  // The same plate the viewer reads (direct, or through the gateway), so opening that number finds it ready.
  // A cover that does not come gives way to another day, twice at most: offline it does not keep asking.
- useEffect(()=>{if(!issue?.imageId)return;let live=true;setSrc(undefined);setLoaded(false);void loadPage(issue.path,1,issue.imageId).then(p=>{if(live)setSrc(p.url)}).catch(()=>{if(live&&++failures.current<=2)change(pick(issue))});return()=>{live=false}},[issue]);
- // Read ahead one day, after this one is on screen and the browser is idle; a failure only loses the head start.
- useEffect(()=>{if(!loaded||!roomy())return;const n=ahead&&ahead!==issue?ahead:(ahead=pick(issue));const idle=window.requestIdleCallback??((f:()=>void)=>setTimeout(f,1500));const id=idle(()=>{if(n?.imageId)void loadPage(n.path,1,n.imageId).catch(()=>{})});return()=>{(window.cancelIdleCallback??clearTimeout)(id as number)}},[loaded,issue]);
+ useEffect(()=>{if(!issue?.imageId)return;let live=true;setSrc(undefined);setLoaded(false);void loadPage(issue.path,1,issue.imageId).then(p=>{if(live){setSrc(p.url);failures.current=0}}).catch(()=>{if(live){if(++failures.current<=2&&navigator.onLine)another();else setChooseError(true)}});return()=>{live=false}},[issue]);
  const change=(i:Issue|undefined)=>{if(i)keep(i);setIssue(i)};
- const another=()=>{const n=ahead&&ahead!==issue?ahead:pick(issue);ahead=undefined;change(n)};
+ const another=()=>{if(!navigator.onLine){const n=pick(issue);change(n);return}request.current?.abort();const controller=new AbortController();request.current=controller;setChoosing(true);setChooseError(false);const timer=window.setTimeout(()=>controller.abort(new DOMException('Timed out','TimeoutError')),8000);void randomIssue(issue,controller.signal).then(i=>{if(!controller.signal.aborted)change(i)}).catch(()=>{if(!controller.signal.aborted||controller.signal.reason?.name==='TimeoutError'){if(!issue)change(pick());setChooseError(true)}}).finally(()=>{clearTimeout(timer);if(!controller.signal.aborted||controller.signal.reason?.name==='TimeoutError')setChoosing(false)})};
+ useEffect(()=>{if(!kept()&&navigator.onLine)another();return()=>request.current?.abort()},[]);
  // Where the picker cannot open, Tal día has a visible date field: never focus the hidden one.
  const choose=()=>{if(!field.current?.showPicker){setDateFallback(true);return}try{field.current.showPicker()}catch{setDateFallback(true)}};
  const go=(date:string)=>{if(date>=range.from&&date<=range.to)navigate({screen:'day',date})};
- if(!issue)return null;
+ if(!issue)return <section className="explore-day" aria-busy="true"><div className="explore-masthead waiting"/><p className="explore-day-note" role="status">{tr('Escollendo un número da Hemeroteca…','Eligiendo un número de la Hemeroteca…')}</p></section>;
  const when=dateText(new Date(issue.day+'T12:00:00Z'),{year:true,utc:true}),num=numberOf(issue.label);
  return <section className="explore-day" aria-labelledby="explore-day-title">
   <button type="button" className={'explore-masthead'+(loaded?' loaded':'')+(loaded?'':' waiting')} disabled={!online} onClick={()=>go(issue.day)} aria-label={tr(`Ver o que saíu o ${when}`,`Ver lo que salió el ${when}`)}>
@@ -60,8 +79,9 @@ function OneDay({navigate}:{navigate:(r:Route)=>void}){
   <p className="explore-day-note">{/* 13 dec F16: the block said a date without saying why that one. 17 dec (critique F13): offline, why the day cannot open. */online?tr('Un número ao chou da Hemeroteca.','Un número al azar de la Hemeroteca.'):tr('Sen conexión: este día ábrese cando volva a rede.','Sin conexión: este día se abre cuando vuelva la red.')}</p>
   <div className="explore-day-actions">
    <button type="button" className="m3-filled-button inline" disabled={!online} onClick={()=>go(issue.day)}>{tr('Ver ese día','Ver ese día')}</button>
-   <button type="button" className="text-button" onClick={another}><MaterialIcon name="refresh" size={20}/>{tr('Outro día','Otro día')}</button>
+   <button type="button" className="text-button" disabled={choosing} onClick={another}><MaterialIcon name="refresh" size={20}/>{choosing?tr('Escollendo…','Eligiendo…'):tr('Outro día','Otro día')}</button>
   </div>
+  {chooseError&&<p role="status">{tr('Non se atopou outro número. Téntao de novo.','No se encontró otro número. Inténtalo de nuevo.')}</p>}
  </section>;
 }
 

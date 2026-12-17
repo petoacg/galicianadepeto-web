@@ -47,6 +47,13 @@ test('Root retaps do nothing, rapid pending taps keep only latest target, duplic
  assert.deepEqual(h.screens(),['home','saved']);assert.deepEqual(h.pushes,['saved','saved']);assert.equal(h.state()?.gdpetoScroll,315);
  nav.handlePop();nav.handlePop();assert.deepEqual(h.pushes,['saved','saved']);assert.deepEqual(h.changes,['saved','saved']);
 });
+test('Saved tab from the Home recent list returns to the Saved shelf',()=>{
+ const {history:h,nav}=setup();
+ nav.navigate({screen:'saved',folder:'Archivador general',recent:true});
+ nav.selectTab('saved');h.flush(nav);
+ assert.deepEqual(nav.route,{screen:'saved'});
+ nav.back();h.flush(nav);assert.equal(nav.route.screen,'home');
+});
 test('Home actions from Viewer and Backup remove those branches without redefining nested back/replace',()=>{
  const {history:h,nav}=setup();nav.selectTab('saved');nav.navigate({screen:'viewer',page:3});nav.navigate({screen:'viewer',page:4},true);assert.equal(h.state()?.gdpetoIndex,2);
  nav.back();h.flush(nav);assert.equal(nav.route.screen,'saved');nav.navigate({screen:'backup'});nav.goHome();h.flush(nav);assert.deepEqual(h.screens(),['home']);

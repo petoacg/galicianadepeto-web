@@ -144,3 +144,20 @@ test('Inicio pide de antemán o índice de «Continuar lendo» e «Gardado hai p
     await expect.poll(() => page.evaluate(p => (localStorage.getItem('gdp-works') || '').includes(`"${p}"`), obra.path)).toBe(true);
   } finally { await context.close(); }
 });
+
+test('desde Ver todos de Inicio a pestana Gardados abre o estante xeral', async ({browser}) => {
+  const context = await browser.newContext({viewport: {width: 412, height: 860}, isMobile: true, hasTouch: true});
+  await simulate(context, []); const page = await context.newPage();
+  try {
+    await page.goto(site.url + '#screen=search&preset=' + encodeURIComponent(JSON.stringify({query: 'mestre canteiro', fullText: true})));
+    await page.getByRole('button', {name: /^Gardar páxina/}).first().click();
+    await expect(page.getByRole('button', {name: /^Quitar de Gardados/})).toHaveCount(1);
+    await page.goto(site.url + '#screen=home'); await page.reload();
+    await page.getByRole('button', {name: 'Ver todos', exact: true}).click();
+    await expect(page.getByRole('heading', {name: 'Todo o gardado'})).toBeVisible();
+    await page.locator('.bottom-nav').getByRole('button', {name: 'Gardados'}).click();
+    await expect(page.getByRole('heading', {name: 'Gardados', exact: true})).toBeVisible();
+    await expect(page.locator('.archive-shelf-lead')).toBeVisible();
+    await page.goBack(); await expect(page).toHaveURL(/screen=home/);
+  } finally { await context.close(); }
+});
