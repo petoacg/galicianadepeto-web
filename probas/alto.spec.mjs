@@ -1,6 +1,6 @@
 // Las mismas pruebas que la APK (AltoSearchTest, UserHyphenExamplesTest, PhraseRangeTest), sobre alto.js.
 import {test, expect} from '@playwright/test';
-import {existsSync, readFileSync} from 'node:fs';
+import {readFileSync} from 'node:fs';
 import {readdirSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
 const root = fileURLToPath(new URL(process.env.GDP_SITE ?? '../', import.meta.url));
@@ -80,9 +80,8 @@ test('un apellido cortado entre bloques alineados se une; a otra columna o lejos
     expect((await run(page, xml, '"Manuel Fernández"')).matches.map(m => m.boxes.length)).toEqual([2]);
   }
 });
-const reference = fileURLToPath(new URL('../../app/src/test/resources/alto/reference_1264535_p15_cuts.xml', import.meta.url));
+const reference = fileURLToPath(new URL('./fixtures/alto/reference_1264535_p15_cuts.xml', import.meta.url));
 test('la página de referencia recupera sus tres cortes', async ({page}) => {
-  test.skip(!existsSync(reference));
   const xml = readFileSync(reference, 'utf8');
   for (const [q, times] of [['Amador', 1], ['Regimiento de Infantería Zamora', 1], ['Xinzo de Limia', 3]]) {
     const {status, matches} = await run(page, xml, `"${q}"`);
