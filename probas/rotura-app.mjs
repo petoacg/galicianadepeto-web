@@ -1,8 +1,8 @@
 // Proba de rotura do resto da app (só para desenvolvemento, nunca se publica): Inicio, Historial, Lendo,
 // Explorar e unha colección, Recomendacións, Axustes, editor de Nota e Copia dos teus datos.
 // Galiciana e a pasarela simuladas con datos extremos pero verosímiles; nada sae á rede.
-// Uso: node rotura-app.mjs [demo|peor|baleiro|un|mil] [carpeta de saída] [o412,o320,c412,l115]
-import {chromium} from '@playwright/test';
+// Uso: node rotura-app.mjs [demo|peor|baleiro|un|mil] [carpeta de saída] [o412,o320,c412,ce412,l115]
+import {chromium, devices} from '@playwright/test';
 import {fileURLToPath} from 'node:url';
 import {mkdirSync} from 'node:fs';
 import {serve} from './servidor.mjs';
@@ -96,9 +96,8 @@ const medir = () => {
   return [...new Set(o)].slice(0, 30);
 };
 
-async function run(tag, {width = 412, scheme = 'dark', escala = 1} = {}) {
-  const c = await b.newContext({viewport: {width, height: 915}, deviceScaleFactor: 2, colorScheme: scheme, isMobile: true, hasTouch: true, locale: 'gl-ES',
-    userAgent: 'Mozilla/5.0 (Linux; Android 16; Pixel 10) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0 Mobile Safari/537.36'});
+async function run(tag, {width = 412, scheme = 'dark', escala = 1, language = 'gl'} = {}) {
+  const c = await b.newContext({...devices['Pixel 7'], viewport: {width, height: 915}, colorScheme: scheme, locale: language === 'es' ? 'es-ES' : 'gl-ES'});
   await c.route(u => u.hostname !== '127.0.0.1', async route => {
     const r = route.request(), url = new URL(r.url());
     if (url.hostname === 'script.google.com') { const {name, args} = JSON.parse(r.postData());
@@ -108,36 +107,51 @@ async function run(tag, {width = 412, scheme = 'dark', escala = 1} = {}) {
     return route.abort();
   });
   const p = await c.newPage(); p.setDefaultTimeout(6000);
-  const errores = []; p.on('pageerror', e => errores.push(e.message));
+  const errores = [], fallos = []; p.on('pageerror', e => errores.push(e.message));
   await p.goto(site.url); await p.waitForTimeout(800);
-  await p.evaluate(([v, reading, tema]) => new Promise(r => { localStorage.setItem('gdpeto-reading-history-on', '1'); localStorage.setItem('gdpeto-reading-history', JSON.stringify(reading));
+  await p.evaluate(([v, reading, tema, lingua]) => new Promise(r => { localStorage.setItem('ui_theme', tema); localStorage.setItem('ui_language', lingua); localStorage.setItem('gdpeto-reading-history-on', '1'); localStorage.setItem('gdpeto-reading-history', JSON.stringify(reading));
     const o = indexedDB.open('galiciana-de-peto', 1); o.onupgradeneeded = () => o.result.createObjectStore('state');
-    o.onsuccess = () => { const t = o.result.transaction('state', 'readwrite'); t.objectStore('state').put(v, 'preferences'); t.oncomplete = () => { o.result.close(); r(); }; }; }), [wrap(prefs), reading, scheme]);
+    o.onsuccess = () => { const t = o.result.transaction('state', 'readwrite'); t.objectStore('state').put(v, 'preferences'); t.oncomplete = () => { o.result.close(); r(); }; }; }), [wrap(prefs), reading, scheme, language]);
   await p.reload(); await p.waitForTimeout(800);
+  const display = await p.evaluate(() => ({theme: document.documentElement.dataset.theme, coarse: matchMedia('(pointer:coarse)').matches}));
+  if (display.theme !== scheme || !display.coarse) throw Error(`Perfil visual incorrecto: ${JSON.stringify(display)}`);
   const escalar = async () => { if (escala === 1) return; await p.evaluate(s => { const names = new Set();
     for (const sh of document.styleSheets) { try { for (const m of [...sh.cssRules].map(r => r.cssText).join('').matchAll(/--sp-(\d+(?:_\d+)?)/g)) names.add(m[1]); } catch {} }
     for (const n of names) document.documentElement.style.setProperty('--sp-' + n, (parseFloat(n.replace('_', '.')) * s) + 'px');
     document.documentElement.style.setProperty('--native-lh-proportional', '1'); document.documentElement.style.setProperty('--native-lh-independent', '0'); dispatchEvent(new Event('resize')); }, escala); };
   const ir = async hash => { await p.goto(site.url + hash); await p.waitForTimeout(1500); await escalar(); await p.waitForTimeout(400); };
-  const shot = async (n, full = true) => { await p.waitForTimeout(400); await p.screenshot({path: `${out}${tag}-${n}.png`, fullPage: full}); for (const l of await p.evaluate(medir)) nota(`[${estado} ${tag} ${n}]`, l); };
-  const paso = async (n, f) => { try { await f(); } catch (e) { nota(`[${estado} ${tag} ${n}] NON SE PUIDO: ${String(e.message).split('\n')[0]}`); } };
+  const shot = async (n, full = true) => { await p.waitForTimeout(400);
+    await p.screenshot({path: `${out}${tag}-${n}-viewport.png`});
+    if (full) await p.screenshot({path: `${out}${tag}-${n}.png`, fullPage: true});
+    for (const l of await p.evaluate(medir)) nota(`[${estado} ${tag} ${n}]`, l); };
+  const paso = async (n, f) => { try { await f(); } catch (e) { const message=`[${estado} ${tag} ${n}] NON SE PUIDO: ${String(e.message).split('\n')[0]}`; fallos.push(message); nota(message); } };
 
   await paso('inicio', async () => { await ir('#screen=home'); await p.waitForTimeout(1500); await shot('1-inicio'); });
   await paso('historial', async () => { await ir('#screen=history'); await shot('2-historial'); });
   await paso('lendo', async () => { await ir('#screen=reading'); await shot('3-lendo', false); });
   await paso('explorar', async () => { await ir('#screen=explore'); await p.waitForTimeout(1200); await shot('4-explorar'); });
   await paso('coleccion', async () => { await p.locator('.explore-shelf-item').first().click(); await p.waitForTimeout(2500); await escalar(); await shot('5-coleccion'); });
-  await paso('axustes', async () => { await ir('#screen=about'); await shot('6-axustes'); });
+  await paso('axustes', async () => { await ir('#screen=about');
+    const mobile = await p.evaluate(() => ({shortcuts: getComputedStyle(document.querySelector('.about-shortcuts')).display, gestures: getComputedStyle(document.querySelector('.about-gestures')).display}));
+    if (mobile.shortcuts !== 'none' || mobile.gestures === 'none') throw Error(`Axustes non parece móbil: ${JSON.stringify(mobile)}`);
+    await shot('6-axustes', false);
+    // Full-page captures temporarily resize Chromium and may paint desktop-only shortcuts.
+    // Scroll the real mobile viewport instead; its media queries remain unchanged.
+    for (let i = 1; i <= 4; i++) { await p.evaluate(y => scrollTo(0, y), i * 720); await p.waitForTimeout(100);
+      await p.screenshot({path: `${out}${tag}-6-axustes-${i}.png`}); }
+  });
   await paso('copia', async () => { await ir('#screen=backup'); await shot('7-copia'); });
   if (fav.length) await paso('nota', async () => { await ir('#screen=saved&folder=' + encodeURIComponent('Archivador general'));
-    await p.getByRole('button', {name: /^Opcións da páxina/}).first().click(); await p.getByRole('menuitem', {name: /nota de referencia/}).first().click(); await p.waitForTimeout(600); await shot('8-nota', false); });
+    await p.getByRole('button', {name: /^(Opcións da páxina|Opciones de la página)/}).first().click(); await p.getByRole('menuitem', {name: /nota de referencia/i}).first().click(); await p.waitForTimeout(600); await shot('8-nota', false); });
   if (errores.length) nota(`[${estado} ${tag}] ERROS JS: ${[...new Set(errores)].join(' | ').slice(0, 400)}`);
   await c.close();
+  if (fallos.length || errores.length) throw Error(`Proba visual incompleta: ${fallos.length} pasos e ${errores.length} erros JavaScript`);
 }
 for (const m of modos) {
   if (m === 'o412') await run('o412');
   if (m === 'o320') await run('o320', {width: 320});
   if (m === 'c412') await run('c412', {scheme: 'light'});
+  if (m === 'ce412') await run('ce412', {scheme: 'light', language: 'es'});
   if (m === 'l115') await run('l115', {escala: 1.15});
 }
 await b.close(); await site.close();

@@ -10,8 +10,8 @@ test.beforeAll(async () => { site = await serve(root); });
 test.afterAll(async () => { await site?.close(); });
 const resultados = '#screen=search&preset=' + encodeURIComponent(JSON.stringify({query: 'mestre canteiro', fullText: true}));
 
-async function abrir(browser) {
-  const context = await browser.newContext({viewport: {width: 412, height: 860}, isMobile: true, hasTouch: true});
+async function abrir(browser, width = 412) {
+  const context = await browser.newContext({viewport: {width, height: 860}, isMobile: true, hasTouch: true});
   await simulate(context, []); const page = await context.newPage();
   await page.goto(site.url + resultados); await page.locator('.thumb-button').first().click();
   await expect(page.locator('.native-viewer')).toBeVisible();
@@ -68,6 +68,49 @@ test('o marco do recorte nace lonxe dos bordos de xestos', async ({browser}) => 
   const r = await page.locator('.crop-frame').boundingBox();
   expect(r.x).toBeGreaterThanOrEqual(24);
   expect(412 - (r.x + r.width)).toBeGreaterThanOrEqual(24);
+  await context.close();
+});
+
+test('os bordos do recorte axústanse con toques e teclado sen arrastrar', async ({browser}) => {
+  const {context, page} = await abrir(browser);
+  await page.getByRole('button', {name: 'Accións desta páxina'}).click();
+  await page.getByRole('button', {name: /Recortar fragmento/}).click();
+  const frame = page.locator('.crop-frame');
+  const width = async () => (await frame.boundingBox()).width;
+  await page.getByRole('button', {name: 'Axustar bordos'}).click();
+  await expect(page.locator('#crop-steps')).toBeVisible();
+  await page.getByRole('combobox', {name: 'Bordo que queres axustar'}).selectOption('e');
+  const before = await width();
+  await page.getByRole('button', {name: 'Reducir polo bordo escollido'}).click();
+  await expect.poll(width).toBeLessThan(before - 2);
+  const reduced = await width();
+  await page.getByRole('button', {name: 'Ampliar polo bordo escollido'}).click();
+  await expect.poll(width).toBeGreaterThan(reduced + 2);
+  await expect(page.getByRole('status')).toContainText('Bordo dereito');
+  const handle = page.getByRole('button', {name: 'Bordo dereito'});
+  await handle.focus();
+  const keyboardBefore = await width();
+  await page.keyboard.press('ArrowLeft');
+  await expect.poll(width).toBeLessThan(keyboardBefore - 2);
+  await page.keyboard.press('ArrowRight');
+  await expect.poll(width).toBeGreaterThan(keyboardBefore - 1);
+  await context.close();
+});
+
+test('os controis do recorte caben en 320 px sen tapar as accións', async ({browser}) => {
+  const {context, page} = await abrir(browser, 320);
+  await page.getByRole('button', {name: 'Accións desta páxina'}).click();
+  await page.getByRole('button', {name: /Recortar fragmento/}).click();
+  await page.getByRole('button', {name: 'Axustar bordos'}).click();
+  const controls = page.locator('.crop-steps');
+  const bounds = await controls.boundingBox();
+  expect(bounds.x).toBeGreaterThanOrEqual(0);
+  expect(bounds.x + bounds.width).toBeLessThanOrEqual(320);
+  await expect(page.getByRole('button', {name: 'Cancelar', exact: true})).toBeVisible();
+  await expect(page.getByRole('button', {name: 'Recortar', exact: true})).toBeVisible();
+  await page.getByRole('combobox', {name: 'Bordo que queres axustar'}).selectOption('s');
+  await page.getByRole('button', {name: 'Reducir polo bordo escollido'}).click();
+  await expect(page.locator('.crop-bar [role=status]')).toContainText('Bordo inferior');
   await context.close();
 });
 

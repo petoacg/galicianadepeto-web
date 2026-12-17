@@ -33,6 +33,8 @@ export function CropFrame({imageRef,top,norm,busy,barRef,cite,onChange,onCancel,
  const edgePan=useRef(0);
  const placed=useRef(false);
  const [caption,setCaption]=useState(true);
+ const [stepsOpen,setStepsOpen]=useState(false),[side,setSide]=useState<'n'|'e'|'s'|'w'>('n');
+ const [announcement,setAnnouncement]=useState('');
  const [,setTick]=useState(0);
  useLayoutEffect(()=>{
   const img=imageRef.current,view=img?.closest('.viewer-viewport');
@@ -58,7 +60,7 @@ export function CropFrame({imageRef,top,norm,busy,barRef,cite,onChange,onCancel,
   };
  }
  /** The frame may sit under the card. The page is what moves it back into the hand. */
- function fit(next:CropNorm):CropNorm{
+ function fit(next:CropNorm,activeHandle=drag.current?.handle):CropNorm{
   const {minW,minH}=limits();
   let {x,y,w,h}=next;
   w=clamp(w,Math.min(minW,1),1);
@@ -69,12 +71,12 @@ export function CropFrame({imageRef,top,norm,busy,barRef,cite,onChange,onCancel,
   const seen=imageRef.current?.getBoundingClientRect(),band=layer.current?.getBoundingClientRect();
   const zoomed=!!imageRef.current?.closest('.facsimile-stage.zoomed');
   if(seen?.width&&band&&!zoomed){const lo=Math.max(0,(band.left+CROP_GUTTER-seen.left)/seen.width),hi=Math.min(1,(band.right-CROP_GUTTER-seen.left)/seen.width);
-   if(hi-lo>=Math.min(minW,1)){if(drag.current?.handle){const l=Math.max(x,lo),r=Math.min(x+w,hi);if(r-l>=Math.min(minW,1)){x=l;w=r-l}}else{w=Math.min(w,hi-lo);x=clamp(x,lo,hi-w)}}}
+   if(hi-lo>=Math.min(minW,1)){if(activeHandle){const l=Math.max(x,lo),r=Math.min(x+w,hi);if(r-l>=Math.min(minW,1)){x=l;w=r-l}}else{w=Math.min(w,hi-lo);x=clamp(x,lo,hi-w)}}}
   // The layer ends where the system bar begins. The edge may sit under the card; it may not sit in that bar.
   const shown=imageRef.current?.getBoundingClientRect(),layerBox=layer.current?.getBoundingClientRect();
   const maxBottom=shown?.height&&layerBox?clamp((layerBox.bottom-shown.top)/shown.height,0,1):1;
   if(!zoomed&&y+h>maxBottom){
-   const handle=drag.current?.handle;
+   const handle=activeHandle;
    if(handle==='s'||handle==='se'||handle==='sw')h=Math.max(Math.min(minH,1),Math.min(h,maxBottom-y));
    if(y+h>maxBottom)y=Math.max(0,maxBottom-h);
   }
@@ -84,9 +86,32 @@ export function CropFrame({imageRef,top,norm,busy,barRef,cite,onChange,onCancel,
  function same(a:CropNorm,b:CropNorm){
   return Math.abs(a.x-b.x)<0.001&&Math.abs(a.y-b.y)<0.001&&Math.abs(a.w-b.w)<0.001&&Math.abs(a.h-b.h)<0.001;
  }
- function apply(next:CropNorm){
-  const fitted=fit(next);
+ function apply(next:CropNorm,activeHandle?:Handle){
+  const fitted=fit(next,activeHandle);
   if(!same(fitted,norm))onChange(fitted);
+ }
+ /** A tap or key press moves one edge in image coordinates, independently of zoom. */
+ function stepEdge(edge:'n'|'e'|'s'|'w',outward:boolean,large=false){
+  if(busy)return;
+  const d=(outward?1:-1)*(large?.05:.02);
+  const next={...norm};
+  if(edge==='n'){next.y-=d;next.h+=d}
+  if(edge==='s')next.h+=d;
+  if(edge==='w'){next.x-=d;next.w+=d}
+  if(edge==='e')next.w+=d;
+  const fitted=fit(next,edge);
+  if(!same(fitted,norm))onChange(fitted);
+  const name={n:tr('Bordo superior','Borde superior'),e:tr('Bordo dereito','Borde derecho'),s:tr('Bordo inferior','Borde inferior'),w:tr('Bordo esquerdo','Borde izquierdo')}[edge];
+  const value=edge==='n'?fitted.y:edge==='e'?fitted.x+fitted.w:edge==='s'?fitted.y+fitted.h:fitted.x;
+  setAnnouncement(`${name}: ${Math.round(value*100)} %`);
+ }
+ function handleKey(e:React.KeyboardEvent<HTMLButtonElement>,handle:Handle){
+  const edge=e.key==='ArrowUp'&&handle.includes('n')?'n':e.key==='ArrowDown'&&handle.includes('s')?'s':e.key==='ArrowLeft'&&handle.includes('w')?'w':e.key==='ArrowRight'&&handle.includes('e')?'e':
+   e.key==='ArrowDown'&&handle==='n'?'n':e.key==='ArrowUp'&&handle==='s'?'s':e.key==='ArrowRight'&&handle==='w'?'w':e.key==='ArrowLeft'&&handle==='e'?'e':null;
+  if(!edge)return;
+  e.preventDefault();
+  const outward=e.key==='ArrowUp'&&edge==='n'||e.key==='ArrowDown'&&edge==='s'||e.key==='ArrowLeft'&&edge==='w'||e.key==='ArrowRight'&&edge==='e';
+  stepEdge(edge,outward,e.shiftKey);
  }
  /** The card floats on top. The page scrolls behind it, the same way it scrolls while reading. */
  useLayoutEffect(()=>{
@@ -274,6 +299,7 @@ export function CropFrame({imageRef,top,norm,busy,barRef,cite,onChange,onCancel,
   {id:'sw',label:tr('Esquina inferior esquerda','Esquina inferior izquierda')},
   {id:'se',label:tr('Esquina inferior dereita','Esquina inferior derecha')},
  ];
+ const shortcuts:Record<Handle,string>={n:'ArrowUp ArrowDown',e:'ArrowLeft ArrowRight',s:'ArrowUp ArrowDown',w:'ArrowLeft ArrowRight',nw:'ArrowUp ArrowLeft',ne:'ArrowUp ArrowRight',sw:'ArrowDown ArrowLeft',se:'ArrowDown ArrowRight'};
  return <>
   <div className="crop-layer" ref={layer} style={{top}} onPointerDownCapture={watch} onPointerMoveCapture={watch} onPointerUpCapture={watch} onPointerCancelCapture={watch} onDoubleClick={e=>{if(busy||(e.target as HTMLElement).closest('.crop-frame'))return;onZoomAt?.(e.clientX,e.clientY)}} onWheel={e=>{const view=page();if(e.ctrlKey){e.preventDefault();onWheelZoom?.(e.clientX,e.clientY,e.deltaY);return}if(!view)return;e.preventDefault();stopCoast();view.scrollLeft+=e.deltaX;view.scrollTop+=e.deltaY}}>
    {place.w>0&&<>
@@ -282,7 +308,7 @@ export function CropFrame({imageRef,top,norm,busy,barRef,cite,onChange,onCancel,
     <div className="crop-dim" style={{left:place.x,top:frame.y,width:Math.max(0,frame.x-place.x),height:frame.h}}/>
     <div className="crop-dim" style={{left:frame.x+frame.w,top:frame.y,width:Math.max(0,place.x+place.w-(frame.x+frame.w)),height:frame.h}}/>
     <div className="crop-frame" role="group" aria-label={tr('Fragmento a recortar. Un dedo move o recadro; as asas axustan; dous dedos achegan e moven a páxina.','Fragmento a recortar. Un dedo mueve el recuadro; las asas ajustan; dos dedos acercan y mueven la página.')} style={{left:frame.x,top:frame.y,width:frame.w,height:frame.h}} onPointerDown={e=>begin(e)}>
-     {[...edges,...corners].map(handle=><button key={handle.id} type="button" className={'crop-handle '+handle.id} aria-label={handle.label} onPointerDown={e=>begin(e,handle.id)} onPointerMove={move} onPointerUp={end} onPointerCancel={end}/>)}
+     {[...edges,...corners].map(handle=><button key={handle.id} type="button" className={'crop-handle '+handle.id} aria-label={handle.label} aria-keyshortcuts={shortcuts[handle.id]} onKeyDown={e=>handleKey(e,handle.id)} onPointerDown={e=>begin(e,handle.id)} onPointerMove={move} onPointerUp={end} onPointerCancel={end}/>)}
     </div>
    </>}
   </div>
@@ -292,6 +318,15 @@ export function CropFrame({imageRef,top,norm,busy,barRef,cite,onChange,onCancel,
     <button type="button" aria-pressed={!caption} disabled={busy} onClick={()=>setCaption(false)}>{tr('Sen referencia','Sin referencia')}</button>
    </div>
    {caption&&cite&&<p className="crop-cite">{cite}</p>}
+   <button type="button" className="crop-steps-toggle text-button" aria-expanded={stepsOpen} aria-controls="crop-steps" disabled={busy} onClick={()=>setStepsOpen(open=>!open)}>{tr('Axustar bordos','Ajustar bordes')}</button>
+   <div className="crop-steps" id="crop-steps" hidden={!stepsOpen} role="group" aria-label={tr('Axuste dos bordos do recorte','Ajuste de los bordes del recorte')}>
+    <select value={side} aria-label={tr('Bordo que queres axustar','Borde que quieres ajustar')} disabled={busy} onChange={e=>setSide(e.target.value as typeof side)}>
+     {edges.map(edge=><option key={edge.id} value={edge.id}>{edge.label}</option>)}
+    </select>
+    <button type="button" disabled={busy} aria-label={tr('Reducir polo bordo escollido','Reducir por el borde elegido')} onClick={()=>stepEdge(side,false)}>−</button>
+    <button type="button" disabled={busy} aria-label={tr('Ampliar polo bordo escollido','Ampliar por el borde elegido')} onClick={()=>stepEdge(side,true)}>+</button>
+   </div>
+   <span className="sr-only" role="status" aria-live="polite">{announcement}</span>
    <button type="button" className="text-button" onClick={onCancel}>{tr('Cancelar','Cancelar')}</button>
    <button type="button" className="m3-filled-button inline" disabled={busy} aria-busy={busy} onClick={()=>onDownload(caption)}>{tr('Recortar','Recortar')}</button>
   </div>

@@ -1608,6 +1608,13 @@ html body .folder-sheet-parent select{flex:1;min-width:0;border:1px solid var(--
 .crop-ref button{flex:1;min-height:44px;border:0;border-radius:20px;background:transparent;color:var(--muted);font:500 var(--sp-14,.875rem)/1.2 var(--md-font,Roboto,sans-serif);pointer-events:auto}
 .crop-bar .text-button,.crop-bar .m3-filled-button{pointer-events:auto}
 .crop-ref button[aria-pressed=true]{background:var(--md-primary);color:var(--md-on-primary)}
+.crop-bar .crop-steps-toggle{flex:1 1 100%;min-height:44px;justify-content:flex-start;padding-inline:8px;pointer-events:auto}
+.crop-steps{flex:1 1 100%;display:flex;align-items:center;gap:8px;min-width:0;pointer-events:auto}
+.crop-steps[hidden]{display:none}
+.crop-steps select{flex:1;min-width:0;min-height:44px;font:var(--md-label-l);color:var(--ink);background:var(--muted-surface)}
+.crop-steps button{flex:none;width:48px;height:48px;border:1px solid var(--outline);border-radius:14px;background:var(--muted-surface);color:var(--primary);font:var(--md-title-l)}
+.crop-steps button:active:not(:disabled){background:var(--selection)}
+.crop-steps :is(select,button):focus-visible,.crop-steps-toggle:focus-visible,.crop-handle:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
 .crop-bar .text-button{flex:none;min-height:48px}
 
 .native-viewer .viewer-footer>.match-scan{flex:none;min-height:44px;padding:0 8px;white-space:nowrap}

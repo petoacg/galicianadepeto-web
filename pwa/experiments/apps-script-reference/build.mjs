@@ -179,6 +179,14 @@ if (endpoint) {
     'p("./fonts/' + iconFont + '","font/ttf");p("./fonts/' + filledFont + '","font/ttf");if(/Macintosh|iPhone|iPad|iPod/.test(navigator.userAgent))document.documentElement.classList.add("apple");else p("./fonts/' + textFont + '","font/woff2")})()</script>' +
     '<script>globalThis.gdpAppsScriptEndpoint=' + JSON.stringify(apiUrl.href) + ';globalThis.gdpFail=function(){' + failure + 'navigator.serviceWorker?.getRegistration().then(r=>r?.waiting?.postMessage({type:"ACTIVATE"}));};</script><title>').replace('</head>', () => '<link rel="stylesheet" href="./assets/' + entryCss + '"></head>') +
     '<script src="./assets/' + transportName + '"></script>' +
+    // Start the one Home request while the module graph loads. Its first published crop can
+    // then be discovered before React mounts; the full page keeps its existing viewer warmup.
+    '<script>if(!location.hash||/^(#screen=home)(?:&|$)/.test(location.hash)){' +
+    'globalThis.gdpRecsEarly=fetch("/api/recomendacions").then(async r=>{const v=await r.json();if(!r.ok||v.error)throw Error(v.error||"recomendacions");return v});' +
+    'globalThis.gdpRecsEarly.then(v=>{const first=v.items?.[0],z=first?.zones?.[0];if(!first?.imageId||first.whole||first.crop||!z)return;' +
+    'const key=[first.imageId,...[z.x,z.y,z.w,z.h].map(n=>Math.round(n*1e6))].join("-");const src=globalThis.gdpCrops?.[key];if(!src)return;' +
+    'const link=document.createElement("link");link.rel="preload";link.as="image";link.href=src;link.fetchPriority="high";document.head.append(link)},()=>{});' +
+    '}</script>' +
     // The pieces the app imports on start are asked for with it, not after it arrives.
     startupChunks.map(c => '<link rel="modulepreload" href="./assets/' + c + '">').join('') +
     '<script type="module" src="./assets/' + entryJs + '" onerror="gdpFail()"></script></body></html>';

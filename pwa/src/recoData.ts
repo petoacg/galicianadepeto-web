@@ -10,6 +10,7 @@ import type {Hit} from './types';
 export interface Zone {x:number;y:number;w:number;h:number;ax:number;ay:number;text:string}
 export interface Reco {path:string;position:number;imageId?:string;title:string;parentTitle?:string;note:string;whole?:boolean;zones:Zone[];crop?:string}
 export interface Published {items:Reco[];publicado:number}
+declare global {var gdpRecsEarly:Promise<Published>|undefined}
 
 export const MAX_RECOS=8,MAX_ZONES=6,MAX_COMMENT=600,MAX_CROP=30000;
 /** The folder in Gardados, in either language of the app. */
@@ -55,7 +56,12 @@ const CACHE='gdp-recomendacions';
 export function cachedRecos():Published|null{try{const v=JSON.parse(localStorage.getItem(CACHE)||'null');return v&&Array.isArray(v.items)?{items:cleanRecos(v.items),publicado:Number(v.publicado)||0}:null}catch{return null}}
 function keep(p:Published){try{localStorage.setItem(CACHE,JSON.stringify(p))}catch{/* Inicio asks again next time */}}
 export async function loadRecos(signal?:AbortSignal):Promise<Published>{
- const value=await api<Published>('recomendacions',undefined,signal);
+ // Pages may begin this single request before React starts; the standalone build uses api().
+ const early=globalThis.gdpRecsEarly;
+ let value:Published;
+ try{value=await (early??api<Published>('recomendacions',undefined,signal))}
+ finally{if(early&&globalThis.gdpRecsEarly===early)globalThis.gdpRecsEarly=undefined}
+ signal?.throwIfAborted();
  const published={items:cleanRecos(value?.items),publicado:Number(value?.publicado)||0};
  keep(published);return published;
 }

@@ -26,6 +26,19 @@ const test = base.extend({
 
 test.describe('quien visita', () => {
   test.use({options: {recos: publicada}});
+  test('Inicio comparte a petición anticipada das recomendacións', async ({app}) => {
+    const calls = [];
+    app.page.on('request', request => {
+      if (new URL(request.url()).hostname !== 'script.google.com') return;
+      try { const body = JSON.parse(request.postData());
+        if (body.name === 'leerRecomendaciones') calls.push(body);
+        if (body.name === 'lote') calls.push(...body.args[0].filter(call => call.name === 'leerRecomendaciones'));
+      } catch { /* unrelated request */ }
+    });
+    await app.page.goto(app.site.url);
+    await expect(app.page.getByRole('region', {name: 'Recomendacións da casa'})).toBeVisible();
+    expect(calls).toHaveLength(1);
+  });
   test('Inicio abre coas recomendacións co fragmento, e o visor leva á zona coas observacións', async ({app}) => {
     const {page} = app;
     await page.goto(app.site.url);
