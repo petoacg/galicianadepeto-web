@@ -29,3 +29,17 @@ test('gardar despois de estar nun cartafol ofrece Organizar, co cartafol actual 
   await actual.check(); await expect(actual).toBeChecked();
   await expect(page.locator('.shelf-sheet-group .shelf-pick', {hasText: 'Conde'})).toHaveCount(0);
 });
+
+// 17 dec: a única excepción, decidida por Pedro: a primeira vez que se garda algo, o aviso di onde queda
+// («A túa primeira páxina. Está en Gardados · Organizar»); desde a segunda, «Páxina gardada · Organizar».
+test('o primeiro gardado di onde queda; os seguintes, «Páxina gardada»', async ({page, context}) => {
+  await simulate(context, []);
+  await page.goto(site.url + resultados);
+  const gardar = page.getByRole('button', {name: /^Gardar páxina/}).first();
+  await gardar.click();
+  await expect(page.getByText('A túa primeira páxina. Está en Gardados')).toBeVisible();
+  await expect(page.getByRole('button', {name: 'Organizar', exact: true})).toBeVisible();
+  await page.getByRole('button', {name: /^Quitar de Gardados/}).first().click();
+  await gardar.click();
+  await expect(page.getByText('Páxina gardada', {exact: true})).toBeVisible();
+});
