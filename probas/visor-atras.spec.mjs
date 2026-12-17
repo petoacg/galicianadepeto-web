@@ -28,20 +28,37 @@ for (const saida of ['Atrás', 'botón']) test(`saír da pantalla completa (${sa
   await context.close();
 });
 
-// 14 dic: coa páxina ampliada arrastrar nunca pasa de páxina; no bordo cede un pouco e volve.
-test('coa páxina ampliada, arrastrar ata o bordo non pasa de páxina', async ({browser}) => {
-  const context = await browser.newContext({viewport: {width: 412, height: 860}});
+// Nunha páxina ampliada, os catro cantos quedan á vista e o bordo non rebota nin pasa de páxina.
+for (const width of [320, 412]) test(`a páxina ampliada deixa ler os cantos e detense no bordo a ${width} px`, async ({browser}) => {
+  const context = await browser.newContext({viewport: {width, height: 860}});
   await simulate(context, []); const page = await context.newPage();
   await page.goto(site.url + resultados); await page.locator('.thumb-button').first().click();
   await expect(page).toHaveURL(/page=2/); await expect(page.locator('.facsimile img.ready')).toBeVisible();
+  await page.waitForTimeout(250);
   const box = await page.locator('.viewer-viewport').boundingBox(), cx = box.x + box.width / 2, cy = box.y + box.height / 2;
+  const anchor = await page.locator('.facsimile').evaluate((image, point) => {const r=image.getBoundingClientRect();return {x:(point.x-r.left)/r.width,y:(point.y-r.top)/r.height}}, {x:cx,y:cy});
   await page.mouse.dblclick(cx, cy);
   await expect.poll(() => page.locator('.facsimile').evaluate(n => n.offsetWidth)).toBeGreaterThan(box.width * 1.5);
+  await expect.poll(() => page.locator('.facsimile').evaluate((image, point) => {const r=image.getBoundingClientRect();return Math.max(Math.abs(r.left+point.anchor.x*r.width-point.x),Math.abs(r.top+point.anchor.y*r.height-point.y))}, {x:cx,y:cy,anchor})).toBeLessThan(3);
   const stage = page.locator('.facsimile-stage');
+  await expect(stage).toHaveClass(/zoomed/);
+  const corners = await page.locator('.viewer-viewport').evaluate(area => {
+    const image = area.querySelector('.facsimile'), top = document.querySelector('.viewer-top'), bottom = document.querySelector('.viewer-bottom');
+    area.scrollTo(0, 0);
+    const first = image.getBoundingClientRect(), viewport = area.getBoundingClientRect();
+    area.scrollTo(area.scrollWidth, area.scrollHeight);
+    const last = image.getBoundingClientRect();
+    return {left:first.left-viewport.left, top:first.top-top.getBoundingClientRect().bottom,
+      right:viewport.right-last.right, bottom:bottom.getBoundingClientRect().top-last.bottom};
+  });
+  expect(corners.left).toBeGreaterThanOrEqual(15);
+  expect(corners.top).toBeGreaterThanOrEqual(0);
+  expect(corners.right).toBeGreaterThanOrEqual(15);
+  expect(corners.bottom).toBeGreaterThanOrEqual(7);
   for (let i = 0; i < 3; i++) {
     await page.mouse.move(cx + 150, cy); await page.mouse.down(); await page.mouse.move(cx - 150, cy, {steps: 8});
-    if (i === 2) expect(await stage.evaluate(n => n.style.transform)).toMatch(/translate\(-/);
-    await page.mouse.up(); await page.waitForTimeout(400);
+    expect(await stage.evaluate(n => n.style.transform)).toBe('');
+    await page.mouse.up();
   }
   await expect(page).toHaveURL(/page=2/);
   expect(await stage.evaluate(n => n.style.transform)).toBe('');

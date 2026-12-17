@@ -17,6 +17,13 @@ test('zooming out recentres a page smaller than the viewport',()=>{
 test('image edges constrain scrolling without leaving blank space',()=>{
  assert.deepEqual(anchoredScroll({x:1,y:1},{x:10,y:10},{width:400,height:600},{width:800,height:1200}),{x:400,y:600});
 });
+test('zoom keeps its anchor when the page has clear space around its corners',()=>{
+ const image={width:800,height:1600},viewport={width:400,height:800},origin={x:16,y:64};
+ const scroll=anchoredScroll({x:.5,y:.5},{x:200,y:400},viewport,image,origin,{width:832,height:1800});
+ assert.deepEqual(scroll,{x:216,y:464});
+ assert.equal(origin.x+image.width/2-scroll.x,200);
+ assert.equal(origin.y+image.height/2-scroll.y,400);
+});
 test('releasing a pinch and starting another uses the actual current image position',()=>{
  const anchor=imageAnchor({x:180,y:270},{left:-240,top:-600,width:900,height:1800});
  assert.deepEqual(anchoredScroll(anchor,{x:180,y:270},{width:400,height:600},{width:900,height:1800}),{x:240,y:600});

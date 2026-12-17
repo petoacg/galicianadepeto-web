@@ -138,6 +138,9 @@
    controls fades them out; nothing is resized, so the page never moves. */
 .native-viewer .viewer-viewport{display:flex;flex-direction:column;background:var(--reader-stage);position:absolute;inset:0;z-index:0}
 .native-viewer .facsimile-stage{box-sizing:border-box;min-width:100%;min-height:100%;width:max-content;display:flex;align-items:center;justify-content:center;padding:var(--frame-pad,64px) 0 var(--frame-bottom,var(--frame-pad,64px))}
+/* Enlarged pages need a resting place clear of the floating controls, including at the four corners. */
+.native-viewer:not(.cropping) .facsimile-stage.zoomed{flex:none;padding-left:16px;padding-right:16px;padding-bottom:max(var(--frame-bottom),calc(var(--guide-height) + 20px + var(--bottom-inset,0px)))}
+.native-viewer:not(.cropping) .facsimile-stage.guided.zoomed{padding-bottom:calc(var(--guide-height) + 5rem + 16px + var(--bottom-inset,0px))}
 /* Let a marked fragment at the foot of the page scroll above the comment and zoom hint. */
 .native-viewer .facsimile-stage.guided{flex:none;padding-bottom:calc(var(--guide-height) + 5rem + 16px + var(--bottom-inset,0px))}
 .native-viewer .facsimile{margin:auto;min-width:0;flex:none}
