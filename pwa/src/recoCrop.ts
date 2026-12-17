@@ -42,9 +42,10 @@ export async function cropZone(img: HTMLImageElement, zone: Zone) {
 
 // Only the selected cards. Decode one scan at a time, never in the reader's Inicio.
 // Nothing is sent to publish until all previews are ready.
-export async function prepareCards(items: Reco[]) {
+export async function prepareCards(items: Reco[], onProgress?: (place: number, total: number) => void) {
   const ready: Reco[] = [];
   for (const item of items) {
+    onProgress?.(ready.length + 1, items.length);
     const r = {...item};
     ready.push(r);
     if (r.crop || staticCrop(r)) continue;

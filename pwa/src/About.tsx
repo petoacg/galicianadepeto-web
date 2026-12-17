@@ -103,7 +103,7 @@ export function Legal({onBack}:{onBack:()=>void}) {
   return <div className="native-legal-screen"><PageTitle title={tr('Aviso legal','Aviso legal')} onBack={onBack}/><article className="native-legal">
     {(lang()==='gl'?legalGl:legalEs).map((paragraph,index)=>{
       const heading=index<2||/^[1-4]\. .+/.test(paragraph);
-      return index===0?<h2 key={index} className="legal-title">{paragraph}</h2>:heading?<h2 key={index}>{paragraph}</h2>:<p key={index}>{paragraph}</p>;
+      return index===0?null:index===1?<h2 key={index} className="legal-title">{paragraph}</h2>:heading?<h2 key={index}>{paragraph}</h2>:<p key={index}>{paragraph}</p>;
     })}
     <Source title={tr('Consultar a licenza GPL-3.0','Consultar la licencia GPL-3.0')} url="https://www.gnu.org/licenses/gpl-3.0.html"/>
     <Source title={tr('Aviso legal de Galiciana','Aviso legal de Galiciana')} url="https://biblioteca.galiciana.gal/es/contenido/avisolegal.do"/>

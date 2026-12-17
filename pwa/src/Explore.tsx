@@ -37,7 +37,7 @@ const fmt=(n:number)=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g,'.');
 
 function OneDay({navigate}:{navigate:(r:Route)=>void}){
  const [issue,setIssue]=useState<Issue|undefined>(()=>{const i=kept()??pick();if(i)keep(i);return i});
- const [src,setSrc]=useState<string>(),[loaded,setLoaded]=useState(false),failures=useRef(0),field=useRef<HTMLInputElement>(null);
+ const [src,setSrc]=useState<string>(),[loaded,setLoaded]=useState(false),[dateFallback,setDateFallback]=useState(false),failures=useRef(0),field=useRef<HTMLInputElement>(null);
  const online=useOnline();
  // The same plate the viewer reads (direct, or through the gateway), so opening that number finds it ready.
  // A cover that does not come gives way to another day, twice at most: offline it does not keep asking.
@@ -47,15 +47,15 @@ function OneDay({navigate}:{navigate:(r:Route)=>void}){
  const change=(i:Issue|undefined)=>{if(i)keep(i);setIssue(i)};
  const another=()=>{const n=ahead&&ahead!==issue?ahead:pick(issue);ahead=undefined;change(n)};
  // Where the picker cannot open, Tal día has a visible date field: never focus the hidden one.
- const choose=()=>{try{field.current?.showPicker()}catch{go(issue!.day)}};
+ const choose=()=>{if(!field.current?.showPicker){setDateFallback(true);return}try{field.current.showPicker()}catch{setDateFallback(true)}};
  const go=(date:string)=>{if(date>=range.from&&date<=range.to)navigate({screen:'day',date})};
  if(!issue)return null;
  const when=dateText(new Date(issue.day+'T12:00:00Z'),{year:true,utc:true}),num=numberOf(issue.label);
  return <section className="explore-day" aria-labelledby="explore-day-title">
-  <button type="button" className={'explore-masthead'+(loaded?' loaded':'')} disabled={!online} onClick={()=>go(issue.day)} aria-label={tr(`Ver o que saíu o ${when}`,`Ver lo que salió el ${when}`)}>
+  <button type="button" className={'explore-masthead'+(loaded?' loaded':'')+(loaded?'':' waiting')} disabled={!online} onClick={()=>go(issue.day)} aria-label={tr(`Ver o que saíu o ${when}`,`Ver lo que salió el ${when}`)}>
    {src&&<img src={src} alt="" draggable={false} decoding="async" onLoad={()=>setLoaded(true)}/>}
   </button>
-  <div className="explore-day-head"><h2 id="explore-day-title" className="explore-day-date">{when}</h2><button type="button" className="icon-button" onClick={choose} aria-label={tr('Escoller outra data','Elegir otra fecha')} title={tr('Escoller outra data','Elegir otra fecha')}><MaterialIcon name="calendar_month"/></button><input ref={field} className="explore-day-field" type="date" min={range.from} max={range.to} tabIndex={-1} aria-hidden="true" onChange={e=>go(e.target.value)}/></div>
+  <div className="explore-day-head"><h2 id="explore-day-title" className="explore-day-date">{when}</h2><button type="button" className="icon-button" onClick={choose} aria-label={tr('Escoller outra data','Elegir otra fecha')} title={tr('Escoller outra data','Elegir otra fecha')}><MaterialIcon name="calendar_month"/></button><input ref={field} className={dateFallback?"explore-day-field visible":"explore-day-field"} type="date" min={range.from} max={range.to} tabIndex={dateFallback?0:-1} aria-label={tr("Escoller outra data","Elegir otra fecha")} aria-hidden={dateFallback?undefined:true} onChange={e=>{if(e.target.value){go(e.target.value);setDateFallback(false)}}}/>{dateFallback&&<button type="button" className="text-button" onClick={()=>setDateFallback(false)}>{tr("Cancelar","Cancelar")}</button>}</div>
   <p className="explore-day-paper">{num?tr(`${issue.paper}, número ${num}`,`${issue.paper}, número ${num}`):issue.paper}</p>
   <p className="explore-day-note">{/* 13 dec F16: the block said a date without saying why that one. 17 dec (critique F13): offline, why the day cannot open. */online?tr('Un número ao chou da Hemeroteca.','Un número al azar de la Hemeroteca.'):tr('Sen conexión: este día ábrese cando volva a rede.','Sin conexión: este día se abre cuando vuelva la red.')}</p>
   <div className="explore-day-actions">

@@ -247,7 +247,7 @@ export function AdminSection() {
   const [on, setOn] = useState(() => !!adminKey());
   const [list, setList] = useState<{items: Reco[]; extra: Reco[]; keys: string[]}>();
   const preview = useRef<HTMLDivElement>(null);
-  const [state, setState] = useState<'idle' | 'publishing' | 'done' | 'error'>('idle'), [error, setError] = useState('');
+  const [state, setState] = useState<'idle' | 'publishing' | 'done' | 'error'>('idle'), [error, setError] = useState(''), [progress, setProgress] = useState('');
   useEffect(() => {
     const changed = () => setOn(!!adminKey());
     window.addEventListener('gdpeto-admin', changed);
@@ -278,11 +278,12 @@ export function AdminSection() {
     }));
   }
   async function publish() {
-    setState('publishing'); setError('');
+    setState('publishing'); setError(''); setProgress('');
     try {
       const key = adminKey();
       const {prepareCards} = await import('./recoCrop');
-      const ready = await prepareCards(items);
+      const ready = await prepareCards(items, (place, total) => setProgress(tr(`Preparando miniatura ${place} de ${total}…`,`Preparando miniatura ${place} de ${total}…`)));
+      setProgress(tr('Enviando recomendacións…','Enviando recomendaciones…'));
       if (!key || key !== adminKey()) {setState('idle'); return;}
       await publishRecos(key, ready);
       setState('done');
@@ -306,7 +307,7 @@ export function AdminSection() {
         </div>;
       })}
     </div>}
-    <p className="admin-recos-status" role="status">{state === 'publishing' ? tr('Publicando…','Publicando…') : state === 'done' ? tr('Publicado. Xa o ve todo o mundo en Inicio.','Publicado. Ya lo ve todo el mundo en Inicio.') : ''}</p>
+    <p className="admin-recos-status" role="status">{state === 'publishing' ? progress || tr('Preparando recomendacións…','Preparando recomendaciones…') : state === 'done' ? tr('Publicado. Xa o ve todo o mundo en Inicio.','Publicado. Ya lo ve todo el mundo en Inicio.') : ''}</p>
     {error && <p className="admin-recos-error" role="alert">{error}</p>}
     <div className="admin-recos-actions">
       <button type="button" className="text-button" disabled={state === 'publishing'} onClick={() => {if (confirm(tr('Saír do modo admin neste teléfono? A clave esquécese; as zonas marcadas consérvanse.','¿Salir del modo admin en este teléfono? La clave se olvida; las zonas marcadas se conservan.'))) setAdminKey('');}}>{tr('Saír do modo admin','Salir del modo admin')}</button>

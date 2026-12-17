@@ -170,7 +170,7 @@ function IssueCard({issue,year,onOpen}:{issue:Found;year:string;onOpen:(hit:Hit)
  // The viewer's title keeps its old form: saved pages and the viewer read the date back from it.
  const hit:Hit={path:issue.path,position:1,imageId,title:`${issue.paper} · ${[number,issue.monthOnly?full:issue.day.split('-').reverse().join('/')].filter(Boolean).join(' · ')}`,parentTitle:issue.paper,snippets:[]};
  return <button ref={ref} className="day-page-issue" onClick={()=>{void store.rememberReading(hit).catch(()=>{});onOpen(hit)}}>
-  <Thumbnail src={thumb({imageId})} waiting={!settled} title={tr(`Portada de ${issue.paper}`,`Portada de ${issue.paper}`)}/>
+  <Thumbnail src={thumb({imageId})} waiting={!settled||!!imageId} title={tr(`Portada de ${issue.paper}`,`Portada de ${issue.paper}`)}/>
   <strong title={issue.paper}>{paperName(issue.paper)}</strong>
   <small>{label}</small>
  </button>;

@@ -2060,3 +2060,16 @@ html body .m3-sheet.fixed .m3-sheet-body{flex:1}
 /* 15 dec (Pedro, vídeo): while the page index is on its way the count is not «disabled», it is waiting: full ink, and the arrow asked for meanwhile shows it is kept. */
 .native-viewer .viewer-footer>.viewer-page-count.pending:disabled{opacity:1}
 .native-viewer .viewer-footer>.icon-button.queued{color:var(--primary)}
+/* Compact search capsule at 320–390 px, including Android's 115% text scale. */
+.native-viewer .viewer-matchbar .match-query>span:not(.sr-only):not(.material-icon){min-width:0}
+.native-viewer .viewer-matchbar .match-query>small{width:5.5ch;min-width:5.5ch;max-width:5.5ch;overflow:hidden;white-space:nowrap}
+.native-viewer .viewer-matchbar .match-query>small>:not(.sr-only){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.explore-day-field.visible{position:static;width:auto;height:44px;min-width:0;max-width:100%;opacity:1;pointer-events:auto;color:var(--ink);background:var(--surface);border:1px solid var(--outline);border-radius:8px;padding:0 6px}
+.explore-day-head:has(.explore-day-field.visible){flex-wrap:wrap}
+.search-active-filters,.result-applied-filters{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
+.search-active-filters p{flex:1;min-width:0}
+.result-applied-filters{color:var(--muted);font-size:var(--sp-14,.875rem);line-height:var(--sp-20,1.25rem);overflow-wrap:anywhere}
+.result-applied-filters>span{flex:1;min-width:15ch}
+.explore-masthead.waiting{animation:gdp-breathe 1.6s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){.explore-masthead.waiting{animation:none}}
+.search-form .search-active-filters{display:flex;flex-wrap:wrap;-webkit-line-clamp:unset;overflow:visible}
