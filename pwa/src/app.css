@@ -794,7 +794,9 @@ html body .list-skeleton>.m3-linear-progress{margin:0 0 8px;height:2px}
 .skeleton-line{display:block;height:14px;border-radius:7px;background:var(--muted-surface)}
 .skeleton-line.short{height:11px;background:var(--md-surface-container)}
 @keyframes gdp-breathe{50%{opacity:.55}}
-@media (prefers-reduced-motion:reduce){.skeleton-row{animation:none}}
+/* 17 dec (critique F4): a picture on its way breathes like the skeletons; the image-off mark is only for one that failed. */
+.thumbnail.waiting{animation:gdp-breathe 1.6s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){.skeleton-row,.thumbnail.waiting{animation:none}}
 html body .search-screen .list-skeleton>.m3-linear-progress{display:none}
 
 /* Touch screens: no hover background left behind after a tap (the vieira kept a circle). */
@@ -1706,6 +1708,8 @@ p{text-wrap:pretty}
    so the page and its bottom controls stay where they were (6 dec 2026). */
 .app.reading .connection{position:fixed;z-index:30;top:calc(env(safe-area-inset-top,0px) + 72px);left:12px;right:12px;justify-content:flex-start;padding:10px 14px;border-radius:12px;background:var(--reader-snackbar);color:var(--reader-snackbar-ink);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08),0 8px 24px rgba(0,0,0,.45);font-size:var(--sp-14,.875rem);line-height:1.35;pointer-events:none}
 .app.reading .connection>svg{flex:none}
+/* 17 dec (critique F2): with the viewer's own error on screen the floating notice covered it; the error already names the connection. */
+.app.reading:has(.native-viewer .error) .connection{display:none}
 /* (6 dec): the works with no recognised text, folded at the end of the results. */
 .search-screen .silent-works{margin-top:8px;border-top:1px solid var(--outline-variant,var(--outline))}
 .search-screen .silent-toggle{width:100%;min-height:48px;justify-content:flex-start;gap:8px;margin:0;color:var(--muted)}
@@ -2018,6 +2022,10 @@ html body .shelf-sheet-section{margin:24px 0 8px}
 .on-this-day-year span.round{color:var(--primary);font-weight:600}
 /* (14 dec): without a connection, the way out to what is saved sits under the error, left with its text. */
 .offline-way-out{gap:8px}
+/* 17 dec (critique F11): «Copiar detalles do erro» gets its own line and its text, not its box, starts on the error's column. */
+.error>.copy-error-details{display:flex;width:fit-content;padding-inline:8px;margin-inline-start:-8px}
+/* 17 dec (critique F11): the year button no longer stretches and centres its icon 17 px in; the icon starts on the 20 px margin. */
+.catalogue-year-row>.catalogue-year{flex:none;justify-content:flex-start;padding-inline:8px;margin-inline-start:-8px}
 .error .offline-note{font:var(--md-body-m);color:var(--muted);margin-top:-4px}
 /* «Organizar» (14 dec, Pedro): one page, its Nota and its cartafoles in one sheet. The sheet keeps one height
    however many cartafoles there are (its list scrolls inside) and closes with «Feito» in its fixed head. */

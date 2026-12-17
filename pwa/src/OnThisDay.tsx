@@ -3,6 +3,7 @@ import {paperName} from './publication';
 import {useEffect,useRef,useState} from 'react';
 import type {Hit} from './types';
 import {api,errorText,identity,thumb} from './api';
+import {holdBackground} from './network';
 import {MaterialIcon,OfflineWayOut,PageTitle,RowArrows,Thumbnail,useRowPlace} from './components';
 import {store} from './storage';
 import {indexesAhead} from './works';
@@ -153,21 +154,23 @@ function nextCover(){while(coverBusy<3&&coverQueue.length){coverBusy++;void cove
 function useCover(path:string){
  const ref=useRef<HTMLButtonElement>(null);
  const [imageId,setImageId]=useState<string|null>(()=>{try{return localStorage.getItem(COVER+path)}catch{return null}});
+ // 17 dec (critique F4): until the cover is asked and answered the card waits; only a cover that cannot come says «Sen miniatura».
+ const [settled,setSettled]=useState(()=>!!imageId||holdBackground());
  useEffect(()=>{if(imageId||!ref.current)return;let live=true;const io=new IntersectionObserver(([e])=>{if(!e.isIntersecting)return;io.disconnect();
-  coverQueue.push(async()=>{if(!live)return;try{const w=await api<{pages?:{imageId?:string}[]}>('work?path='+encodeURIComponent(path));const id=w?.pages?.[0]?.imageId;if(id){try{localStorage.setItem(COVER+path,id)}catch{/* only the cache is lost */}if(live)setImageId(id)}}catch{/* the card stays without its picture */}});nextCover()},{rootMargin:'200px'});
+  coverQueue.push(async()=>{if(!live)return;try{const w=await api<{pages?:{imageId?:string}[]}>('work?path='+encodeURIComponent(path));const id=w?.pages?.[0]?.imageId;if(id){try{localStorage.setItem(COVER+path,id)}catch{/* only the cache is lost */}if(live)setImageId(id)}}catch{/* the card stays without its picture */}finally{if(live)setSettled(true)}});nextCover()},{rootMargin:'200px'});
   io.observe(ref.current);return()=>{live=false;io.disconnect()}},[path,imageId]);
- return [ref,imageId] as const;
+ return [ref,imageId,settled] as const;
 }
 const monthName=(iso:string)=>dayName(iso,true).replace(/^\d+ de /,'');
 /** Dates as the rest of the app writes them: «2 de decembro». The year only when it is not the asked day's (the title says it). */
 function IssueCard({issue,year,onOpen}:{issue:Found;year:string;onOpen:(hit:Hit)=>void}){
- const [ref,imageId]=useCover(issue.path);
+ const [ref,imageId,settled]=useCover(issue.path);
  const number=issue.number&&tr(`Número ${issue.number}`,`Número ${issue.number}`),full=issue.monthOnly?monthName(issue.day):dayName(issue.day,true);
  const label=[number,issue.monthOnly||!issue.day.startsWith(year)?full:dayName(issue.day)].filter(Boolean).join(', ');
  // The viewer's title keeps its old form: saved pages and the viewer read the date back from it.
  const hit:Hit={path:issue.path,position:1,imageId,title:`${issue.paper} · ${[number,issue.monthOnly?full:issue.day.split('-').reverse().join('/')].filter(Boolean).join(' · ')}`,parentTitle:issue.paper,snippets:[]};
  return <button ref={ref} className="day-page-issue" onClick={()=>{void store.rememberReading(hit).catch(()=>{});onOpen(hit)}}>
-  <Thumbnail src={thumb({imageId})} title={tr(`Portada de ${issue.paper}`,`Portada de ${issue.paper}`)}/>
+  <Thumbnail src={thumb({imageId})} waiting={!settled} title={tr(`Portada de ${issue.paper}`,`Portada de ${issue.paper}`)}/>
   <strong title={issue.paper}>{paperName(issue.paper)}</strong>
   <small>{label}</small>
  </button>;

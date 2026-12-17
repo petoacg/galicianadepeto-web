@@ -115,7 +115,8 @@ export function AlertDialog({title,text,confirm,danger,onConfirm,onCancel,childr
  useFadeOut(scrim,100);
  useBackDismiss(()=>cancel.current());
  // Opened by touch, the dialog itself takes the focus, so no button looks pressed; from the keyboard, the first button (30 nov).
- useLayer(box,()=>cancel.current(),{first:el=>keyboardInput()?focusables(el)[0]:el});
+ // 17 dec (critique F5): a dialog with a field is there to write in it, so the field takes the focus and the keyboard comes up at once.
+ useLayer(box,()=>cancel.current(),{first:el=>el.querySelector<HTMLElement>('input:not([type=checkbox]):not([type=radio]),textarea')??(keyboardInput()?focusables(el)[0]:el)});
  return <div className="m3-dialog-scrim" ref={scrim} onClick={e=>{if(e.target===e.currentTarget)onCancel()}}>
   <section ref={box} className="m3-dialog" role="alertdialog" aria-modal="true" aria-label={title} tabIndex={-1}>
    <h2>{title}</h2>{text&&<p>{text}</p>}{children}
