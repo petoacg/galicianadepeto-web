@@ -42,6 +42,7 @@ function Archive({route,navigate,onOpen,onSearch,onBack,onBackup,onHome,restoreP
  useLayoutEffect(()=>{const measure=()=>{const h=document.querySelector<HTMLElement>('.archive .page-title h1');setTitleCut(!!h&&h.scrollHeight>h.clientHeight+1)};measure();addEventListener('resize',measure);return()=>removeEventListener('resize',measure)},[folder]);
  // «Todo o gardado» (6 dec): the Arquivador as a list of its own, one step in from the shelf of cartafoles.
  const allList=typeof route?.folder==='string'&&isArchivador(route.folder);
+ const fromRecent=allList&&(route?.recent===true||route?.recent==='true');
  // Notes are part of their page (Pedro, 6 dec): «Con nota» filters the list; it is not a tab of its own.
  const notesOnly=seg==='notes';
  // break-ui 6 dec: the filter belongs to the view where it was set. Another cartafol (or a fresh start) opens unfiltered;
@@ -70,7 +71,12 @@ function Archive({route,navigate,onOpen,onSearch,onBack,onBackup,onHome,restoreP
    for(const path of paths){if(!alive)return;try{const work=await workForSearch(path);if(!alive)return;await store.settleWork(path,work.pages);done.add(path);try{localStorage.setItem(KEY,JSON.stringify([...done].slice(-4000)))}catch{/* only a shortcut */}}catch{/* tried again on the next visit */}}
   })().catch(()=>{});return()=>{alive=false}},[]);
  // «Ver todos» in Inicio (6 dec) opens «Todo o gardado» by last activity.
- useEffect(()=>{if(browseReady&&route?.recent===true)setSort('recent')},[browseReady,route?.recent])
+ useEffect(()=>{if(browseReady&&fromRecent)setSort('recent')},[browseReady,fromRecent]);
+ const openShelf=()=>{
+  browseTouched.current=true;
+  setQuery('');
+  navigate?.({screen:'saved'},true);
+ };
  // A selection is a step of the history, as in Android: Back, from the app or from the browser,
  // ends the selection first, then closes the folder, then leaves.
  useEffect(()=>{if(!browseReady||!route||!navigate)return;const have=route.selecting===true;if(selecting===have)return;
@@ -181,7 +187,9 @@ const takeOut=(h:Hit)=>act(async()=>{const before=data.folderMap[hitKey(h)]??[];
   return <nav className="archive-folders archive-shelf" aria-label={tr('Cartafoles','Carpetas')}>{lead()}
    <div className="archive-shelf-head"><h2>{tr('Cartafoles','Carpetas')}</h2>{tops.length>0&&levelTools('',tops.length,newFolder,tr('Novo cartafol','Nueva carpeta'))}</div>
    <div className="archive-shelf-group">{arranging===''?tops.map(arrangeRow):tops.map(row)}{tops.length===0&&<button type="button" className="archive-folder-row archive-shelf-row new" onClick={newFolder}><span className="archive-shelf-cover empty" aria-hidden="true"><MaterialIcon name="create_new_folder"/></span><span className="archive-folder-row-name"><span>{tr('Novo cartafol','Nueva carpeta')}</span></span></button>}</div></nav>}
- return <section className={'archive content archive-saved'}>{(folder||allList)?<PageTitle title={title} onBack={onBack}>{folder&&<span className="tab-root-menu"><button className="icon-button" ref={folderMenuButton} aria-label={tr('Opcións do cartafol','Opciones de la carpeta')} aria-haspopup="menu" aria-expanded={folderMenu} onClick={()=>setFolderMenu(!folderMenu)}><MaterialIcon name="more_vert"/></button>{folderMenu&&<DropdownMenu anchor={folderMenuButton} label={tr('Opcións do cartafol','Opciones de la carpeta')} align="end" onClose={()=>setFolderMenu(false)} items={[{label:tr('Novo subcartafol','Nueva subcarpeta'),onClick:()=>setFolderDialog({kind:'new',target:folder,value:''})},{label:tr('Renomear','Renombrar'),onClick:()=>setFolderDialog({kind:'rename',target:folder,value:leafOf(folder)})},{label:tr('Mover a…','Mover a…'),disabled:!moveTargets(data.folders,folder).length,onClick:()=>setMoving(folder)},{label:tr('Eliminar cartafol','Eliminar carpeta'),danger:true,onClick:()=>setFolderDialog({kind:'delete',target:folder,value:''})}]}/>}</span>}</PageTitle>:<TabRootBar title={title}><span className="tab-root-menu"><button className="icon-button" ref={savedMenuButton} aria-label={tr('Máis accións de Gardados','Más acciones de Guardados')} aria-haspopup="menu" aria-expanded={savedMenu} onClick={()=>setSavedMenu(!savedMenu)}><MaterialIcon name="more_vert"/></button>
+ return <section className={'archive content archive-saved'}>{(folder||allList)?<PageTitle title={title} onBack={onBack}>
+  {fromRecent&&<button type="button" className="text-button" onClick={openShelf}>{tr('Ver cartafoles','Ver carpetas')}</button>}
+  {folder&&<span className="tab-root-menu"><button className="icon-button" ref={folderMenuButton} aria-label={tr('Opcións do cartafol','Opciones de la carpeta')} aria-haspopup="menu" aria-expanded={folderMenu} onClick={()=>setFolderMenu(!folderMenu)}><MaterialIcon name="more_vert"/></button>{folderMenu&&<DropdownMenu anchor={folderMenuButton} label={tr('Opcións do cartafol','Opciones de la carpeta')} align="end" onClose={()=>setFolderMenu(false)} items={[{label:tr('Novo subcartafol','Nueva subcarpeta'),onClick:()=>setFolderDialog({kind:'new',target:folder,value:''})},{label:tr('Renomear','Renombrar'),onClick:()=>setFolderDialog({kind:'rename',target:folder,value:leafOf(folder)})},{label:tr('Mover a…','Mover a…'),disabled:!moveTargets(data.folders,folder).length,onClick:()=>setMoving(folder)},{label:tr('Eliminar cartafol','Eliminar carpeta'),danger:true,onClick:()=>setFolderDialog({kind:'delete',target:folder,value:''})}]}/>}</span>}</PageTitle>:<TabRootBar title={title}><span className="tab-root-menu"><button className="icon-button" ref={savedMenuButton} aria-label={tr('Máis accións de Gardados','Más acciones de Guardados')} aria-haspopup="menu" aria-expanded={savedMenu} onClick={()=>setSavedMenu(!savedMenu)}><MaterialIcon name="more_vert"/></button>
   {savedMenu&&<DropdownMenu anchor={savedMenuButton} label={tr('Máis accións de Gardados','Más acciones de Guardados')} align="end" onClose={()=>setSavedMenu(false)} items={[{label:tr('Copia dos teus datos','Copia de tus datos'),onClick:()=>onBackup?.()},{label:tr('Exportar referencias','Exportar referencias'),disabled:!visible.length,onClick:()=>void exportReferences()}]}/>}</span></TabRootBar>
 }{error&&<p role="alert" className="danger">{error}</p>}
  <div className="archive-native-content" onPointerDownCapture={()=>{if(!browseReady)browseTouched.current=true}} onKeyDownCapture={()=>{if(!browseReady)browseTouched.current=true}}>

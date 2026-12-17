@@ -145,7 +145,7 @@ test('Inicio pide de antemán o índice de «Continuar lendo» e «Gardado hai p
   } finally { await context.close(); }
 });
 
-test('desde Ver todos de Inicio a pestana Gardados abre o estante xeral', async ({browser}) => {
+test('desde Inicio, Ver cartafoles abre o estante e Atrás volve a Inicio', async ({browser}) => {
   const context = await browser.newContext({viewport: {width: 412, height: 860}, isMobile: true, hasTouch: true});
   await simulate(context, []); const page = await context.newPage();
   try {
@@ -153,11 +153,31 @@ test('desde Ver todos de Inicio a pestana Gardados abre o estante xeral', async 
     await page.getByRole('button', {name: /^Gardar páxina/}).first().click();
     await expect(page.getByRole('button', {name: /^Quitar de Gardados/})).toHaveCount(1);
     await page.goto(site.url + '#screen=home'); await page.reload();
-    await page.getByRole('button', {name: 'Ver todos', exact: true}).click();
-    await expect(page.getByRole('heading', {name: 'Todo o gardado'})).toBeVisible();
-    await page.locator('.bottom-nav').getByRole('button', {name: 'Gardados'}).click();
-    await expect(page.getByRole('heading', {name: 'Gardados', exact: true})).toBeVisible();
-    await expect(page.locator('.archive-shelf-lead')).toBeVisible();
+    const showAll = page.getByRole('button', {name: 'Ver todos', exact: true});
+    const list = page.getByRole('heading', {name: 'Todo o gardado'});
+    const shelf = page.getByRole('navigation', {name: 'Cartafoles'});
+    await showAll.click(); await expect(list).toBeVisible();
+    await page.getByRole('button', {name: 'Atrás', exact: true}).click();
+    await expect(page).toHaveURL(/#screen=home$/);
+
+    await showAll.click(); await expect(list).toBeVisible();
+    await page.setViewportSize({width: 320, height: 760});
+    await page.getByRole('textbox', {name: 'Buscar páxinas e notas'}).fill('consulta de proba');
+    const folders = page.getByRole('button', {name: 'Ver cartafoles', exact: true});
+    await expect(folders).toBeInViewport({ratio: 1});
+    await folders.click();
+    await expect(page).toHaveURL(/#screen=saved$/);
+    await expect(shelf).toBeVisible();
+    await shelf.getByRole('button', {name: /^Todo o gardado/}).click();
+    await expect(list).toBeVisible();
+    await page.goBack();
+    await expect(shelf).toBeVisible();
     await page.goBack(); await expect(page).toHaveURL(/screen=home/);
+
+    await showAll.click(); await expect(list).toBeVisible();
+    await page.goBack(); await expect(page).toHaveURL(/#screen=home$/);
+    await showAll.click(); await expect(list).toBeVisible();
+    await page.locator('.bottom-nav').getByRole('button', {name: 'Gardados'}).click();
+    await expect(shelf).toBeVisible();
   } finally { await context.close(); }
 });
