@@ -304,7 +304,7 @@ test('una página guardada sin conexión ofrece su nota, no «Abrir Gardados»',
   await page.getByRole('button', {name: 'Accións desta páxina'}).click();
   await page.getByRole('button', {name: 'Nota de referencia'}).click();
   await page.getByRole('dialog').getByRole('textbox').fill('Cita para o capítulo 2');
-  await page.getByRole('dialog').getByRole('button', {name: 'Gardar', exact: true}).click();
+  await page.locator('.note-editor .note-save').click();
   await expect(page.getByRole('dialog')).toHaveCount(0);
   await page.getByRole('button', {name: 'Anterior', exact: true}).click();
   await expect(page.locator('.viewer-page-count')).toHaveText('Páx. 2 / 6');

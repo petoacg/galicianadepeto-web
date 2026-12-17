@@ -143,7 +143,7 @@ test('quitar unha páxina con nota desde Gardados ofrece «Desfacer» e devolve 
   await expect(page.getByRole('button', {name: /^Quitar de Gardados/}).first()).toBeVisible();
   await page.getByRole('button', {name: 'Nota'}).first().click();
   await page.locator('#reference-note').fill('Nota que non se debe perder');
-  await page.getByRole('button', {name: 'Gardar', exact: true}).click();
+  await page.locator('.note-editor .note-save').click();
   await expect(page.locator('#reference-note')).toHaveCount(0);
   await page.goto(site.url + '#screen=saved');
   await page.getByRole('button', {name: /^Todo o gardado/}).click();

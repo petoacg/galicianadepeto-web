@@ -162,7 +162,7 @@ test('o admin activa o modo con sete toques, sinala unha zona e publica', async 
   await page.getByRole('button', {name: 'Accións desta páxina'}).click();
   await page.getByRole('button', {name: 'Nota de referencia'}).click();
   await page.locator('.note-editor textarea').fill('A nota da casa.');
-  await page.locator('.note-editor').getByRole('button', {name: 'Gardar', exact: true}).click();
+  await page.locator('.note-editor .note-save').click();
   await expect(page.locator('.note-editor')).toHaveCount(0);
   await page.getByRole('button', {name: 'Accións desta páxina'}).click();
   await page.getByRole('button', {name: /Sinalar para Recomendacións/}).click();

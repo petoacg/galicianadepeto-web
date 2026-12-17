@@ -165,7 +165,7 @@ test('descartar una nota: Escape vuelve al texto y no repite la pregunta', async
   await page.keyboard.press('Escape'); await expect(page.getByRole('alertdialog')).toBeVisible();
   await page.keyboard.press('Escape'); await expect(page.getByRole('alertdialog')).toHaveCount(0);
   await expect(page.locator('#reference-note')).toHaveValue('Texto de proba');
-  await page.getByRole('button', {name: 'Gardar', exact: true}).click();
+  await page.locator('.note-editor .note-save').click(); // a da cabeceira (17 dec: con cambios hai outra abaixo)
   await expect(page.locator('.note-editor')).toHaveCount(0);
   // 9 dic: con nota, el botón dice que la abre.
   await expect(page.getByRole('button', {name: 'Ver a nota de referencia da páxina 2'})).toBeFocused();
