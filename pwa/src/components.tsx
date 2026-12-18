@@ -271,5 +271,5 @@ export function BackToTop({hidden}:{hidden:boolean}){
   const on=()=>{if(!frame)frame=requestAnimationFrame(check)};
   addEventListener('scroll',on,{passive:true});return()=>{removeEventListener('scroll',on);cancelAnimationFrame(frame)}},[]);
  const visible=shown&&!hidden;
- return <button type="button" className="back-to-top" data-shown={visible||undefined} tabIndex={visible?0:-1} aria-hidden={!visible||undefined} onClick={e=>{window.scrollTo({top:0,behavior:'instant'});setShown(false);const h=(e.currentTarget.closest('.kept-search')??document.getElementById('main'))?.querySelector<HTMLElement>('h1');if(h){h.tabIndex=-1;h.focus({preventScroll:true})}}}><MaterialIcon name="arrow_upward"/>{'Arriba'}</button>;
+ return <button type="button" className="back-to-top" data-shown={visible||undefined} tabIndex={visible?0:-1} aria-hidden={!visible||undefined} onClick={e=>{const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;window.scrollTo({top:0,behavior:reduce?'instant':'smooth'});setShown(false);const h=(e.currentTarget.closest('.kept-search')??document.getElementById('main'))?.querySelector<HTMLElement>('h1');if(h){h.tabIndex=-1;h.focus({preventScroll:true})}}}><MaterialIcon name="arrow_upward"/>{'Arriba'}</button>;
 }

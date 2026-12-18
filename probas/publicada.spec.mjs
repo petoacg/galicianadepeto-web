@@ -212,8 +212,10 @@ for (const reducedMotion of ['no-preference', 'reduce']) test(`a entrada dos res
   await nav.getByRole('button',{name:'Gardados',exact:true}).click();
   await expect(page.getByRole('heading',{name:'Gardados',exact:true})).toBeVisible();
   const tab = await page.evaluate(()=>globalThis.__arrivals.filter(a=>a.target==='main'));
-  if(reducedMotion==='reduce') expect(tab).toHaveLength(0);
-  else { expect(tab).toHaveLength(1); expect(tab[0].frames.every(frame=>!frame.transform)).toBe(true); expect(tab[0].options.duration).toBeLessThan(220); }
+  expect(tab).toHaveLength(1);
+  expect(tab[0].frames.every(frame=>!frame.transform)).toBe(true);
+  if(reducedMotion==='reduce') expect(tab[0].options.duration).toBe(120);
+  else expect(tab[0].options.duration).toBeLessThan(220);
   await nav.getByRole('button',{name:'Buscar',exact:true}).click();
   await busca(page,'mestre canteiro');
   await expect(page.locator('.hit')).toHaveCount(2);

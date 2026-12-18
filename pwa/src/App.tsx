@@ -48,12 +48,13 @@ function withTransition(next:Route,apply:()=>void){
  flushSync(apply);
  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
  // Tabs are siblings: a short fade keeps the change legible without moving the controls.
- if(!reduce)arriving.push(main.animate([{opacity:tab ? .72 : .82},{opacity:1}],{duration:tab?180:220,easing:EASE_OUT}));
+ if(reduce)arriving.push(main.animate([{opacity:.85},{opacity:1}],{duration:120,easing:'linear'}));
+ else arriving.push(main.animate([{opacity:tab ? .72 : .82},{opacity:1}],{duration:tab?180:220,easing:EASE_OUT}));
  if(!tab&&!reduce&&!(back&&next.screen==='search'))arriving.push(main.animate([{transform:`translateX(${(back?-1:1)*12}px)`},{transform:'none'}],{duration:220,easing:EASE_OUT}));
  // The bottom bar stays put between tabs; coming back from the viewer (which has none) it fades in
  // with the screen, same curve and length, so both land on the same frame.
  const nav=document.querySelector<HTMLElement>('.bottom-nav');
- if(nav&&!navBefore&&!reduce)arriving.push(nav.animate([{opacity:0},{opacity:1}],{duration:220,easing:EASE_OUT}));
+ if(nav&&!navBefore)arriving.push(nav.animate([{opacity:0},{opacity:1}],{duration:reduce?120:220,easing:reduce?'linear':EASE_OUT}));
 }
 import Home from './Home';
 import {isLight} from './theme';

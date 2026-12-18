@@ -1,5 +1,5 @@
 // «Arriba» en Resultados (Pedro, 13 dic: «cuando se baja mucho luego hay que recorrer todo el scroll contrario»).
-// Sae só ao subir despois de baixar moito, escóndese ao baixar e leva ao principio de golpe co foco no título.
+// Sae só ao subir despois de baixar moito, escóndese ao baixar e usa o scroll nativo ata o título.
 import {test, expect} from '@playwright/test';
 import {fileURLToPath} from 'node:url';
 import {serve} from './servidor.mjs';

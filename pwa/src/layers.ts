@@ -82,7 +82,7 @@ export function useScrollLock(){useEffect(()=>{if(!locks++){overflow=document.bo
  * focus, history and the layer stack move exactly as before.
  */
 export function useFadeOut(ref:RefObject<HTMLElement|null>,duration:number){
- useLayoutEffect(()=>()=>{const el=ref.current;if(!el?.isConnected||typeof el.animate!=='function'||keyboardInput()||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ useLayoutEffect(()=>()=>{const el=ref.current;if(!el?.isConnected||typeof el.animate!=='function'||keyboardInput())return;
   const r=el.getBoundingClientRect();if(!r.width||!r.height)return;
   const copy=el.cloneNode(true) as HTMLElement;copy.removeAttribute('id');copy.setAttribute('aria-hidden','true');copy.setAttribute('tabindex','-1');copy.querySelectorAll('button,input,textarea,select,a,[tabindex]').forEach(n=>n.setAttribute('tabindex','-1'));
   Object.assign(copy.style,{position:'fixed',left:`${r.left}px`,top:`${r.top}px`,right:'auto',bottom:'auto',width:`${r.width}px`,height:`${r.height}px`,margin:'0',maxWidth:'none',pointerEvents:'none',zIndex:'200',animation:'none',transition:'none'});

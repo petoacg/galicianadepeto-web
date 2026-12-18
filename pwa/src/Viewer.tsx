@@ -33,8 +33,8 @@ import {GuideCard,ZoneDrawLayer,ZoneMarks,ZonePanel,addToRecoFolder,saveZones,zo
 // to where it lands (FLIP on transform), never in a single frame. Size and scroll are already
 // final underneath, so a finger landing mid-way just finishes it; no motion with the keyboard
 // or with reduced motion.
-// `gentle` is the guided arrival at a recommendation's zone: slower and eased at both ends, so the
-// eye follows the page there instead of being thrown at it (Pedro, 30 nov: «demasiado rápido»).
+// `gentle` is the guided arrival at a recommendation's zone: a critically-damped spring with a
+// 400 ms response lets the eye follow the page without the old 900 ms wait. Its settle time adapts to distance.
 function settleZoom(element:HTMLElement,before:DOMRect,gentle=false){
   if(keyboardInput()||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
   const after=element.getBoundingClientRect();if(!after.width)return;
@@ -45,7 +45,11 @@ function settleZoom(element:HTMLElement,before:DOMRect,gentle=false){
   // browser clamps the scroll, and the page dropped ~90 px before growing (Pedro's video, 30 nov).
   for(const child of Array.from(element.children) as HTMLElement[]){
    const origin=`${-child.offsetLeft}px ${-child.offsetTop}px`;
-   child.animate([{transformOrigin:origin,transform:`translate(${dx}px,${dy}px) scale(${s})`},{transformOrigin:origin,transform:'none'}],gentle?{duration:900,easing:'cubic-bezier(.45,0,.2,1)'}:{duration:300,easing:'cubic-bezier(.32,.72,0,1)'});
+   if(gentle){
+    const travel=Math.max(1,Math.abs(dx),Math.abs(dy),Math.abs((s-1)*after.width),Math.abs((s-1)*after.height));
+    const {values,duration}=springFrames(0,travel,0,{damping:1,response:.4});
+    child.animate(values.map(value=>{const p=Math.max(0,Math.min(1,value/travel)),left=1-p;return {transformOrigin:origin,transform:`translate(${dx*left}px,${dy*left}px) scale(${1+(s-1)*left})`}}),{duration,easing:'linear'});
+   }else child.animate([{transformOrigin:origin,transform:`translate(${dx}px,${dy}px) scale(${s})`},{transformOrigin:origin,transform:'none'}],{duration:300,easing:'cubic-bezier(.32,.72,0,1)'});
   }
 }
 /** The address of this page in the app itself: whoever receives it opens GdPeto on the same page. */
