@@ -387,7 +387,7 @@
 @media(min-width:800px){.native-home-content{font-size:var(--sp-14, 0.875rem)}.explore{max-width:760px}}
 @font-face{font-family:'Material Android Filled';src:url('/fonts/MaterialSymbols-AndroidFilled.ttf') format('truetype');font-style:normal;font-weight:400;font-display:block}
 .material-icon.filled{font-family:'Material Android Filled'}
-:root{font-size:initial;--native-outline:var(--md-outline);--native-outline-variant:var(--md-outline-variant);--reader-bar:var(--surface);--reader-viewport:#0D0E0F;--reader-controls:var(--surface);--reader-skeleton:#2E2A25;--reader-paper:#e9e4d8;--reader-snackbar:var(--muted-surface);--reader-snackbar-ink:var(--ink);--reader-snackbar-action:var(--primary);--reader-stage:#1C1A17;--reader-wait:#26231F;--ocr-fill:#FFE36D59;--ocr-stroke:#996700;--ocr-fill-active:#F7C64ACC;--ocr-stroke-active:#C8901A;--ocr-ring:#FFC54DB3;--ocr-pulse:#FFC54DD9;--glass-rim:rgba(255,255,255,.07);--glass-soft:rgba(255,255,255,.05);--scrim:rgba(0,0,0,.32)}
+:root{font-size:initial;--native-outline:var(--md-outline);--native-outline-variant:var(--md-outline-variant);--reader-bar:var(--surface);--reader-viewport:#0D0E0F;--reader-controls:var(--surface);--reader-skeleton:#2E2A25;--reader-paper:#e9e4d8;--reader-snackbar:var(--muted-surface);--reader-snackbar-ink:var(--ink);--reader-snackbar-action:var(--primary);--paper-ink:#1C1A17;--reader-stage:var(--paper-ink);--reader-wait:#26231F;--ocr-fill:#FFE36D59;--ocr-stroke:#996700;--ocr-fill-active:#F7C64ACC;--ocr-stroke-active:#C8901A;--ocr-ring:#FFC54DB3;--ocr-pulse:#FFC54DD9;--glass-rim:rgba(255,255,255,.07);--glass-soft:rgba(255,255,255,.05);--scrim:rgba(0,0,0,.32)}
 
 /* 13 dec F11: centred on its own width, not the window's: beside the rail the arrow sat 92 px right of the column. */
 .page-title{min-height:56px;padding:4px max(8px,calc((100% - 760px)/2 + 8px));gap:0;border:0}
@@ -999,6 +999,7 @@ html[data-input=keyboard] body .viewer-bibliography-wrap{transition:none!importa
  --md-surface-bright:#FFFFFF;
  --md-inverse-surface:#303433;--md-inverse-on-surface:#EDEEE8;--md-inverse-primary:#8DCAE6;
  --md-error:#B3261E;
+ --reader-stage:#D9D5CB;--reader-viewport:var(--reader-stage);--reader-wait:var(--reader-paper);--reader-skeleton:#C7C4BA;
  --folder-amber:#A06E00;--glass-rim:rgb(0 0 0/.08);--glass-soft:rgb(0 0 0/.05);
 }
 }
@@ -1019,6 +1020,7 @@ html[data-input=keyboard] body .viewer-bibliography-wrap{transition:none!importa
  --md-surface-bright:#FFFFFF;
  --md-inverse-surface:#303433;--md-inverse-on-surface:#EDEEE8;--md-inverse-primary:#8DCAE6;
  --md-error:#B3261E;
+ --reader-stage:#D9D5CB;--reader-viewport:var(--reader-stage);--reader-wait:var(--reader-paper);--reader-skeleton:#C7C4BA;
  --folder-amber:#A06E00;--glass-rim:rgb(0 0 0/.08);--glass-soft:rgb(0 0 0/.05);
 }
 
@@ -1326,7 +1328,7 @@ html:fullscreen body :is(.page-title,.tab-root-bar,.archive.archive-saved>.toolb
 .native-saved-item .thumbnail{border-radius:6px;overflow:hidden}
 /* A cover that could not load keeps its paper tone with a visible mark. */
 :is(.on-this-day-card,.house-rec-image,.explore-shelf-item) .thumbnail.no-image{display:flex;align-items:center;justify-content:center}
-.on-this-day-card .thumbnail.no-image{color:var(--reader-stage)}
+.on-this-day-card .thumbnail.no-image{color:var(--paper-ink)}
 /* «Outros recursos» lines up with the links above it: the button's padding hangs outside the text column. */
 .about-group>.text-button{margin-left:-8px}
 
@@ -1571,7 +1573,7 @@ html body .folder-sheet-parent select{flex:1;min-width:0;border:1px solid var(--
 .native-viewer.cropping .facsimile-stage.zoomed{flex:none;padding-left:28px;padding-right:28px}
 .crop-layer{position:absolute;left:0;right:0;bottom:var(--bottom-inset,0px);z-index:6;overflow:hidden;touch-action:none}
 .crop-dim{position:absolute;background:rgba(28,26,23,.55)}
-.crop-frame{position:absolute;box-sizing:border-box;border:3px solid var(--md-primary);cursor:move;touch-action:none;outline:1px solid var(--reader-stage)}
+.crop-frame{position:absolute;box-sizing:border-box;border:3px solid var(--md-primary);cursor:move;touch-action:none;outline:1px solid var(--paper-ink)}
 
 
 .crop-handle.nw{left:0;top:0}
@@ -1598,7 +1600,7 @@ html body .folder-sheet-parent select{flex:1;min-width:0;border:1px solid var(--
 .crop-handle.ne,.crop-handle.sw{z-index:2;cursor:nesw-resize}
 .crop-handle{position:absolute;width:44px;height:44px;padding:0;border:0;background:transparent;touch-action:none}
 
-.crop-handle::before{content:"";position:absolute;width:12px;height:12px;background:var(--md-primary);outline:1px solid var(--reader-stage)}
+.crop-handle::before{content:"";position:absolute;width:12px;height:12px;background:var(--md-primary);outline:1px solid var(--paper-ink)}
 .crop-bar{position:absolute;left:max(24px,env(safe-area-inset-left,0px));right:max(24px,env(safe-area-inset-right,0px));bottom:calc(20px + var(--bottom-inset,0px));z-index:7;display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 8px 8px 16px;border-radius:28px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--glass-rim),0 10px 28px rgba(0,0,0,.4),0 2px 6px rgba(0,0,0,.25);pointer-events:none}
 .native-viewer.cropping .viewer-aside{display:none}
 .crop-cite{flex:1 1 100%;margin:0;color:var(--muted);font:400 var(--sp-14,.875rem)/1.35 var(--md-font,Roboto,sans-serif)}

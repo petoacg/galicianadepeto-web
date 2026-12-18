@@ -352,10 +352,10 @@ test('desde la búsqueda, las páginas sin número abren con su número y se pas
   await expect(page.getByText('Páxina 5 de 6').first()).toBeVisible();
 });
 
-// DESIGN.md › Colors: la app empieza en oscuro (9 dic) aunque el teléfono esté en claro; con «Como o teléfono» lo sigue. El papel conserva su fondo.
+// DESIGN.md › Colors: la app empieza en oscuro (9 dic) aunque el teléfono esté en claro; con «Como o teléfono» lo sigue. El marco de lectura sigue el tema.
 test.describe('modo claro', () => {
   test.use({colorScheme: 'light'});
-  test('los controles del visor siguen el tema y el papel conserva su fondo', async ({web: {page, open}}) => {
+  test('los controles y el marco del visor siguen el tema del teléfono', async ({web: {page, open}}) => {
     await open(); await expect(page.getByRole('heading', {name: 'Galiciana de Peto', level: 1})).toBeVisible();
     const fondo = () => page.evaluate(() => getComputedStyle(document.querySelector('.native-home')).backgroundColor);
     expect(await fondo()).toBe('rgb(23, 25, 26)');
@@ -366,10 +366,13 @@ test.describe('modo claro', () => {
     await open(visor); await expect(page.locator('.native-viewer')).toBeVisible();
     for (const bar of ['.viewer-top','.viewer-bottom'])
       await expect(page.locator(bar)).toHaveCSS('background-color','rgb(252, 252, 249)');
-    await expect(page.locator('.viewer-viewport')).toHaveCSS('background-color','rgb(28, 26, 23)');
+    await expect(page.locator('.viewer-viewport')).toHaveCSS('background-color','rgb(217, 213, 203)');
     await expect(page.locator('meta[name=theme-color]')).toHaveAttribute('content', '#FCFCF9');
     const titulo = page.locator('.native-viewer .viewer-heading strong');
     await expect(titulo).toHaveText(obra.title);
     expect(await titulo.evaluate(el => getComputedStyle(el).color)).toBe('rgb(32, 35, 35)');
+    await page.emulateMedia({colorScheme:'dark'});
+    await expect(page.locator('.viewer-viewport')).toHaveCSS('background-color','rgb(28, 26, 23)');
+    await expect(page.locator('.facsimile img').first()).toHaveCSS('filter','none');
   });
 });
