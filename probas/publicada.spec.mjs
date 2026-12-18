@@ -577,7 +577,7 @@ test('al volver a Inicio se busca y aplica una versión nueva si la app está li
 });
 test('en Axustes se busca a man e actualiza automaticamente', async ({app}) => {
   await app.page.goto(app.site.url + '#screen=about'); await app.controlled();
-  const row = app.page.locator('.about-row').filter({hasText: 'Comprobar se hai versión nova'});
+  const row = app.page.locator('.about-row').filter({hasText: 'Actualizacións'});
   await row.getByRole('button', {name: 'Comprobar'}).click();
   await expect(row.getByText('Xa tes a última versión.')).toBeVisible();
   app.site.state.change = newer;

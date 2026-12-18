@@ -325,7 +325,7 @@ test('al cambiar de pantalla, un toque durante la llegada no se pierde', async (
 test('compartir hacia la app busca; compartir una página usa el menú del sistema', async ({web: {page, open}}) => {
   await page.addInitScript(() => { window.shared = []; navigator.share = data => { window.shared.push(data); return Promise.resolve(); }; });
   await open(visor); await expect(page).toHaveTitle(`${nome}, páx. 2 · Galiciana de Peto`);
-  await expect(page.locator('meta[name=theme-color]')).toHaveAttribute('content', '#162029');
+  await expect(page.locator('meta[name=theme-color]')).toHaveAttribute('content', '#202222');
   await page.getByRole('button', {name: 'Accións desta páxina'}).click();
   await page.getByRole('button', {name: /Compartir páxina/}).click();
   await expect.poll(() => page.evaluate(() => window.shared.length)).toBe(1);
@@ -358,18 +358,18 @@ test.describe('modo claro', () => {
   test('las pantallas son claras y el visor sigue oscuro', async ({web: {page, open}}) => {
     await open(); await expect(page.getByRole('heading', {name: 'Galiciana de Peto', level: 1})).toBeVisible();
     const fondo = () => page.evaluate(() => getComputedStyle(document.querySelector('.native-home')).backgroundColor);
-    expect(await fondo()).toBe('rgb(16, 26, 35)');
+    expect(await fondo()).toBe('rgb(23, 25, 26)');
     await page.evaluate(() => localStorage.setItem('ui_theme', 'system')); await page.reload();
     await expect(page.getByRole('heading', {name: 'Galiciana de Peto', level: 1})).toBeVisible();
-    expect(await fondo()).toBe('rgb(241, 245, 249)');
-    await expect(page.locator('meta[name=theme-color]')).toHaveAttribute('content', '#FBFDFF');
+    expect(await fondo()).toBe('rgb(243, 243, 239)');
+    await expect(page.locator('meta[name=theme-color]')).toHaveAttribute('content', '#FCFCF9');
     await open(visor); await expect(page.locator('.native-viewer')).toBeVisible();
-    // La barra es vidrio del color del visor (#15222D al 80 % sobre la sala): la barra de estado lleva esa mezcla, #162029.
-    expect(await page.evaluate(() => getComputedStyle(document.querySelector('.native-viewer .viewer-top')).backgroundColor)).toMatch(/21, 34, 45|0\.0823\d* 0\.1333\d* 0\.1764\d*/);
-    await expect(page.locator('meta[name=theme-color]')).toHaveAttribute('content', '#162029');
+    // La barra es vidrio del color del visor (#212425 al 80 % sobre la sala): la barra de estado lleva esa mezcla, #202222.
+    expect(await page.evaluate(() => getComputedStyle(document.querySelector('.native-viewer .viewer-top')).backgroundColor)).toMatch(/33, 36, 37|0\.1294\d* 0\.1411\d* 0\.1450\d*/);
+    await expect(page.locator('meta[name=theme-color]')).toHaveAttribute('content', '#202222');
     // El texto del visor usa su propia tinta clara, no la oscura del modo claro que hereda de la página.
     const titulo = page.locator('.native-viewer .viewer-heading strong');
     await expect(titulo).toHaveText(obra.title);
-    expect(await titulo.evaluate(el => getComputedStyle(el).color)).toBe('rgb(229, 237, 243)');
+    expect(await titulo.evaluate(el => getComputedStyle(el).color)).toBe('rgb(240, 240, 235)');
   });
 });

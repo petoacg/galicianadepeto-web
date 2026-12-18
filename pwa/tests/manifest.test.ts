@@ -14,6 +14,6 @@ test('the manifest has no user_preferences (Chrome ignores it and paints the lig
   assert.equal('user_preferences' in manifest, false);
 });
 
-test('the manifest keeps theme_color #13212D: Chrome paints the gesture strip with it, and the dark bar fades into exactly that colour', () => {
-  assert.equal(manifest.theme_color, '#13212D');
+test('the manifest keeps theme_color #1E2021: Chrome paints the gesture strip with it, and the dark bar fades into exactly that colour', () => {
+  assert.equal(manifest.theme_color, '#1E2021');
 });

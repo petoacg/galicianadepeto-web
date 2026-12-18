@@ -66,8 +66,8 @@ function RecoCard({reco, onOpen, eager}: {reco: Reco; onOpen?: () => void; eager
     <span className={'house-rec-image' + (zone ? ' fragment' : '')}>
       {zone || reco.crop ? <FragmentImage key={frameKey(reco)} reco={reco} zone={zone} eager={eager}/> : <Thumbnail src={thumb(reco)} eager={eager}/>}
     </span>
-    <span className="house-rec-source"><strong>{identity.shortTitle || reco.title}</strong>{date && <small>{date}</small>}{reco.whole && <small>{tr('Toda a publicación','Toda la publicación')}</small>}</span>
     {reco.note && <span className="house-rec-note">{reco.note}</span>}
+    <span className="house-rec-source"><strong>{identity.shortTitle || reco.title}</strong>{date && <small>{date}</small>}{reco.whole && <small>{tr('Toda a publicación','Toda la publicación')}</small>}</span>
   </>;
   return onOpen ? <button ref={button} type="button" className="house-rec" onClick={() => {
     if (imageId) void preloadPage(path, position, imageId, 'open').catch(() => {});
@@ -97,7 +97,7 @@ export function HouseRecs({onOpen}: {onOpen: (hit: Hit, guide: string) => void})
     </div>
     <div ref={row} className={'house-recs-row' + (items.length === 1 ? ' single' : '')}>
       {items.length ? items.map((r, i) => <RecoCard key={recoKey(r)} reco={r} eager={i === 0} onOpen={() => onOpen(recoHit(r), recoKey(r))}/>)
-        : <span className="house-rec house-rec-placeholder" aria-hidden="true"><span className="house-rec-image"/><span className="house-rec-source"><strong>&nbsp;</strong><small>&nbsp;</small></span><span className="house-rec-note">&nbsp;</span></span>}
+        : <span className="house-rec house-rec-placeholder" aria-hidden="true"><span className="house-rec-image"/><span className="house-rec-note">&nbsp;</span><span className="house-rec-source"><strong>&nbsp;</strong><small>&nbsp;</small></span></span>}
     </div>
     <RowArrows row={row} label={tr('Recomendacións','Recomendaciones')}/>
   </section>;

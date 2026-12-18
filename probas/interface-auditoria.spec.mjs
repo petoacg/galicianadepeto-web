@@ -40,7 +40,8 @@ test('os atallos de teclado só se ven con punteiro fino', async ({page, browser
   const wide = await desktop.newPage();
   await wide.goto(site.url + '#screen=about');
   const group = wide.locator('.about-shortcuts');
-  await expect(group.getByRole('heading', {name: 'Atallos de teclado'})).toBeVisible();
+  await expect(group.locator('kbd').first()).toBeHidden();
+  await group.getByText('Atallos de teclado', {exact:true}).click();
   await expect(group.locator('kbd')).toContainText(['←', '→', '+', '−', '/', 'Intro', 'Esc']);
   await desktop.close();
   await page.goto(site.url + '#screen=about'); // o móvil (táctil) non os ve
@@ -185,14 +186,16 @@ test('busca sen resultados: mensaxe propia, sen erro falso e sen desbordar a 320
 test('Axustes: «Xestos no visor» só en táctil e «Atallos de teclado» só con rato', async ({page, context, browser}) => {
   await simulate(context, []);
   await page.goto(site.url + '#screen=about');
-  await expect(page.getByRole('heading', {name: 'Xestos no visor'})).toBeVisible();
+  await expect(page.locator('summary', {hasText: 'Xestos no visor'})).toBeVisible();
+  await expect(page.getByText('Mantén o dedo quedo sobre a páxina')).toBeHidden();
+  await page.locator('.about-gestures summary').click();
   await expect(page.getByText('Mantén o dedo quedo sobre a páxina')).toBeVisible();
-  await expect(page.getByRole('heading', {name: 'Atallos de teclado'})).toBeHidden();
+  await expect(page.locator('summary', {hasText: 'Atallos de teclado'})).toBeHidden();
   const escritorio = await browser.newContext({hasTouch: false, isMobile: false, viewport: {width: 1100, height: 800}});
   const p2 = await escritorio.newPage(); await simulate(escritorio, []);
   await p2.goto(site.url + '#screen=about');
-  await expect(p2.getByRole('heading', {name: 'Atallos de teclado'})).toBeVisible();
-  await expect(p2.getByRole('heading', {name: 'Xestos no visor'})).toBeHidden();
+  await expect(p2.locator('summary', {hasText: 'Atallos de teclado'})).toBeVisible();
+  await expect(p2.locator('summary', {hasText: 'Xestos no visor'})).toBeHidden();
   await escritorio.close();
 });
 

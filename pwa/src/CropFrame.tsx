@@ -313,10 +313,7 @@ export function CropFrame({imageRef,top,norm,busy,barRef,cite,onChange,onCancel,
    </>}
   </div>
   <div className="crop-bar" ref={barRef}>
-   <div className="crop-ref" role="group" aria-label={tr('Referencia no ficheiro','Referencia en el archivo')}>
-    <button type="button" aria-pressed={caption} disabled={busy} onClick={()=>setCaption(true)}>{tr('Con referencia','Con referencia')}</button>
-    <button type="button" aria-pressed={!caption} disabled={busy} onClick={()=>setCaption(false)}>{tr('Sen referencia','Sin referencia')}</button>
-   </div>
+   <label className="crop-ref"><span>{tr('Incluír referencia','Incluir referencia')}</span><input type="checkbox" className="m3-switch" role="switch" checked={caption} disabled={busy} onChange={e=>setCaption(e.target.checked)}/></label>
    {caption&&cite&&<p className="crop-cite">{cite}</p>}
    <button type="button" className="crop-steps-toggle text-button" aria-expanded={stepsOpen} aria-controls="crop-steps" disabled={busy} onClick={()=>setStepsOpen(open=>!open)}>{tr('Axustar bordos','Ajustar bordes')}</button>
    <div className="crop-steps" id="crop-steps" hidden={!stepsOpen} role="group" aria-label={tr('Axuste dos bordos do recorte','Ajuste de los bordes del recorte')}>

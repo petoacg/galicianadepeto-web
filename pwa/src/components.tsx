@@ -18,6 +18,7 @@ export function ShellIcon({size=28,selected=true,still=false}:{size?:number;sele
 }
 /** Material Symbols paths for the few icons the bundled icon font subset lacks. */
 const svgIcons:Record<string,string>={
+ edit:"M3 17.25V21h3.75l11.06-11.06-3.75-3.75L3 17.25zm17.71-10.21a1 1 0 0 0 0-1.42l-2.34-2.34a1 1 0 0 0-1.42 0l-1.83 1.83 3.75 3.75 1.84-1.82z",
  // Not in the trimmed icon font (it showed «CROP_FREE» in letters, 1 dec).
  crop_free:'M3 5v4h2V5h4V3H5c-1.1 0-2 .9-2 2zm2 10H3v4c0 1.1.9 2 2 2h4v-2H5v-4zm14 4h-4v2h4c1.1 0 2-.9 2-2v-4h-2v4zm0-16h-4v2h4v4h2V5c0-1.1-.9-2-2-2z',
  crop:'M17 15h2V7c0-1.1-.9-2-2-2H9v2h8v8zM7 17V1H5v4H1v2h4v10c0 1.1.9 2 2 2h10v4h2v-4h4v-2H7z',

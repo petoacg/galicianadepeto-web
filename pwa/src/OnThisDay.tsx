@@ -190,13 +190,13 @@ const monthName=(iso:string)=>dayName(iso,true).replace(/^\d+ de /,'');
 function IssueCard({issue,year,onOpen}:{issue:Found;year:string;onOpen:(hit:Hit)=>void}){
  const [ref,imageId,settled]=useCover(issue.path);
  const number=issue.number&&tr(`Número ${issue.number}`,`Número ${issue.number}`),full=issue.monthOnly?monthName(issue.day):dayName(issue.day,true);
- const label=[number,issue.monthOnly||!issue.day.startsWith(year)?full:dayName(issue.day)].filter(Boolean).join(', ');
+ const label=issue.exact?number:[number,issue.monthOnly||!issue.day.startsWith(year)?full:dayName(issue.day)].filter(Boolean).join(', ');
  // The viewer's title keeps its old form: saved pages and the viewer read the date back from it.
  const hit:Hit={path:issue.path,position:1,imageId,title:`${issue.paper} · ${[number,issue.monthOnly?full:issue.day.split('-').reverse().join('/')].filter(Boolean).join(' · ')}`,parentTitle:issue.paper,snippets:[]};
  return <button ref={ref} className="day-page-issue" onClick={()=>{void store.rememberReading(hit).catch(()=>{});onOpen(hit)}}>
   <Thumbnail src={thumb({imageId})} waiting={!settled||!!imageId} title={tr(`Portada de ${issue.paper}`,`Portada de ${issue.paper}`)}/>
   <strong title={issue.paper}>{paperName(issue.paper)}</strong>
-  <small>{label}</small>
+  {label&&<small>{label}</small>}
  </button>;
 }
 
@@ -215,7 +215,7 @@ export function DayPage({date,onBack,onOpen,onPick}:{date:string;onBack:()=>void
   :!data.length?<p>{tr('A hemeroteca de Galiciana non ten ningún número dese día nin dos anteriores.','La hemeroteca de Galiciana no tiene ningún número de ese día ni de los anteriores.')}</p>
   :<>
    {exact.length>0&&<section aria-labelledby="day-exact"><h2 id="day-exact" className="day-page-heading">{tr(`Saíron ese día · ${exact.length}`,`Salieron ese día · ${exact.length}`)}</h2>{grid(exact)}</section>}
-   {before.length>0&&<section aria-labelledby="day-before"><h2 id="day-before" className="day-page-heading">{tr(`Aínda circulaban · ${before.length}`,`Aún circulaban · ${before.length}`)}</h2><p className="day-page-note">{tr('O último número de antes: do diario, de ata tres días; do semanario, da semana; da revista, do seu mes ou trimestre.','El último número de antes: del diario, de hasta tres días; del semanario, de la semana; de la revista, de su mes o trimestre.')}</p>{grid(before)}</section>}
+   {before.length>0&&<section aria-labelledby="day-before"><h2 id="day-before" className="day-page-heading">{tr(`Aínda circulaban · ${before.length}`,`Aún circulaban · ${before.length}`)}</h2><p className="day-page-note">{tr('Exemplares anteriores que seguían en circulación.','Ejemplares anteriores que seguían en circulación.')}</p><details className="day-criteria"><summary>{tr('Como se escolle?','¿Cómo se elige?')}</summary><p>{tr('O último número de antes: do diario, de ata tres días; do semanario, da semana; da revista, do seu mes ou trimestre.','El último número de antes: del diario, de hasta tres días; del semanario, de la semana; de la revista, de su mes o trimestre.')}</p></details>{grid(before)}</section>}
   </>}
  </div></>;
 }
