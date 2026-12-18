@@ -144,12 +144,12 @@ export function AlertDialog({title,text,confirm,danger,onConfirm,onCancel,childr
  * trailing side. «Gardar en» and «Mover a…» share it, so the two sheets read like the shelf they file into.
  */
 type Shelf={hits:Hit[];folderMap:Record<string,string[]>};
-export function shelfCover(shelf:Shelf,name:string){let best:Hit|undefined,at=-Infinity;shelf.hits.forEach((h,i)=>{const t=h.savedAt??-i;if(t>at&&(shelf.folderMap[hitKey(h)]??[]).some(n=>within(n,name))){best=h;at=t}});return best}
-export function shelfCount(shelf:Shelf,folders:string[],name:string){const pages=shelf.hits.filter(h=>(shelf.folderMap[hitKey(h)]??[]).some(n=>same(n,name))).length,subs=childrenOf(folders,name).length;
+function shelfCover(shelf:Shelf,name:string){let best:Hit|undefined,at=-Infinity;shelf.hits.forEach((h,i)=>{const t=h.savedAt??-i;if(t>at&&(shelf.folderMap[hitKey(h)]??[]).some(n=>within(n,name))){best=h;at=t}});return best}
+function shelfCount(shelf:Shelf,folders:string[],name:string){const pages=shelf.hits.filter(h=>(shelf.folderMap[hitKey(h)]??[]).some(n=>same(n,name))).length,subs=childrenOf(folders,name).length;
  return [pages?`${pages} ${pages===1?tr('páxina','página'):tr('páxinas','páginas')}`:'',subs?`${subs} ${subs===1?tr('cartafol','carpeta'):tr('cartafoles','carpetas')}`:''].filter(Boolean).join('\u00a0· ')||tr('Baleiro','Vacía')}
-export function FolderCover({hit,icon='folder'}:{hit?:Hit;icon?:string}){return <span className={'archive-shelf-cover'+(hit?'':' empty')} aria-hidden="true">{hit&&<Thumbnail src={thumb(hit)}/>}<MaterialIcon name={icon} filled={icon==='folder'} size={hit?16:24}/></span>}
+function FolderCover({hit,icon='folder'}:{hit?:Hit;icon?:string}){return <span className={'archive-shelf-cover'+(hit?'':' empty')} aria-hidden="true">{hit&&<Thumbnail src={thumb(hit)}/>}<MaterialIcon name={icon} filled={icon==='folder'} size={hit?16:24}/></span>}
 /** Which branches start open: the ones that lead to what matters here (a ticked cartafol, where a folder now lives), never more. */
-export const ancestorsOf=(names:string[])=>{const open=new Set<string>();for(const n of names)for(let p=parentOf(n);p;p=parentOf(p))open.add(p.toLocaleLowerCase());return [...open]};
+const ancestorsOf=(names:string[])=>{const open=new Set<string>();for(const n of names)for(let p=parentOf(n);p;p=parentOf(p))open.add(p.toLocaleLowerCase());return [...open]};
 function ShelfTree({folders,level,depth,show,open,onToggle,row,end}:{folders:string[];level:string;depth:number;show:(n:string)=>boolean;open:string[];onToggle:(n:string)=>void;row:(n:string,depth:number)=>ReactNode;/** After the toggle, so every tick lines up in one column. */end?:(n:string)=>ReactNode}){
  return <>{childrenOf(folders,level).filter(show).map(n=>{const kids=childrenOf(folders,n).filter(show),isOpen=kids.length>0&&open.includes(n.toLocaleLowerCase()),label=leafOf(n);
   return <div key={n} className="shelf-node" role="group" aria-label={label}><div className="shelf-row" style={{'--depth':depth} as React.CSSProperties}>{row(n,depth)}

@@ -7,7 +7,7 @@ import {installedApp} from './Fullscreen';
  * offer after the first saved page, both through ?instalar). Chrome, Edge and Samsung Internet on Android hand over their own install dialog;
  * Safari, Firefox and the iPhone browsers have none, so a short drawn guide shows the way.
  */
-export type InstallEvent=Event&{prompt:()=>Promise<void>;userChoice:Promise<{outcome:'accepted'|'dismissed'}>};
+type InstallEvent=Event&{prompt:()=>Promise<void>;userChoice:Promise<{outcome:'accepted'|'dismissed'}>};
 let deferred:InstallEvent|undefined;
 export const installPrompt=()=>deferred;
 export const takeInstallPrompt=()=>{const event=deferred;deferred=undefined;return event};
