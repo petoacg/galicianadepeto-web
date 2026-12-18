@@ -76,7 +76,9 @@ hints_old = [
 """html body .viewer-zoom-hint{position:absolute;left:16px;right:16px;bottom:12px;z-index:2;margin:0;text-align:center;color:#f4efe6;font-size:0.875rem;line-height:1.35;pointer-events:none}
 """,
 ]
-if hint_new in pol:
+# The quiet reader uses the same contrast and spacing as the zoom hint.
+hint_with_turn = hint_new.replace(">.viewer-zoom-hint{", ">.viewer-zoom-hint,.native-viewer .turn-quiet{")
+if hint_new in pol or hint_with_turn in pol:
     print("hint ya")
 else:
     hit = next((h for h in hints_old if h in pol), None)
@@ -129,7 +131,9 @@ old_dom = "onDoubleClick={e=>{clearTimeout(tapTimer.current);zoomTo(zoom>1?1:2.5
 new_dom = "onDoubleClick={e=>{clearTimeout(tapTimer.current);zoomTo(zoom>1?1:2.5,{x:e.clientX,y:e.clientY})}}><div className=\"facsimile-stage\">"
 old_bar = "<div className=\"viewer-bottom\" ref={bottomRef}>{marking?"
 new_bar = "<div className=\"viewer-bottom\" ref={bottomRef}>" + hint_el + "{marking?"
-if new_bar in viewer and old_dom not in viewer:
+turn_hint = '{turnStatus&&!quiet&&<p className="viewer-zoom-hint" role="status">{turnStatus}</p>}'
+bar_with_turn = new_bar.replace(hint_el, turn_hint + hint_el.replace("{zoomHint", "{!turnStatus&&zoomHint"))
+if (new_bar in viewer or bar_with_turn in viewer) and old_dom not in viewer:
     print("hint-dom ya")
 elif viewer.count(old_dom) == 1 and viewer.count(old_bar) == 1:
     viewer_p.write_text(viewer.replace(old_dom, new_dom, 1).replace(old_bar, new_bar, 1))

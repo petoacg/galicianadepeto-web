@@ -281,6 +281,7 @@ export default function Viewer({archiveRef,hit,onBack,onChange,quiet=false,onQui
   if(target)void turnTo(target.position);
   else setTurnNotice(tr('Non hai máis páxinas nesa dirección.','No hay más páginas en esa dirección.'));
  },[queued,indexPending,workError,cropping,marking,searching,zoom]);
+ // Only one announcement above the controls. Pending turns take precedence over the zoom hint.
  const turnStatus=queued>0?tr('Seguinte páxina pendente do índice…','Página siguiente pendiente del índice…')
   :queued<0?tr('Páxina anterior pendente do índice…','Página anterior pendiente del índice…'):turnNotice;
  useEffect(()=>{setQueued(0);setTurnNotice('')},[hit.path]);
