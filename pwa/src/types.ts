@@ -1,6 +1,4 @@
 export interface Hit {offerQuery?:boolean; title:string; path:string; position:number; imageId?:string|null;
- /** Normalised region for a private fragment reference on this page. */
- anchor?:{x:number;y:number;w:number;h:number};
  /** The number printed on the page («9»), when known: what the app shows and a researcher cites. `position` is the image (11). */
  label?:string|null;
  /** Internal PDF page, independent of the catalogue image position (which remains 1). */

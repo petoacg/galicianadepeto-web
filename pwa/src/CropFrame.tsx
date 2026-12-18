@@ -12,7 +12,7 @@ const clamp=(value:number,min:number,max:number)=>Math.min(max,Math.max(min,valu
 export const CROP_GUTTER=28;
 
 /** The rectangle the reader adjusts. The caption is not drawn here; it is added under the file. */
-export function CropFrame({imageRef,top,norm,busy,barRef,cite,onChange,onCancel,onDownload,onSaveReference,onPinch,onZoomAt,onWheelZoom}:{
+export function CropFrame({imageRef,top,norm,busy,barRef,cite,onChange,onCancel,onDownload,onPinch,onZoomAt,onWheelZoom}:{
  imageRef:React.RefObject<HTMLImageElement|null>
  top:number
  norm:CropNorm
@@ -22,7 +22,6 @@ export function CropFrame({imageRef,top,norm,busy,barRef,cite,onChange,onCancel,
  onChange:(next:CropNorm)=>void
  onCancel:()=>void
  onDownload:(caption:boolean)=>void
- onSaveReference?:(region:CropNorm)=>void
  onPinch?:(gesture:CropPinch)=>void
  onZoomAt?:(x:number,y:number)=>void
  onWheelZoom?:(x:number,y:number,deltaY:number)=>void
@@ -329,7 +328,6 @@ export function CropFrame({imageRef,top,norm,busy,barRef,cite,onChange,onCancel,
    </div>
    <span className="sr-only" role="status" aria-live="polite">{announcement}</span>
    <button type="button" className="text-button" onClick={onCancel}>{tr('Cancelar','Cancelar')}</button>
-   {onSaveReference&&<button type="button" className="text-button" disabled={busy} onClick={()=>onSaveReference(norm)}>{tr('Gardar referencia','Guardar referencia')}</button>}
    <button type="button" className="m3-filled-button inline" disabled={busy} aria-busy={busy} onClick={()=>onDownload(caption)}>{tr('Recortar','Recortar')}</button>
   </div>
  </>;

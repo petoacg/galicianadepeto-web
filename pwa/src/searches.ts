@@ -12,20 +12,7 @@ import type {SearchPreset} from './types';
 const KEEP = 20, MAX_AGE = 6 * 3600_000;
 interface Kept {key: string; at: number; result: SearchResult}
 const onTheWay = new Map<string, Promise<SearchResult>>();
-const pendingPresets = new Map<string, SearchPreset>();
-const pendingListeners = new Set<() => void>();
 let generation = 0;
-
-/** A request already in flight in this tab can be reopened without sending it again. */
-export function pendingSearch(): SearchPreset | undefined {
-  const values = [...pendingPresets.values()];
-  return values[values.length - 1];
-}
-export function subscribePendingSearch(listener: () => void): () => void {
-  pendingListeners.add(listener);
-  return () => pendingListeners.delete(listener);
-}
-function announcePending() { for (const listener of pendingListeners) listener(); }
 
 function cacheKey(preset: SearchPreset): string {
   const {id, createdAt, ...criteria} = preset;
@@ -74,12 +61,10 @@ export function firstResults(preset: SearchPreset, signal: AbortSignal): Promise
   const key = cacheKey(preset), born = generation;
   let request = onTheWay.get(key);
   if (!request) {
-    pendingPresets.set(key, preset);
-    announcePending();
     request = api<SearchResult>('search', {preset, sort: 'Relevancia', asc: false}).then(result => {
       if (result.hits.length && born === generation) void keep(key, result);
       return result;
-    }).finally(() => { onTheWay.delete(key); pendingPresets.delete(key); announcePending(); });
+    }).finally(() => onTheWay.delete(key));
     onTheWay.set(key, request);
   }
   const shared = request;
