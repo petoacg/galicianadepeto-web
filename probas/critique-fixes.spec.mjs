@@ -267,6 +267,13 @@ test('Estoxo conserva o encadre e permite revisar unha cita antes de gardar',asy
   await page.goto(site.url+'?captura'+route);
   await page.locator('.hit').first().click();
   await page.locator('.facsimile img.ready').first().waitFor();
+  const nav=page.locator('.desk-nav');
+  const [previous,number,next]=await nav.locator('button').all();
+  const [beforeBox,numberBox,afterBox]=await Promise.all([previous.boundingBox(),number.boundingBox(),next.boundingBox()]);
+  expect(beforeBox.width).toBeGreaterThanOrEqual(43.99);
+  expect(afterBox.width).toBeGreaterThanOrEqual(43.99);
+  expect(beforeBox.x+beforeBox.width).toBeLessThanOrEqual(numberBox.x+.1);
+  expect(numberBox.x+numberBox.width).toBeLessThanOrEqual(afterBox.x+.1);
   await page.locator('.facsimile').click({trial:true});
   const box=await page.locator('.facsimile').boundingBox();
   const open=page.getByRole('button',{name:'Estoxo'});

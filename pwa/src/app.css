@@ -2350,6 +2350,18 @@ html body .m3-sheet-body:has(.estoxo){padding:0 12px max(8px,var(--bottom-inset,
 .doc-results [role=status]{margin-top:6px}
 .doc-results [role=status]:empty{display:none}
 .native-viewer .viewer-bottom .match-query>svg{margin:0}
+/* Compact workbench: keep the page controls and tools together, with the
+   caption belonging to the page number rather than spanning the arrows. */
+.native-viewer .viewer-footer:has(.desk-nav){min-height:66px;padding:3px 4px}
+.native-viewer .desk-nav .desk-name{grid-column:2;grid-row:1;position:static}
+.native-viewer .desk-nav button:first-of-type{grid-column:1;grid-row:1 / 3}
+.native-viewer .desk-nav .viewer-page-count{grid-column:2;grid-row:2}
+.native-viewer .desk-nav button:last-of-type{grid-column:3;grid-row:1 / 3}
+/* The editor reads as one task: selection, contextual actions, then save. */
+.passages.editing{padding:10px 12px 8px}
+.passages.editing p{margin:0 0 2px;line-height:1.3}
+.passages.editing>div{min-height:48px;gap:4px}
+.passages.editing .passage-save{min-width:92px}
 @media(max-width:365px){
  .native-viewer .viewer-bottom:has(.desk-nav){left:6px;right:6px}
  .native-viewer .viewer-bottom .research-tools{gap:2px;padding:0}
