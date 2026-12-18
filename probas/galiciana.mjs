@@ -40,6 +40,7 @@ export async function simulate(context, log, slow = () => 0, options = {}) {
         if (name === 'publicarRecomendaciones') { log.push('publicar:' + args[0]); const ok = args[0] === 'clave-de-proba'; if (ok) options.recos = {items: args[1], publicado: 2};
           return ok ? {ok: true, value: {publicado: 2}} : {ok: false, error: 'Clave de admin incorrecta.'}; }
         if (name === 'imagenReferencia' && /imagen_id/.test(args[0])) return {ok: true, value: {mime: 'image/jpeg', base64: paxinaJpeg}};
+        if (name === 'pdfReferencia' && args[0] === '8001' && options.pdf) return {ok: true, value: {base64: options.pdf}};
         log.push(name + (name === 'recursoReferencia' ? ':' + args[0] + ':' + args[2] : name === 'buscarReferencia' ? ':' + args[0].query : ''));
         logged = true;
         if (name === 'buscarReferencia') { await new Promise(done => setTimeout(done, slow(args[0].query))); log.push('resposta:' + args[0].query); }

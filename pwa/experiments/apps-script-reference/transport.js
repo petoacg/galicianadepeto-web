@@ -836,6 +836,11 @@
           const media = await rpc(signal, 'imagenReferencia', p.get('url'));
           return new Response(decode(media.base64), {headers:{'Content-Type':media.mime}});
         }
+        case '/api/pdf': {
+          if (!/^\d{1,12}$/.test(id || '')) return json({error:'Identificador de PDF no válido.'},400);
+          const pdf = await rpc(signal, 'pdfReferencia', id);
+          return new Response(decode(pdf.base64), {headers:{'Content-Type':'application/pdf'}});
+        }
         case '/api/image': return new Response(await image(path, position, id, signal, Number(p.get('width')) || undefined), {headers:{'Content-Type':'image/jpeg'}});
         case '/api/archive/filter': {
           const { hits, query } = JSON.parse(init.body);

@@ -8,7 +8,7 @@ import {historyOn,setHistoryOn} from './readingHistory';
 import legalEs from './legal.json';
 import legalGl from './legal_gl.json';
 import {chooseLang,lang} from './i18n';
-import {openInstall,installOfferSupported,installOfferOn,setInstallOfferOn} from './InstallGate';
+import {openInstall,installOfferSupported,installOfferOn,setInstallOfferOn} from './installState';
 import {checkForUpdate,subscribeUpdate,updateState} from './updates';
 import {fullscreenSupported,fullscreenOfferOn,setFullscreenOffer,installedApp,enterFullscreen,exitFullscreen} from './Fullscreen';
 

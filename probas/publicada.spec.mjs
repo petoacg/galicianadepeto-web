@@ -2,9 +2,11 @@
 import {test as base, expect} from '@playwright/test';
 import {readdir, stat} from 'node:fs/promises';
 import {fileURLToPath} from 'node:url';
+import {createRequire} from 'node:module';
 import {scope, serve} from './servidor.mjs';
 import {ficha, obra, obraPdf, obraSenTexto, simulate} from './galiciana.mjs';
 const root = fileURLToPath(new URL(process.env.GDP_SITE ?? '../', import.meta.url));
+const requireFromApp = createRequire(new URL('../pwa/package.json', import.meta.url));
 
 const test = base.extend({
   site: async ({}, use) => { const site = await serve(root); await use(site); await site.close(); },
@@ -50,7 +52,7 @@ test('no se sale de la pantalla a 360 px', async ({app}) => {
 });
 test('la primera carga no trae las piezas del PDF', async ({app}) => {
   await app.page.goto(app.site.url); await app.ready(); await app.controlled();
-  expect(app.site.state.requests.filter(path => /NotoSans/.test(path))).toEqual([]);
+  expect(app.site.state.requests.filter(path => /NotoSans|\/pdf-/.test(path))).toEqual([]);
   const scripts = app.site.state.requests.filter(path => path.endsWith('.js'));
   const sizes = await Promise.all([...new Set(scripts)].map(async path => (await stat(root + path.slice(scope.length))).size));
   expect(sizes.reduce((a, b) => a + b, 0)).toBeLessThan(779_000); // 778,6 KB (17 dec): sobe 1 KB polo editor de recortes, que se carga só ao gardar unha recomendación.
@@ -218,12 +220,36 @@ test('la ficha enseña sus datos y abre la copia con páginas, no el PDF', async
   await expect(page.getByText('Páxina 1 de 6')).toBeVisible();
   expect(log).not.toContain('recursoReferencia:mets:' + obraPdf);
 });
-test('una obra que solo está en PDF se dice y se abre fuera', async ({app, context}) => {
+test('una obra que solo está en PDF se lee y se amplía en el visor', async ({app, context}) => {
+  const {PDFDocument, rgb} = requireFromApp('pdf-lib');
+  const pdf = await PDFDocument.create();
+  for (const color of [rgb(0, .7, 0), rgb(.8, 0, 0)]) {
+    pdf.addPage([200, 300]).drawRectangle({x: 0, y: 0, width: 200, height: 300, color});
+  }
+  await simulate(context, [], undefined, {ficha: ficha(obraPdf), pdf: await pdf.saveAsBase64()});
+  await abreFicha(app);
+  const {page} = app;
+  await page.getByRole('button', {name: 'Abrir copia dixital'}).click();
+  const first = page.getByRole('img', {name: 'Páxina 1 de 2'});
+  await expect(first).toBeVisible();
+  expect(await first.evaluate(el => el.getContext('2d').getImageData(10, 10, 1, 1).data[1])).toBeGreaterThan(100);
+  const width = (await first.boundingBox()).width;
+  await page.getByRole('button', {name: 'Ampliar', exact: true}).click();
+  await expect.poll(async () => (await first.boundingBox()).width).toBeGreaterThan(width);
+  await page.getByRole('button', {name: 'Páxina seguinte'}).click();
+  const second = page.getByRole('img', {name: 'Páxina 2 de 2'});
+  await expect(second).toBeVisible();
+  expect(await second.evaluate(el => el.getContext('2d').getImageData(10, 10, 1, 1).data[0])).toBeGreaterThan(160);
+  await page.getByRole('button', {name:'Volver', exact:true}).click();
+  await expect(page.getByRole('heading', {name: 'Datos do catálogo'})).toBeVisible();
+});
+test('si Galiciana no entrega el PDF, se puede reintentar o abrir su original', async ({app, context}) => {
   const log = []; await simulate(context, log, undefined, {ficha: ficha(obraPdf)});
   await abreFicha(app);
   const {page} = app;
   await page.getByRole('button', {name: 'Abrir copia dixital'}).click();
-  await expect(page.getByRole('heading', {name: 'Esta copia é un só PDF'})).toBeVisible();
+  await expect(page.getByText('Non se puido abrir o PDF aquí.')).toBeVisible();
+  await expect(page.getByRole('button', {name: 'Reintentar'})).toBeVisible();
   await expect(page.getByRole('link', {name: 'Abrir o PDF en Galiciana'})).toHaveAttribute('href', /idImagen=8001$/);
   await page.waitForTimeout(1500);
   await expect(page.getByText('Comproba a conexión')).toHaveCount(0);

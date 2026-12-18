@@ -2,47 +2,7 @@ import {tr,lang,chooseLang} from './i18n';
 import {useEffect,useState} from 'react';
 import {ShellIcon,MaterialIcon} from './components';
 import {BottomSheet} from './FolderSheet';
-import {installedApp} from './Fullscreen';
-
-/**
- * How to install. The web works in a browser tab from the first visit: nobody has to install
- * an app before seeing whether it helps. This screen opens only when asked (Acerca de, or the
- * offer after the first saved page, both through ?instalar). Chrome, Edge and Samsung Internet on Android hand over their own install dialog;
- * Safari, Firefox and the iPhone browsers have none, so a short drawn guide shows the way.
- */
-type InstallEvent=Event&{prompt:()=>Promise<void>;userChoice:Promise<{outcome:'accepted'|'dismissed'}>};
-let deferred:InstallEvent|undefined;
-const listeners=new Set<()=>void>();
-if(typeof window!=='undefined'){
- // The browser may offer installation before React starts: keep it from the first moment.
- window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e as InstallEvent;listeners.forEach(l=>l())});
- window.addEventListener('appinstalled',()=>{deferred=undefined;listeners.forEach(l=>l())});
-}
-
-export function installGateWanted():boolean{
- if(typeof window==='undefined'||installedApp())return false;
- const params=new URLSearchParams(location.search);
- // ?captura: the store screenshots of the manifest are taken from the app itself, without this screen.
- if(params.has('captura'))return false;
- return params.has('instalar');
-}
-/**
- * The aim is that people end up installing it, without a wall in front of the app. Not installed,
- * the app offers it exactly as it offers a new version once installed (App.tsx): a line at the top
- * and, once each time the app opens, a dialog. Acerca de switches it off for good. The choice
- * belongs to this browser, so it is not part of the backup.
- */
-const OFFER='gdp_install_offer';
-export const installOfferSupported=()=>typeof window!=='undefined'&&!installedApp()&&!new URLSearchParams(location.search).has('captura');
-export function installOfferOn():boolean{if(!installOfferSupported())return false;try{return localStorage.getItem(OFFER)!=='0'}catch{return true}}
-export function setInstallOfferOn(on:boolean){try{localStorage.setItem(OFFER,on?'1':'0')}catch{/* stays as it was for this visit */}}
-// Opens the install screen in place, without reloading (30 nov: nothing makes you wait). The screen keeps its own
-// history entry, so Back closes it and returns to the same screen, as when it was a page of its own.
-let pushedGate=false;
-const showGate=()=>{pushedGate=true;history.pushState(history.state,'',location.pathname+'?instalar'+location.hash);window.dispatchEvent(new Event('gdpeto-open-install'))};
-// From a dialog, its Back entry goes first, or leaving it would also undo the install screen's entry.
-export const openInstall=()=>{if(!installOfferSupported())return;if(!(history.state as {gdpOverlay?:boolean}|null)?.gdpOverlay){showGate();return}let done=false;const go=()=>{if(done)return;done=true;window.removeEventListener('popstate',later);showGate()},later=()=>setTimeout(go);window.addEventListener('popstate',later);setTimeout(go,400)};
-export const installWhy=()=>tr('Instalada vai mellor: ábrese ao momento desde a icona e sen barras do navegador.','Instalada va mejor: se abre al momento desde el icono y sin barras del navegador.');
+import {closeInstall,installGateClosed,installListeners,installPrompt,takeInstallPrompt} from './installState';
 
 type Platform='android-chrome'|'android-samsung'|'android-firefox'|'ios-safari'|'ios-chrome'|'ios-firefox'|'desktop-safari'|'desktop-chromium'|'desktop-other';
 function platform():Platform{
@@ -96,26 +56,38 @@ function guide(p:Platform):{steps:Step[];note?:string}{
  }
 }
 
-export function InstallGate({onContinue}:{onContinue:()=>void}){
- const [, setTick]=useState(0),[guideOpen,setGuideOpen]=useState(false),[installed,setInstalled]=useState(false),[already,setAlready]=useState(false),[waited,setWaited]=useState(false);
+export default function InstallGate({onContinue}:{onContinue:()=>void}){
+ const [, setTick]=useState(0),[guideOpen,setGuideOpen]=useState(false),[requested,setRequested]=useState(false),[installed,setInstalled]=useState(false),[waited,setWaited]=useState(false);
  const p=platform();
- useEffect(()=>{const l=()=>setTick(t=>t+1);listeners.add(l);
+ useEffect(()=>{const l=()=>setTick(t=>t+1);installListeners.add(l);
   // Chrome needs a moment to decide the app can be installed; until then the button waits.
   const t=setTimeout(()=>setWaited(true),1500);
-  const onInstalled=()=>setInstalled(true);window.addEventListener('appinstalled',onInstalled);
-  // Already installed on this phone: Chrome lists it, and it can only be opened from its icon.
-  void (navigator as Navigator&{getInstalledRelatedApps?:()=>Promise<unknown[]>}).getInstalledRelatedApps?.().then(list=>{if(list.length)setAlready(true)}).catch(()=>{});
-  return()=>{listeners.delete(l);clearTimeout(t);window.removeEventListener('appinstalled',onInstalled)}},[]);
- const proceed=()=>{if(pushedGate){pushedGate=false;history.back();onContinue();return}if(location.search)history.replaceState(history.state,'',location.pathname+location.hash);onContinue()};
- useEffect(()=>{const back=()=>{if(!new URLSearchParams(location.search).has('instalar')){pushedGate=false;onContinue()}};window.addEventListener('popstate',back);return()=>window.removeEventListener('popstate',back)},[onContinue]);
+  const accepted=()=>setRequested(true);window.addEventListener('appinstalled',accepted);
+  return()=>{installListeners.delete(l);clearTimeout(t);window.removeEventListener('appinstalled',accepted)}},[]);
+ useEffect(()=>{
+  const browser=navigator as Navigator&{getInstalledRelatedApps?:()=>Promise<{platform:string}[]>};
+  if(installed||!browser.getInstalledRelatedApps)return;
+  let live=true;
+  const check=()=>void browser.getInstalledRelatedApps?.().then(list=>{
+   if(live&&list.some(app=>app.platform==='webapp'))setInstalled(true);
+  }).catch(()=>{});
+  const visible=()=>{if(!document.hidden)check()};
+  check();document.addEventListener('visibilitychange',visible);
+  // On Android the confirmation event precedes creation of the WebAPK.
+  const checks=requested?[2000,5500,12000].map(delay=>window.setTimeout(check,delay)):[];
+  return()=>{live=false;checks.forEach(clearTimeout);document.removeEventListener('visibilitychange',visible)};
+ },[requested,installed]);
+ const proceed=()=>{closeInstall();onContinue()};
+ useEffect(()=>{const back=()=>{if(installGateClosed())onContinue()};window.addEventListener('popstate',back);return()=>window.removeEventListener('popstate',back)},[onContinue]);
  async function install(){
-  if(!deferred){setGuideOpen(true);return}
-  const e=deferred;await e.prompt();const choice=await e.userChoice.catch(()=>({outcome:'dismissed' as const}));
-  if(choice.outcome==='accepted')setInstalled(true);
-  deferred=undefined;setTick(t=>t+1);
+  const event=takeInstallPrompt();
+  if(!event){setGuideOpen(true);return}
+  setTick(t=>t+1);
+  try{await event.prompt();if((await event.userChoice).outcome==='accepted')setRequested(true);}
+  catch{setGuideOpen(true)}
  }
- const g=guide(p),canPrompt=!!deferred,unsupported=!g.steps.length&&!canPrompt;
- const primary=installed?null:already?null:canPrompt||(p==='android-chrome'||p==='desktop-chromium')&&!waited?{label:tr('Instalar a app','Instalar la app'),busy:!canPrompt&&!waited}:unsupported?null:{label:tr('Como instalala','Cómo instalarla'),busy:false};
+ const g=guide(p),canPrompt=!!installPrompt(),unsupported=!g.steps.length&&!canPrompt;
+ const primary=installed?null:canPrompt||!requested&&(p==='android-chrome'||p==='desktop-chromium')&&!waited?{label:tr('Instalar a app','Instalar la app'),busy:!canPrompt&&!waited}:unsupported?null:{label:tr('Como instalala','Cómo instalarla'),busy:false};
  return <div className="install-gate" role="main" aria-labelledby="install-gate-title">
   {/* The language comes first, so everyone can follow the steps that follow. */}
   <div className="install-gate-language" role="group" aria-label={tr('Idioma','Idioma')}>
@@ -133,9 +105,7 @@ export function InstallGate({onContinue}:{onContinue:()=>void}){
    </ul>
   </div>
   <div className="install-gate-actions">
-   {installed&&<p className="install-gate-done" role="status"><MaterialIcon name="download_done" size={22}/>{tr('Listo. Abre Galiciana de Peto desde a icona GdPeto.','Listo. Abre Galiciana de Peto desde el icono GdPeto.')}</p>}
-   {!installed&&already&&<p className="install-gate-done" role="status"><MaterialIcon name="download_done" size={22}/>{tr('Xa a tes instalada. Ábrea desde a icona GdPeto da pantalla de inicio.','Ya la tienes instalada. Ábrela desde el icono GdPeto de la pantalla de inicio.')}</p>}
-   {unsupported&&!installed&&!already&&<p className="install-gate-note">{g.note}</p>}
+   {installed?<p className="install-gate-done" role="status"><MaterialIcon name="download_done" size={22}/>{tr('Xa a tes instalada. Ábrea desde a icona GdPeto da pantalla de inicio.','Ya la tienes instalada. Ábrela desde el icono GdPeto de la pantalla de inicio.')}</p>:requested?<p className="install-gate-note" role="status">{tr('Pediches instalar a app. Cando apareza a icona GdPeto na pantalla de inicio, ábrea desde alí.','Has solicitado la instalación. Cuando aparezca el icono GdPeto en la pantalla de inicio, ábrela desde allí.')}</p>:unsupported?<p className="install-gate-note">{g.note}</p>:null}
    {primary&&/* F22 (12 dec): never a grey, dead button while Chrome decides; a tap before its offer opens the guide. */<button type="button" className="m3-filled-button install-gate-primary" aria-busy={primary.busy||undefined} onClick={()=>void install()}>{primary.label}</button>}
    <button type="button" className="install-gate-continue" onClick={proceed}>{tr('Seguir no navegador','Seguir en el navegador')}</button>
   </div>

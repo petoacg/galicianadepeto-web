@@ -898,11 +898,16 @@ html body .m3-sheet-body{padding-left:max(20px,env(safe-area-inset-left,0px));pa
 .native-viewer .viewer-image-wait{padding:0 16px 8px}
 .native-viewer .viewer-too-large>.row{flex-wrap:wrap;gap:8px}
 .native-viewer .viewer-top>.error{padding:8px 16px 12px;max-width:760px;margin:0 auto}
+.pdf-reader,.pdf-loading{position:absolute;inset:var(--frame-pad,64px) 0 0;background:var(--reader-viewport)}
+.pdf-reader{display:flex;flex-direction:column;z-index:1}
+.pdf-reader-pages{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:12px;box-sizing:border-box}
+.pdf-reader-pages canvas:not([hidden]){display:block;margin-inline:auto;border-radius:6px;background:#fff}
+.pdf-reader-notice,.pdf-loading{margin:0;padding:24px;text-align:center;color:var(--ink)}
+.pdf-reader-controls{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;padding:4px 8px max(4px,var(--bottom-inset,0px));background:var(--surface);color:var(--ink)}
+.pdf-reader-controls>span{padding-inline:6px;text-align:center}
+.pdf-reader-controls button:disabled{opacity:.42}
+.native-viewer.quiet .pdf-reader{top:0}
 /* A work kept as one PDF: said plainly, with its cover and one way to open it. */
-.pdf-only{position:absolute;inset:var(--frame-pad,64px) 0 0;z-index:1;overflow:auto;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:12px;padding:24px 24px calc(24px + env(safe-area-inset-bottom,0px));text-align:center}
-.pdf-only>img{max-height:min(38svh,320px);max-width:min(70%,240px);margin-bottom:8px;border-radius:6px;background:var(--reader-paper)}
-.pdf-only>h2{margin:0;font-size:var(--sp-22,1.375rem);line-height:var(--sp-28,1.75rem);font-weight:600;color:var(--ink);text-wrap:balance}
-.pdf-only>p{margin:0;max-width:44ch;font-size:var(--sp-16,1rem);line-height:var(--sp-24,1.5rem);color:var(--muted);text-wrap:pretty}
 /* With a mouse there is no swiping sideways: the alphabet shows whole, on as many lines as it needs. */
 @media (min-width:600px){}
 /* (13 dec): wrapped, the 27 letters left the Z alone on a third line; three even rows of nine read as one index. */
@@ -1663,7 +1668,6 @@ html body .folder-sheet-parent select{flex:1;min-width:0;border:1px solid var(--
 .search-screen .hit-page.visited{color:var(--muted)}
 .about-group h2{color:var(--muted);font-size:var(--sp-14,.875rem);font-weight:600}
 /* (6 dec): the install/update strip keeps its place, but its button is tonal, so the strongest blue on a screen is the screen's own action. */
-.pdf-only>.m3-filled-button.inline{margin-top:12px;text-decoration:none}
 /* Adapt (audit 6 dec): the 40 px search square keeps its look but answers a 48 px touch. */
 .native-search-field>.icon-button.home-search-go::before{content:"";position:absolute;inset:-4px}
 /* (6 dec, 0.6.46): the first document's page number keeps its place, empty, until the work's own index says which page it is. */

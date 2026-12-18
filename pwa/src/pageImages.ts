@@ -11,7 +11,7 @@ export interface PageImage {url: string; width: number; height: number;
 
 const KEEP = 5;
 const images = new Map<string, PageImage>();
-const reading = new Map<string, Promise<PageImage>>();
+const reading = new Map<string, {image: HTMLImageElement; request: Promise<PageImage>}>();
 
 // An image is the same page whatever number a source gave it, so the image id leads the key:
 // correcting the number after the page index arrives must not download or redraw it again.
@@ -50,10 +50,8 @@ function keep(key: string, image: PageImage) {
   }
 }
 
-function loadImage(url: string, background = false): Promise<PageImage> {
+function loadImage(url: string, image = new Image()): Promise<PageImage> {
   return new Promise((resolve, reject) => {
-    const image = new Image();
-    if (background) image.fetchPriority = 'low';
     image.referrerPolicy = 'no-referrer';
     image.onload = () => resolve({url, width: image.naturalWidth, height: image.naturalHeight, hold: image});
     image.onerror = () => reject(new Error('load'));
@@ -72,12 +70,17 @@ export function preloadPage(path: string, position: number, imageId: string, rec
   const ready = cachedPage(key);
   if (ready) return Promise.resolve(ready);
   const pending = reading.get(key);
-  if (pending) return pending;
-  const request = loadImage(recommendation ? jpegUrl(imageId) : originalUrl(imageId), recommendation === 'visible').then(page => {
+  if (pending) {
+    if (recommendation === 'open') pending.image.fetchPriority = 'high';
+    return pending.request;
+  }
+  const image = new Image();
+  if (recommendation) image.fetchPriority = recommendation === 'visible' ? 'low' : 'high';
+  const request = loadImage(recommendation ? jpegUrl(imageId) : originalUrl(imageId), image).then(page => {
     keep(key, page);
     return page;
   }).finally(() => reading.delete(key));
-  reading.set(key, request);
+  reading.set(key, {image, request});
   return request;
 }
 

@@ -247,6 +247,24 @@ test.describe('sin instalar', () => {
     await page.getByRole('button', {name: 'Seguir no navegador'}).press('Enter');
     await expect(page.getByRole('heading', {name: 'Galiciana de Peto', level: 1})).toBeFocused();
   });
+  test('aceptar la instalación no confirma que Android ya creó el icono', async ({web: {page, open}}) => {
+    await page.addInitScript(() => {
+      navigator.getInstalledRelatedApps = async () => window.gdpInstalled ? [{platform: 'webapp'}] : [];
+    });
+    await open('?instalar');
+    await page.evaluate(() => {
+      const event = new Event('beforeinstallprompt', {cancelable: true});
+      event.prompt = async () => { window.dispatchEvent(new Event('appinstalled')); };
+      event.userChoice = Promise.resolve({outcome: 'accepted'});
+      window.dispatchEvent(event);
+    });
+    await page.getByRole('button', {name: 'Instalar a app', exact: true}).click();
+    const status = page.locator('.install-gate-actions').getByRole('status');
+    await expect(status).toContainText('Pediches instalar a app');
+    await expect(status).not.toContainText('Xa a tes instalada');
+    await page.evaluate(() => { window.gdpInstalled=true; document.dispatchEvent(new Event('visibilitychange')); });
+    await expect(status).toContainText('Xa a tes instalada');
+  });
 });
 
 // DESIGN.md › Movimiento (web): con el teclado nada se anima, y dos Intro seguidos pasan dos páginas.

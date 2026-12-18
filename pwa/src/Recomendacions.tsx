@@ -57,11 +57,11 @@ function RecoCard({reco, onOpen, eager}: {reco: Reco; onOpen?: () => void; eager
       clearTimeout(timer);
       if (entries[entries.length - 1].intersectionRatio >= .75) timer = window.setTimeout(() => {
         if (!document.hidden && !holdBackground()) void preloadPage(path, position, imageId, 'visible').catch(() => {});
-      }, 450);
+      }, eager ? 0 : 450);
     }, {threshold: .75});
     io.observe(target);
     return () => {clearTimeout(timer); io.disconnect();};
-  }, [path, position, imageId]);
+  }, [path, position, imageId, eager]);
   const body = <>
     <span className={'house-rec-image' + (zone ? ' fragment' : '')}>
       {zone || reco.crop ? <FragmentImage key={frameKey(reco)} reco={reco} zone={zone} eager={eager}/> : <Thumbnail src={thumb(reco)} eager={eager}/>}

@@ -97,6 +97,22 @@ if (endpoint) {
   await mkdir(new URL('assets/',site),{recursive:true});
   await mkdir(new URL('fonts/',site),{recursive:true});
   const files = [];
+  // The reader and its decoding resources are optional. The worker and its fonts never load at startup.
+  const pdfPackage = new URL('node_modules/pdfjs-dist/', project);
+  const {version:pdfVersion} = JSON.parse(await readFile(new URL('package.json',pdfPackage),'utf8'));
+  const pdfPath=`assets/pdf-${pdfVersion}/`;
+  const addPdfAsset=async(source,target=source)=>{
+    await mkdir(new URL(pdfPath+target.slice(0,target.lastIndexOf('/')+1),site),{recursive:true});
+    await copyFile(new URL(source,pdfPackage),new URL(pdfPath+target,site));
+    files.push('./'+pdfPath+target);
+  };
+  await addPdfAsset('LICENSE');
+  await addPdfAsset('legacy/build/pdf.worker.min.mjs','pdf.worker.min.mjs');
+  for(const directory of ['cmaps','standard_fonts','wasm']){
+    for(const entry of await readdir(new URL(directory+'/',pdfPackage),{withFileTypes:true})){
+      if(entry.isFile())await addPdfAsset(directory+'/'+entry.name);
+    }
+  }
   // Cards published before crops were included. Keep on demand, outside the startup cache.
   const crops = {};
   const directory = new URL('public/recomendacions/', project);
@@ -166,6 +182,12 @@ if (endpoint) {
     description:about,url:home,image:home+'compartir.jpg','image:width':1200,'image:height':630,'image:type':'image/jpeg',
     'image:alt':'Galiciana de Peto: persoas, lugares e historias entre as súas páxinas',locale:'gl_ES','locale:alternate':'es_ES'})
     .map(([name,value]) => '<meta property="og:' + name + '" content="' + value + '">').join('') + '<meta name="twitter:card" content="summary_large_image">';
+  const homeRecos='(!location.hash||/^(#screen=home)(?:&|$)/.test(location.hash))&&!new URLSearchParams(location.search).has("instalar")';
+  const earlyRecos='<script>if('+homeRecos+'&&!globalThis.google?.script?.run){' +
+    'const control=new AbortController(),timer=setTimeout(()=>control.abort(),90000);' +
+    'globalThis.gdpRecsEarly=fetch(globalThis.gdpAppsScriptEndpoint,{method:"POST",credentials:"omit",headers:{"Content-Type":"text/plain;charset=UTF-8"},body:\'{"name":"leerRecomendaciones","args":[]}\',signal:control.signal})' +
+    '.then(async r=>{const v=await r.json();if(!r.ok||!v.ok)throw Error(v.error||"recomendacions");return v.value}).finally(()=>clearTimeout(timer));' +
+    'globalThis.gdpRecsEarly.catch(()=>{});}</script>';
   // The app's stylesheet goes after the splash's inline style, so the app's body rules win.
   const page = html.slice(0, loaderStart).replace('<title>', () =>
     preview + '<meta name="robots" content="noindex, nofollow"><meta name="theme-color" content="#15222d"><meta name="apple-mobile-web-app-status-bar-style" content="black"><script>try{var t=localStorage.getItem(\'ui_theme\');if(t===\'light\'||t===\'system\'&&matchMedia(\'(prefers-color-scheme: light)\').matches){document.querySelector(\'meta[name=theme-color]\').content=\'#f1f5f9\';document.querySelector(\'meta[name=apple-mobile-web-app-status-bar-style]\').content=\'default\'}}catch(e){}</script>' +
@@ -177,12 +199,12 @@ if (endpoint) {
     // not on Apple devices, which read in their own (main.tsx, html.apple).
     '<script>(function(){function p(h,t){var l=document.createElement("link");l.rel="preload";l.as="font";l.type=t;l.crossOrigin="";l.href=h;document.head.appendChild(l)}' +
     'p("./fonts/' + iconFont + '","font/ttf");p("./fonts/' + filledFont + '","font/ttf");if(/Macintosh|iPhone|iPad|iPod/.test(navigator.userAgent))document.documentElement.classList.add("apple");else p("./fonts/' + textFont + '","font/woff2")})()</script>' +
-    '<script>globalThis.gdpAppsScriptEndpoint=' + JSON.stringify(apiUrl.href) + ';globalThis.gdpFail=function(){' + failure + 'navigator.serviceWorker?.getRegistration().then(r=>r?.waiting?.postMessage({type:"ACTIVATE"}));};</script><title>').replace('</head>', () => '<link rel="stylesheet" href="./assets/' + entryCss + '"></head>') +
+    '<script>globalThis.gdpAppsScriptEndpoint=' + JSON.stringify(apiUrl.href) + ';globalThis.gdpFail=function(){' + failure + 'navigator.serviceWorker?.getRegistration().then(r=>r?.waiting?.postMessage({type:"ACTIVATE"}));};</script>' + earlyRecos + '<title>').replace('</head>', () => '<link rel="stylesheet" href="./assets/' + entryCss + '"></head>') +
     '<script src="./assets/' + transportName + '"></script>' +
     // Start the one Home request while the module graph loads. Its first published crop can
     // then be discovered before React mounts; the full page keeps its existing viewer warmup.
-    '<script>if(!location.hash||/^(#screen=home)(?:&|$)/.test(location.hash)){' +
-    'globalThis.gdpRecsEarly=fetch("/api/recomendacions").then(async r=>{const v=await r.json();if(!r.ok||v.error)throw Error(v.error||"recomendacions");return v});' +
+    '<script>if('+homeRecos+'){' +
+    'globalThis.gdpRecsEarly??=fetch("/api/recomendacions").then(async r=>{const v=await r.json();if(!r.ok||v.error)throw Error(v.error||"recomendacions");return v});' +
     'globalThis.gdpRecsEarly.then(v=>{const first=v.items?.[0],z=first?.zones?.[0];if(!first?.imageId||first.whole||first.crop||!z)return;' +
     'const key=[first.imageId,...[z.x,z.y,z.w,z.h].map(n=>Math.round(n*1e6))].join("-");const src=globalThis.gdpCrops?.[key];if(!src)return;' +
     'const link=document.createElement("link");link.rel="preload";link.as="image";link.href=src;link.fetchPriority="high";document.head.append(link)},()=>{});' +
@@ -232,6 +254,8 @@ if (endpoint) {
   const later = new Set();
   for (const {path, kind} of split.metafile.outputs['out/' + entryJs].imports) {
     const file = path.split('/').pop();
+    // The browser installation guide is only useful when explicitly opened.
+    if (split.metafile.outputs['out/' + file]?.entryPoint === 'src/InstallGate.tsx') continue;
     if (kind === 'dynamic-import' && file.endsWith('.js')) { const one = new Set(); const walk = f => { if (one.has(f)) return; one.add(f);
       for (const i of split.metafile.outputs['out/' + f].imports) if (i.kind === 'import-statement' && i.path.endsWith('.js')) walk(i.path.split('/').pop()); }; walk(file);
       for (const f of one) if (!shared.has('./assets/' + f)) later.add('./assets/' + f); }
