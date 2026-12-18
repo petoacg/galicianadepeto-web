@@ -2119,6 +2119,26 @@ html body .m3-sheet.fixed .m3-sheet-body{flex:1}
 .archive-saved .archive-native-hit.picked{outline:2px solid var(--primary);outline-offset:-2px;background:var(--selection)}
 .archive-saved .archive-native-note{display:flex;align-items:baseline;gap:8px;min-height:48px;margin:0;padding:12px 0;background:transparent}
 .archive-saved .archive-native-note>.svg-icon{flex:none;color:var(--muted)}
+.archive-saved .archive-native-note span{-webkit-line-clamp:2}
+.archive-details-toggle{display:inline-flex;align-items:center;gap:4px;min-height:44px;margin:0 0 2px -10px}
+.archive-page-details{padding:4px 0 8px}
+.search-screen .result-status-row{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:48px;margin-top:4px}
+.search-screen .result-status-row .result-status{min-width:0;margin:0;padding:0}
+.search-screen .result-status-row .result-status-toggle{flex:none;margin:0}
+.search-form .search-theme-chips{margin-bottom:0;padding-bottom:0}
+.search-form .search-themes-toggle{display:inline-flex;align-items:center;gap:4px;min-height:44px;margin:0 0 8px -10px}
+.viewer-actions .viewer-actions-group{margin:16px 0 8px;font-size:var(--sp-14,.875rem);line-height:var(--sp-20,1.25rem);font-weight:600;color:var(--muted)}
+.viewer-actions .viewer-action-publication+.viewer-actions-group{margin-top:0}
+.viewer-actions .viewer-action-tiles{margin:0 0 8px}
+.viewer-actions .viewer-action-tile{min-height:72px}
+.viewer-quick-zoom{display:flex;align-items:center;justify-content:space-between;gap:4px;min-height:56px;padding:0 4px;color:var(--muted)}
+.viewer-quick-zoom>.text-button{min-width:64px}
+.viewer-quick-zoom>span{min-width:48px;text-align:right;font-size:var(--sp-14,.875rem);font-variant-numeric:tabular-nums}
+.explore-timeline-toggle{display:inline-flex;align-items:center;justify-self:start;gap:4px;margin-left:-10px}
+.explore-part-head small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.explore-shelf-page .explore-shelf-item{width:84px}
+.explore-shelf-page .explore-shelf-item>.thumbnail,.explore-shelf-page .explore-shelf-item .thumb,.explore-shelf-page .explore-shelf-item img{width:84px;height:112px}
+.explore-shelf-page .explore-shelf-item:not(.waiting)>span:last-child{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
 .archive-shelf-group{border:0;background:transparent;border-radius:0}
 .search-screen .work-count{border:0;margin:4px 0;padding:0}
 .search-screen .work-heading{margin-bottom:6px}

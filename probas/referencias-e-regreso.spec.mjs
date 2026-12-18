@@ -10,6 +10,7 @@ test.beforeEach(async ({context}) => {await simulate(context, []);});
 
 test('a cronoloxía volve ao ano escollido desde o seu día', async ({page}) => {
   await page.goto(site.url + '#screen=explore');
+  await page.getByRole('button', {name:'Explorar por ano'}).click();
   const strip = page.getByRole('slider');
   const first = Number(await strip.getAttribute('aria-valuenow'));
   await strip.press('PageDown');
@@ -18,6 +19,32 @@ test('a cronoloxía volve ao ano escollido desde o seu día', async ({page}) => 
   await expect(page).toHaveURL(/screen=day/);
   await page.goBack();
   await expect(strip).toHaveAttribute('aria-valuenow', String(first - 10));
+});
+
+test('os temas adicionais conservan a selección e o foco ao pechar a lista', async ({page}) => {
+  await page.goto(site.url);
+  await page.getByRole('button',{name:'Buscar con filtros'}).click();
+  await page.getByRole('button',{name:'Ver todos os temas'}).click();
+  const anuncios=page.getByRole('button',{name:'Anuncios'});
+  await anuncios.click();
+  await page.getByRole('button',{name:'Ver menos temas'}).click();
+  await expect(anuncios).toBeVisible();
+  await expect(anuncios).toHaveAttribute('aria-pressed','true');
+  await anuncios.click();
+  await expect(anuncios).toHaveAttribute('aria-pressed','false');
+  await expect(anuncios).toBeFocused();
+});
+
+test('Gardados deixa ler a cita e a busca de orixe desde Detalles', async ({page}) => {
+  await page.goto(site.url+'#screen=search&preset='+encodeURIComponent(JSON.stringify({query:'mestre canteiro',fullText:true})));
+  await page.locator('.thumb-button').first().click();
+  await page.getByRole('button',{name:/Gardar páxina/}).first().click();
+  await page.goto(site.url+'#screen=saved&folder=Archivador%20general');
+  const details=page.getByRole('button',{name:'Detalles'});
+  await expect(details).toBeVisible();
+  await expect(page.locator('.archive-found-with')).toHaveCount(0);
+  await details.click();
+  await expect(page.locator('.archive-found-with')).toContainText('mestre canteiro');
 });
 
 test('unha cita longa conserva o último carácter e o borrador ao recargar', async ({page}) => {
@@ -122,7 +149,7 @@ test('un período baleiro ofrece editar as datas enviadas',async ({page,context}
 
 test('ampliar unha consulta de dúas palabras desde Opcións',async ({page})=>{
   await page.goto(site.url+'#screen=search&preset='+encodeURIComponent(JSON.stringify({query:'mestre canteiro',fullText:true})));
-  const options=page.getByRole('button',{name:/obra.*Opcións/});
+  const options=page.getByRole('button',{name:'Opcións'});
   await options.click();
   await expect(options).toHaveAttribute('aria-expanded','true');
   await expect(page.getByRole('button',{name:'Buscar tamén páxinas sen todas as palabras'})).toBeVisible();

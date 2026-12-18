@@ -204,7 +204,6 @@ test('o visor táctil permite ampliar e copiar o texto de toda a páxina', async
     await expect(img).toBeVisible();
     const before=(await img.boundingBox()).width;
     await page.getByRole('button',{name:'Accións desta páxina'}).click();
-    await page.getByText('Controis de ampliación',{exact:true}).click();
     await page.getByRole('button',{name:'Achegar',exact:true}).click();
     await expect.poll(async()=>(await img.boundingBox()).width).toBeGreaterThan(before);
     await expect(page.getByRole('dialog')).toHaveCount(0);

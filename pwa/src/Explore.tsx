@@ -52,6 +52,7 @@ async function randomIssue(except?:Issue,signal?:AbortSignal):Promise<Issue>{
 const numberOf=(label:string)=>/N[uú]m(?:ero|\.)\s*([0-9][^·]*)/i.exec(label)?.[1]?.trim();
 /** 390.899: the dot every 3 digits, as Galician and Spanish write it (no locale needed). */
 const fmt=(n:number)=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g,'.');
+let timelineExpanded=false;
 
 function OneDay({navigate}:{navigate:(r:Route)=>void}){
  const [issue,setIssue]=useState<Issue|undefined>(()=>kept()??(!navigator.onLine?pick():undefined));
@@ -96,21 +97,23 @@ function Collections({navigate}:{navigate:(r:Route)=>void}){
  useEffect(()=>{const abort=new AbortController();void api<Section[]|{sections:Section[]}>('collections/sections',undefined,abort.signal).then(d=>setSections(Array.isArray(d)?d:d?.sections??[])).catch(()=>{if(!abort.signal.aborted)setSections([])});return()=>abort.abort()},[]);
  const open=(s:Section)=>navigate(s.children?.length?{screen:'collections',parentCode:s.code,title:localized(s.title)}:{screen:'collections',code:s.code,title:localized(s.title)});
  return <section className="explore-part" aria-labelledby="explore-collections">
-  <PartHead id="explore-collections" title={tr('Coleccións','Colecciones')} note={tr('Libros, mapas, fotos, gravacións e música.','Libros, mapas, fotos, grabaciones y música.')} onOpen={()=>navigate({screen:'collections'})}/>
+  <PartHead id="explore-collections" title={tr('Coleccións','Colecciones')} note={tr('Libros, mapas, fotos e son.','Libros, mapas, fotos y sonido.')} onOpen={()=>navigate({screen:'collections'})}/>
   {sections!==null&&!sections.length?null:<ul className="explore-shelf" role="list">{(sections??Array.from({length:4},()=>null)).map((s,i)=>s?<li key={s.code}><button type="button" className="explore-shelf-item" onClick={()=>open(s)} aria-label={localized(s.title)}><Thumbnail src={thumb({imageId:s.imageId})}/><span>{localized(s.title)}</span></button></li>:<li key={i} aria-hidden="true"><span className="explore-shelf-item waiting"><span className="thumb"/></span></li>)}</ul>}
  </section>;
 }
 
 export function Explore({navigate}:{navigate:(r:Route)=>void}){
+ const [timelineOpen,setTimelineOpen]=useState(()=>timelineExpanded);
  return <><TabRootBar title={tr('Explorar','Explorar')}/><div className="content explore explore-shelf-page">
   <OneDay navigate={navigate}/>
   <section className="explore-part" aria-labelledby="explore-hemeroteca">
-   <PartHead id="explore-hemeroteca" title={tr('Hemeroteca','Hemeroteca')} onOpen={()=>navigate({screen:'hemeroteca'})} note={tr(`${fmt(range.publications)} xornais e revistas, ${fmt(range.issues)} números, de ${range.from.slice(0,4)} a ${range.to.slice(0,4)}.`,`${fmt(range.publications)} periódicos y revistas, ${fmt(range.issues)} números, de ${range.from.slice(0,4)} a ${range.to.slice(0,4)}.`)}/>
-  <Suspense fallback={<div className="timeline timeline-wait" aria-hidden="true"/>}><Timeline navigate={navigate}/></Suspense>
+   <PartHead id="explore-hemeroteca" title={tr('Hemeroteca','Hemeroteca')} onOpen={()=>navigate({screen:'hemeroteca'})} note={tr(`${fmt(range.publications)} xornais e revistas · ${range.from.slice(0,4)}–${range.to.slice(0,4)}`,`${fmt(range.publications)} periódicos y revistas · ${range.from.slice(0,4)}–${range.to.slice(0,4)}`)}/>
+   <button type="button" className="text-button explore-timeline-toggle" aria-expanded={timelineOpen} onClick={()=>{timelineExpanded=!timelineOpen;setTimelineOpen(timelineExpanded)}}>{timelineOpen?tr('Ocultar liña do tempo','Ocultar línea del tiempo'):tr('Explorar por ano','Explorar por año')}<MaterialIcon name={timelineOpen?'expand_less':'expand_more'} size={18}/></button>
+  {timelineOpen&&<Suspense fallback={<div className="timeline timeline-wait" aria-hidden="true"/>}><Timeline navigate={navigate}/></Suspense>}
   </section>
   <Collections navigate={navigate}/>
   <section className="explore-part" aria-labelledby="explore-indices">
-   <PartHead id="explore-indices" title={tr('Índices do catálogo','Índices del catálogo')} note={tr('As obras polo que tratan, quen as fixo e onde.','Las obras por lo que tratan, quién las hizo y dónde.')} onOpen={()=>navigate({screen:'data'})}/>
+   <PartHead id="explore-indices" title={tr('Índices do catálogo','Índices del catálogo')} note={tr('Materias, persoas e lugares.','Materias, personas y lugares.')} onOpen={()=>navigate({screen:'data'})}/>
    <div className="explore-doors">{([['materias',tr('Materias','Materias')],['personas',tr('Persoas','Personas')],['lugares',tr('Lugares','Lugares')]] as const).map(([category,label])=><button type="button" key={category} className="select-chip" onClick={()=>navigate({screen:'data',mode:'indices',category})}>{label}</button>)}</div>
   </section>
  </div></>;
