@@ -181,3 +181,41 @@ test('desde Inicio, Ver cartafoles abre o estante e Atrás volve a Inicio', asyn
     await expect(shelf).toBeVisible();
   } finally { await context.close(); }
 });
+
+test('a miniatura xa vista acompaña o dedo e queda ata chegar o facsímile', async ({page,context}) => {
+  await simulate(context, []);
+  const miniatures = [];
+  await context.route(/object-miniature\.do/, route => {
+    miniatures.push(route.request().url());
+    return route.fulfill({contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="100" height="140"><rect width="100" height="140" fill="tan"/></svg>'});
+  });
+  let release;
+  const waiting = new Promise(done=>{release=done});
+  await context.route(/imagen_id\.do\?.*idImagen=7003/, async route => {
+    await waiting;
+    await route.fallback().catch(()=>{});
+  });
+  try {
+    await page.goto(site.url+'#screen=search&preset='+encodeURIComponent(JSON.stringify({query:'canteiro portada',fullText:true})));
+    const mini=id=>page.locator('.thumb-button img[src*="id='+id+'"]');
+    await mini(7003).scrollIntoViewIfNeeded();
+    await expect.poll(()=>mini(7003).evaluate(img=>img.naturalWidth)).toBe(100);
+    const before=miniatures.filter(url=>url.includes('id=7003')).length;
+    await mini(7002).click();
+    await expect(page.locator('.viewer-page-count')).toContainText('2 / 6');
+    await expect(page.locator('.facsimile img.ready')).toBeVisible();
+    const area=await page.locator('.viewer-viewport').boundingBox();
+    const y=area.y+area.height/2, cdp=await context.newCDPSession(page);
+    const touch=(type,x)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:x===undefined?[]:[{x,y}]});
+    await touch('touchStart',area.width*.85);
+    for(const fraction of [.7,.55,.4,.25])await touch('touchMove',area.width*fraction);
+    await expect(page.locator('.turn-layer canvas')).toBeVisible();
+    await touch('touchEnd');
+    await expect(page.locator('.viewer-page-count')).toContainText('3 / 6');
+    await expect(page.locator('.facsimile canvas.page-standin')).toBeVisible();
+    expect(miniatures.filter(url=>url.includes('id=7003'))).toHaveLength(before);
+    release();
+    await expect(page.locator('.facsimile img.ready')).toBeVisible();
+    await expect(page.locator('.facsimile canvas.page-standin')).toHaveCount(0);
+  } finally {release()}
+});

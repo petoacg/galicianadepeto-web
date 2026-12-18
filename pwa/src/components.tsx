@@ -1,4 +1,4 @@
-import {rememberRatio,imageIdOf} from './pageImages';
+import {rememberRatio,imageIdOf,rememberThumbnail} from './pageImages';
 import {tr} from './i18n';
 import {useEffect,useLayoutEffect,useRef,useState,type ReactNode,type RefObject} from 'react';
 import {createPortal} from 'react-dom';
@@ -103,7 +103,7 @@ export function Status({loading,error,retry,remote=false,saved}:{loading?:boolea
 /** (14 dec): without a connection the error is not a dead end; what is saved opens offline (publicada.spec.mjs proves it). */
 export function offline(error:string){return /conexión|conexion/i.test(error)||navigator.onLine===false}
 export function OfflineWayOut({error}:{error:string}){return offline(error)?<button type="button" className="text-button offline-way-out" onClick={()=>window.dispatchEvent(new Event('gdpeto-open-saved'))}><ShellIcon size={18} selected={false} still/>{tr('Abrir Gardados','Abrir Guardados')}</button>:null}
-export function Thumbnail({src,fallback,title='',className='',eager=false,waiting=false}:{src?:string|null;fallback?:string|null;title?:string;className?:string;/** The first image on screen: not lazy, and asked for first. */eager?:boolean;/** 17 dec (critique F4): the picture's address is still on its way: plain paper that breathes, never the «Sen miniatura» mark, which means it failed. */waiting?:boolean}){const [failed,setFailed]=useState(0),[ready,setReady]=useState(false);useEffect(()=>setFailed(0),[src]);const second=fallback&&fallback!==src?fallback:null;const shown=failed===0?src:failed===1?second:null;useEffect(()=>{if(waiting)setReady(false)},[shown,waiting]);return shown?<img className={'thumbnail '+className+(waiting&&!ready?' waiting':'')} src={shown.startsWith('http')?proxy(shown):shown} alt={title} loading={eager?undefined:"lazy"} fetchPriority={eager?"high":undefined} decoding="async" onLoad={e=>{if(waiting)setReady(true);const id=imageIdOf(shown);if(id)rememberRatio('img:'+id,e.currentTarget.naturalWidth,e.currentTarget.naturalHeight)}} onError={()=>setFailed(n=>n===0&&second?1:2)}/>:waiting&&!failed?<span className={'thumbnail no-image waiting '+className} aria-hidden="true"/>:<span className={'thumbnail no-image '+className} role="img" aria-label={tr('Sen miniatura','Sin miniatura')}><ImageOff size={24}/></span>}
+export function Thumbnail({src,fallback,title='',className='',eager=false,waiting=false}:{src?:string|null;fallback?:string|null;title?:string;className?:string;/** The first image on screen: not lazy, and asked for first. */eager?:boolean;/** 17 dec (critique F4): the picture's address is still on its way: plain paper that breathes, never the «Sen miniatura» mark, which means it failed. */waiting?:boolean}){const [failed,setFailed]=useState(0),[ready,setReady]=useState(false);useEffect(()=>setFailed(0),[src]);const second=fallback&&fallback!==src?fallback:null;const shown=failed===0?src:failed===1?second:null;useEffect(()=>{if(waiting)setReady(false)},[shown,waiting]);return shown?<img className={'thumbnail '+className+(waiting&&!ready?' waiting':'')} src={shown.startsWith('http')?proxy(shown):shown} alt={title} loading={eager?undefined:"lazy"} fetchPriority={eager?"high":undefined} decoding="async" onLoad={e=>{rememberThumbnail(e.currentTarget);if(waiting)setReady(true);const id=imageIdOf(shown);if(id)rememberRatio('img:'+id,e.currentTarget.naturalWidth,e.currentTarget.naturalHeight)}} onError={()=>setFailed(n=>n===0&&second?1:2)}/>:waiting&&!failed?<span className={'thumbnail no-image waiting '+className} aria-hidden="true"/>:<span className={'thumbnail no-image '+className} role="img" aria-label={tr('Sen miniatura','Sin miniatura')}><ImageOff size={24}/></span>}
 export function External({href,children}:{href:string;children:ReactNode}){return <a href={href} target="_blank" rel="noopener noreferrer" className="external">{children}<ExternalLink size={16}/></a>}
 export function Modal({title,onClose,children}:{title:string;onClose:()=>void;children:ReactNode}) {
  const dialog=useRef<HTMLElement>(null),backdrop=useRef<HTMLDivElement>(null),closeRef=useRef(onClose);closeRef.current=onClose;
@@ -212,9 +212,9 @@ export function useContentArrival(ready:boolean,selector:string){
 }
 
 /** A designed wait: a fine bar and rows with the shape of what is coming, never a loose spinner. */
-export function ListSkeleton({rows=4,thumbs=false,label='Consultando Galiciana…'}:{rows?:number;thumbs?:boolean;label?:string}){
- return <div className="list-skeleton" role="status" aria-label={label}>
-  <div className="m3-linear-progress"/>
+export function ListSkeleton({rows=4,thumbs=false,bar=true,label='Consultando Galiciana…'}:{rows?:number;thumbs?:boolean;bar?:boolean;label?:string}){
+ return <div className="list-skeleton" role={bar?"status":undefined} aria-hidden={!bar||undefined} aria-label={bar?label:undefined}>
+  {bar&&<div className="m3-linear-progress"/>}
   {Array.from({length:rows},(_,i)=><div className={'skeleton-row'+(thumbs?' with-thumb':'')} key={i}>{thumbs&&<span className="skeleton-thumb"/>}<span className="skeleton-lines"><span className="skeleton-line" style={{width:`${[78,64,86,58][i%4]}%`}}/><span className="skeleton-line short" style={{width:`${[44,36,50,30][i%4]}%`}}/></span></div>)}
  </div>
 }

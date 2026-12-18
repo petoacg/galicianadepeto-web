@@ -270,9 +270,9 @@ test('una búsqueda que se deja a medias no se pide dos veces y avisa si tarda',
   await page.waitForTimeout(500);
   await page.goBack(); await app.ready();
   await busca(page, 'mestre');
-  await expect(page.getByText('A primeira vez pode tardar medio minuto')).toBeVisible({timeout: 8000});
+  await expect(page.getByText('A busca segue se cambias de pantalla')).toBeVisible({timeout: 8000});
   await expect(page.locator('.hit')).toHaveCount(2);
-  await expect(page.getByText('A primeira vez pode tardar medio minuto')).toHaveCount(0);
+  await expect(page.getByText('A busca segue se cambias de pantalla')).toHaveCount(0);
   expect(log.filter(x => x === 'buscarReferencia:mestre')).toHaveLength(1);
 });
 test('una búsqueda hecha se abre al momento al volver, y se borra con las recientes', async ({app, context}) => {

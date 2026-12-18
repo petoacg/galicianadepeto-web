@@ -13,13 +13,16 @@ import {ARCHIVADOR} from './folders';
 
 
 interface Props {
+  initialArchive?: ArchiveSnapshot;
+  initialReading?: Hit;
   onOpen: (hit: Hit) => void;
   onOpenReco: (hit: Hit, guide: string) => void;
   onSearch: (preset: SearchPreset) => void;
   navigate: (route: Route) => void;
 }
-export default function Home({onOpen, onOpenReco, onSearch, navigate}: Props) {
-  const [data, setData] = useState<ArchiveSnapshot>();
+export default function Home({initialArchive, initialReading, onOpen, onOpenReco, onSearch, navigate}: Props) {
+  const [data, setData] = useState<ArchiveSnapshot | undefined>(() => initialArchive && ({...initialArchive, reading: initialReading ?? initialArchive.reading}));
+  const [arrivalReading] = useState(initialReading);
   const [query, setQuery] = useState(() => {try{return sessionStorage.getItem('gdpeto-home-query') || '';}catch{return '';}});
   const [error, setError] = useState('');
   // In a browser tab (not installed) full screen is one tap away from Inicio, not only in Axustes.
@@ -50,7 +53,7 @@ export default function Home({onOpen, onOpenReco, onSearch, navigate}: Props) {
     if (query.trim()) onSearch({...emptyPreset, query: query.trim()});
     else field.current?.focus();
   }
-  const reading = data?.reading;
+  const reading = data ? data.reading : arrivalReading;
   const saved = data?.hits || [];
   // 15 dec: what Inicio offers to open next («Continuar lendo», «Gardado hai pouco») has its page index ready, so the page can be turned at once.
   useEffect(() => { if (data) indexesAhead([data.reading?.path, ...(data.hits || []).slice(0, 6).map(h => h.path)]); }, [data]);
@@ -77,7 +80,7 @@ export default function Home({onOpen, onOpenReco, onSearch, navigate}: Props) {
       {/* Before anything is saved, Gardados already shows its shape: the same box, the same size, an icon
        * and one line on what will appear there. Not a button: nothing to press yet. */}
       {/* 13 dec night F12 (Pedro: decisions included): with nothing read yet the section waits; Gardados keeps the one teaching card. */}
-      {data && reading && <section className="native-reading">
+      {reading && <section className="native-reading">
         <h2>{tr('Continuar lendo','Continuar leyendo')}</h2>
         <button className="native-continue" onClick={() => onOpen(reading)}>
           {/* DESIGN.md › Contenido (14 dec): the page's picture always, or its «Sen miniatura» frame, never a card without one */}<Thumbnail src={thumb(reading)}/>

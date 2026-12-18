@@ -171,7 +171,7 @@
 
 /* Page turn: the page and its neighbour move together, even while the neighbour loads. */
 .native-viewer .turn-layer{position:absolute;inset:0;z-index:1;display:flex;align-items:center;justify-content:center;padding:var(--frame-pad,64px) 0 var(--frame-bottom,var(--frame-pad,64px));box-sizing:border-box;pointer-events:none}
-.native-viewer .turn-layer img{display:block;height:auto;max-width:none}
+.native-viewer .turn-layer :is(img,canvas){display:block;height:auto;max-width:none}
 .native-viewer .turn-layer.leaving{pointer-events:auto;touch-action:none}
 .native-viewer .blank-sheet{position:relative;background:var(--reader-wait)}
 /* Hemeroteca (Android 0.4.5): the alphabet is the index itself, every letter one tap away;
@@ -774,8 +774,8 @@ html body .install-gate-language .select-chip{min-height:48px;margin:8px 0;borde
 .native-viewer .facsimile>img{opacity:0}
 .native-viewer .facsimile>img.ready{opacity:1}
 .native-viewer .facsimile>img:not(.ready){color:transparent}
-.native-viewer .facsimile>img.page-standin{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;opacity:1;pointer-events:none}
-.native-viewer .facsimile>img.page-standin.leaving{animation:gdp-standin-out .16s cubic-bezier(.23,1,.32,1) forwards}
+.native-viewer .facsimile>.page-standin{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;opacity:1;pointer-events:none}
+.native-viewer .facsimile>.page-standin.leaving{animation:gdp-standin-out .16s cubic-bezier(.23,1,.32,1) forwards}
 .page-skeleton{position:absolute;inset:0;border-radius:2px;background:var(--reader-wait);overflow:hidden}
 .page-skeleton::before{content:'';position:absolute;inset:8% 9%;background:repeating-linear-gradient(var(--reader-skeleton) 0 6px,transparent 6px 14px);opacity:.55}
 .page-skeleton::after{content:'';position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.06) 50%,transparent 70%);transform:translateX(-100%);animation:gdp-shimmer 1.4s var(--ease-loop) infinite}
@@ -784,7 +784,7 @@ html body .install-gate-language .select-chip{min-height:48px;margin:8px 0;borde
 .native-viewer .ocr-overlay{animation:gdp-fade-in .16s cubic-bezier(.23,1,.32,1) both;mix-blend-mode:multiply}
 .native-viewer .viewer-progress{position:absolute;top:auto;left:0;right:0;bottom:0;height:4px;border-radius:0;background:var(--selection);z-index:7}
 .native-viewer .viewer-top{position:absolute}
-@media (prefers-reduced-motion:reduce){.native-viewer .facsimile>img{transition:none}.native-viewer .facsimile>img.page-standin.leaving{animation:none}}
+@media (prefers-reduced-motion:reduce){.native-viewer .facsimile>img{transition:none}.native-viewer .facsimile>.page-standin.leaving{animation:none}}
 /* Bottom panel: without page chips the note may take two short lines; the action never gets cut. */
 .native-viewer .match-pages:not(:has(.match-page-chip)){overflow:visible}
 .native-viewer .match-pages:not(:has(.match-page-chip))>.text-button{flex:none;margin-left:auto}
@@ -2114,3 +2114,9 @@ html body .m3-sheet.fixed .m3-sheet-body{flex:1}
 .viewer-text-copy .text-button{min-height:48px;padding-inline:8px}
 .viewer-text-copy [role=status]{flex:1;min-width:0;overflow-wrap:anywhere}
 .viewer-action-tile>span{max-width:100%;overflow-wrap:anywhere;text-align:center;line-height:var(--sp-16,1rem)}
+
+.native-continue strong,.native-continue small{min-height:2lh}
+.native-viewer .match-scope .match-scope-note{white-space:normal;overflow-wrap:anywhere;line-height:1.2}
+.search-screen .result-status.waiting{min-height:calc(24px + 3lh)}
+.collection-work[aria-hidden] > strong{width:80%}
+.collection-work[aria-hidden] .skeleton-line{display:block;width:100%;margin-top:4px}

@@ -27,6 +27,23 @@ export function rememberRatio(key: string, width: number, height: number) {
 export const ratioHint = (path: string, imageId?: string) => (imageId && ratios.get('img:' + imageId)) || ratios.get('work:' + path);
 export const imageIdOf = (src: string) => /(?:[?&]|%3F|%26)(?:id|idImagen)(?:=|%3D)(\d+)/.exec(src)?.[1];
 
+// Keep a small raster of recently drawn miniatures. A swipe can draw it even with the HTTP cache disabled.
+const thumbnails = new Map<string, HTMLCanvasElement>();
+export function rememberThumbnail(image: HTMLImageElement) {
+  const url = image.currentSrc, id = imageIdOf(url);
+  if (!id || !/object-miniature\.do/i.test(url) || !image.naturalWidth || thumbnails.has(id)) return;
+  const scale = Math.min(1, 256 / Math.max(image.naturalWidth, image.naturalHeight));
+  const raster = document.createElement('canvas');
+  raster.width = Math.max(1, Math.round(image.naturalWidth * scale));
+  raster.height = Math.max(1, Math.round(image.naturalHeight * scale));
+  const context = raster.getContext('2d');
+  if (!context) return;
+  context.drawImage(image, 0, 0, raster.width, raster.height);
+  thumbnails.set(id, raster);
+  if (thumbnails.size > 16) thumbnails.delete(thumbnails.keys().next().value!);
+}
+export function cachedThumbnail(id?: string) { return id ? thumbnails.get(id) : undefined; }
+
 export function cachedPage(key: string): PageImage | undefined {
   const image = images.get(key);
   if (image) { images.delete(key); images.set(key, image); }
