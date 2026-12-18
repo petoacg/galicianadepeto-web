@@ -231,10 +231,22 @@ test('buscar, abrir una página y saltar con un chip', async ({app, context}) =>
   await expect(page.locator('h1.viewer-title')).toContainText(obra.title);
   await expect(page.getByText('Páxina 2 de 6')).toBeVisible();
   await expect(page.locator('.ocr-overlay rect').first()).toBeVisible();
-  // La página abierta y sus vecinas. La del segundo resultado no se pide desde la lista.
-  await page.waitForTimeout(1600);
-  expect([...new Set(log.filter(x => x.startsWith('imaxe:')))].sort()).toEqual(['imaxe:7001', 'imaxe:7002', 'imaxe:7003']);
+  // Solo se anticipa la siguiente imagen en el sentido de lectura.
+  const images=()=>[...new Set(log.filter(x => x.startsWith('imaxe:')))].sort();
+  await expect.poll(images).toEqual(['imaxe:7002','imaxe:7003']);
+  await expect(page.locator('.viewer-bottom')).toContainText('Mesa de traballo');
+  await expect(page.locator('.viewer-bottom .match-page-chip,.match-scan')).toHaveCount(0);
+  const next=page.getByRole('button',{name:'Seguinte coincidencia'});
+  await next.click();
+  await expect(page.locator('.match-query small')).toContainText('2/2');
+  await next.click();
+  await expect(page.locator('.match-query small')).toContainText('1/2');
+  await expect(page.locator('.viewer-header')).toContainText('Páxina 2 de 6');
+  await page.getByRole('button',{name:'Buscar no documento'}).click();
+  await expect(page.locator('.doc-pages button')).toHaveText(['2','5']);
+  expect(images()).toEqual(['imaxe:7002','imaxe:7003']);
   await page.locator('.match-page-chip', {hasText: '5'}).click();
+  await expect(page.locator('.match-query')).toContainText('mestre canteiro');
   await expect(page.getByText('Páxina 5 de 6')).toBeVisible();
   await expect(page.locator('.facsimile img').first()).toBeVisible();
   await page.goBack();
@@ -657,7 +669,7 @@ test('una página guardada sin conexión ofrece su nota, no «Abrir Gardados»',
     return name === 'imagenReferencia' && args[0].includes('idImagen=7003&') ? route.abort() : route.fallback();
   });
   await page.getByRole('button', {name: 'Seguinte', exact: true}).click();
-  await expect(page.locator('.viewer-page-count')).toHaveText('Páx. 3 / 6');
+  await expect(page.locator('.viewer-page-count')).toHaveText('Imaxe 3');
   await page.getByRole('button', {name: 'Gardar páxina'}).click();
   await page.getByRole('button', {name: 'Estoxo'}).click();
   await page.getByRole('button', {name: 'Nota de referencia'}).click();
@@ -665,7 +677,7 @@ test('una página guardada sin conexión ofrece su nota, no «Abrir Gardados»',
   await page.locator('.note-editor .note-save').click();
   await expect(page.getByRole('dialog')).toHaveCount(0);
   await page.getByRole('button', {name: 'Anterior', exact: true}).click();
-  await expect(page.locator('.viewer-page-count')).toHaveText('Páx. 2 / 6');
+  await expect(page.locator('.viewer-page-count')).toHaveText('Imaxe 2');
   await context.setOffline(true);
   await page.getByRole('button', {name: 'Seguinte', exact: true}).click();
   const erro = page.locator('.native-viewer .error');

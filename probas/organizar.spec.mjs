@@ -34,7 +34,7 @@ test('a cápsula do visor garda as frechas dentro', async ({browser}) => {
   const {context, page} = await abrir(browser);
   await page.waitForTimeout(800);
   const caps = await page.locator('.viewer-bottom').boundingBox();
-  for (const b of await page.locator('.viewer-footer > button').all()) {
+  for (const b of await page.locator('.viewer-footer button').all()) {
     const r = await b.boundingBox();
     expect(r.x).toBeGreaterThanOrEqual(caps.x - 0.5);
     expect(r.x + r.width).toBeLessThanOrEqual(caps.x + caps.width + 0.5);
@@ -160,7 +160,7 @@ test('o recorte ampliado deixa mover o papel con dous dedos e estender o marco n
 test('Desfacer conserva a páxina orixinal, nota e cartafol aínda despois de xirar', async ({browser}) => {
   const {context,page}=await abrir(browser,390);
   try {
-    await expect(page.locator('.viewer-page-count')).toHaveText('Páx. 2 / 6');
+    await expect(page.locator('.viewer-page-count')).toHaveText('Imaxe 2');
     await page.getByRole('button',{name:'Estoxo'}).click();
     await page.getByRole('button',{name:'Nota de referencia'}).click();
     await page.locator('#reference-note').fill('Pista que pertence exclusivamente a páxina 2');
@@ -177,9 +177,9 @@ test('Desfacer conserva a páxina orixinal, nota e cartafol aínda despois de xi
     await page.getByRole('alertdialog').getByRole('button',{name:'Quitar as dúas'}).click();
     await expect(page.getByRole('button',{name:'Desfacer',exact:true})).toBeVisible();
     await page.getByRole('button',{name:'Seguinte',exact:true}).click();
-    await expect(page.locator('.viewer-page-count')).toHaveText('Páx. 3 / 6');
+    await expect(page.locator('.viewer-page-count')).toHaveText('Imaxe 3');
     await page.getByRole('button',{name:'Desfacer',exact:true}).click();
-    await expect(page.locator('.viewer-page-count')).toHaveText('Páx. 3 / 6');
+    await expect(page.locator('.viewer-page-count')).toHaveText('Imaxe 3');
     await expect(page.getByRole('button',{name:'Gardar páxina',exact:true})).toBeVisible();
     await page.setViewportSize({width:320,height:690});
     await page.goto(site.url+'#screen=saved');

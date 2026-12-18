@@ -98,8 +98,6 @@
 .viewer-search-status{font-size:var(--sp-12, 0.75rem);line-height:calc(var(--native-lh-proportional, 0) * var(--sp-12, 0.75rem) * 1.333333333333333 + var(--native-lh-independent, 1) * var(--sp-16, 1rem));letter-spacing:var(--sp-0_4, 0.025rem);color:var(--muted);margin:0;padding:0 16px 8px;background:var(--surface)}
 .viewer-progress{position:absolute;top:64px;left:0;z-index:6;height:4px;width:100%;border:0;border-radius:0;accent-color:var(--primary)}
 .native-viewer .viewer-footer{gap:0}
-.native-viewer .viewer-footer>.text-button{flex:1;font-size:var(--sp-14, 0.875rem);line-height:calc(var(--native-lh-proportional, 0) * var(--sp-14, 0.875rem) * 1.428571428571429 + var(--native-lh-independent, 1) * var(--sp-20, 1.25rem));gap:0}
-.native-viewer .viewer-footer>span{font-size:var(--sp-14, 0.875rem);line-height:calc(var(--native-lh-proportional, 0) * var(--sp-14, 0.875rem) * 1.428571428571429 + var(--native-lh-independent, 1) * var(--sp-20, 1.25rem));font-weight:500;letter-spacing:var(--sp-0_1, 0.00625rem)}
 /* 14 dec (full screen): the viewer already starts under the safe area (installed: .app padding; full screen: --fullscreen-top), so adding env() again put the button twice as low on a phone with a cutout. Turned sideways, it keeps clear of the cutout. */
 .native-viewer .restore-controls{top:12px;right:max(12px,env(safe-area-inset-right,0px));bottom:auto;padding:12px;width:48px;height:48px;min-height:48px;border:0;border-radius:16px;background:var(--surface);color:var(--ink)}
 .native-viewer .viewer-actions{padding:0}
@@ -170,13 +168,8 @@
 @keyframes locator-pulse{from{transform:scale(1);opacity:.85}to{transform:scale(1.12);opacity:0}}
 @media (prefers-reduced-motion:reduce){.native-viewer .ocr-overlay .locator-pulse{animation:none}}
 
-/* Pages with matches, one scrolling line under the query (Android MatchPagesRow). */
-.native-viewer .match-pages{display:flex;align-items:center;gap:6px;padding:0 16px 4px;overflow-x:auto;white-space:nowrap;scrollbar-width:none}
 .native-viewer .match-page-chip{flex:none;padding:4px 10px;background:transparent;font:inherit;font-size:var(--sp-14,.875rem);font-weight:500;font-feature-settings:"tnum"}
 
-.native-viewer .match-pages>.text-button{flex:none;min-height:48px}
-/* break-ui 9 dec: no room for one whole page chip → the strip stays as an empty spacer rather than a clipped sliver. */
-.native-viewer .match-pages[data-cramped]{visibility:hidden}
 
 /* Page turn: the page and its neighbour move together, even while the neighbour loads. */
 .native-viewer .turn-layer{position:absolute;inset:0;z-index:1;display:flex;align-items:center;justify-content:center;padding:var(--frame-pad,64px) 0 var(--frame-bottom,var(--frame-pad,64px));box-sizing:border-box;pointer-events:none}
@@ -472,9 +465,7 @@ html body .tab-root-menu{position:relative;display:inline-flex}
    14/500 text button. */
 .archive-saved .archive-native-content>.field{min-height:56px}
 
-/* Viewer: title 600; bottom panel rows 56 + 48 + 56 as Android. */
 .native-viewer .viewer-heading strong{font-weight:600}
-.native-viewer .match-pages{min-height:48px;padding-bottom:0}
 .native-viewer .viewer-footer{box-sizing:border-box}
 .native-viewer .viewer-vieira{width:48px;height:48px;min-width:48px;padding:12px}
 .svg-icon{display:inline-block;flex:none;vertical-align:middle}
@@ -800,9 +791,6 @@ html body .install-gate-language .select-chip{min-height:48px;margin:8px 0;borde
 .native-viewer .viewer-progress{position:absolute;top:auto;left:0;right:0;bottom:0;height:4px;border-radius:0;background:var(--selection);z-index:7}
 .native-viewer .viewer-top{position:absolute}
 @media (prefers-reduced-motion:reduce){.native-viewer .facsimile>img{transition:none}.native-viewer .facsimile>.page-standin.leaving{animation:none}}
-/* Bottom panel: without page chips the note may take two short lines; the action never gets cut. */
-.native-viewer .match-pages:not(:has(.match-page-chip)){overflow:visible}
-.native-viewer .match-pages:not(:has(.match-page-chip))>.text-button{flex:none;margin-left:auto}
 
 /* Designed waits in lists: a fine bar, then rows shaped like the coming content, breathing softly. */
 .list-skeleton{display:flex;flex-direction:column;gap:0;padding:0 0 8px}
@@ -859,7 +847,7 @@ html body :where(button,[role=button],[role=tab],a[href],summary,label:has(>inpu
 /* Text the reader may want to copy stays selectable. */
 :where(.ocr-text,textarea,input,[contenteditable]){-webkit-user-select:text;user-select:text}
 @media (pointer:coarse){:where(input:not([type=checkbox]):not([type=radio]),textarea,select){font-size:max(16px,1em)}}
-html body .m3-sheet-body,html body .match-pages,html body .catalogue-chips{overscroll-behavior:contain}
+html body .m3-sheet-body,html body .catalogue-chips{overscroll-behavior:contain}
 html:not(:fullscreen) body .app{--bottom-inset:env(safe-area-inset-bottom,0px)}
 @media (display-mode:standalone){
  html:not(:fullscreen) body .app{padding-top:env(safe-area-inset-top,0px)}
@@ -1147,11 +1135,7 @@ html.apple body *{letter-spacing:normal!important}
 .native-viewer .viewer-footer{min-height:52px;padding:0;border-top:0;background:none}
 html:fullscreen body .native-viewer .viewer-footer{padding-bottom:0}
 .native-viewer .viewer-footer>.icon-button{flex:none;color:var(--ink)}
-.native-viewer .viewer-footer>.viewer-page-count{flex:1}
-.native-viewer .viewer-footer>.match-pages+.viewer-page-count{flex:none;padding:0 8px;color:var(--muted)}
-.native-viewer .viewer-footer>.match-pages{flex:1;min-width:0;min-height:48px;padding:0;gap:4px;-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent)}
 .native-viewer .match-page-chip{min-width:44px;min-height:44px;border:0;border-radius:16px;color:var(--muted)}
-.native-viewer .match-page-chip.selected{background:var(--selection);border-color:var(--selection);color:var(--on-selection)}
 /* 1 dic 2026: the box is 44px, so the old 8px slop would overlap the next chip. */
 :is(.catalogue-chip,.suggestion-chip){min-height:44px}
 :is(.catalogue-chip,.suggestion-chip)::before{inset:0}
@@ -1626,7 +1610,6 @@ html body .folder-sheet-parent select{flex:1;min-width:0;border:1px solid var(--
 .crop-steps :is(select,button):focus-visible,.crop-steps-toggle:focus-visible,.crop-handle:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
 .crop-bar .text-button{flex:none;min-height:48px}
 
-.native-viewer .viewer-footer>.match-scan{flex:none;min-height:44px;padding:0 8px;white-space:nowrap}
 /* Explorar: each entry's icon sits on the same tonal tile as Coleccións (6 dec, from Pedro's Pixel captures). */
 .explore .destination>:first-child{flex:none;display:grid;place-items:center;width:48px;height:48px;border-radius:12px;background:var(--muted-surface);color:var(--primary)}
 /* A result with no OCR text has nothing to read beside it: a smaller thumbnail keeps the row compact. */
@@ -1651,8 +1634,6 @@ html body .folder-sheet-parent select{flex:1;min-width:0;border:1px solid var(--
 .letter-chip{width:var(--letter-w,48px)}
 /* Gardados: «Ler extracto completo» starts on the extract's own edge. */
 .archive-saved .archive-excerpts-toggle{padding-inline-start:0}
-.native-viewer .match-pages>.match-scan{flex:none;min-height:44px;padding:0 12px;white-space:nowrap}
-.native-viewer .viewer-footer>.match-pages{padding-inline-end:24px}
 /* (6 dec): one search pattern on every catalogue screen, a field and a filled «Buscar» as tall as it, never grey while waiting for text. */
 /* (6 dec): blue only for text that does something; the catalogue link reads as one. */
 
@@ -1823,8 +1804,6 @@ p{text-wrap:pretty}
 
 /* 12 dec F16: while the search is edited the capsule has nothing to hold, so its 8 px of padding does not stay as a sliver. */
 
-/* F4: when the page chips are showing, the selected chip already says the page, so «2 / 6» leaves them its room (a cramped strip keeps it). 13 dec F4: kept, because at 412 px chips, «Buscar nas N páxinas» and the count do not fit together; the header says «Páxina 2 de 6» and the current chip now always scrolls into view. */
-.native-viewer .viewer-footer:has(.match-pages:not([data-cramped]) .match-page-chip)>.viewer-page-count{display:none}
 .archive .archive-pick-bar{justify-content:flex-start}.archive .archive-pick-bar .pick-save{margin-left:auto}
 
 /* F4 (0.6.70): «Dentro de» as a list inside the sheet, not the system picker. */
@@ -2066,20 +2045,8 @@ html body .m3-sheet.fixed .m3-sheet-body{flex:1}
 .shelf-note-action{flex:none;font-weight:500;font-size:var(--sp-14,.875rem);color:var(--primary)}
 .shelf-note:active{background:color-mix(in srgb,var(--ink) 7%,var(--md-surface-container-high))}
 .shelf-note:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
-/* Viewer capsule (14 dec, Pedro: «afianzar y delimitar de forma fija todo»): three fixed lines. The search
-   (field, count, ↑ ↓ always in place), its scope (a note or the pages with matches, one action at the end, one
-   line that never wraps), and the footer, only ‹ Páx. N / M ›, whose arrows keep their 48 px at the edges. */
 .native-viewer .match-scope{min-height:48px;overflow:hidden}
-.native-viewer .match-scope.with-chips{padding-left:12px}
-.native-viewer .match-scope.with-chips>.match-pages{flex:1 1 auto;min-width:0;min-height:48px;padding:0;gap:4px;-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent)}
-.native-viewer .match-scope>.match-scan{flex:none;min-height:48px;max-width:100%;padding:0 12px;white-space:normal;line-height:1.3;overflow-wrap:anywhere}
-.native-viewer .match-scope.with-chips>.match-scan{max-width:calc(100% - 56px)}
-.native-viewer .viewer-footer{display:grid;grid-template-columns:48px minmax(0,1fr) 48px;align-items:center}
 .native-viewer .viewer-footer>.icon-button{width:48px;height:48px}
-.native-viewer .viewer-footer>.viewer-page-count{min-width:0;overflow:hidden;text-overflow:ellipsis;justify-content:center}
-/* 15 dec (Pedro, vídeo): while the page index is on its way the count is not «disabled», it is waiting: full ink, and the arrow asked for meanwhile shows it is kept. */
-.native-viewer .viewer-footer>.viewer-page-count.pending:disabled{opacity:1}
-.native-viewer .viewer-footer>.icon-button.queued{color:var(--primary)}
 /* Compact search capsule at 320–390 px, including Android's 115% text scale. */
 .native-viewer .viewer-matchbar .match-query>span:not(.sr-only):not(.material-icon){min-width:0}
 .native-viewer .viewer-matchbar .match-query>small{width:5.5ch;min-width:5.5ch;max-width:5.5ch;overflow:hidden;white-space:nowrap}
@@ -2120,9 +2087,8 @@ html body .m3-sheet.fixed .m3-sheet-body{flex:1}
 .native-continue strong,.native-continue small{min-height:2lh}
 .native-viewer .match-scope .match-scope-note{white-space:normal;overflow-wrap:anywhere;line-height:1.2}
 @media (max-width:380px){
- .native-viewer .match-scope:not(.with-chips){flex-wrap:wrap;gap:0;padding:4px 12px}
- .native-viewer .match-scope:not(.with-chips) .match-scope-note{flex-basis:100%;overflow-wrap:normal}
- .native-viewer .match-scope:not(.with-chips)>.match-scan{margin-left:auto}
+ .native-viewer .match-scope{flex-wrap:wrap;gap:0;padding:4px 12px}
+ .native-viewer .match-scope .match-scope-note{flex-basis:100%;overflow-wrap:normal}
 }
 .search-screen p.result-status.waiting{display:flex;align-items:center;min-height:48px;padding:0}
 .result-placeholder .result-tip-space{height:66px;display:grid;align-content:center;gap:8px;padding-inline:12px;border:1px solid var(--outline);border-radius:12px;box-sizing:border-box}
@@ -2294,8 +2260,6 @@ html body .m3-snackbar:has(button+button) span{min-width:105px}
 /* Reading tools share their position across facsimile and PDF. */
 .native-viewer .source-title{display:block;width:100%;text-align:start;font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;position:relative}
 .source-title:before{content:"";position:absolute;inset:-6px 0 -12px}
-.native-viewer .viewer-footer:has(.research-tools){grid-template-columns:48px minmax(0,1fr) 48px auto}
-.native-viewer .viewer-footer>.viewer-page-count{padding-inline:2px;white-space:normal;line-height:1.15;overflow-wrap:anywhere}
 .research-tools,.single-tools{display:flex;align-items:center;justify-content:center}
 .research-tools{position:relative;margin-inline-start:4px;padding-inline-start:4px}
 .research-tools:before{content:"";position:absolute;left:0;height:24px;width:1px;background:var(--outline)}
@@ -2320,9 +2284,7 @@ html body .m3-snackbar:has(button+button) span{min-width:105px}
 .native-viewer .match-query,.native-viewer .match-scope{min-height:44px}
 .native-viewer.cropping .pdf-reader-controls,.native-viewer.cropping .passages,.native-viewer.cropping .passage-layer{visibility:hidden}
 @media(max-width:359px){
- .native-viewer .viewer-footer:has(.research-tools){grid-template-columns:44px minmax(0,1fr) 44px auto}
  .native-viewer .viewer-footer>.icon-button,.native-viewer .research-tools .icon-button{width:44px;min-width:44px}
- .native-viewer .viewer-footer>.viewer-page-count{font-size:var(--sp-13,.8125rem)}
  .estoxo{padding-inline:0}
  .estoxo-grid .viewer-action-tile{font-size:var(--sp-13,.8125rem)}
 }
@@ -2349,3 +2311,48 @@ html body .m3-sheet-body:has(.estoxo){padding:0 12px max(8px,var(--bottom-inset,
 .quote-check input{flex:none;width:24px;height:24px;accent-color:var(--primary)}
 .research-quote textarea{min-height:72px;max-height:32dvh}
 .research-quote .text-button{min-height:44px;white-space:normal}
+
+/* Document consultation above. Page work stays within thumb reach. */
+.native-viewer .doc-search{max-height:calc(100dvh - var(--frame-pad) - 12px);overflow:auto;padding:4px 16px 10px}
+.doc-heading{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:4px 10px;margin-bottom:8px}
+.doc-heading strong{font-weight:500}
+.doc-heading span,.doc-search [role=status]{color:var(--muted);font-size:var(--sp-14,.875rem)}
+.doc-search [role=status]:not(:empty){padding:4px 0}
+.doc-pages{position:relative;display:flex;gap:4px;overflow-x:auto;overscroll-behavior-x:contain;margin-top:6px;align-items:center;padding:3px}
+.doc-pages:empty{display:none}
+.doc-pages .match-page-chip{background:none;color:var(--ink);border:0;min-width:44px;min-height:44px;flex:none;padding-inline:12px;border-radius:16px}
+.doc-pages .match-page-chip[aria-current]{background:var(--selection);color:var(--primary);font-weight:700}
+.native-viewer .local-search{background:none;padding:4px 6px}
+.native-viewer .viewer-query-form .field{min-width:0;width:100%}
+.native-viewer .viewer-query-form .button{padding-inline:14px}
+.native-viewer .viewer-bottom:has(.local-search){bottom:calc(12px + var(--keyboard-gap,0px) + var(--bottom-inset,0px))}
+.native-viewer .viewer-footer:has(.desk-nav),.native-viewer .single-tools{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-evenly;min-height:56px;row-gap:4px}
+.desk-nav{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;grid-template-rows:auto auto;flex:1 0 calc(88px + 4.2rem);align-items:center}
+.desk-name{grid-column:1/-1;color:var(--muted);text-align:center;line-height:1.25;font-size:var(--sp-12,.75rem);letter-spacing:.015em}
+.native-viewer .desk-nav button{height:auto;min-height:44px;min-width:0;width:100%;margin:0;padding:0;line-height:1.1}
+.native-viewer .desk-nav .viewer-page-count{color:var(--ink);font-size:var(--sp-16,1rem);white-space:normal;overflow-wrap:anywhere}
+.native-viewer .desk-nav .queued{color:var(--primary)}
+.native-viewer .viewer-footer>.page-find{color:var(--primary);width:44px;min-width:44px}
+.viewer-bottom .research-tools{gap:4px;margin:0;padding:0 2px;max-width:100%;flex-wrap:wrap}
+.viewer-bottom .research-tools:before{display:none}
+.native-viewer .viewer-bottom .research-tools .icon-button{width:auto;height:auto;min-height:54px;min-width:60px;padding:4px 9px;margin:0;display:flex;flex-direction:column;justify-content:center;align-items:center;border:0;border-radius:21px;gap:3px}
+.viewer-bottom .research-tools span:not(.material-icon){font:500 var(--sp-13,.8125rem)/1.2 'Native Roboto',sans-serif;letter-spacing:normal;color:inherit}
+.native-viewer .viewer-bottom>.viewer-matchbar{border-bottom:1px solid var(--glass-rim)}
+.match-query svg{flex:none}
+.native-viewer .viewer-bottom:has(>.viewer-zoom-hint:only-child){padding:0;box-shadow:none;background:none}
+.native-viewer .viewer-bottom .desk-name{position:relative;top:4px}
+.native-viewer .desk-nav .viewer-page-count.pending:disabled{opacity:1}
+.doc-results{display:flex;flex-wrap:wrap;align-items:center;gap:0 12px}
+.doc-pages{flex:1 1 124px;min-width:0}
+.doc-results [role=status]{margin-top:6px}
+.doc-results [role=status]:empty{display:none}
+.native-viewer .viewer-bottom .match-query>svg{margin:0}
+@media(max-width:365px){
+ .native-viewer .viewer-bottom:has(.desk-nav){left:6px;right:6px}
+ .native-viewer .viewer-bottom .research-tools{gap:2px;padding:0}
+ .native-viewer .viewer-bottom .research-tools .icon-button{padding-inline:3px;min-width:50px}
+ .native-viewer .viewer-footer:has(.page-find) .research-tools .icon-button{padding-inline:1px;min-width:48px}
+ .native-viewer .desk-nav{flex-basis:max(132px, 8rem)}
+ .native-viewer .desk-nav .viewer-page-count{font-size:var(--sp-14,.875rem)}
+ .native-viewer .viewer-footer>.page-find:focus-visible{outline-offset:-3px}
+}

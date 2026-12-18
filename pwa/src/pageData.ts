@@ -57,4 +57,4 @@ export async function loadText(path: string, position: number, imageId: string |
 }
 /** How often the words appear in a page's text: what reviewing the whole document asks for, as Android does. */
 export const countInText = (path: string, position: number, imageId: string | undefined, query: string, signal: AbortSignal) =>
-  api<Page>(request(path, position, imageId, query, 'ocr'), undefined, signal).then(page => page.matchCount);
+  api<Page>(request(path, position, imageId, query, 'ocr'), undefined, signal).then(page => page.ocrText?.trim() ? page.matchCount : null);

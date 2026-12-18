@@ -251,7 +251,7 @@ test('Localizar conserva as comiñas da busca exacta sen duplicalas na cápsula'
   await page.locator('.bottom-nav').getByRole('button',{name:'Gardados'}).click();
   await page.locator('.archive-shelf-lead').click();
   await page.locator('.archive-preview').first().click();
-  await expect(page.locator('.match-scope-note')).toHaveText('Atopada buscando «canteiro»');
+  await expect(page.locator('.match-scope-note')).toHaveText(query);
   await page.getByRole('button',{name:'Localizar',exact:true}).click();
   await expect(page.getByRole("button",{name:/^"canteiro".*Editar busca/})).toBeVisible();
   await expect(page.locator(".ocr-overlay .match.active").first()).toBeVisible();

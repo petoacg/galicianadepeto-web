@@ -4,8 +4,8 @@ import {ViewerPosition} from './ViewerPosition';
 import {keyboardInput} from './layers';
 import {holdBackground} from './network';
 import {project,rubberband,springFrames} from './spring';
-import {queryCaption,tr} from './i18n';
-import {Suspense,lazy,useEffect,useLayoutEffect,useRef,useState} from 'react';
+import {tr} from './i18n';
+import {Suspense,lazy,useMemo,useEffect,useLayoutEffect,useRef,useState} from 'react';
 import type React from 'react';
 import type {Hit} from './types';
 import {api,BASE,errorText,keyOf,original,thumb} from './api';
@@ -18,12 +18,13 @@ import {imageBytes,jpegDownload,fragmentJpeg,fragmentName,pdfDownload} from './d
 import {CROP_GUTTER} from './viewerGeometry';
 import type {CropNorm} from './CropFrame';
 import {anchoredScroll, imageAnchor, clampZoom} from './viewerGeometry';
-import {hintedPages,scanOrder,adjacentMatchPage} from './pageHints';
+import {hintedPages} from './pageHints';
+import {DocumentSearch,SearchBack} from './DocumentSearch';
 import {pageKey,cachedPage,cachedThumbnail,rememberThumbnail,rememberRatio,ratioHint,forgetPage,loadPage,preloadPage,readingDirection,setReadingDirection,TOO_LARGE,type PageImage} from './pageImages';
 import {publicationIdentity,longDate} from './publication';
 import {cachedWork,knownLabel,rememberWork,pageName,pageNumber,printedLabel,workAhead,workForSearch} from './works';
 import {todayLine,todayLineVisible} from './OnThisDay';
-import {countInText,loadMarks,loadText,NO_MARKS,type Page} from './pageData';
+import {loadMarks,loadText,NO_MARKS,type Page} from './pageData';
 import {adminKey,cachedRecos,draftFor,recoKey,type Zone} from './recoData';
 import {Loupe} from './Loupe';
 import {noteVisit} from './readingHistory';
@@ -91,7 +92,7 @@ export default function Viewer({onDay,archiveRef,hit,onBack,onChange,quiet=false
  const isOrigin=(position:number,id?:string|null)=>id&&origin.current.imageId?id===origin.current.imageId:position===origin.current.position;
  const [CropFrame,setFrame]=useState<typeof import('./CropFrame').CropFrame>()
  const [kit,setKit]=useState(false),[manual,setManual]=useState(''),[fit,setFit]=useState(0)
- const [clip,setClip]=useState<{blob:Blob;from:DOMRect|null}|null>(null),[cropping,setCropping]=useState(false),[crop,setCrop]=useState<CropNorm|null>(null),[retryCrop,setRetryCrop]=useState(false);const [work,setWork]=useState<any>(),[pageData,setPage]=useState<(Page&{identity:string})>(),[error,setError]=useState(''),[loading,setLoading]=useState(true),[slow,setSlow]=useState(false),[query,setQuery]=useState(hit.savedQuery||''),[applied,setApplied]=useState(hit.offerQuery?'':hit.savedQuery||''),[searching,setSearching]=useState(false),[actions,setActions]=useState(false),[note,setNote]=useState(false),[folders,setFolders]=useState<Hit|null>(null),[text,setText]=useState(false),[info,setInfo]=useState(false),[download,setDownload]=useState(false),[busy,setBusy]=useState(false),[message,setMessage]=useState(''),[offer,setOffer]=useState(false),[goTo,setGoTo]=useState(false),[retryDownload,setRetryDownload]=useState<'JPEG'|'PDF'>(),[goText,setGoText]=useState(''),[snackId,setSnackId]=useState(0),[zoom,setZoom]=useState(1),[natural,setNatural]=useState<[number,number]>(()=>ratioHint(hit.path,hit.imageId||undefined)||[1,1]),[selected,setSelected]=useState(0),[marks,setMarks]=useState(true),[snapshot,setSnapshot]=useState<ArchiveSnapshot>(),[workRetry,setWorkRetry]=useState(0),[workError,setWorkError]=useState(''),[pageError,setPageError]=useState(''),[imageError,setImageError]=useState('');
+ const [clip,setClip]=useState<{blob:Blob;from:DOMRect|null}|null>(null),[cropping,setCropping]=useState(false),[crop,setCrop]=useState<CropNorm|null>(null),[retryCrop,setRetryCrop]=useState(false);const [work,setWork]=useState<any>(),[pageData,setPage]=useState<(Page&{identity:string})>(),[error,setError]=useState(''),[loading,setLoading]=useState(true),[slow,setSlow]=useState(false),[query,setQuery]=useState(hit.savedQuery||''),[applied,setApplied]=useState(hit.offerQuery?'':hit.savedQuery||''),[editor,setEditor]=useState<'document'|'page'>(),[actions,setActions]=useState(false),[note,setNote]=useState(false),[folders,setFolders]=useState<Hit|null>(null),[text,setText]=useState(false),[info,setInfo]=useState(false),[download,setDownload]=useState(false),[busy,setBusy]=useState(false),[message,setMessage]=useState(''),[offer,setOffer]=useState(false),[goTo,setGoTo]=useState(false),[retryDownload,setRetryDownload]=useState<'JPEG'|'PDF'>(),[goText,setGoText]=useState(''),[snackId,setSnackId]=useState(0),[zoom,setZoom]=useState(1),[natural,setNatural]=useState<[number,number]>(()=>ratioHint(hit.path,hit.imageId||undefined)||[1,1]),[selected,setSelected]=useState(0),[marks,setMarks]=useState(true),[snapshot,setSnapshot]=useState<ArchiveSnapshot>(),[workRetry,setWorkRetry]=useState(0),[workError,setWorkError]=useState(''),[pageError,setPageError]=useState(''),[imageError,setImageError]=useState('');
  const viewport=useRef<HTMLDivElement>(null),cropBarRef=useRef<HTMLDivElement>(null),pointers=useRef(new Map<number,{x:number;y:number}>()),gesture=useRef<{x:number;y:number;left:number;top:number;distance?:number;zoom:number;anchor?:{x:number;y:number};moved?:boolean;multi?:boolean}>({x:0,y:0,left:0,top:0,zoom:1});
  // The zoom a pinch is at right now; it reaches state when the pinch ends.
  const zoomLive=useRef(1);
@@ -99,7 +100,39 @@ export default function Viewer({onDay,archiveRef,hit,onBack,onChange,quiet=false
  const pendingSettle=useRef<{before:DOMRect;place:()=>void;gentle?:boolean}|null>(null);
  useLayoutEffect(()=>{const p=pendingSettle.current;if(!p)return;pendingSettle.current=null;const el=viewport.current?.querySelector<HTMLElement>('.facsimile');if(!el)return;p.place();settleZoom(el,p.before,p.gentle)},[zoom]);useEffect(()=>{zoomLive.current=zoom},[zoom]);
  useEffect(()=>{setCropping(false);setCrop(null)},[hit.path,hit.position,hit.imageId]);
- // 13 dec F9: with a keyboard, ←/→ and Re Pág/Av Pág turn the page and «/» opens find-in-page. Never while
+ const searching=!!editor
+ const [documentSeed,seedDocument]=useState(hit.savedQuery)
+ const [seek,setSeek]=useState<number>()
+ const [dismissedOffer,dismissOffer]=useState(false)
+ const desk=tr('Mesa de traballo','Mesa de trabajo')
+ function closeSearch(){
+  setEditor(undefined)
+  requestAnimationFrame(()=>{const target=editor==='document'?headerRef.current?.querySelector<HTMLElement>('.doc-lens'):bottomRef.current?.querySelector<HTMLElement>('.match-query,.page-find')
+   target?.focus({preventScroll:true})})
+ }
+ function findDocument(){
+  if(editor==='document'){closeSearch();return}
+  dismissZoomHint();seedDocument(prev=>prev||applied)
+  setEditor('document')
+ }
+ function findHere(){dismissZoomHint();setQuery(applied);setEditor('page')}
+ function applyLocal(value:string){
+  setSeek(undefined);setQuery(value);setApplied(value);setMarks(true);setSelected(0);dismissOffer(true)
+ }
+ function chooseResult(position:number,value:string){
+  applyLocal(value);setSeek(position);closeSearch()
+  if(position!==hit.position)turnTo(position,0,0,value)
+  else void store.rememberReading({...hit,savedQuery:value})
+ }
+ useEffect(()=>{
+  if(!searching)return
+  const exit=(e:KeyboardEvent)=>{
+   if(e.key==='Escape'&&!e.isComposing&&!document.querySelector('[role=dialog],[role=alertdialog]')){e.preventDefault();closeSearch()}
+  }
+  window.addEventListener('keydown',exit)
+  return ()=>window.removeEventListener('keydown',exit)
+ },[editor])
+ // 13 dec F9: with a keyboard, ←/→ and Re Pág/Av Pág turn the page and «/» opens document search. Never while
  // typing, inside a sheet or dialog, or zoomed in (there the arrows scroll the page); like every keyboard turn, without motion.
  const keyTurn=useRef<(e:KeyboardEvent)=>void>(()=>{});
  keyTurn.current=e=>{
@@ -108,8 +141,8 @@ export default function Viewer({onDay,archiveRef,hit,onBack,onChange,quiet=false
   if(actions||kit||manual||goTo||clip||cropping||marking||personal||text||document.querySelector('.m3-sheet,[role=dialog],[role=alertdialog]'))return;
   if(pdfOnly)return;
   const i=pages.findIndex((p:any)=>p.position===hit.position);
-  if(e.key==='/'){e.preventDefault();setSearching(true);return}
-  if(zoom>1.02)return;
+  if(e.key==='/'){e.preventDefault();findDocument();return}
+  if(searching||zoom>1.02)return;
   if(e.key==='ArrowRight'||e.key==='PageDown'){if(canQueue(1)){e.preventDefault();setQueued(1)}else if(i>=0&&i<pages.length-1){e.preventDefault();void turnTo(pages[i+1].position)}}
   else if(e.key==='ArrowLeft'||e.key==='PageUp'){if(canQueue(-1)){e.preventDefault();setQueued(-1)}else if(i>0){e.preventDefault();void turnTo(pages[i-1].position)}}
  };
@@ -151,7 +184,8 @@ export default function Viewer({onDay,archiveRef,hit,onBack,onChange,quiet=false
  const [saving,setSaving]=useState(false),[saveError,setSaveError]=useState('');
  const pages=work?.path===hit.path?work.pages||[]:[];
  // 17 dec (critique F1, Pedro: «Páx. 9 · 11/85» and «Número impreso»): the number printed on an image, the one a researcher cites.
- const printedOf=(image:number)=>printedLabel(pages.find((p:any)=>p.position===image)?.label)??knownLabel(hit.path,image);
+ const folios=useMemo(()=>new Map<number,string|undefined>(pages.map((p:{position:number;label?:string})=>[p.position,printedLabel(p.label)])),[pages])
+ const printedOf=(image:number)=>folios.has(image)?folios.get(image):knownLabel(hit.path,image);
  // 15 dec (Pedro, vídeo): while the page index is on its way nobody knows yet where the work ends, so nothing may say it ends here.
  // The bar stays, the arrows stay live and a turn asked for meanwhile is kept and made as soon as the index arrives.
  const indexPending=work?.path!==hit.path&&!workError,[queued,setQueued]=useState(0);
@@ -305,28 +339,17 @@ export default function Viewer({onDay,archiveRef,hit,onBack,onChange,quiet=false
  // keyboard goes (Back, its arrow, a tap on the page), not only with «Buscar»: left open it hid the capsule and nothing closed it.
  useEffect(()=>{keyboardHold.current=searching;const area=viewport.current;if(!searching&&area){const now:[number,number]=[area.clientWidth,area.clientHeight];if(now[0]!==measured.current[0]||now[1]!==measured.current[1]){measured.current=now;setViewportSize(now)}}
   const vv=window.visualViewport;if(!searching||!vv)return;const base=vv.height;let opened=false;
-  const onResize=()=>{if(vv.height<base-120)opened=true;else if(opened&&vv.height>base-60)setSearching(false)};
-  vv.addEventListener('resize',onResize);return()=>vv.removeEventListener('resize',onResize)},[searching]);
+  const positionEditor=()=>bottomRef.current?.style.setProperty('--keyboard-gap',Math.max(0,innerHeight-vv.height-vv.offsetTop)+'px')
+  const onResize=()=>{positionEditor();if(vv.height<base-120)opened=true;else if(editor==='page'&&opened&&vv.height>base-60)closeSearch()};
+  positionEditor()
+  vv.addEventListener('resize',onResize);vv.addEventListener('scroll',positionEditor)
+  return ()=>{vv.removeEventListener('resize',onResize);vv.removeEventListener('scroll',positionEditor);bottomRef.current?.style.removeProperty('--keyboard-gap')}},[editor]);
  const retryFailed=()=>{if(workError)setWorkRetry(n=>n+1);if(pageError)setMarksRetry(n=>n+1);if(imageError){forgetPage(currentKey);setShown(undefined);setImageRetry(n=>n+1)}};
- // Pages with matches come first from the search results, which already named them:
- // entering downloads nothing but the open page. Reading the rest of the document is the
- // reader's choice, two pages at a time.
- const [matchPages,setMatchPages]=useState<Map<number,number>>(()=>new Map()),[scanRequest,setScanRequest]=useState(0),[scan,setScan]=useState({checked:0,toCheck:0,failed:0});
- useEffect(()=>{setScanRequest(0);setScan({checked:0,toCheck:0,failed:0});setMatchPages(new Map(hintedPages(hit.path,applied,pages).map(p=>[p,0])))},[hit.path,applied]);
- // Once the index is here, each chip moves to where its result's image really is.
- useEffect(()=>{if(!pages.length)return;const fixed=hintedPages(hit.path,applied,pages);if(!fixed.length)return;setMatchPages(m=>{const out=new Map<number,number>(fixed.map(p=>[p,m.get(p)||0]));for(const [k,v] of m)if(v>0)out.set(k,v);return out})},[pages.length]);
- useEffect(()=>{
-  if(!scanRequest||!applied.trim()||!pages.length)return;
-  const controller=new AbortController(),order=scanOrder(hit.position,pages.length);
-  let next=0,checked=0,failed=0;setScan({checked:0,toCheck:order.length,failed:0});
-  const worker=async()=>{while(next<order.length&&!controller.signal.aborted){const pos=order[next++],id=pages.find((p:any)=>p.position===pos)?.imageId;
-   try{const r=await countInText(hit.path,pos,id,applied,controller.signal);if(controller.signal.aborted)return;if(r>0)setMatchPages(m=>new Map(m).set(pos,r))}catch{if(controller.signal.aborted)return;failed++}
-   checked++;setScan({checked,toCheck:order.length,failed})}};
-  void Promise.all([worker(),worker()]);return()=>controller.abort()},[scanRequest]);
- // 13 dec F2: a page turned to keeps neither the extracts of the result it was opened from nor, unless
-// the term is known to be on it, the search: Gardados said «Atopada buscando…» on pages without it.
- const onMatch=isOrigin(hit.position,imageId)||matchPages.has(hit.position)||(page?.alto?.matches?.length??0)>0;
- const fullHit={...hit,...(pdfOnly?{pdfPage:hit.pdfPage??1}:{}),imageId,snippets:isOrigin(hit.position,imageId)?origin.current.snippets:[],savedQuery:onMatch?applied||(hit.offerQuery?hit.savedQuery:''):''};
+ const fromSearch=useRef(hit.savedQuery)
+ const knownPages=useMemo(()=>new Set(hintedPages(hit.path,applied,pages)),[hit.path,applied,pages])
+ const onMatch=(isOrigin(hit.position,imageId)&&applied===(fromSearch.current||''))||
+  !!page?.matchCount||!!page?.alto.matches.length||knownPages.has(hit.position);
+ const fullHit={...hit,...(pdfOnly?{pdfPage:hit.pdfPage??1}:{}),imageId,snippets:isOrigin(hit.position,imageId)?origin.current.snippets:[],savedQuery:onMatch?applied||(!dismissedOffer&&hit.offerQuery?hit.savedQuery:''):''};
  const historyLabel=pdfOnly?undefined:printedOf(hit.position)??printedLabel(hit.label);
  useEffect(()=>{noteVisit({...fullHit,label:historyLabel})},[hit.path,hit.position,fullHit.pdfPage,imageId,historyLabel]);
  // While Galiciana is slow (5–8 s a page), «Localizando…» says so after 4 s, and the nearest
@@ -370,23 +393,27 @@ export default function Viewer({onDay,archiveRef,hit,onBack,onChange,quiet=false
   incoming.onfinish=()=>setTurn(t=>t?.id===turn.id?null:t);
   return()=>{incoming.cancel();outgoing.cancel()}
  },[turn]);
- function turnTo(target:number|undefined,from=0,velocity=0){
+ function turnTo(target:number|undefined,from=0,velocity=0,term=applied){
   if(target===undefined||target===hit.position)return;
+  if(!searching)setSeek(undefined);
   const p=pages.find((x:any)=>x.position===target);if(!p)return;
   const dir=target>hit.position?1:-1,live=catchPage();setReadingDirection(dir);
-  if(reduceMotion||keyboardInput()||!displayed||zoomLive.current>1.02){setTurn(null);setDragX(0);change(target);return}
+  if(reduceMotion||keyboardInput()||!displayed||zoomLive.current>1.02){setTurn(null);setDragX(0);change(target,term);return}
   // A turn can be interrupted: the next one starts from where the arriving page is right now.
-  setTurn({id:++turnId.current,dir,from:turn?live:from,page:displayed,width:pageWidth(displayed.width,displayed.height),velocity});setDragX(0);change(target);
+  setTurn({id:++turnId.current,dir,from:turn?live:from,page:displayed,width:pageWidth(displayed.width,displayed.height),velocity});setDragX(0);change(target,term);
  }const matches=page?.alto?.matches||[],count=matches.length;const savedRow=snapshot?.hits.find(h=>keyOf(h)===keyOf(fullHit)),saved=!!savedRow,inFolders=!!snapshot?.folderMap[keyOf(fullHit)]?.length,savedNote=!!savedRow?.note;const index=pages.findIndex((p:any)=>p.position===hit.position);
  function editPassages(start:boolean){
-  if(start){autoMark.current=false;setActions(false);setSearching(false);dismissZoomHint();setGuideOpen(false);guideTimer.current();readMarks(true)}
+  if(start){autoMark.current=false;setActions(false);setEditor(undefined);dismissZoomHint();setGuideOpen(false);guideTimer.current();readMarks(true)}
   setPersonal(start)
  }
- function change(position:number){readMarks(false);setPersonal(false);const p=pages.find((p:any)=>p.position===position);if(p)onChange({...hit,passages:undefined,imageId:p.imageId,position,label:p.label??null,provisional:false,snippets:isOrigin(position,p.imageId)?origin.current.snippets:[],savedQuery:applied||(hit.offerQuery?hit.savedQuery:'')})}
+ function change(position:number,term=applied){readMarks(false);setPersonal(false);const p=pages.find((p:any)=>p.position===position);if(p)onChange({...hit,passages:undefined,imageId:p.imageId,position,label:p.label??null,provisional:false,snippets:isOrigin(position,p.imageId)?origin.current.snippets:[],savedQuery:term||(!dismissedOffer&&hit.offerQuery?hit.savedQuery:'')})}
  // ViewerGeometry.focusPageMatch: same fit/zoom rule; browser scroll limits constrain offsets.
- function goMatch(forward:boolean){const keys=[...matchPages.keys()],others=keys.filter(p=>p!==hit.position),atEnd=forward?selected>=count-1:selected<=0;
-  if((!count||atEnd)&&others.length){const target=adjacentMatchPage(keys,hit.position,forward);if(target!==undefined){turnTo(target);return}}
-  focusMatch(forward?selected+1:selected-1)}
+ function goMatch(forward:boolean){focusMatch(forward?selected+1:selected-1)}
+ useEffect(()=>{
+  if(seek===undefined||seek!==hit.position||!imgReady||!page||loading)return
+  setSeek(undefined)
+  if(count)focusMatch(0)
+ },[seek,hit.position,imgReady,page,loading,count])
  function focusMatch(n:number){if(!count)return;const next=(n+count)%count;setSelected(next);const box=matches[next].boxes[0],area=viewport.current,size=page?.alto.pageSize;if(!box||!area||!size||natural[0]<=1)return;const fit=Math.min(area.clientWidth/natural[0],area.clientHeight/natural[1]),widthAtFit=box.width*natural[0]*fit/Math.max(1,size[0]);const targetZoom=Math.min(8,Math.max(zoom,Math.max(2,Math.min(5,area.clientWidth*.65/Math.max(1,widthAtFit)))));const element=area.querySelector<HTMLElement>('.facsimile');if(!element||!fitWidth){setZoom(targetZoom);return}const before=element.getBoundingClientRect();element.parentElement?.classList.toggle('zoomed',targetZoom>1.02);element.style.width=`${fitWidth*clampZoom(targetZoom)}px`;const place=()=>{const scale=element.offsetWidth/size[0];area.scrollTo({left:element.offsetLeft+(box.left+box.width/2)*scale-area.clientWidth/2,top:element.offsetTop+(box.top+box.height/2)*scale-area.clientHeight/2,behavior:'auto'})};place();zoomLive.current=clampZoom(targetZoom);if(clampZoom(targetZoom)===zoom)settleZoom(element,before);else{pendingSettle.current={before,place};setZoom(targetZoom)}}
  // A recommended zone: it fills about two thirds of the width, a little above the middle, so the
  // card below never covers it. The same motion as going to a match.
@@ -483,7 +510,7 @@ export default function Viewer({onDay,archiveRef,hit,onBack,onChange,quiet=false
   const w=Math.max(0,right-left),h=Math.max(0,bottomEdge-topEdge);
   const next=w<1||h<1||ir.width<1||ir.height<1?{x:0,y:0,w:1,h:1}:{x:(left-ir.left)/ir.width,y:(topEdge-ir.top)/ir.height,w:Math.min(1,w/ir.width),h:Math.min(1,h/ir.height)};
   next.x=Math.max(0,Math.min(1-next.w,next.x));next.y=Math.max(0,Math.min(1-next.h,next.y));
-  setActions(false);setSearching(false);if(quiet)onQuiet(false);setRetryCrop(false);setCrop(next);setCropping(true);
+  setActions(false);setEditor(undefined);if(quiet)onQuiet(false);setRetryCrop(false);setCrop(next);setCropping(true);
  }
  useEffect(()=>{
   if(CropFrame||(!kit&&!cropping))return
@@ -534,7 +561,7 @@ export default function Viewer({onDay,archiveRef,hit,onBack,onChange,quiet=false
   finally{bitmap?.close();setBusy(false)}
  }
  async function runDownload(kind:'JPEG'|'PDF',target:Hit=fullHit){setBusy(true);setError('');setMessage(tr(`Gardando a páxina ${target.pdfPage??target.position}…`,`Guardando página ${target.pdfPage??target.position}…`));setUndo(false);setOffer(false);setRetryDownload(undefined);setSnackId(n=>n+1);try{if(kind==='JPEG')await jpegDownload(target);else await pdfDownload([target]);notify(tr(`Páxina ${target.pdfPage??target.position} gardada nas descargas do navegador`,`Página ${target.pdfPage??target.position} guardada en las descargas del navegador`))}catch(e){notify(tr(`Non se puido descargar a páxina. ${errorText(e)}`,`No se pudo descargar la página. ${errorText(e)}`),{page:target});setRetryDownload(kind)}finally{setBusy(false)}}
- const retryHere=!loading&&!noText&&!!page&&!count&&(page.alto.status==='UNAVAILABLE'||!!page.ocrFailed),failedHere=retryHere&&!page?.matchCount;
+ const retryHere=!loading&&!noText&&!!page&&!count&&(page.alto.status==='UNAVAILABLE'||!!page.ocrFailed);
  const searchStatus=!applied||loading||count||!page?null:noText?tr('Esta páxina non ten texto recoñecido dispoñible.','Esta página no tiene texto reconocido disponible.'):page?.alto.status==='UNAVAILABLE'?tr('Non se puideron consultar as posicións das palabras. Podes tentalo de novo ou ler o texto.','No se pudieron consultar las posiciones de las palabras. Puedes reintentar o leer el texto.'):page?.alto.status==='INVALID'?tr('As posicións desta páxina non permiten un marcado fiable. Podes consultar o texto.','Las posiciones de esta página no permiten un marcado fiable. Puedes consultar el texto.'):page?.ocrFailed?tr('Non se puido consultar o texto desta páxina. Podes tentalo de novo.','No se pudo consultar el texto de esta página. Puedes reintentar.'):page?.matchCount?tr('Hai coincidencias no texto, pero non se localizaron sobre a imaxe. O texto e as súas posicións poden diferir.','Hay coincidencias en el texto, pero no se han localizado sobre la imagen. El texto y sus posiciones pueden diferir.'):page?.alto.status==='EMPTY'?tr('Esta páxina non ten palabras con posicións dispoñibles.','Esta página no tiene palabras con posiciones disponibles.'):null;
  const actionIcon=(name:string,filled=true)=><MaterialIcon name={name} filled={filled}/>;
  // Pinch zoom is the phone's way, as in Android; only a mouse gets the zoom buttons.
@@ -546,7 +573,8 @@ export default function Viewer({onDay,archiveRef,hit,onBack,onChange,quiet=false
  // Shown once and briefly: it leaves on its own after five seconds.
  useEffect(()=>{if(!(imgReady&&zoomHint))return;const t=setTimeout(dismissZoomHint,5000);return()=>clearTimeout(t)},[imgReady,zoomHint]);
  useEffect(()=>{if(zoomHintPage.current===hit.position)return;zoomHintPage.current=hit.position;if(zoomHintShown.current)dismissZoomHint()},[hit.position]);
- const capsulePrinted=(l=>l&&l!==String(hit.position)?l:undefined)(printedOf(hit.position)??printedLabel(hit.label));
+ const folio=printedOf(hit.position)??printedLabel(hit.label)
+ const capsulePrinted=folio!==String(hit.position)?folio:undefined;
  const pageTotal=pages.length||'…';
  const printedDescription=capsulePrinted?tr(`Páxina ${capsulePrinted} segundo Galiciana, imaxe ${hit.position} de ${pageTotal}`,`Página ${capsulePrinted} según Galiciana, imagen ${hit.position} de ${pageTotal}`):undefined;
  const capsuleText=capsulePrinted
@@ -592,10 +620,12 @@ export default function Viewer({onDay,archiveRef,hit,onBack,onChange,quiet=false
  async function copyText(value:string){
   try{await navigator.clipboard.writeText(value);notify(tr('Ligazón copiada','Enlace copiado'))}catch{setManual(value)}
  }
+ const pageIcon=<svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M11 21H4V3H14L19 8V10M13 3V9H19 M18 15a4 4 0 1 1-8 0 4 4 0 1 1 8 0M17 18L21 22"/></svg>
+ const localButton=!applied&&<button className="icon-button page-find" aria-label={tr('Buscar na páxina','Buscar en la página')} onClick={findHere}>{pageIcon}</button>
  const tools=<div className="research-tools">
- <button className={'icon-button'+(hasInk?' ink':'')} disabled={!canInk} onClick={highlight} aria-label={penName} title={penName}>{actionIcon('edit',false)}</button>
+ <button className={'icon-button'+(hasInk?' ink':'')} disabled={!canInk} onClick={highlight} aria-label={penName} title={penName}>{actionIcon('edit',false)}{!pdfOnly&&<span>{penName}</span>}</button>
  <button className="icon-button open-kit" aria-haspopup="dialog" aria-expanded={kit} aria-label={kitName} title={kitName} onClick={()=>{setKit(true);dismissZoomHint()}}>
- <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><rect x="2.5" y="6" width="19" height="13" rx="3"/><path d="M3 11h18m-12 0v3M8 6V5q0-2 2-2h4q2 0 2 2v1"/></svg>
+ <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><rect x="2.5" y="6" width="19" height="13" rx="3"/><path d="M3 11h18m-12 0v3M8 6V5q0-2 2-2h4q2 0 2 2v1"/></svg>{!pdfOnly&&<span>{kitName}</span>}
  </button></div>
  function cropZone(z:import('./types').Passage){startCrop();setCrop({...z})}
  return <div className={'viewer native-viewer '+(quiet?'quiet':'')+(cropping?' cropping':'')} style={{'--frame-pad':`${framePad}px`,'--frame-bottom':`${frameBottom}px`,'--guide-height':`${bottomBar}px`} as React.CSSProperties}>
@@ -635,8 +665,9 @@ export default function Viewer({onDay,archiveRef,hit,onBack,onChange,quiet=false
  <div className="viewer-top">
  {loupe&&<Loupe {...loupe} move={loupeMove}/>}<header className="viewer-header" inert={personal||undefined} ref={headerRef}><div className="viewer-heading"><h1 className="viewer-title"><button className="source-title" onClick={()=>{setInfo(true);setActions(true)}} aria-haspopup="dialog" title={tr('Datos da publicación','Datos de la publicación')}><strong title={hit.title}>{/* 9 dec: a newspaper issue is named as everywhere else, by its short title; the date is the line below and the full title is in «Datos da publicación». */(()=>{const id=publicationIdentity(hit.title||'',hit.parentTitle);return id.date||id.issue?id.shortTitle:null})()??/* What is said below is not repeated: «Num. s.n.» (no number) goes, and the date when the line under says it. */(hit.title||'Documento').replace(/\s*·\s*N[uú]m\.?\s*s\.\s*n\.(?=\s*(?:·|$))/iu,'').replace(issueDate?/\s*·\s*\d{1,2}\/\d{1,2}\/\d{4}$/:/$^/,'')}</strong></button></h1>{hit.fromToday?.exact&&hit.fromToday.path===hit.path&&(hit.fromToday.covers??0)>1?
  <button className="viewer-covers" onClick={()=>onDay(hit.fromToday!.issue)}>{hit.fromToday.issue.split('-').reverse().join('/')} · {hit.fromToday.covers} portadas ›</button>:
- <span>{morningOn&&hit.fromToday?todayLine(hit.fromToday):<>{pdfOnly?`${tr('PDF · Páxina','PDF · Página')} ${hit.pdfPage??1}`:issueDate||<>{pageName(hit)}{pages.length?` de ${pages.length}`:''}</>}{saved&&<span className="viewer-saved-state">{savedNote?tr(' · Gardada con nota',' · Guardada con nota'):tr(' · Gardada',' · Guardada')}</span>}</>}</span>}</div>{/* audit (0.6.70): after the title in the tab order, first on screen */}<button className="icon-button viewer-back" onClick={cropping?()=>{setCropping(false);setCrop(null)}:onBack} aria-label={cropping?tr('Cancelar o recorte','Cancelar el recorte'):'Volver'}>{actionIcon('arrow_back')}</button><button className="icon-button viewer-vieira viewer-aside" disabled={saving} onClick={()=>void toggleSaved()} aria-pressed={!!saved} aria-label={saved?tr('Quitar de Gardados','Quitar de Guardados'):tr('Gardar páxina','Guardar página')} title={saved?tr('Gardada · tocar para quitar','Guardada · tocar para quitar'):tr('Gardar páxina','Guardar página')}><ShellIcon key={hit.position} size={24} selected={!!saved}/></button>{!pdfOnly&&<button className="icon-button viewer-aside" onClick={()=>setSearching(!searching)} aria-expanded={searching} aria-label={searching?tr('Pregar a busca na páxina','Plegar búsqueda en la página'):tr('Buscar na páxina','Buscar en la página')}>{actionIcon('search')}</button>}<button className="icon-button viewer-aside" onClick={()=>{setInfo(false);setActions(true)}} aria-label={tr('Accións desta páxina','Acciones de esta página')}>{actionIcon('more_vert')}</button></header>
- {searching&&<div className="viewer-search" onKeyDown={e=>{if(e.key==='Escape'&&!e.nativeEvent.isComposing){e.preventDefault();setSearching(false);requestAnimationFrame(()=>(headerRef.current?.querySelector<HTMLElement>('[aria-expanded]')??bottomRef.current?.querySelector<HTMLElement>('.match-query'))?.focus())}}}><form className="viewer-query-form" onSubmit={e=>{e.preventDefault();if(query.trim()){setApplied(query);setSearching(false);setMarks(true);void store.rememberReading({...hit,savedQuery:query})}}}><div className="viewer-query-field"><input autoFocus className="field" enterKeyHint="search" autoComplete="off" spellCheck={false} aria-label={tr('Buscar nesta páxina','Buscar en esta página')} placeholder={tr('Buscar nesta páxina','Buscar en esta página')} value={query} onChange={e=>setQuery(e.target.value)}/>{(query||applied)&&<button type="button" className="icon-button" onClick={e=>{/* 14 dec (Pedro): one ×, one meaning. It clears the words and the marks together and leaves the field ready for another search; there is no second «Quitar» to keep in step. */setQuery('');setApplied('');setSelected(0);(e.currentTarget.parentElement?.querySelector('input') as HTMLInputElement|null)?.focus()}} aria-label={applied?tr('Quitar a busca e as coincidencias','Quitar la búsqueda y las coincidencias'):tr('Borrar o texto de busca','Borrar texto de búsqueda')}>{actionIcon('close')}</button>}</div><button className="button tonal" type="submit" disabled={!query.trim()||loading}>{'Buscar'}</button></form></div>}
+ <span>{morningOn&&hit.fromToday?todayLine(hit.fromToday):<>{pdfOnly?`${tr('PDF · Páxina','PDF · Página')} ${hit.pdfPage??1}`:issueDate||<>{pageName(hit)}{pages.length?` de ${pages.length}`:''}</>}{saved&&<span className="viewer-saved-state">{savedNote?tr(' · Gardada con nota',' · Guardada con nota'):tr(' · Gardada',' · Guardada')}</span>}</>}</span>}</div>{/* audit (0.6.70): after the title in the tab order, first on screen */}<button className="icon-button viewer-back" onClick={cropping?()=>{setCropping(false);setCrop(null)}:searching?closeSearch:onBack} aria-label={cropping?tr('Cancelar o recorte','Cancelar el recorte'):'Volver'}>{actionIcon('arrow_back')}</button><button className="icon-button viewer-vieira viewer-aside" disabled={saving} onClick={()=>void toggleSaved()} aria-pressed={!!saved} aria-label={saved?tr('Quitar de Gardados','Quitar de Guardados'):tr('Gardar páxina','Guardar página')} title={saved?tr('Gardada · tocar para quitar','Guardada · tocar para quitar'):tr('Gardar páxina','Guardar página')}><ShellIcon key={hit.position} size={24} selected={!!saved}/></button>{!pdfOnly&&<button className="icon-button viewer-aside doc-lens" onClick={findDocument} aria-expanded={editor==='document'} aria-label={editor==='document'?tr('Pechar busca no documento','Cerrar búsqueda en el documento'):tr('Buscar no documento','Buscar en el documento')}>{actionIcon('search')}</button>}<button className="icon-button viewer-aside" onClick={()=>{setInfo(false);setActions(true)}} aria-label={tr('Accións desta páxina','Acciones de esta página')}>{actionIcon('more_vert')}</button></header>
+ {searching&&<SearchBack close={closeSearch}/>}
+ {!pdfOnly&&<DocumentSearch key={hit.path} path={hit.path} pages={pages} current={hit.position} labelOf={printedOf} initial={documentSeed||''} open={editor==='document'} noText={noText} choose={chooseResult}/>}
  {waitingImage&&!imgReady&&!imageError&&!pdfOnly&&!workError&&!pageError&&<div className="viewer-image-wait small muted" role="status">{tr('Cargando a páxina a tamaño completo…','Cargando la página a tamaño completo…')}</div>}
  <Status error={workError||pageError||(tooLarge?'':imageError)} retry={retryFailed} remote saved={saved?{line:savedNote&&inFolders?tr('Esta páxina vese cando volva a rede. A túa nota e os teus cartafoles están a salvo.','Esta página se ve cuando vuelva la red. Tu nota y tus carpetas están a salvo.'):savedNote?tr('Esta páxina vese cando volva a rede. A túa nota está a salvo.','Esta página se ve cuando vuelva la red. Tu nota está a salvo.'):inFolders?tr('Esta páxina vese cando volva a rede. Os teus cartafoles están a salvo.','Esta página se ve cuando vuelva la red. Tus carpetas están a salvo.'):tr('Esta páxina vese cando volva a rede. Segue nos teus Gardados.','Esta página se ve cuando vuelva la red. Sigue en tus Guardados.'),note:savedNote?()=>setNote(true):undefined}:undefined}/>{tooLarge&&imageError&&<div className="error remote-error viewer-too-large" role="alert"><p>{imageError}</p><div className="row"><button className="button tonal" onClick={retryFailed}>{'Reintentar'}</button><a className="button secondary" href={original(fullHit)} target="_blank" rel="noopener noreferrer">{'Abrir en Galiciana'}</a></div></div>}<Status error={error}/>{(loading||!imgReady||indexPending)&&!imageError&&!pdfOnly&&<div className="m3-linear-progress viewer-progress" role="progressbar" aria-label={!imgReady?tr('Cargando a páxina','Cargando la página'):indexPending?tr('Cargando o índice de páxinas','Cargando el índice de páginas'):tr('Buscando coincidencias','Buscando coincidencias')}/>}</div>
  {pdfOnly&&<Suspense fallback={<p className="pdf-loading" role="status">{tr('Abrindo o PDF…','Abriendo el PDF…')}</p>}><PdfReader key={hit.path} path={hit.path} imageId={pages[0]?.imageId||hit.imageId||undefined} page={hit.pdfPage??1} onReady={setPdfReady} tools={tools} fit={fit} crop={cropZone} marked={readingMarks?savedRow??fullHit:undefined} auto={autoMark.current} editing={personal} onEdit={editPassages} onPageChange={pdfPage=>{readMarks(false);setPdfText(undefined);onChange({...fullHit,passages:undefined,pdfPage})}} turnBlocked={saving} textOpen={text} textRetry={ocrRetry} onText={setPdfText} saved={saved} onNote={savedNote?()=>setNote(true):undefined}/></Suspense>}
@@ -644,9 +675,13 @@ export default function Viewer({onDay,archiveRef,hit,onBack,onChange,quiet=false
  {quiet&&<button className="restore-controls" onClick={()=>{onQuiet(false);/* 14 dec (full screen): the button goes with full screen; with the keyboard the focus stays on the page being read, not lost on the body */if(keyboardInput())viewport.current?.focus({preventScroll:true})}} aria-label={tr('Mostrar controis de lectura','Mostrar controles de lectura')}>{actionIcon('fullscreen_exit')}</button>}
  <div className="viewer-bottom" ref={bottomRef}>{turnStatus&&!quiet&&<p className="viewer-zoom-hint" role="status">{turnStatus}</p>}{!turnStatus&&zoomHint&&imgReady&&!fineMouse&&!quiet&&!pdfOnly&&<p className="viewer-zoom-hint" role="status">{tr('Belisca ou toca dúas veces para ler de preto.','Pellizca o toca dos veces para leer de cerca.')}</p>}{marking?<ZonePanel note={snapshot?.notes?.[keyOf(hit)]||''} zones={draftZones} selected={draftSel} whole={draftWhole} onChange={setDraftZones} onSelect={setDraftSel} onWhole={setDraftWhole} onCancel={()=>setMarking(false)} onSave={()=>void finishMarking()} saving={markSaving} error={markError}/>:<>
  {readingMarks&&imgReady&&!pdfOnly&&(!cropping||personal)&&!searching&&viewport.current&&(personal||savedRow?.passages?.length)?<Suspense fallback={null}><Passages key={keyOf(fullHit)} crop={cropZone} page={savedRow??fullHit} area={viewport.current} edit={personal} auto={autoMark.current} onEdit={editPassages} focus={z=>z?focusZone(0,z):zoomTo(1)}/></Suspense>:null}
- {recoHere&&guideOpen&&!searching&&!!reco!.zones[zoneIndex]?.text&&<GuideCard reco={reco!} zone={zoneIndex} onClose={()=>setGuideOpen(false)}/>}{!searching&&applied&&!pdfOnly&&<><div className="viewer-matchbar"><button className="match-query" title={applied} onClick={()=>setSearching(true)}>{actionIcon('search',false)}<span>{applied}</span><small aria-live="polite">{/* hitLabel in ViewerScreen.kt; shown short, read in full */count?<><span aria-hidden="true">{`${selected+1}/${count}`}</span><span className="sr-only">{(()=>{const w=whereOnPage(matches[selected]?.boxes[0],page?.alto.pageSize);return tr(`${selected+1} de ${count} nesta páxina${w?`, ${w}`:''}`,`${selected+1} de ${count} en esta página${w?`, ${w}`:''}`)})()}</span></>:null}</small><span className="sr-only">{tr('. Editar busca','. Editar búsqueda')}</span></button>{/* 14 dec (Pedro): the steps never come and go; with nothing to step to they wait, disabled, in their place. */(()=>{const can=count>0||[...matchPages.keys()].some(p=>p!==hit.position);return <><button className="icon-button match-step" disabled={!can} onClick={()=>goMatch(false)} aria-label={'Coincidencia anterior'}>{actionIcon('expand_less')}</button><button className="icon-button match-step" disabled={!can} onClick={()=>goMatch(true)} aria-label={tr('Seguinte coincidencia','Siguiente coincidencia')}>{actionIcon('expand_more')}</button></>})()}</div>{/* 13 dec F3: the retry sits with the message that offers it, whatever the step buttons show. */searchStatus&&<p className="viewer-search-status">{searchStatus}{retryHere&&<> <button type="button" className="text-button inline-retry" onClick={()=>setMarksRetry(n=>n+1)}>{'Reintentar'}</button></>}</p>}</>}{!searching&&!pdfOnly&&applied&&!noText&&<MatchPagesRow labelOf={printedOf} status={loading&&!count?(slow?tr('Agardando…','Esperando…'):tr('Buscando nesta páxina','Buscando en esta página')):count?'':page?.matchCount?tr(`${page.matchCount} no texto, sen localizar`,`${page.matchCount} en el texto, sin localizar`):failedHere?tr('Esta páxina, sen comprobar','Esta página, sin comprobar'):[...matchPages.keys()].some(p=>p!==hit.position)?tr('Non está nesta páxina','No está en esta página'):tr('Non se atopou nesta páxina','No se encontró en esta página')} pages={matchPages} current={hit.position} scanned={scanRequest>0} state={scan} pageCount={pages.length} onOpen={p=>void turnTo(p)} onScanAll={()=>setScanRequest(n=>n+1)}/>}{!searching&&!pdfOnly&&!applied&&hit.offerQuery&&hit.savedQuery&&!noText&&<div className="match-scope"><span className="match-scope-note">{tr(`Atopada buscando «${queryCaption(hit.savedQuery)}»`,`Encontrada buscando «${queryCaption(hit.savedQuery)}»`)}</span><button type="button" className="text-button" onClick={()=>{setQuery(hit.savedQuery!);setApplied(hit.savedQuery!);setMarks(true)}}>Localizar</button></div>}{/* iPhone captures (12 dec): a one-page document without a search has nothing to turn or count: no «1 / 1» capsule. */!searching&&!pdfOnly&&(pages.length!==1||!!applied)&&<footer className="viewer-footer"><button className={'icon-button'+(queued<0?' queued':'')} onClick={()=>{if(canQueue(-1))setQueued(-1);else void turnTo(pages[index-1]?.position)}} disabled={indexPending?!canQueue(-1):index<=0} aria-label={'Anterior'}>{actionIcon('chevron_left')}</button><button type="button" className={'text-button viewer-page-count'+(indexPending?' pending':'')} disabled={pages.length<=1} onClick={()=>{setGoText('');setGoTo(true)}} aria-label={tr(`${capsuleText}, ir á páxina`,`${capsuleText}, ir a la página`)}
- aria-description={printedDescription}>{capsuleText}</button><button className={'icon-button'+(queued>0?' queued':'')} disabled={indexPending?false:index<0||index>=pages.length-1} onClick={()=>{if(canQueue(1))setQueued(1);else void turnTo(pages[index+1]?.position)}} aria-label={tr('Seguinte','Siguiente')}>{actionIcon('chevron_right')}</button>{tools}</footer>}
- {!searching&&!pdfOnly&&pages.length===1&&!applied&&<div className="single-tools">{tools}</div>}</>}</div>
+ {editor==='page'&&<div className="viewer-search local-search"><form className="viewer-query-form" onSubmit={e=>{e.preventDefault();if(query.trim()){applyLocal(query.trim());closeSearch();void store.rememberReading({...hit,savedQuery:query.trim()})}}}><div className="viewer-query-field"><input autoFocus className="field" enterKeyHint="search" autoComplete="off" spellCheck={false} aria-label={tr('Buscar nesta páxina','Buscar en esta página')} placeholder={tr('Buscar nesta páxina','Buscar en esta página')} value={query} onChange={e=>setQuery(e.target.value)}/>{(query||applied)&&<button type="button" className="icon-button" onClick={e=>{/* 14 dec (Pedro): one ×, one meaning. It clears the words and the marks together and leaves the field ready for another search; there is no second «Quitar» to keep in step. */applyLocal('');(e.currentTarget.parentElement?.querySelector('input') as HTMLInputElement|null)?.focus()}} aria-label={applied?tr('Quitar a busca e as coincidencias','Quitar la búsqueda y las coincidencias'):tr('Borrar o texto de busca','Borrar texto de búsqueda')}>{actionIcon('close')}</button>}</div><button className="button tonal" type="submit" disabled={!query.trim()||loading}>{'Buscar'}</button></form></div>}
+ {recoHere&&guideOpen&&!searching&&!!reco!.zones[zoneIndex]?.text&&<GuideCard reco={reco!} zone={zoneIndex} onClose={()=>setGuideOpen(false)}/>}
+ {!searching&&applied&&!pdfOnly&&<><div className="viewer-matchbar" role="group" aria-label={tr('Buscar nesta páxina','Buscar en esta página')}><button className="match-query" title={applied} onClick={findHere}>{pageIcon}<span>{applied}</span><small aria-live="polite">{/* hitLabel in ViewerScreen.kt; shown short, read in full */count?<><span aria-hidden="true">{`${selected+1}/${count}`}</span><span className="sr-only">{(()=>{const w=whereOnPage(matches[selected]?.boxes[0],page?.alto.pageSize);return tr(`${selected+1} de ${count} nesta páxina${w?`, ${w}`:''}`,`${selected+1} de ${count} en esta página${w?`, ${w}`:''}`)})()}</span></>:null}</small><span className="sr-only">{tr('. Editar busca','. Editar búsqueda')}</span></button>{/* 14 dec (Pedro): the steps never come and go; with nothing to step to they wait, disabled, in their place. */(()=>{const can=count>1;return <><button className="icon-button match-step" disabled={!can} onClick={()=>goMatch(false)} aria-label={'Coincidencia anterior'}>{actionIcon('expand_less')}</button><button className="icon-button match-step" disabled={!can} onClick={()=>goMatch(true)} aria-label={tr('Seguinte coincidencia','Siguiente coincidencia')}>{actionIcon('expand_more')}</button></>})()}</div>{/* 13 dec F3: the retry sits with the message that offers it, whatever the step buttons show. */searchStatus&&<p className="viewer-search-status">{searchStatus}{retryHere&&<> <button type="button" className="text-button inline-retry" onClick={()=>setMarksRetry(n=>n+1)}>{'Reintentar'}</button></>}</p>}</>}
+ {!searching&&applied&&!pdfOnly&&!searchStatus&&!count&&!pageError&&<div role="status" className="viewer-search-status">{loading?(slow?tr('Agardando…','Esperando…'):tr('Buscando nesta páxina','Buscando en esta página')):tr('Sen coincidencias nesta páxina','Sin coincidencias en esta página')}</div>}
+ {!searching&&!pdfOnly&&!applied&&!dismissedOffer&&hit.offerQuery&&hit.savedQuery&&!noText&&<div className="match-scope"><span className="match-scope-note">{hit.savedQuery}</span><button type="button" className="text-button" onClick={()=>{applyLocal(hit.savedQuery!)}}>Localizar</button></div>}{/* iPhone captures (12 dec): a one-page document without a search has nothing to turn or count: no «1 / 1» capsule. */!searching&&!pdfOnly&&(pages.length!==1)&&<footer className="viewer-footer" aria-label={desk}><div className="desk-nav"><span className="desk-name">{desk}</span><button className={'icon-button'+(queued<0?' queued':'')} onClick={()=>{if(canQueue(-1))setQueued(-1);else void turnTo(pages[index-1]?.position)}} disabled={indexPending?!canQueue(-1):index<=0} aria-label={'Anterior'}>{actionIcon('chevron_left')}</button><button type="button" className={'text-button viewer-page-count'+(indexPending?' pending':'')} disabled={pages.length<=1} onClick={()=>{setGoText('');setGoTo(true)}} aria-label={tr(`${capsuleText}, ir á páxina`,`${capsuleText}, ir a la página`)}
+ aria-description={printedDescription}>{folio||tr(`Imaxe ${hit.position}`,`Imagen ${hit.position}`)}</button><button className={'icon-button'+(queued>0?' queued':'')} disabled={indexPending?false:index<0||index>=pages.length-1} onClick={()=>{if(canQueue(1))setQueued(1);else void turnTo(pages[index+1]?.position)}} aria-label={tr('Seguinte','Siguiente')}>{actionIcon('chevron_right')}</button></div>{localButton}{tools}</footer>}
+ {!searching&&!pdfOnly&&pages.length===1&&<div className="single-tools"><span className="desk-name">{desk}</span>{localButton}{tools}</div>}</>}</div>
  {kit&&<BottomSheet label={kitName} onClose={()=>setKit(false)}>{close=><div className="estoxo">
  <div className="estoxo-head"><h2>{kitName}</h2><button className="icon-button" aria-label={tr('Pechar','Cerrar')} onClick={close}>{actionIcon('close')}</button></div>
  <div className="estoxo-grid">
@@ -674,36 +709,6 @@ export default function Viewer({onDay,archiveRef,hit,onBack,onChange,quiet=false
  {goTo&&<AlertDialog title={tr('Ir á páxina','Ir a la página')} confirm="Ir" confirmDisabled={!goValid} onConfirm={()=>{if(goValid){setGoTo(false);void turnTo(wanted)}}} onCancel={()=>setGoTo(false)}><label className={'m3-outlined-field'+(goText&&!goValid?' error':'')}><span>{anyPrinted?tr('Número de páxina','Número de página'):tr(`Número de páxina (1–${pages.length})`,`Número de página (1–${pages.length})`)}</span><input inputMode="numeric" enterKeyHint="go" autoComplete="off" value={goText} onChange={e=>setGoText(e.target.value.replace(/\D/g,'').slice(0,5))} onKeyDown={e=>{if(e.key==='Enter'&&goValid){setGoTo(false);void turnTo(wanted)}}}/></label>{anyPrinted&&<p className="m3-field-help" aria-live="polite">{goValid?tr(`Imaxe ${wanted} de ${pages.length}`,`Imagen ${wanted} de ${pages.length}`):tr(`Páxina impresa ou imaxe, de 1 a ${pages.length}`,`Página impresa o imagen, de 1 a ${pages.length}`)}</p>}</AlertDialog>}
  {clip&&<Suspense fallback={null}><Clipping blob={clip.blob} from={clip.from} name={fragmentName(fullHit)} cite={fragmentCite} onClose={()=>setClip(null)} onSaved={t=>notify(t)}/></Suspense>}{cropping&&crop&&CropFrame&&<CropFrame imageRef={cropImage} top={framePad} norm={crop} busy={busy} barRef={cropBarRef} cite={fragmentCite} onChange={setCrop} onCancel={()=>{setCropping(false);setCrop(null)}} onDownload={(caption,link)=>void runFragment(caption,link)} onPinch={pdfOnly?undefined:onCropPinch} onZoomAt={pdfOnly?undefined:onCropZoomAt} onWheelZoom={pdfOnly?undefined:onCropWheel}/>}{message&&<Snackbar mark={offer&&(pdfOnly?pdfReady:imgReady)&&saved&&snackTarget.current&&hitKey(snackTarget.current)===hitKey(fullHit)?()=>editPassages(true):undefined} key={snackId} message={message} long={undo} action={undo?tr('Desfacer','Deshacer'):show?'Ver':offer?'Organizar':retryDownload||retryCrop?'Reintentar':undefined} indefinite={busy} onAction={()=>{const target=snackTarget.current;if(undo&&target){void store.restoreSaved([target]).catch(e=>setError(errorText(e)))}else if(show)onShowFolder?.(show);else if(offer&&target)setFolders(target);else if(retryDownload)void runDownload(retryDownload,target??fullHit);else if(retryCrop)void runFragment()}} onDismiss={()=>{snackTarget.current=null;setMessage('');setUndo(false);setOffer(false);setRetryDownload(undefined);setRetryCrop(false)}} bottom={cropping?Math.max(0,innerHeight-(cropBarRef.current?.getBoundingClientRect().top??innerHeight)-4):quiet?0:Math.max(0,innerHeight-((pdfOnly?document.querySelector('.pdf-reader-controls'):bottomRef.current)?.getBoundingClientRect().top??innerHeight)-4)}/>}
  </div>
-}
-/** Split in two: the page chips sit in the footer between the arrows; what was checked and «Revisar todo»
- * get their own line above it, so neither has to squeeze into the space between the arrows. */
-function MatchPagesRow({status='',pages,current,scanned,state,pageCount,onOpen,onScanAll,labelOf=()=>undefined}:{labelOf?:(image:number)=>string|undefined;status?:string;pages:Map<number,number>;current:number;scanned:boolean;state:{checked:number;toCheck:number;failed:number};pageCount:number;onOpen:(page:number)=>void;onScanAll:()=>void}){
- const scanning=scanned&&state.checked<state.toCheck,keys=[...pages.keys()].sort((a,b)=>a-b),onlyHere=keys.every(k=>k===current);
- const chips=keys.length>0&&!(onlyHere&&!scanning);
- // break-ui 9 dec: at 320 px (or 4-digit pages at 412) the strip shrank to a sliver of one chip under «Revisar todo».
- // When not even one whole chip fits, the strip steps aside (kept as the same empty spacer used when there are no chips);
- // «Revisar todo» stays, and once it has run it leaves the strip its room.
- const strip=useRef<HTMLDivElement>(null);
- useLayoutEffect(()=>{const el=strip.current;if(!el)return;const check=()=>{const chip=el.querySelector<HTMLElement>('.match-page-chip');const cs=getComputedStyle(el);const room=el.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);el.toggleAttribute('data-cramped',!!chip&&chip.offsetWidth>room+0.5)};check();/* 13 dec F4: the current page's chip is never left out of sight at the strip's edge. */const sel=el.querySelector<HTMLElement>('.match-page-chip.selected');if(sel){const a=el.getBoundingClientRect(),b=sel.getBoundingClientRect();if(b.left<a.left||b.right>a.right)el.scrollLeft+=b.left-a.left-(a.width-b.width)/2}const ro=new ResizeObserver(check);ro.observe(el);return()=>ro.disconnect()},[chips,keys.join(),current]);
- // (6 dec, 2nd): the chips own the footer line; «Revisar todo» closes the chip strip, or stands alone when there are no chips.
- const scanBtn=!scanned&&pageCount>1?<button type="button" className="text-button match-scan" onClick={onScanAll}>{tr(`Buscar nas ${pageCount} páxinas`,`Buscar en las ${pageCount} páginas`)}</button>:null;
- // 14 dec (Pedro: «afianzar y delimitar de forma fija todo»): the footer is only ‹ Páx. › and never changes; the pages with
- // matches live here, in the search's own line, where the note would be, with the same one action at the end.
- const retryButton=scanned&&!scanning&&state.failed>0?<button type="button" className="text-button" onClick={onScanAll}>{state.failed===1?tr('1 sen revisar · Reintentar','1 sin revisar · Reintentar'):tr(`${state.failed} sen revisar · Reintentar`,`${state.failed} sin revisar · Reintentar`)}</button>:null;
- if(chips)return <div className="match-scope with-chips"><div ref={strip} className="match-pages" role="group" aria-label={tr('Páxinas con coincidencias','Páginas con coincidencias')}>{keys.map(p=>{const n=pages.get(p)||0,here=p===current;return <button key={p} type="button" className={'match-page-chip'+(here?' selected':'')} aria-current={here?'page':undefined}
-    aria-label={(l=>{const name=l&&l!==String(p)?tr(`Páxina ${l} (imaxe ${p})`,`Página ${l} (imagen ${p})`):tr(`Páxina ${p}`,`Página ${p}`);return n===0?name:n===1?tr(`${name}, 1 coincidencia`,`${name}, 1 coincidencia`):tr(`${name}, ${n} coincidencias`,`${name}, ${n} coincidencias`)})(labelOf(p))} onClick={()=>{if(!here)onOpen(p)}}>{/* 17 dec (critique F1): the printed number, as Resultados lists them */labelOf(p)??p}</button>})}</div>{scanBtn}{retryButton}</div>;
- // The chip row handled multi-page matches above. Here there is either one matching page or none.
- const text=status||(keys.length
-  ? scanned?tr('Só nesta páxina','Solo en esta página'):tr('Só aquí nos resultados','Solo aquí en los resultados')
-  : scanning?tr(`Revisando ${state.checked} de ${state.toCheck}`,`Revisando ${state.checked} de ${state.toCheck}`)
-  : !scanned?tr('Outras páxinas sen revisar','Otras páginas sin revisar')
-  : state.failed===state.toCheck?tr('Non se puideron revisar as outras páxinas','No se pudieron revisar las otras páginas')
-  : tr('Non aparece no texto doutras páxinas','No aparece en el texto de otras páginas'));
- return <div className="match-scope">
-  {text&&<span className="match-scope-note" title={text} aria-live="polite">{text===tr('Outras páxinas sen revisar','Otras páginas sin revisar')?<><span aria-hidden="true">{tr('Sen revisar','Sin revisar')}</span><span className="sr-only">{text}</span></>:text}</span>}
-  {scanBtn}
-  {retryButton}
- </div>;
 }
 const pdfUrl=(imageId:string|undefined,path:string)=>imageId?`${BASE}/es/catalogo_imagenes/imagen_id.do?idImagen=${imageId}`:`${BASE}/es/catalogo_imagenes/grupo.do?path=${path}`;
 

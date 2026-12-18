@@ -29,12 +29,12 @@ test('mentres chega o índice, a barra segue e o contador non parece desactivado
     await expect(page.locator('.viewer-progress')).toBeVisible();
     await expect(page.locator('.viewer-progress')).toHaveAccessibleName('Cargando o índice de páxinas');
     const contador = page.locator('.viewer-page-count');
-    await expect(contador).toHaveText('Páx. 3 / …');
+    await expect(contador).toHaveText('Imaxe 3');
     expect(await contador.evaluate(n => getComputedStyle(n).opacity)).toBe('1');
     await expect(page.getByRole('button', {name: 'Seguinte'})).toBeEnabled();
     await expect(page.getByRole('button', {name: 'Anterior'})).toBeEnabled();
     release();
-    await expect(contador).toHaveText('Páx. 3 / 6');
+    await expect(contador).toHaveText('Imaxe 3');
     await expect(page.locator('.viewer-progress')).toHaveCount(0);
   } finally { release(); await context.close(); }
 });
@@ -50,7 +50,7 @@ test('«Seguinte» antes do índice queda apuntado e pasa ao chegar', async ({br
     await expect(page).toHaveURL(/page=3/);
     release();
     await expect(page).toHaveURL(/page=4/);
-    await expect(page.locator('.viewer-page-count')).toHaveText('Páx. 4 / 6');
+    await expect(page.locator('.viewer-page-count')).toHaveText('Imaxe 4');
     await expect(seguinte).not.toHaveClass(/queued/);
   } finally { release(); await context.close(); }
 });
@@ -109,7 +109,7 @@ test('Gardados pide de antemán os índices das obras gardadas', async ({browser
     await expect(page.locator('.archive-shelf-lead')).toBeVisible();
     await expect.poll(() => page.evaluate(p => (localStorage.getItem('gdp-works') || '').includes(`"${p}"`), obra.path)).toBe(true);
     await page.goto(site.url + visor);
-    await expect(page.locator('.viewer-page-count')).toHaveText('Páx. 3 / 6');
+    await expect(page.locator('.viewer-page-count')).toHaveText('Imaxe 3');
   } finally { await context.close(); }
 });
 
@@ -205,7 +205,7 @@ test('a miniatura xa vista acompaña o dedo e queda ata chegar o facsímile', as
     await expect.poll(()=>mini(7003).evaluate(img=>img.naturalWidth)).toBe(100);
     const before=miniatures.filter(url=>url.includes('id=7003')).length;
     await mini(7002).click();
-    await expect(page.locator('.viewer-page-count')).toContainText('2 / 6');
+    await expect(page.locator('.viewer-page-count')).toHaveText('Imaxe 2');
     await expect(page.locator('.facsimile img.ready')).toBeVisible();
     const area=await page.locator('.viewer-viewport').boundingBox();
     const y=area.y+area.height/2, cdp=await context.newCDPSession(page);
@@ -214,7 +214,7 @@ test('a miniatura xa vista acompaña o dedo e queda ata chegar o facsímile', as
     for(const fraction of [.7,.55,.4,.25])await touch('touchMove',area.width*fraction);
     await expect(page.locator('.turn-layer canvas')).toBeVisible();
     await touch('touchEnd');
-    await expect(page.locator('.viewer-page-count')).toContainText('3 / 6');
+    await expect(page.locator('.viewer-page-count')).toHaveText('Imaxe 3');
     await expect(page.locator('.facsimile canvas.page-standin')).toBeVisible();
     expect(miniatures.filter(url=>url.includes('id=7003'))).toHaveLength(before);
     release();
@@ -227,7 +227,7 @@ test('buscar cancela o paso pendente e avisa sen cambiar de páxina',async({brow
   const {context,page,release}=await abrir(browser);
   try{
     await page.getByRole('button',{name:'Seguinte',exact:true}).click();
-    await page.getByRole('button',{name:'Buscar na páxina'}).click();
+    await page.getByRole('button',{name:'Buscar no documento'}).click();
     await expect(page.getByText('Cancelouse o cambio de páxina.')).toBeVisible();
     release();
     await expect(page.getByText('Páxina 3 de 6',{exact:true})).toBeVisible();
@@ -240,7 +240,7 @@ for(const saveData of [true,false])test('lectura anticipada con aforro de datos 
   await simulate(context,log);
   await page.goto(site.url+'?captura'+visor);
   await expect(page.locator('.facsimile img.ready')).toBeVisible();
-  await expect(page.locator('.viewer-page-count')).toHaveText('Páx. 3 / 6');
+  await expect(page.locator('.viewer-page-count')).toHaveText('Imaxe 3');
   if(!saveData)await expect.poll(()=>log.includes('imaxe:7004')).toBe(true);
   await page.waitForTimeout(1000);
   expect(log.filter(x=>x.startsWith('imaxe:'))).toEqual(saveData?['imaxe:7003']:['imaxe:7003','imaxe:7004']);

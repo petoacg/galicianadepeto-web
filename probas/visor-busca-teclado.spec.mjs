@@ -55,7 +55,7 @@ test('co × e o teclado abaixo, o visor queda limpo e coa cápsula', async ({bro
 test('o teclado só tapa a páxina: nin mingua nin se move', async ({browser}) => {
   const {context, page} = await abrir(browser);
   try {
-    await page.getByRole('button', {name: 'Buscar na páxina'}).click();
+    await page.getByRole('button', {name: 'Buscar no documento'}).click();
     await expect(page.locator('.viewer-search input')).toBeFocused();
     const antes = await caixa(page);
     await page.setViewportSize({width: 412, height: alto - teclado}); await page.waitForTimeout(200);
@@ -76,4 +76,92 @@ test('sen teclado (escritorio), a busca segue aberta ata Buscar ou Esc', async (
     await page.locator('.viewer-search input').focus(); await page.keyboard.press('Escape');
     await expect(page.locator('.viewer-search')).toHaveCount(0);
   } finally { await context.close(); }
+});
+
+test('a consulta do documento sobrevive ao teclado e ao borrado da busca local',async({browser})=>{
+  const {context,page}=await abrir(browser);
+  try{
+    await page.locator('.doc-lens').click();
+    await expect(page.locator('.doc-pages button')).toHaveText(['2','5']);
+    await page.setViewportSize({width:412,height:alto-teclado});
+    await page.waitForTimeout(200);
+    await page.setViewportSize({width:412,height:alto});
+    await expect(page.locator('.doc-pages')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await page.locator('.match-query').click();
+    await page.locator('.local-search .viewer-query-field button').click();
+    await page.keyboard.press('Escape');
+    await expect(page.locator('.page-find')).toBeVisible();
+    await page.locator('.doc-lens').click();
+    await expect(page.locator('.doc-search input')).toHaveValue('mestre canteiro');
+    await expect(page.locator('.doc-pages button')).toHaveText(['2','5']);
+    await page.goBack();
+    await expect(page.locator('.page-find')).toBeVisible();
+  }finally{await context.close()}
+});
+
+test('a lupa revisa máis de 120 imaxes e reintenta só os fallos',async({page,context})=>{
+  await simulate(context,[]);
+  await page.addInitScript(()=>localStorage.setItem('gdp-works',JSON.stringify({900001:{title:'Boletín',hasText:true,printed:true,
+    pages:Array.from({length:125},(_,i)=>({position:i+1,imageId:String(7001+i)}))}})));
+  await page.goto(site.url+'?captura#screen=viewer&path=900001&page=2&imageId=7002&title=Boletin');
+  await page.locator('.facsimile img.ready').first().waitFor();
+  await page.evaluate(()=>{
+    const orig=window.fetch;
+    window.calls=[];
+    window.fetch=async (input,...args)=>{
+      const params=new URL(String(input),location.href).searchParams;
+      if(params.get('part')!=='ocr')return orig(input,...args);
+      const n=Number(params.get('position'));
+      window.calls.push(n);
+      if(n===8&&window.calls.filter(i=>i===8).length===1)throw Error('offline');
+      return Response.json({ocrText:n===10?'':'texto',matchCount:n===125?1:0});
+    };
+  });
+  await page.locator('.doc-lens').click();
+  await page.locator('.doc-search input').fill('texto');
+  const submit=page.locator('.doc-search [type=submit]');
+  await submit.click();
+  await expect(submit).toHaveText('Reintentar');
+  await expect(page.locator('.doc-search [role=status]')).toContainText('124 de 125 revisadas');
+  await expect(page.locator('.doc-pages button')).toHaveText('125');
+  await submit.click();
+  await expect(page.locator('.doc-search [role=status]')).toContainText('125 de 125 revisadas · 1 sen texto');
+  expect(await page.evaluate(()=>[window.calls.length,window.calls.at(-1)])).toEqual([126,8]);
+});
+
+test('a revisión pausa ao pechar e conserva as páxinas da busca xeral',async({browser})=>{
+  const {context,page}=await abrir(browser);
+  try{
+    await page.evaluate(()=>{
+      const orig=window.fetch;
+      window.checked=[];
+      window.fetch=async (input,opts)=>{
+        const params=new URL(String(input),location.href).searchParams;
+        if(params.get('part')!=='ocr')return orig(input,opts);
+        const n=Number(params.get('position'));
+        window.checked.push(n);
+        if(n!==1&&!window.resume){
+          return new Promise((_,reject)=>opts.signal.addEventListener('abort',()=>reject(opts.signal.reason),{once:true}));
+        }
+        return Response.json({ocrText:'texto',matchCount:0});
+      };
+    });
+    const lens=page.locator('.doc-lens'),submit=page.locator('.doc-search [type=submit]');
+    await lens.click();
+    await expect(page.locator('.doc-pages button')).toHaveText(['2','5']);
+    expect(await page.evaluate(()=>window.checked)).toEqual([]);
+    await submit.click();
+    await expect(page.locator('.doc-search [role=status]')).toContainText('3 de 6 revisadas');
+    await lens.click();
+    await page.evaluate(()=>window.resume=true);
+    await lens.click();
+    await expect(submit).toHaveText('Continuar');
+    await submit.click();
+    await expect(page.locator('.doc-search [role=status]')).toContainText('6 de 6 revisadas');
+    const checked=await page.evaluate(()=>window.checked);
+    expect(checked.filter(n=>n===1)).toHaveLength(1);
+    expect(checked).not.toContain(2);
+    expect(checked).not.toContain(5);
+  }finally{await context.close()}
 });

@@ -1,5 +1,4 @@
-// 17 dec: nun libro a páxina impresa 1 é a imaxe 3. A cápsula di «Páx. 1 · 3/6», e «Ir á páxina» leva á páxina
-// impresa e di a que imaxe vai. Sen número impreso (ou igual ao da imaxe), a cápsula queda como sempre: «Páx. 2 / 6».
+// A mesa amosa o folio. O nome accesible conserva o índice completo.
 import {test, expect} from '@playwright/test';
 import {fileURLToPath} from 'node:url';
 import {serve} from './servidor.mjs';
@@ -29,7 +28,7 @@ test('a cápsula di primeiro o número impreso e «Ir á páxina» vai a el', as
   const {context, tab} = await abrir(browser, 3);
   try {
     const contador = tab.locator('.viewer-page-count');
-    await expect(contador).toHaveText('Páx. 1 · 3/6');
+    await expect(contador).toHaveText('1');
     await expect(contador).toHaveAccessibleName('Páx. 1 · 3/6, ir á páxina');
     await expect(contador).toHaveAccessibleDescription('Páxina 1 segundo Galiciana, imaxe 3 de 6');
     await expect(tab).toHaveTitle(/páx\. 1 · imaxe 3/);
@@ -38,7 +37,7 @@ test('a cápsula di primeiro o número impreso e «Ir á páxina» vai a el', as
     await tab.keyboard.type('2');
     await expect(tab.locator('.m3-field-help')).toHaveText('Imaxe 4 de 6');
     await tab.keyboard.press('Enter');
-    await expect(contador).toHaveText('Páx. 2 · 4/6');
+    await expect(contador).toHaveText('2');
   } finally { await context.close(); }
 });
 
@@ -46,7 +45,7 @@ test('sen número impreso, a cápsula conta só imaxes', async ({browser}) => {
   const {context, tab} = await abrir(browser, 2);
   try {
     const contador = tab.locator('.viewer-page-count');
-    await expect(contador).toHaveText('Páx. 2 / 6');
+    await expect(contador).toHaveText('Imaxe 2');
     await expect(contador).toHaveAccessibleName('Páx. 2 / 6, ir á páxina');
   } finally { await context.close(); }
 });
@@ -56,11 +55,11 @@ test('o historial conserva o número impreso e a posición da imaxe', async ({br
   try {
     await tab.evaluate(()=>localStorage.setItem('gdpeto-reading-history-on','1'));
     await tab.reload();
-    await expect(tab.locator('.viewer-page-count')).toHaveText('Páx. 1 · 3/6');
+    await expect(tab.locator('.viewer-page-count')).toHaveText('1');
     await expect.poll(()=>tab.evaluate(()=>JSON.parse(localStorage.getItem('gdpeto-reading-history')||'[]')[0]?.label)).toBe('1');
     await tab.goto(site.url+'#screen=history');
     await expect(tab.locator('.history-open').first()).toContainText('Páxina 1 · imaxe 3');
     await tab.locator('.history-open').first().click();
-    await expect(tab.locator('.viewer-page-count')).toHaveText('Páx. 1 · 3/6');
+    await expect(tab.locator('.viewer-page-count')).toHaveText('1');
   } finally {await context.close();}
 });

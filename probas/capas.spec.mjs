@@ -190,10 +190,10 @@ test('cambiar de pantalla dice cuál es y lleva el foco; volver lo devuelve', as
 });
 test('Escape cierra la búsqueda del visor y vuelve a la lupa', async ({web: {page, open}}) => {
   await open(visor); await expect(page.locator('.facsimile img').first()).toBeVisible();
-  await page.getByRole('button', {name: 'Buscar na páxina'}).click();
-  await expect(page.getByRole('textbox', {name: 'Buscar nesta páxina'})).toBeFocused();
+  await page.getByRole('button', {name: 'Buscar no documento'}).click();
+  await expect(page.getByRole('textbox', {name: 'Buscar no documento'})).toBeFocused();
   await page.keyboard.press('Escape');
-  await expect(page.locator('.viewer-search')).toHaveCount(0); await expect(page.getByRole('button', {name: 'Buscar na páxina'})).toBeFocused();
+  await expect(page.locator('.viewer-search')).toHaveCount(0); await expect(page.getByRole('button', {name: 'Buscar no documento'})).toBeFocused();
 });
 test('las referencias salen en gallego', async ({web: {page, open}}) => {
   await open(resultados); await page.getByRole('button', {name: 'Gardar páxina 2'}).click();

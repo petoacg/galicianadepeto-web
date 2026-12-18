@@ -25,20 +25,3 @@ export function hintedPages(path: string, query: string, index: {position: numbe
   const where = new Map(index.filter(p => p.imageId).map(p => [p.imageId!, p.position]));
   return [...new Set(last!.pages.map(p => where.get(last!.images.get(p) ?? '') ?? p))].sort((a, b) => a - b);
 }
-
-/** Pages to read when the reader asks to review the whole document: nearest first. */
-export function scanOrder(current: number, count: number, cap = 120): number[] {
-  const order: number[] = [];
-  for (let d = 1; order.length < cap && (current - d >= 1 || current + d <= count); d++) {
-    if (current + d <= count) order.push(current + d);
-    if (current - d >= 1 && order.length < cap) order.push(current - d);
-  }
-  return order;
-}
-
-/** The next page with matches after (or before) the current one, wrapping round. */
-export function adjacentMatchPage(pages: number[], current: number, forward: boolean): number | undefined {
-  const others = pages.filter(p => p !== current).sort((a, b) => a - b);
-  if (!others.length) return undefined;
-  return forward ? others.find(p => p > current) ?? others[0] : [...others].reverse().find(p => p < current) ?? others[others.length - 1];
-}
