@@ -10,6 +10,7 @@ import {store, hitKey, type ArchiveSnapshot} from './storage';
 import {publicationIdentity, publicationDetails} from './publication';
 import {indexesAhead,pageName} from './works';
 import {ARCHIVADOR} from './folders';
+import {pendingSearch, subscribePendingSearch} from './searches';
 
 
 interface Props {
@@ -22,6 +23,7 @@ export default function Home({onOpen, onOpenReco, onSearch, navigate}: Props) {
   const [data, setData] = useState<ArchiveSnapshot>();
   const [query, setQuery] = useState(() => {try{return sessionStorage.getItem('gdpeto-home-query') || '';}catch{return '';}});
   const [error, setError] = useState('');
+  const [pending, setPending] = useState(() => pendingSearch());
   // In a browser tab (not installed) full screen is one tap away from Inicio, not only in Axustes.
   const [fullscreen, setFullscreen] = useState(() => Boolean(document.fullscreenElement));
   useEffect(() => {
@@ -43,6 +45,7 @@ export default function Home({onOpen, onOpenReco, onSearch, navigate}: Props) {
     void refresh();
     return store.subscribe(() => void refresh());
   }, []);
+  useEffect(() => subscribePendingSearch(() => setPending(pendingSearch())), []);
   useEffect(() => {try{sessionStorage.setItem('gdpeto-home-query', query);}catch{/* The query remains usable in this view. */}}, [query]);
   const field = useRef<HTMLInputElement>(null);
   // Never a dead button: with nothing written, Buscar takes you to the field and opens the keyboard.
@@ -69,6 +72,14 @@ export default function Home({onOpen, onOpenReco, onSearch, navigate}: Props) {
           <button className="text-button" onClick={() => navigate({screen: 'search', preset: {...emptyPreset, query: query.trim(), advanced: true}, form: true})}><MaterialIcon name="tune" size={18}/>{'Buscar con filtros'}</button>
         </div>
       </section>
+      {pending && <section className="native-reading" aria-label={tr('Busca en curso','Búsqueda en curso')}>
+        <h2>{tr('Busca en curso','Búsqueda en curso')}</h2>
+        <button className="native-continue" onClick={() => onSearch(pending)}>
+          <span className="native-continue-copy"><strong>{pending.query || pending.title || tr('Busca con filtros','Búsqueda con filtros')}</strong>
+            <small>{tr('Retomar a consulta que xa está en marcha','Retomar la consulta que ya está en curso')}</small></span>
+          <MaterialIcon name="arrow_forward"/>
+        </button>
+      </section>}
       {/* What the house recommends comes first, after the search: chosen by hand, Tal día follows. */}
       <HouseRecs onOpen={onOpenReco}/>
       <TodayInHistory onOpen={onOpen}/>
