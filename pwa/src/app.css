@@ -125,7 +125,6 @@
 
 /* ViewerScreen ZoomablePage fits both axes and draws the active occurrence last. */
 
-
 .native-viewer .match{fill:var(--ocr-fill);stroke:var(--ocr-stroke);stroke-width:1;vector-effect:non-scaling-stroke}
 .native-viewer .match.active{fill:var(--ocr-fill-active);stroke:var(--ocr-stroke-active);stroke-width:2.5;vector-effect:non-scaling-stroke}
 
@@ -157,7 +156,6 @@
 .native-viewer .facsimile{margin:auto;min-width:0;flex:none}
 .native-viewer .viewer-top,.native-viewer .viewer-bottom{position:absolute;left:0;right:0;z-index:5;background:var(--surface);transition:opacity .16s var(--ease-out)}
 .native-viewer .viewer-top{top:0}
-
 
 .native-viewer.quiet .viewer-top,.native-viewer.quiet .viewer-bottom{opacity:0;pointer-events:none;visibility:hidden;transition:opacity .12s var(--ease-out),visibility 0s .12s}
 
@@ -319,7 +317,7 @@
 .note-editor-body>.note-counter,.note-editor-body>p.small{font-size:var(--sp-12,.75rem);line-height:calc(var(--native-lh-proportional,0)*var(--sp-12,.75rem)*1.3333333333 + var(--native-lh-independent,1)*var(--sp-16,1rem))}
 /* Language choice in Acerca de, as Android's SelectChip: outlined, filled with a check when chosen. */
 .about-language-chips{display:flex;gap:8px;flex-wrap:wrap}
-.select-chip{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:6px 14px;border-radius:8px;border:1px solid var(--outline);background:transparent;color:var(--ink);font:inherit;font-size:var(--sp-14,.875rem);font-weight:500;cursor:pointer}
+.select-chip{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:6px 14px;border-radius:8px;border:1px solid var(--outline);background:transparent;color:var(--ink);font:inherit;font-size:var(--sp-14,.875rem);font-weight:500;cursor:pointer}
 
 .select-chip:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
 /* Search form (Android 0.4.5): where to search as two chips, and the active filters
@@ -376,8 +374,8 @@
 .native-saved-item{background:none;border:0;padding:0;text-align:left;color:var(--ink);flex:none;scroll-snap-align:start;font-weight:400;width:144px}
 
 .native-saved-item .thumbnail{height:80px;width:144px;object-fit:cover}
-.native-saved-item strong{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:6px;font-size:var(--sp-12, 0.75rem);line-height:calc(var(--native-lh-proportional, 0) * var(--sp-12, 0.75rem) * 1.333333333333333 + var(--native-lh-independent, 1) * var(--sp-16, 1rem));font-weight:500;letter-spacing:var(--sp-0_5, 0.03125rem)}
-.native-saved-item small{display:block;font-size:var(--sp-11, 0.6875rem);line-height:calc(var(--native-lh-proportional, 0) * var(--sp-11, 0.6875rem) * 1.454545454545455 + var(--native-lh-independent, 1) * var(--sp-16, 1rem));letter-spacing:var(--sp-0_5, 0.03125rem)}
+.native-saved-item strong{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:6px;font-size:var(--sp-14,.875rem);line-height:1.42857;font-weight:500}
+.native-saved-item small{display:block;font-size:0.8125rem;line-height:1.125rem;}
 .explore{font-family:var(--app-font);max-width:none;padding:24px}
 .explore h1{line-height:calc(var(--native-lh-proportional, 0) * var(--sp-34, 2.125rem) * 1.176470588235294 + var(--native-lh-independent, 1) * var(--sp-40, 2.5rem));font-weight:700;letter-spacing:0;margin:0 0 8px}
 .explore>p{font-size:var(--sp-16, 1rem);line-height:calc(var(--native-lh-proportional, 0) * var(--sp-16, 1rem) * 1.5 + var(--native-lh-independent, 1) * var(--sp-24, 1.5rem));letter-spacing:var(--sp-0_1, 0.00625rem);margin:0 0 32px}
@@ -564,7 +562,6 @@ html body .m3-linear-progress::after{content:'';position:absolute;top:0;bottom:0
 /* 9 dec: Results name the paper like Gardados, with the date and number under it */
 .search-screen .work-title .work-when{display:block;margin-top:2px;font-size:var(--sp-14,.875rem);line-height:var(--sp-20,1.25rem);font-weight:400;color:var(--md-on-surface-variant)}
 .search-screen .hit-page{flex:1;font-size:var(--sp-14,.875rem);line-height:var(--sp-20,1.25rem);font-weight:500;letter-spacing:var(--sp-0_1,.00625rem)}
-
 
 /* Consello da vieira (4 dec): un globo sobre a primeira vieira que flota sobre a lista en vez de empuxala. Sae unha vez; vaise con «Entendido» ou ao tocar a vieira. */
 .search-screen .hit>.row{align-items:center;position:relative}
@@ -891,7 +888,7 @@ html body .m3-sheet-body{padding-left:max(20px,env(safe-area-inset-left,0px));pa
 .work-heading{margin:0;font:inherit;letter-spacing:inherit}
 /* Chips and links drawn under 48 dp answer the finger over 48 dp, like the rest. */
 :is(.select-chip,.catalogue-provenance .external,.catalogue-data .data-search .m3-filled-button,.native-about>.text-button){position:relative}
-:is(.select-chip)::before{content:"";position:absolute;inset:-8px 0}
+
 :is(.catalogue-provenance .external,.catalogue-data .data-search .m3-filled-button)::before{content:"";position:absolute;inset:-4px 0}
 .native-about>.text-button{min-height:48px}
 /* On a wide screen every title bar runs edge to edge, and what it holds stays over its column.
@@ -1425,7 +1422,7 @@ button.archive-tree-toggle[aria-expanded="true"]>*{transform:rotate(180deg)}
 /* Always on, not a choice: the Arquivador's box is drawn muted, as M3 draws a disabled checked box. */
 
 /* Inicio: one section-title size for every block (30 nov). */
-.native-home :is(.native-reading,.native-saved,.house-recs,.on-this-day) h2{font:var(--md-title-l);letter-spacing:normal;color:var(--ink)}
+.native-home :is(.native-reading,.native-saved,.house-recs,.on-this-day) h2{font:600 var(--sp-20,1.25rem)/1.3 var(--md-font);hyphens:auto;overflow-wrap:anywhere;letter-spacing:normal;color:var(--ink)}
 /* Inicio, by level (audit 30 nov): section title 22/600; the line that presents it or dates it, and a
  * card's note, 14/400 in --muted; a card's title 14/500. Press pictures, 8 px corners. */
 /* A button whose label changes keeps the width of its longest label (Axustes › Actualizacións). */
@@ -1437,17 +1434,18 @@ button.archive-tree-toggle[aria-expanded="true"]>*{transform:rotate(180deg)}
 .house-recs{margin-top:24px}
 .house-recs-head h2{margin:0;font:var(--md-title-l);color:var(--ink)}
 .house-recs-head p{margin:4px 0 0;max-width:46ch;font:var(--md-body-m);color:var(--muted);text-wrap:pretty}
-.house-recs-row{display:flex;gap:14px;overflow-x:auto;margin:0 -20px;padding:16px 20px 4px;scroll-snap-type:x mandatory;scroll-padding-inline:20px;scrollbar-width:none;overscroll-behavior-x:contain}
+.house-recs-row{display:flex;gap:14px;overflow-x:auto;margin:0 -20px;padding:12px 20px 4px;scroll-snap-type:x mandatory;scroll-padding-inline:20px;scrollbar-width:none;overscroll-behavior-x:contain}
 .house-recs-row::-webkit-scrollbar{display:none}
 .house-rec{position:relative;flex:0 0 min(300px,calc(100vw - 72px));display:flex;flex-direction:column;gap:8px;min-width:0;padding:0;border:0;background:none;color:var(--ink);text-align:left;font:inherit;scroll-snap-align:start;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .house-recs-row.single .house-rec{flex-basis:100%}
-.house-rec-image{position:relative;display:block;aspect-ratio:4/3;overflow:hidden;border-radius:6px;background:var(--paper)}
+.house-rec-image{position:relative;display:block;aspect-ratio:2/1;overflow:hidden;border-radius:6px;background:var(--paper)}
 .house-rec-image img,.house-rec-image .thumbnail{display:block;width:100%;height:100%;object-fit:cover;object-position:top;border-radius:0}
 .house-rec-image.fragment img{object-position:center}
+.house-rec-crop{position:absolute;width:100%;aspect-ratio:4/3;top:50%;transform:translateY(-50%)}
 /* The fragment framed from the whole page (frameOf): hidden until its place is known, then a fade. */
 .house-rec-image img.house-rec-frame{position:absolute;left:0;top:0;width:100%;height:auto;max-width:none;object-fit:fill;opacity:0;transition:opacity .2s var(--ease-out)}
 .house-rec-image img.house-rec-frame.framed{opacity:1}
-.house-rec-placeholder{cursor:default}.house-rec-placeholder .house-rec-note{min-height:calc(1.5*3*var(--sp-14,.875rem))}.house-rec-placeholder .house-rec-image{background:var(--md-surface-container-high)}
+.house-rec-placeholder{cursor:default}.house-rec-placeholder .house-rec-note{min-height:4.125rem;min-height:3lh}.house-rec-placeholder .house-rec-image{background:var(--md-surface-container-high)}
 /* Every card the same shape whatever its title: the title on one line, the date always under it. */
 .house-rec-source{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:0}
 .house-rec-source strong{font:var(--md-title-s);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
@@ -1539,17 +1537,14 @@ button.house-rec{transition:transform 160ms var(--ease-out)}button.house-rec:act
 .native-viewer .zone-marks{transition:opacity .16s var(--ease-out)}
 .native-viewer.quiet .zone-marks:not(.editing){opacity:0;visibility:hidden;transition:opacity .12s var(--ease-out),visibility 0s .12s}
 
-
 /* 1 dic 2026, layout. Phone only: 16px of air between the last line and the tab bar.
    From 600px the bar is a rail on the left and this padding stays 0 (the rule above). */
 @media (max-width:599px){
-
 
 }
 /* The two ways out of the field share its edges: Historial with the label, filters with the clear. */
 .native-search-links{justify-content:space-between;min-height:48px;margin-top:4px}
 /* A section is a group. More air before the next heading than inside the one you are in. */
-
 
 /* A result heading uses the same step as a saved work, not 36px. */
 .search-screen .work-title{padding-top:24px}
@@ -1591,7 +1586,6 @@ html body .folder-sheet-parent select{flex:1;min-width:0;border:1px solid var(--
 .crop-layer{position:absolute;left:0;right:0;bottom:var(--bottom-inset,0px);z-index:6;overflow:hidden;touch-action:none}
 .crop-dim{position:absolute;background:rgba(28,26,23,.55)}
 .crop-frame{position:absolute;box-sizing:border-box;border:3px solid var(--md-primary);cursor:move;touch-action:none;outline:1px solid var(--paper-ink)}
-
 
 .crop-handle.nw{left:0;top:0}
 .crop-handle.nw::before{left:0;top:0}
@@ -1933,7 +1927,6 @@ html body .folder-sheet-parent{display:block;min-height:0}
 
 /* Audit 13 dic: transparencias repetidas como variables, cos mesmos valores de antes. */
 
-
 /* 13 dic: liña do tempo — pan-x só deixaba mover a franxa; cun dedo que empeza enriba e vai cara arriba a páxina tamén ten que ir. O navegador xa bloquea o eixe el só. */
 /* 13 dic: o botón de buscar de Inicio afúndese co mesmo tempo ca todos (160 ms). */
 html body .native-search-field>.icon-button.home-search-go{transition-duration:.16s}
@@ -2176,19 +2169,21 @@ html body .m3-sheet.fixed .m3-sheet-body{flex:1}
 .house-recs-heading{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
 .house-recs-heading h2{min-width:0}
 .house-recs-position{flex:none;color:var(--muted);font:var(--md-label-l);font-variant-numeric:tabular-nums}
-.house-rec-image{aspect-ratio:16/9}
-@media (max-width:380px){
- .native-home .house-recs{margin-top:8px}
- .house-recs-row{padding-top:4px}
- .house-rec-image{aspect-ratio:11/5}
+
+@media(min-width:600px){
+ .explore-shelf-page .explore-shelf-item,.explore-shelf-page .explore-shelf-item :is(.thumbnail,.thumb,img){width:112px}
+ .explore-shelf-page .explore-shelf-item :is(.thumbnail,.thumb,img){height:149px}
 }
-.explore-shelf-page .explore-shelf-item:not(.waiting)>span:last-child{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.explore-shelf-page .explore-shelf-item:not(.waiting)>span:last-child{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
 .archive-shelf-group{border:0;background:transparent;border-radius:0}
 .search-screen .work-count{border:0;margin:4px 0;padding:0}
 .search-screen .work-heading{margin-bottom:6px}
 .search-screen .work-title .work-when{white-space:normal;text-wrap:pretty}
 .search-screen .excerpt-count{display:inline-block;margin-inline-end:8px;color:var(--muted);font:var(--md-body-s)}
-.house-rec-note{color:var(--ink);font:var(--md-body-l)}
+.native-home .house-recs{margin-top:16px}
+.house-recs-row .house-rec-note{color:var(--ink);font:400 var(--sp-16,1rem)/1.375 var(--md-font);margin-top:0;overflow-wrap:anywhere}
+.house-recs-row .house-rec-source{margin-top:-2px}
+.house-recs-row .house-rec-source strong{font-weight:500}
 .house-rec-source strong,.house-rec-source small{color:var(--muted);font:var(--md-body-m)}
 .native-about summary,.day-criteria summary{color:var(--ink);display:flex;align-items:center;gap:12px;min-height:48px;cursor:pointer;list-style:none}
 .native-about summary::-webkit-details-marker,.day-criteria summary::-webkit-details-marker{display:none}
@@ -2221,14 +2216,11 @@ html body .viewer-action-tiles{display:flex;gap:0;background:var(--surface-high)
  .on-this-day-head{flex-wrap:wrap;gap:0 12px}
  .on-this-day-head h2{flex:1 1 100%;min-width:0}
  .on-this-day-head span{white-space:normal}
- .house-rec-image{aspect-ratio:5/2}
+
  .on-this-day{margin-top:16px;padding-top:12px}
  .about-update{flex-wrap:wrap}
  .about-update>span{flex:1 1 100%;min-width:0}
  .about-update>button{margin-top:8px}
-}
-@media (max-width:380px) and (display-mode:browser){
- html:not(:fullscreen) .house-rec-image{aspect-ratio:10/3}
 }
 
 /* The shell already shows the saved state. Keep its description for screen readers
@@ -2237,14 +2229,14 @@ html body .viewer-action-tiles{display:flex;gap:0;background:var(--surface-high)
  .native-viewer .viewer-heading .viewer-saved-state{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 }
 
-.search-screen :is(.save-label,.tip-short){display:none}
+.search-screen .tip-long{display:none}
+
+.search-screen .hit .icon-button:has(.save-label){width:auto;gap:4px;padding-inline:6px;font:var(--md-label-l);color:var(--primary)}
 @media(max-width:359px){
- .search-screen .tip-long{display:none}
- .search-screen .tip-short,.search-screen .save-label{display:inline}
  .search-screen .actions-tip{margin-bottom:0;padding-block:0}
  .search-screen .actions-tip p{padding-block:4px}
  .search-screen .actions-tip+.work-heading .work-title{padding-top:12px}
- .search-screen .hit .icon-button:has(.save-label){width:auto;gap:4px;padding-inline:6px;font:var(--md-label-l);color:var(--primary)}
+
  .search-screen .hit .thumb-button{flex-basis:76px}
  .search-screen .hit .thumb-button .thumbnail{width:76px;height:108px}
 }
@@ -2259,16 +2251,16 @@ html body .viewer-action-tiles{display:flex;gap:0;background:var(--surface-high)
 .today-covers:active,.viewer-covers:active{opacity:.7}
 .archive-preview:has(.passage-flag){position:relative}
 .passage-flag{position:absolute;left:2px;top:15%;border:7px solid transparent;border-left:11px solid #99391e;filter:drop-shadow(0 0 1px white)}
-.passage-layer{position:absolute;inset:0;pointer-events:none;z-index:3}
+.passage-layer{--passage-fill:#ffb93721;position:absolute;inset:0;pointer-events:none;z-index:3}
 .passage-layer.editing{pointer-events:auto;touch-action:none;cursor:crosshair}
 .passage-layer i{position:absolute;box-sizing:border-box;pointer-events:none;border-left:3px solid #99391e;box-shadow:-1px 0 #fff8df}
 .passage-layer i:before{content:'';position:absolute;top:-2px;left:-13px;border:6px solid transparent;border-left:9px solid #99391e;filter:drop-shadow(0 0 1px white)}
 .passage-layer i.pin{border:none}
 .passage-layer i.pin:before{top:-6px;left:-10px}
-.passage-layer.editing .selected:not(.pin){background:#ffb93721;outline:1px solid #99391e}
+.passage-layer.editing .selected:not(.pin){background:var(--passage-fill);outline:1px solid #99391e}
 .passage-layer:not(.editing) i{border:none;box-shadow:none;outline:none}
-.passage-layer:not(.editing) i:not(.pin){background:rgba(255,215,32,.32);border-radius:2px}
-.passage-layer:not(.editing) i:not(.selected){opacity:.78}
+.passage-layer:not(.editing) i:not(.pin){background:var(--passage-fill);border-radius:2px}
+.passage-layer:not(.editing) i:not(.selected):before{opacity:.55}
 .passage-layer:not(.editing) i:not(.pin):before{top:0;left:-9px;border-width:4px;border-left-width:7px}
 .passage-layer:not(.editing) i.edge:not(.pin):before{left:0}
 .passage-layer[data-hidden]{opacity:0}
@@ -2277,7 +2269,7 @@ html body .viewer-action-tiles{display:flex;gap:0;background:var(--surface-high)
 .passages .passage-eye.visible{background:color-mix(in srgb,var(--primary) 16%,transparent)}
 .passages:not(.editing) .multiple button{padding-inline:2px}
 @media(max-width:360px){.passages:not(.editing) .multiple button:not([aria-label]){font-size:.77rem}}
-.passage-layer i:not(.selected){opacity:.55}
+.passage-layer.editing i:not(.selected){opacity:.55}
 .viewer-bottom:has(.passages.editing)>:not(.passages){display:none!important}
 .passages>div{display:flex;align-items:center;justify-content:space-evenly;flex-wrap:wrap}
 .passages{font:var(--md-label-l);text-align:center}

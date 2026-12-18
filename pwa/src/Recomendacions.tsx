@@ -92,7 +92,7 @@ function RecoCard({reco, onOpen, eager, place}: {reco: Reco; onOpen?: () => void
   const accessibleName = place ? [reco.note, title, publication, place].filter(Boolean).join('. ') : undefined;
   const body = <>
     <span className={'house-rec-image' + (zone ? ' fragment' : '')}>
-      {zone || reco.crop ? <FragmentImage key={frameKey(reco)} reco={reco} zone={zone} eager={eager}/> : <Thumbnail src={thumb(reco)} eager={eager}/>}
+      {zone || reco.crop ? <span className="house-rec-crop"><FragmentImage key={frameKey(reco)} reco={reco} zone={zone} eager={eager}/></span> : <Thumbnail src={thumb(reco)} eager={eager}/>}
     </span>
     {reco.note && <span className="house-rec-note">{reco.note}</span>}
     <span className="house-rec-source"><strong>{title}</strong>{publication && <small>{publication}</small>}</span>
@@ -115,26 +115,40 @@ export function HouseRecs({onOpen}: {onOpen: (hit: Hit, guide: string) => void})
   }, []);
   const items = data?.items ?? [];
   const row = useRowPlace('recos', items.length > 0);
-  const [place, setPlace] = useState(0);
-  useEffect(() => {
+  const [place, setPlace] = useState('');
+  useLayoutEffect(() => {
     const el = row.current;
-    if (!el || !items.length) return;
+    const total = items.length;
+    if (!el || total < 2) return;
+    const cards = [...el.querySelectorAll<HTMLElement>('.house-rec')];
     const update = () => {
-      const cards = [...el.querySelectorAll<HTMLElement>('.house-rec')];
-      const left = el.scrollLeft;
-      let nearest = 0;
-      cards.forEach((card, i) => {if (Math.abs(card.offsetLeft - cards[0].offsetLeft - left) < Math.abs(cards[nearest].offsetLeft - cards[0].offsetLeft - left)) nearest = i;});
-      setPlace(nearest);
+      if (el.scrollWidth <= el.clientWidth + 1) return setPlace('');
+      const bounds = el.getBoundingClientRect();
+      const visible: number[] = [];
+      let best = 0, nearest = 1;
+      cards.forEach((card, i) => {
+        const rect = card.getBoundingClientRect();
+        const width = Math.min(bounds.right, rect.right) - Math.max(bounds.left, rect.left);
+        if (width > best) { best = width; nearest = i + 1; }
+        if (width >= rect.width - 1) visible.push(i + 1);
+      });
+      setPlace(visible.length > 1
+        ? `${visible[0]}–${visible[visible.length - 1]} de ${total}`
+        : `${nearest}/${total}`);
     };
-    update(); el.addEventListener('scroll', update, {passive: true});
-    return () => el.removeEventListener('scroll', update);
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(el);
+    observer.observe(cards[0]);
+    el.addEventListener('scroll', update, {passive: true});
+    return () => { observer.disconnect(); el.removeEventListener('scroll', update); };
   }, [items.length]);
   // Never an empty box: with nothing published the section is not there. Only the very first visit
   // (no copy on the phone yet) keeps its place while asking, so Tal día does not jump down later.
   if (!items.length && (data || asked)) return null;
   return <section className="house-recs" aria-labelledby="house-recs-title" aria-busy={!data}>
     <div className="house-recs-head">
-      <div className="house-recs-heading"><h2 id="house-recs-title">{tr('Recomendacións da casa','Recomendaciones de la casa')}</h2>{items.length>1&&<span className="house-recs-position" role="status" aria-live="polite">{place+1}/{items.length}</span>}</div>
+      <div className="house-recs-heading"><h2 id="house-recs-title">{tr('Recomendacións da casa','Recomendaciones de la casa')}</h2>{items.length>1&&place&&<span className="house-recs-position" role="status" aria-live="polite">{place}</span>}</div>
       <p>{tr('O admin ensínache, ilusionado, a última parvada que atopou e insiste en que a vexas.','El admin te enseña ilusionado la última tontería que encontró e insiste en que la veas.')}</p>
     </div>
     <div ref={row} className={'house-recs-row' + (items.length === 1 ? ' single' : '')} role="group" aria-label={tr('Recomendacións da casa','Recomendaciones de la casa')}>

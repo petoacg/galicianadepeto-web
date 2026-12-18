@@ -53,6 +53,13 @@ test('o carrusel indica e anuncia a posición tras un desprazamento', async ({pa
   await expect(row.locator('.house-rec').last()).toHaveAccessibleName(/Recomendación 3 de 3/);
   await row.evaluate(el => {el.scrollLeft = el.scrollWidth - el.clientWidth;});
   await expect(position).toHaveText('3/3');
+  for (const width of [380,381]) {
+    await page.setViewportSize({width,height:844});
+    await expect(row.locator('.house-rec-image').first()).toHaveCSS('height','150px');
+  }
+  await page.setViewportSize({width:800,height:844});
+  await row.evaluate(el => {el.scrollLeft = el.scrollWidth;});
+  await expect(position).toHaveText('2–3 de 3');
 });
 
 test('o carrusel de oito recomendacións non despraza a páxina nin impide instalala', async ({page, context}) => {
@@ -195,10 +202,12 @@ test('Volver aquí garda un punto e unha columna e permite revisar e quitar',asy
   await page.mouse.move(box.x+215,box.y+245,{steps:5});
   await page.mouse.up();
   await expect(layer.locator('i')).toHaveCount(2);
+  const fill=await layer.locator('i:not(.pin)').evaluate(e=>getComputedStyle(e).backgroundColor);
   await page.locator('.passage-save').click();
   await expect(page.locator('.passages.editing')).toHaveCount(0);
   const eye=page.locator('.passage-eye');
   const fragment=layer.locator('i:not(.pin)');
+  await expect(fragment).toHaveCSS('background-color',fill);
   await expect(fragment).not.toHaveCSS('background-color','rgba(0, 0, 0, 0)');
   await expect(fragment).toHaveCSS('border-left-width','0px');
   await expect(fragment).toHaveCSS('outline-style','none');
