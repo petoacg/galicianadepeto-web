@@ -784,7 +784,7 @@ html body .install-gate-language .select-chip{min-height:48px;margin:8px 0;borde
 .native-viewer .ocr-overlay{animation:gdp-fade-in .16s cubic-bezier(.23,1,.32,1) both;mix-blend-mode:multiply}
 .native-viewer .viewer-progress{position:absolute;top:auto;left:0;right:0;bottom:0;height:4px;border-radius:0;background:var(--selection);z-index:7}
 .native-viewer .viewer-top{position:absolute}
-@media (prefers-reduced-motion:reduce){html body .page-skeleton::after,html body .m3-linear-progress::after{animation-duration:3s}.native-viewer .facsimile>img{transition:none}.native-viewer .facsimile>img.page-standin.leaving{animation:none}}
+@media (prefers-reduced-motion:reduce){.native-viewer .facsimile>img{transition:none}.native-viewer .facsimile>img.page-standin.leaving{animation:none}}
 /* Bottom panel: without page chips the note may take two short lines; the action never gets cut. */
 .native-viewer .match-pages:not(:has(.match-page-chip)){overflow:visible}
 .native-viewer .match-pages:not(:has(.match-page-chip))>.text-button{flex:none;margin-left:auto}
@@ -803,7 +803,6 @@ html body .list-skeleton>.m3-linear-progress{margin:0 0 8px;height:2px}
 @keyframes gdp-breathe{50%{opacity:.55}}
 /* 17 dec (critique F4): a picture on its way breathes like the skeletons; the image-off mark is only for one that failed. */
 .thumbnail.waiting{animation:gdp-breathe 1.6s ease-in-out infinite}
-@media (prefers-reduced-motion:reduce){.skeleton-row,.thumbnail.waiting{animation:none}}
 html body .search-screen .list-skeleton>.m3-linear-progress{display:none}
 
 /* Touch screens: no hover background left behind after a tap (the vieira kept a circle). */
@@ -1055,8 +1054,8 @@ html.apple{--app-font:-apple-system,system-ui,'Native Roboto',Roboto,Arial,sans-
 html.apple body *{letter-spacing:normal!important}
 /* Escritorio con barras de desprazamento clásicas (Windows, Linux): reservar o oco sempre para que a páxina non brinque ao cambiar entre pantallas curtas e longas. O visor ocupa a pantalla enteira e non o necesita. En móbil e Mac as barras flotan e isto non cambia nada. */
 @media (pointer:fine){html:not(:has(.native-viewer)){scrollbar-gutter:stable}}
-/* Reducir movemento: os cargadores deixan de desprazarse. A barra enche todo o ancho e respira (só opacidade), e o brillo do esqueleto apágase: a páxina dixital pulsa no seu sitio. Segue véndose que algo está a cargar, pero nada viaxa pola pantalla. */
-@media (prefers-reduced-motion:reduce){html body .m3-linear-progress::after{width:100%;transform:none;animation:gdp-breathe 2s ease-in-out infinite}.page-skeleton::after{animation:none;opacity:0}.page-skeleton{animation:gdp-breathe 2s ease-in-out infinite}}
+/* Reducir movemento: os cargadores quedan estáticos. A barra enche o ancho e o esqueleto conserva a forma da páxina ata que chega o contido. */
+@media (prefers-reduced-motion:reduce){html body .m3-linear-progress::after{width:100%;transform:none;animation:none}.page-skeleton::after{animation:none;opacity:0}.page-skeleton,.skeleton-row,.thumbnail.waiting{animation:none}}
 /* O visor é sempre escuro: redefine --ink, pero o texto que herda a cor da páxina tamén ten que tomala, ou en modo claro o título queda en tinta escura sobre a barra escura. */
 .native-viewer{color-scheme:dark;--md-primary:#8BCCFF;--md-on-primary:#003556;--md-primary-container:#12476D;--md-on-primary-container:#D9EEFF;--md-secondary:#B0D5EF;--md-on-secondary:#15222D;--md-secondary-container:#253D50;--md-on-secondary-container:#D9EEFF;--md-tertiary:#9ECFE3;--md-on-tertiary:#12384A;--md-tertiary-container:#1E4A5E;--md-on-tertiary-container:#D2EEF9;--md-background:#101A23;--md-on-background:#E5EDF3;--md-surface:#15222D;--md-on-surface:#E5EDF3;--md-surface-variant:#20313F;--md-on-surface-variant:#B2C3D0;--md-outline:#8296A5;--md-outline-variant:#354B5C;--md-surface-dim:#101A23;--md-surface-container-lowest:#0C141B;--md-surface-container-low:#15222D;--md-surface-container:#1A2834;--md-surface-container-high:#1E2E3B;--md-surface-container-highest:#253746;--md-surface-bright:#2B3D4C;--md-inverse-surface:#E5EDF3;--md-inverse-on-surface:#15222D;--md-inverse-primary:#12476D;--md-error:#FFB4AB;--folder-amber:#E6C27A;--md-state-pressed:color-mix(in srgb,var(--md-primary) 16%,transparent);--md-state-hover:color-mix(in srgb,var(--md-primary) 8%,transparent);--primary:var(--md-primary);--container:var(--md-primary-container);--canvas:var(--md-background);--surface:var(--md-surface);--muted-surface:var(--md-surface-variant);--ink:var(--md-on-surface);--muted:var(--md-on-surface-variant);--outline:var(--md-outline-variant);--selection:var(--md-secondary-container);--danger:var(--md-error);--nav:80px;--on-selection:var(--md-on-secondary-container);--on-primary:var(--md-on-primary);--amber:#FFC54D;--surface-high:var(--md-surface-container-high);--native-outline:var(--md-outline);--native-outline-variant:var(--md-outline-variant);color:var(--ink)}
 

@@ -291,11 +291,12 @@ test('con reducir movimiento la página sigue al dedo', async ({web: {page, open
   expect(await page.locator('.viewer-viewport').evaluate(el => new DOMMatrixReadOnly(getComputedStyle(el).transform).m41)).toBeLessThan(-80);
   await touch('touchEnd');
 });
-// DESIGN.md › Movimiento (web): reducir movimiento es más suave, no nada; la barra de carga no se para, pero respira en vez de deslizarse.
-test('con reducir movimiento la barra de carga respira sin deslizarse y la hoja aparece con un fundido', async ({web: {page, open}}) => {
+// DESIGN.md › Movement: reduced motion leaves loading feedback static; sheets use only a brief fade.
+test('con reducir movimiento los cargadores quedan estáticos y la hoja aparece con un fundido', async ({web: {page, open}}) => {
   await open(visor); await expect(page).toHaveTitle(`${nome}, páx. 2 · Galiciana de Peto`);
   expect(await page.evaluate(() => { const bar = document.createElement('div'); bar.className = 'm3-linear-progress'; document.body.append(bar);
-    const name = getComputedStyle(bar, '::after').animationName; bar.remove(); return name; })).toBe('gdp-breathe');
+    const style = getComputedStyle(bar, '::after'), result = {animation: style.animationName, transform: style.transform}; bar.remove(); return result; }))
+    .toEqual({animation: 'none', transform: 'none'});
   await page.getByRole('button', {name: /Accións desta páxina/}).click();
   const sheet = page.locator('.m3-sheet'); await expect(sheet).toBeVisible();
   expect(await sheet.evaluate(el => getComputedStyle(el).animationName)).toBe('m3-scrim-in');

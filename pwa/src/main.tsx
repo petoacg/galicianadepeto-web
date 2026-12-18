@@ -44,8 +44,9 @@ startLaunches();
 void updateAtLaunch().then(applied=>{
  if(applied)return;
  createRoot(document.getElementById('root')!).render(<App/>);
- // The startup screen leaves with a short fade once the first screen has been painted.
- requestAnimationFrame(()=>requestAnimationFrame(()=>{const splash=document.getElementById('gdp-splash');if(!splash)return;splash.classList.add('out');setTimeout(()=>splash.remove(),260)}));
+ // The startup screen leaves after the first screen has painted. Keep the fade for normal motion;
+ // with reduced motion, remove it directly so startup does not add an unnecessary transition.
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{const splash=document.getElementById('gdp-splash');if(!splash)return;if(matchMedia('(prefers-reduced-motion: reduce)').matches){splash.remove();return}splash.classList.add('out');setTimeout(()=>splash.remove(),260)}));
 });
 startRipples();
 // 13 dic: en Android, manter o dedo nunha miniatura que é un botón abría o menú do navegador («Descargar imaxe»). Un control non ofrece iso; o texto e as imaxes de contido seguen como estaban.
