@@ -67,3 +67,44 @@ test('dúas copias antigas co mesmo identificador e distintos anos conservan amb
  assert.deepEqual(rows.map(r=>r.yearTo),['1909','1929']);
  assert.notEqual(rows[0].id,rows[1].id);
 });
+
+test('repetir a combinación e desfacer tras volver gardar non duplica buscas',async()=>{
+ const saved=(q:typeof one)=>({search_saved_json:jsonPref([q])});
+ let prefs=saved(one);
+ for(let i=0;i<3;i++)prefs=(await mergePreferences(prefs,saved(two),i)).preferences as typeof prefs;
+ await store.replacePreferences(prefs);
+ const rows=(await store.snapshot()).searches;
+ assert.deepEqual(rows.map(r=>r.yearTo),['1909','1929']);
+ await store.removeSearch(rows[0].id);
+ await store.saveSearch(rows[0]);
+ await store.restoreSearch(rows[0],0);
+ assert.deepEqual((await store.snapshot()).searches.map(r=>r.yearTo),['1909','1929']);
+});
+
+test('o borrador sobrevive á copia e non reaparece tras substituíla',async()=>{
+ await store.replacePreferences({search_draft_json:jsonPref(one)});
+ assert.equal((await store.snapshot()).draft?.yearTo,'1909');
+ await Promise.all([store.saveDraft(one),store.saveDraft(two)]);
+ await store.saveSearch(one);
+ const copy=await readBackup(await exportBackup(await store.preferences(),1));
+ await store.replacePreferences({});
+ assert.equal((await store.snapshot()).draft,null);
+ await store.replacePreferences(copy.preferences);
+ assert.equal((await store.snapshot()).draft?.yearTo,'1929');
+});
+
+test('unha resposta doutra xanela non repón a caché borrada',async()=>{
+ const other=await import('../src/searches.ts?second-window');
+ const {keptSearch}=await import('../src/searches');
+ const original=globalThis.fetch;
+ let release!:(r:Response)=>void;
+ globalThis.fetch=()=>new Promise(resolve=>{release=resolve});
+ try{
+  const request=other.firstResults(one,new AbortController().signal);
+  await forgetSearches();
+  release(Response.json({hits:[{path:'123',position:1}],groups:[]}));
+  await request;
+  await new Promise(resolve=>setTimeout(resolve,50));
+  assert.equal(await keptSearch(one),undefined);
+ }finally{globalThis.fetch=original}
+});

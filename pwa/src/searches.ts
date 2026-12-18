@@ -62,20 +62,52 @@ export async function keptSearch(preset: SearchPreset): Promise<SearchResult | u
   } catch { return undefined; }
 }
 
-async function keep(key: string, result: SearchResult) {
-  try {
-    await withStore('readwrite', store => store.put({key, at: Date.now(), result} satisfies Kept));
-    const all = await withStore<Kept[]>('readonly', store => store.getAll());
-    const extra = all.sort((a, b) => b.at - a.at).filter((item, index) => index >= KEEP || Date.now() - item.at >= MAX_AGE);
-    for (const item of extra) await withStore('readwrite', store => store.delete(item.key));
-  } catch { /* without a copy the search still works */ }
-}
-
-export async function forgetSearches() {
+// All tabs share this marker. Check it in the transaction that writes the answer.
+const marker='@generation';
+const invalidations=typeof window!=='undefined' && typeof BroadcastChannel!=='undefined'
+  ? new BroadcastChannel('gdp-search-clear') : undefined;
+function invalidate(){
   generation++;
   views.clear();
   onTheWay.clear();
-  try { await withStore('readwrite', store => store.clear()); } catch { /* nothing kept */ }
+}
+invalidations?.addEventListener('message',invalidate);
+function epoch():Promise<string|null>{
+  return withStore('readonly',store=>store.get(marker)).then(row=>row?.at??'').catch(()=>null);
+}
+
+async function keep(key:string,result:SearchResult,start:Promise<string|null>){
+  const born=await start;
+  if(born===null)return;
+  try{
+    await withStore('readwrite',store=>{
+      const check=store.get(marker);
+      check.onsuccess=()=>{
+        if((check.result?.at??'')!==born)return;
+        const at=Date.now();
+        store.put({key,at,result} satisfies Kept);
+        const all=store.getAll();
+        all.onsuccess=()=>{
+          const entries:Kept[]=all.result.filter(item=>item.key!==marker);
+          entries.sort((a,b)=>b.at-a.at).forEach((item,index)=>{
+            if(index>=KEEP||at-item.at>=MAX_AGE)store.delete(item.key);
+          });
+        };
+      };
+      return check;
+    });
+  }catch{ /* The cache is optional. */ }
+}
+
+export async function forgetSearches(){
+  invalidate();
+  invalidations?.postMessage('clear');
+  try{
+    await withStore('readwrite',store=>{
+      store.clear();
+      return store.put({key:marker,at:crypto.randomUUID()});
+    });
+  }catch{ /* Storage unavailable. */ }
 }
 
 /** Rejects as soon as `signal` is cancelled; the search itself goes on and its answer is kept. */
@@ -83,8 +115,9 @@ export function firstResults(preset: SearchPreset, signal: AbortSignal): Promise
   const key = cacheKey(preset), born = generation;
   let request = onTheWay.get(key);
   if (!request) {
+    const start=epoch();
     request = api<SearchResult>('search', {preset, sort: 'Relevancia', asc: false}).then(result => {
-      if (result.hits.length && born === generation) void keep(key, result);
+      if (result.hits.length && born === generation) void keep(key,result,start);
       return result;
     }).finally(() => {if(onTheWay.get(key)===request)onTheWay.delete(key)});
     onTheWay.set(key, request);

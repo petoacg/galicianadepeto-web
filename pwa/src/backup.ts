@@ -117,7 +117,7 @@ export async function mergePreferences(current:Preferences,incoming:Preferences,
         // when each individual file contains only one of those variants.
         const recordKey=(r:any)=>{
           if(fav&&typeof r.path==='string')return rowKey(r);
-          if(!fav&&typeof r.id==='string'&&typeof r.query==='string')return JSON.stringify([r.id,searchKey(r)]);
+          if(!fav&&typeof r.query==='string')return searchKey(r);
           return typeof r.id==='string'?r.id:canonical(r);
         };
         const entries=(source:Preferences)=>{
@@ -126,7 +126,7 @@ export async function mergePreferences(current:Preferences,incoming:Preferences,
           return items;
         };
         for(const r of entries(current))rows.set(recordKey(r),r);
-        for(const r of entries(incoming)){const k=recordKey(r),prev=rows.get(k);if(!prev){rows.set(k,r);continue}if(fav){const row={...r};for(const[f,v]of Object.entries(prev))if(v!==null&&v!==''&&canonical(v)!=='[]')row[f]=v;const a={...prev},b={...r};delete a.note;delete b.note;const differing=Object.entries(b).some(([f,v])=>v!==null&&v!==''&&a[f]!=null&&a[f]!==''&&canonical(a[f])!==canonical(v));if(differing){const selected=await choose(k,'Contexto de página',a,b);if(canonical(selected)===canonical(b))for(const[f,v]of Object.entries(b))if(v!==null&&v!=='')row[f]=v}rows.set(k,row)}else rows.set(k,await choose(k,'Búsqueda',prev,r))}
+        for(const r of entries(incoming)){const k=recordKey(r),prev=rows.get(k);if(!prev){rows.set(k,r);continue}if(fav){const row={...r};for(const[f,v]of Object.entries(prev))if(v!==null&&v!==''&&canonical(v)!=='[]')row[f]=v;const a={...prev},b={...r};delete a.note;delete b.note;const differing=Object.entries(b).some(([f,v])=>v!==null&&v!==''&&a[f]!=null&&a[f]!==''&&canonical(a[f])!==canonical(v));if(differing){const selected=await choose(k,'Contexto de página',a,b);if(canonical(selected)===canonical(b))for(const[f,v]of Object.entries(b))if(v!==null&&v!=='')row[f]=v}rows.set(k,row)}else rows.set(k,{...r,...prev})}
         combined=jsonPref(fav
           ? [...rows].map(([k,r])=>Object.hasOwn(notes,k)?{...r,note:notes[k]}:r)
           : distinctSearchIds([...rows.values()]))

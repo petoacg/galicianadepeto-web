@@ -1663,7 +1663,7 @@ html body .folder-sheet-parent select{flex:1;min-width:0;border:1px solid var(--
 /* (6 dec): blue only for text that does something; the catalogue link reads as one. */
 
 /* Inicio (6 dec): the search key is a tonal rounded square at the end of the field, radius 8 inside the field's 12 (concentric), the same tone as the active tab below; the field stays one full-width bar. */
-.native-search-field>.icon-button.home-search-go{right:8px;width:40px;height:40px;min-width:40px;min-height:40px;padding:8px;border-radius:8px;background:var(--selection);color:var(--primary);transition:transform .12s var(--ease-out)}
+.native-search-field>.icon-button.home-search-go{right:6px;width:44px;height:44px;min-width:44px;min-height:44px;padding:8px;border-radius:8px;background:var(--selection);color:var(--primary);transition:transform .12s var(--ease-out)}
 .native-search-field>.icon-button.home-search-go:active{transform:translateY(-50%) scale(.97)}
 .native-search-field:has(> .home-search-go) input{padding-right:104px!important}
 .native-search-field>.icon-button:has(+ .home-search-go){right:52px}
@@ -2225,3 +2225,16 @@ html body .viewer-action-tiles{display:flex;gap:0;background:var(--surface-high)
 @media(max-width:599px){
  .native-viewer .viewer-heading .viewer-saved-state{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 }
+
+.search-screen :is(.save-label,.tip-short){display:none}
+@media(max-width:359px){
+ .search-screen .tip-long{display:none}
+ .search-screen .tip-short,.search-screen .save-label{display:inline}
+ .search-screen .actions-tip{margin-bottom:0;padding-block:0}
+ .search-screen .actions-tip p{padding-block:4px}
+ .search-screen .actions-tip+.work-heading .work-title{padding-top:12px}
+ .search-screen .hit .icon-button:has(.save-label){width:auto;gap:4px;padding-inline:6px;font:var(--md-label-l);color:var(--primary)}
+ .search-screen .hit .thumb-button{flex-basis:76px}
+ .search-screen .hit .thumb-button .thumbnail{width:76px;height:108px}
+}
+.search-screen .hit .thumb-button .thumbnail.no-image:not(.waiting){height:56px}

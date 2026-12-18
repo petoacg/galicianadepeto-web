@@ -326,6 +326,54 @@ test('una búsqueda que se deja a medias no se pide dos veces y avisa si tarda',
   await expect(page.getByText('A busca segue se cambias de pantalla')).toHaveCount(0);
   expect(log.filter(x => x === 'buscarReferencia:mestre')).toHaveLength(1);
 });
+// A cleared cache can retain only the opaque generation marker, never a query or result.
+const cachedSearches = page => page.evaluate(()=>new Promise((resolve,reject)=>{
+  const open=indexedDB.open('gdp-buscas',1);
+  open.onerror=()=>reject(open.error);
+  open.onsuccess=()=>{
+    const read=open.result.transaction('buscas').objectStore('buscas').getAll();
+    read.onerror=()=>reject(read.error);
+    read.onsuccess=()=>{
+      open.result.close();
+      resolve(read.result.filter(row=>row.key!=='@generation'||Object.keys(row).length!==2||typeof row.at!=='string'));
+    };
+  };
+}));
+
+test('borrar o historial noutra xanela invalida a resposta pendente',async({app,context})=>{
+  await simulate(context,[]);
+  const {page}=app;
+  await page.goto(app.site.url);
+  await busca(page,'mestre');
+  await expect(page.locator('.hit').first()).toBeVisible();
+  await expect(page.locator('.m3-linear-progress')).toHaveCount(0);
+  const other=await context.newPage();
+  let release, intercepted=false;
+  const gate=new Promise(resolve=>{release=resolve});
+  await other.route('**/*',async r=>{
+    if(r.request().postData()?.includes('buscarReferencia')){
+      intercepted=true;
+      await gate;
+    }
+    await r.fallback();
+  });
+  try{
+    await other.goto(app.site.url+'?captura');
+    await busca(other,'canteiro');
+    await expect.poll(()=>intercepted).toBe(true);
+    await page.goto(app.site.url+'#screen=history');
+    await page.getByRole('button',{name:'Borrar o historial'}).click();
+    await page.getByRole('alertdialog').getByRole('button',{name:'Borrar'}).click();
+    await expect(page.locator('.history-row')).toHaveCount(0);
+    release();
+    await expect(other.locator('.hit').first()).toBeVisible();
+    await expect(other.locator('.m3-linear-progress')).toHaveCount(0);
+    expect(await cachedSearches(page)).toEqual([]);
+    await page.reload();
+    await expect(page.getByRole('heading',{name:'Historial',exact:true})).toBeVisible();
+    await expect(page.locator('.history-row')).toHaveCount(0);
+  }finally{release();await other.close()}
+});
 test('una búsqueda hecha se abre al momento al volver, y se borra con las recientes', async ({app, context}) => {
   const log = []; let wait = 0; await simulate(context, log, () => wait);
   const {page} = app;
@@ -341,13 +389,12 @@ test('una búsqueda hecha se abre al momento al volver, y se borra con las recie
   await expect.poll(busca_, {timeout: 8000}).toBe('resposta:mestre');
   await expect(page.locator('.hit')).toHaveCount(2);
   await expect(page.locator('.m3-linear-progress')).toHaveCount(0);
-  const kept = () => page.evaluate(() => new Promise(done => { const o = indexedDB.open('gdp-buscas', 1); o.onsuccess = () => { const r = o.result.transaction('buscas').objectStore('buscas').count(); r.onsuccess = () => { o.result.close(); done(r.result); }; }; }));
-  expect(await kept()).toBe(1);
+  expect(await cachedSearches(page)).toHaveLength(1);
   await page.goBack(); await app.ready();
   await page.goto(app.site.url + '#screen=history');
   await page.getByRole('button', {name: 'Borrar o historial'}).click();
   await page.getByRole('alertdialog').getByRole('button', {name: 'Borrar'}).click();
-  await expect.poll(kept).toBe(0);
+  await expect.poll(()=>cachedSearches(page)).toEqual([]);
 });
 test('las variantes van de una en una y se paran al salir', async ({app, context}) => {
   const log = []; await simulate(context, log, text => text.startsWith('"') ? 0 : 1200);

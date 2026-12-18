@@ -23,8 +23,49 @@ function database():Promise<IDBDatabase>{
  if(!dbPromise)dbPromise=new Promise((resolve,reject)=>{if(typeof indexedDB==='undefined'){reject(Error(tr('Este navegador non ofrece almacenamento local.','Este navegador no ofrece almacenamiento local.')));return}const request=indexedDB.open('galiciana-de-peto',1);request.onupgradeneeded=()=>request.result.createObjectStore('state');request.onsuccess=()=>{const db=request.result;db.onversionchange=()=>{db.close();dbPromise=undefined};resolve(db)};request.onerror=()=>{dbPromise=undefined;reject(request.error??Error(tr('Non se puido abrir o arquivo local.','No se pudo abrir el archivo local.')))};request.onblocked=()=>reject(Error(tr('Pecha outras pestanas da aplicación para actualizar o arquivo local.','Cierra otras pestañas de la aplicación para actualizar el archivo local.')))})
  return dbPromise
 }
-async function readPreferences():Promise<Preferences>{const db=await database();return new Promise((resolve,reject)=>{const tx=db.transaction('state','readonly'),request=tx.objectStore('state').get('preferences');let value:Preferences=Object.create(null);request.onsuccess=()=>{value=request.result??Object.create(null)};tx.oncomplete=()=>resolve(structuredClone(value));tx.onerror=tx.onabort=()=>reject(tx.error??Error(tr('Non se puido ler o arquivo local.','No se pudo leer el archivo local.')))})}
-async function update(fn:(prefs:Preferences)=>void, announce=true):Promise<void>{const db=await database();return new Promise((resolve,reject)=>{const tx=db.transaction('state','readwrite'),table=tx.objectStore('state'),request=table.get('preferences');let failure:unknown;request.onsuccess=()=>{try{const prefs:Preferences=request.result??Object.create(null);fn(prefs);table.put(validatePreferences(prefs),'preferences')}catch(e){failure=e;tx.abort()}};tx.oncomplete=()=>{if(announce)notify();resolve()};tx.onerror=tx.onabort=()=>reject(failure??(console.warn(tx.error),Error(tr('Non se puido gardar. Consérvase o contido anterior.','No se pudo guardar. El contenido anterior se conserva.')+' '+storageCause())))})}
+function writeError(){
+ return Error(tr('Non se puido gardar. Consérvase o contido anterior.','No se pudo guardar. El contenido anterior se conserva.')+' '+storageCause());
+}
+// Keep each keystroke small. Reads, backups and imports still see one atomic preference set.
+const draftKey='search_draft_json';
+async function preferencesTransaction(change?:(prefs:Preferences)=>void):Promise<Preferences>{
+ const db=await database();
+ return new Promise((resolve,reject)=>{
+  const tx=db.transaction('state',change?'readwrite':'readonly');
+  const table=tx.objectStore('state');
+  const archive=table.get('preferences'), draft=table.get(draftKey);
+  let prefs:Preferences, failure:unknown;
+  draft.onsuccess=()=>{
+   try{
+    prefs=archive.result??Object.create(null);
+    if(draft.result!==undefined)prefs[draftKey]=draft.result;
+    if(!change)return;
+    change(prefs);
+    const checked=validatePreferences(prefs);
+    if(checked[draftKey])table.put(checked[draftKey],draftKey);
+    else table.delete(draftKey);
+    delete checked[draftKey];
+    table.put(checked,'preferences');
+   }catch(e){failure=e;tx.abort()}
+  };
+  tx.oncomplete=()=>resolve(prefs);
+  tx.onerror=tx.onabort=()=>reject(failure??(change?writeError():Error(tr('Non se puido ler o arquivo local.','No se pudo leer el archivo local.'))));
+ });
+}
+function readPreferences(){return preferencesTransaction()}
+async function update(fn:(prefs:Preferences)=>void){
+ await preferencesTransaction(fn);
+ notify();
+}
+async function saveDraft(s:SearchPreset){
+ const db=await database();
+ return new Promise<void>((resolve,reject)=>{
+  const tx=db.transaction('state','readwrite');
+  tx.objectStore('state').put(jsonPref(searchRecord(s)),draftKey);
+  tx.oncomplete=()=>resolve();
+  tx.onerror=tx.onabort=()=>reject(writeError());
+ });
+}
 function records(p:Preferences,key='fav_json'):Record<string,any>[]{const value=prefJson(p,key,[]);if(!Array.isArray(value)||value.some(v=>!v||typeof v!=='object'||Array.isArray(v)))throw Error(tr('O arquivo contén rexistros ilexibles. Consérvanse os datos e bloquéanse os cambios para evitar perdas.','El archivo contiene registros ilegibles. Se conservan los datos y se bloquean los cambios para evitar pérdidas.'));return key==='search_saved_json'||key==='search_history_json'?distinctSearchIds(value):value}
 function mapping(p:Preferences,key:string):Record<string,any>{const v=prefJson(p,key,{});if(!v||typeof v!=='object'||Array.isArray(v))throw Error(tr('O arquivo contén datos ilexibles. Consérvanse sen cambios.','El archivo contiene datos ilegibles. Se conservan sin cambios.'));return v}
 function noteMap(p:Preferences):Record<string,string>{const n=mapping(p,'notes_json');if(Object.values(n).some(v=>typeof v!=='string'))throw Error(tr('Non se poden ler as Notas de referencia. Os datos consérvanse.','No se pueden leer las Notas de referencia. Los datos se conservan.'));return n}
@@ -212,11 +253,20 @@ export const store={
  async restoreFolder(undo:FolderUndo){await update(p=>{const now=names(prefJson(p,'fav_folders',[])),back=new Set(undo.order),gone=undo.order.filter(n=>!now.includes(n));p.fav_folders=jsonPref([...undo.order.filter(n=>now.includes(n)||gone.includes(n)),...now.filter(n=>!back.has(n))]);const rows=new Set(records(p).map(r=>rowKey(r))),m=mapping(p,'fav_folder_map');for(const[k,list]of Object.entries(undo.links)){if(!rows.has(k))continue;m[k]=[...new Set([...names(m[k]),...list])]}p.fav_folder_map=jsonPref(m)})},
  async saveSearch(s:SearchPreset){await update(p=>{p.search_saved_json=jsonPref(prependSearch(p,'search_saved_json',s))})},
  /** Puts a saved search back where it was: «Desfacer» after removing it in Historial. */
- async restoreSearch(r:SavedSearch,at:number){await update(p=>{const list=records(p,'search_saved_json').filter(x=>x.id!==r.id);list.splice(Math.min(Math.max(at,0),list.length),0,r);p.search_saved_json=jsonPref(list)})},
+ async restoreSearch(r:SavedSearch,at:number){
+  await update(p=>{
+   const list=records(p,'search_saved_json') as SavedSearch[];
+   const identity=criteria(r);
+   if(list.some(x=>criteria(x)===identity))return;
+   const restored=list.some(x=>x.id===r.id)?{...r,id:crypto.randomUUID()}:r;
+   list.splice(Math.min(Math.max(at,0),list.length),0,restored);
+   p.search_saved_json=jsonPref(list);
+  })
+ },
  async removeSearch(id:string,recent=false){if(recent)await forgetSearches();await update(p=>{const key=recent?'search_history_json':'search_saved_json';p[key]=jsonPref(records(p,key).filter(r=>r.id!==id))})},
  async clearRecent(){await forgetSearches();await update(p=>{p.search_history_json=jsonPref([])})},
  async rememberSearch(s:SearchPreset){if(![s.query,s.title,s.author,s.place,s.yearFrom,s.yearTo,s.section].some(v=>String(v??'').trim()))return;await update(p=>{p.search_history_json=jsonPref(prependSearch(p,'search_history_json',s).slice(0,40));p.search_draft_json=jsonPref(searchRecord(s))})},
- async saveDraft(s:SearchPreset){await update(p=>{p.search_draft_json=jsonPref(searchRecord(s))},false)},
+ saveDraft,
  async rememberReading(page:Hit){const h=page.provisional?{...page,position:knownPosition(page.path,page.imageId)??page.position,provisional:false}:page;await update(p=>{p.last_reading=jsonPref(toRecord(h));if(h.pdfPage===1){const rows=records(p),old=rows.find(r=>rowKey(r)===hitKey(h));if(old&&!old.pdfPage)writeFavs(p,rows.map(r=>r===old?{...r,pdfPage:1}:r))}rememberWork(p,h)})},
  async replacePreferences(next:Preferences,expectedFingerprint?:string){const validated=validatePreferences(next);const before=await readPreferences();if(expectedFingerprint&&await fingerprint(before)!==expectedFingerprint)throw Error(tr('Os teus datos cambiaron desde a vista previa. Volve abrir a copia antes de importala.','Tus datos cambiaron desde la vista previa. Reabre la copia antes de importarla.'));const expected=canonical(before);await update(p=>{if(canonical(p)!==expected)throw Error(tr('Os teus datos cambiaron. Volve abrir a vista previa da copia.','Tus datos cambiaron. Reabre la vista previa de la copia.'));for(const key of Object.keys(p))delete p[key];Object.assign(p,validated)})},
 }

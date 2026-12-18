@@ -120,3 +120,21 @@ test('gardar no visor mantén o encadre e retira a axuda ao volver',async({page,
   await expect(page.locator('.hit').first()).toBeVisible();
   await expect(page.locator('.actions-tip')).toHaveCount(0);
 });
+
+test('a primeira vieira ten texto e queda por riba da navegación a 320 px',async({page,context})=>{
+  await simulate(context,[]);
+  await page.setViewportSize({width:320,height:640});
+  await page.goto(site.url+'?captura'+route);
+  await page.addStyleTag({content:'html{font-size:115%!important}'});
+  const label=page.locator('.hit .save-label').first();
+  await expect(label).toHaveText('Gardar');
+  await expect(label).toBeVisible();
+  await page.evaluate(()=>document.fonts.ready);
+  await expect.poll(()=>label.evaluate(el=>{
+    const rect=el.closest('button').getBoundingClientRect();
+    return rect.top>=0&&rect.bottom<=document.querySelector('.bottom-nav').getBoundingClientRect().top;
+  })).toBe(true);
+  await label.click();
+  await expect(page.locator('.actions-tip')).toHaveCount(0);
+  await expect(page.locator('.hit').first().locator('[aria-pressed=true]')).toBeVisible();
+});
