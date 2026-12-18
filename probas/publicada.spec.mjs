@@ -220,6 +220,38 @@ test('la ficha enseña sus datos y abre la copia con páginas, no el PDF', async
   await expect(page.getByText('Páxina 1 de 6')).toBeVisible();
   expect(log).not.toContain('recursoReferencia:mets:' + obraPdf);
 });
+test('un título bibliográfico longo ten sitio na ficha e no visor', async ({app, context}) => {
+  const fullTitle = '[Copia de las Reales Cédulas originales expedidas a favor de los interesados en la Real Fábrica de Mantelería de la Ciudad de La Coruña y sus ordenanzas]';
+  const abbreviated = '[Copia de las Reales Cédulas originales expedidas a favor de los interesados ... ]';
+  await simulate(context, [], undefined, {ficha: ficha().replace(obra.title, fullTitle)});
+  const {page, site} = app;
+  await page.setViewportSize({width: 320, height: 700});
+  await page.goto(site.url + '#screen=record&url=' + encodeURIComponent('https://biblioteca.galiciana.gal/es/consulta/registro.do?id=1') + '&title=' + encodeURIComponent(abbreviated));
+  const header = page.locator('.catalogue-record > .page-title');
+  await expect(header.getByRole('heading', {level: 1})).toHaveText('Ficha do catálogo');
+  await expect(page.locator('.catalogue-record > h2')).toHaveText(fullTitle);
+  expect(await header.evaluate(el => el.getBoundingClientRect().height)).toBeLessThanOrEqual(80);
+  expect(await header.evaluate(el => getComputedStyle(el).paddingTop)).toBe('8px');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+  await page.getByRole('button', {name: 'Abrir copia dixital'}).click();
+  const viewerTitle = page.locator('.native-viewer .viewer-heading strong');
+  await expect(viewerTitle).toHaveText(fullTitle);
+  await expect(page.getByText('Páxina 1 de 6')).toBeVisible();
+  for (const width of [320, 412]) {
+    await page.setViewportSize({width, height: 700});
+    const lines = await viewerTitle.evaluate(el => el.getBoundingClientRect().height / parseFloat(getComputedStyle(el).lineHeight));
+    expect(lines).toBeCloseTo(2, 1);
+    expect(await page.locator('.viewer-header').evaluate(el => {
+      const area = el.getBoundingClientRect();
+      return [...el.querySelectorAll('button')].every(button => {
+        const bounds = button.getBoundingClientRect();
+        return bounds.left >= area.left && bounds.right <= area.right && bounds.height >= 44;
+      });
+    })).toBe(true);
+  }
+  await page.locator('.viewer-back').click();
+  await expect(page.locator('.catalogue-record > h2')).toHaveText(fullTitle);
+});
 test('una obra que solo está en PDF se lee y se amplía en el visor', async ({app, context}) => {
   const {PDFDocument, rgb} = requireFromApp('pdf-lib');
   const pdf = await PDFDocument.create();

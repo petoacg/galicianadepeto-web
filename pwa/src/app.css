@@ -9,7 +9,7 @@
 /* Android source parity: HemerotecaScreen, ColeccionesScreen, DatosScreen and ViewerScreen.
    Nominal dp maps to CSS px; role typography remains in rem for browser font scaling. */
 .catalogue-shell>.catalogue-page{max-width:760px;margin:auto;padding:0 0 40px}
-.catalogue-shell .catalogue-page>.page-title{margin:0;padding:0 8px;min-height:56px}
+.catalogue-shell .catalogue-page>.page-title{margin:0;padding:8px;min-height:56px}
 .catalogue-shell .catalogue-page>.page-title h1{min-width:0;padding-right:12px;overflow-wrap:anywhere}
 .catalogue-page h2,.catalogue-page h3,.native-viewer h2,.native-viewer h3{letter-spacing:0}
 .catalogue-page .button,.native-viewer .button{font-size:var(--sp-14, 0.875rem);line-height:calc(var(--native-lh-proportional, 0) * var(--sp-14, 0.875rem) * 1.428571428571429 + var(--native-lh-independent, 1) * var(--sp-20, 1.25rem));font-weight:500;min-height:48px;border-radius:24px}
@@ -59,7 +59,7 @@
 .collection-work>small{font-size:var(--sp-12, 0.75rem);line-height:calc(var(--native-lh-proportional, 0) * var(--sp-12, 0.75rem) * 1.333333333333333 + var(--native-lh-independent, 1) * var(--sp-16, 1rem));letter-spacing:var(--sp-0_4, 0.025rem);color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .collection-work>small:last-child{padding-top:4px;margin-bottom:12px}
 .catalogue-record{padding:20px}
-.catalogue-record>h2{font-size:var(--sp-22, 1.375rem);line-height:calc(var(--native-lh-proportional, 0) * var(--sp-22, 1.375rem) * 1.272727272727273 + var(--native-lh-independent, 1) * var(--sp-28, 1.75rem));font-weight:400;margin:0 0 20px}
+.catalogue-record>h2{font-size:var(--sp-22, 1.375rem);line-height:calc(var(--native-lh-proportional, 0) * var(--sp-22, 1.375rem) * 1.272727272727273 + var(--native-lh-independent, 1) * var(--sp-28, 1.75rem));font-weight:400;margin:0 0 20px;overflow-wrap:anywhere}
 .catalogue-record>h3{font-size:var(--sp-16, 1rem);line-height:calc(var(--native-lh-proportional, 0) * var(--sp-16, 1rem) * 1.5 + var(--native-lh-independent, 1) * var(--sp-24, 1.5rem));font-weight:500;margin:16px 0}
 .catalogue-page .catalogue-provenance{padding:12px 0}
 .catalogue-page .catalogue-provenance p{font-size:var(--sp-12, 0.75rem);line-height:calc(var(--native-lh-proportional, 0) * var(--sp-12, 0.75rem) * 1.333333333333333 + var(--native-lh-independent, 1) * var(--sp-16, 1rem));color:var(--muted);margin:0 0 8px}
@@ -81,8 +81,8 @@
 .data-content>p{font-size:var(--sp-14, 0.875rem);line-height:calc(var(--native-lh-proportional, 0) * var(--sp-14, 0.875rem) * 1.428571428571429 + var(--native-lh-independent, 1) * var(--sp-20, 1.25rem))}
 .data-applied{padding:0 24px}
 .data-content>.external{display:flex;min-height:48px}
-.native-viewer .viewer-header{min-height:64px;padding:0 4px;gap:0;background:var(--surface)}
-.native-viewer .viewer-heading strong{font-size:var(--sp-16, 1rem);line-height:calc(var(--native-lh-proportional, 0) * var(--sp-16, 1rem) * 1.5 + var(--native-lh-independent, 1) * var(--sp-24, 1.5rem));letter-spacing:var(--sp-0_2, 0.0125rem)}
+.native-viewer .viewer-header{min-height:64px;padding:4px;gap:0;background:var(--surface)}
+.native-viewer .viewer-heading strong{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;white-space:normal;overflow-wrap:anywhere;font-size:var(--sp-16, 1rem);line-height:calc(var(--native-lh-proportional, 0) * var(--sp-16, 1rem) * 1.5 + var(--native-lh-independent, 1) * var(--sp-24, 1.5rem));letter-spacing:var(--sp-0_2, 0.0125rem)}
 .native-viewer .viewer-heading span{font-size:var(--sp-12, 0.75rem);line-height:calc(var(--native-lh-proportional, 0) * var(--sp-12, 0.75rem) * 1.333333333333333 + var(--native-lh-independent, 1) * var(--sp-16, 1rem));letter-spacing:var(--sp-0_4, 0.025rem);color:var(--muted)}
 .native-viewer .viewer-header>.icon-button{color:var(--ink)}
 .native-viewer .viewer-search{padding:8px 16px;background:var(--surface)}
