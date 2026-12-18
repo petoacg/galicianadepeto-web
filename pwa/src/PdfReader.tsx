@@ -1,3 +1,5 @@
+import Passages from './Passages'
+import type {Hit,Passage} from './types'
 import {useEffect,useRef,useState} from 'react';
 import {getDocument,GlobalWorkerOptions,version,type PDFDocumentLoadingTask,type PDFDocumentProxy,type RenderTask} from 'pdfjs-dist/legacy/build/pdf.mjs';
 import {BASE} from './api';
@@ -29,12 +31,27 @@ export async function renderPdfJpeg(bytes:Uint8Array,page:number):Promise<Uint8A
 
 /** A PDF uses its own page numbers. They are never recorded as facsimile image IDs. */
 export type PdfText={page:number;text?:string;failed?:boolean};
-export default function PdfReader({path,imageId,page:requested,onPageChange,turnBlocked,textOpen,textRetry,onText,saved,onNote}:{path:string;imageId?:string;page:number;onPageChange:(page:number)=>void;turnBlocked:boolean;textOpen:boolean;textRetry:number;onText:(result:PdfText|undefined)=>void;saved?:boolean;onNote?:()=>void}){
+export default function PdfReader({onReady,marked,auto,editing,onEdit,path,imageId,page:requested,onPageChange,turnBlocked,textOpen,textRetry,onText,saved,onNote}:{onReady:(v:boolean)=>void;marked?:Hit;auto:boolean;editing:boolean;onEdit:(v:boolean)=>void;path:string;imageId?:string;page:number;onPageChange:(page:number)=>void;turnBlocked:boolean;textOpen:boolean;textRetry:number;onText:(result:PdfText|undefined)=>void;saved?:boolean;onNote?:()=>void}){
  const canvas=useRef<HTMLCanvasElement>(null), viewport=useRef<HTMLDivElement>(null);
  const [pdf,setPdf]=useState<PDFDocumentProxy>(),[zoom,setZoom]=useState(1),[width,setWidth]=useState(0);
  const [goTo,setGoTo]=useState(false),[goText,setGoText]=useState('');
  const jumpAfterClose=useRef<number|undefined>(undefined);
  const [failed,setFailed]=useState(false),[drawing,setDrawing]=useState(true),[attempt,setAttempt]=useState(0);
+ useEffect(()=>{onReady(!drawing&&!failed);return()=>onReady(false)},[drawing,failed,onReady])
+ const target=useRef<Passage|undefined>(undefined)
+ function focus(p?:Passage){
+  target.current=p
+  const next=p?Math.min(1.9,p.w ? .82/p.w : 1.65):1
+  if(next===zoom)place()
+  else setZoom(next)
+  if(!p)viewport.current?.scrollTo(0,0)
+ }
+ function place(){
+  const p=target.current,el=canvas.current,area=viewport.current
+  if(!p||!el||!area)return
+  target.current=undefined
+  area.scrollTo((p.x+p.w/2)*el.offsetWidth-area.clientWidth/2+12,p.y*el.offsetHeight-area.clientHeight*.23+12)
+ }
  const canRead=!!imageId&&/^\d{1,12}$/.test(imageId);
  const url=canRead?galleryUrl(imageId):`${BASE}/es/catalogo_imagenes/grupo.do?path=${encodeURIComponent(path)}`;
  const page=pdf?Math.min(requested,pdf.numPages):requested;
@@ -90,7 +107,7 @@ export default function PdfReader({path,imageId,page:requested,onPageChange,turn
    surface.style.width=frame.width+'px';surface.style.height=frame.height+'px';
    render=sheet.render({canvas:surface,viewport:frame,transform:[ratio,0,0,ratio,0,0],background:'#fff'});
    await render.promise;
-   if(active)setDrawing(false);
+   if(active){setDrawing(false);place()}
   };
   void draw().catch(()=>{if(active)setFailed(true)});
   return()=>{active=false;render?.cancel()};
@@ -121,7 +138,7 @@ export default function PdfReader({path,imageId,page:requested,onPageChange,turn
  function retry(){setFailed(false);setDrawing(true);setPdf(undefined);setAttempt(n=>n+1)}
  return <section className="pdf-reader" aria-label={'Documento PDF'}>
   <div ref={viewport} className="pdf-reader-pages" aria-busy={!failed&&drawing}>
-   <canvas ref={canvas} hidden={failed||drawing} role="img" aria-label={pageLabel}/>
+   <div className="pdf-paper"><canvas ref={canvas} hidden={failed||drawing} role="img" aria-label={pageLabel}/></div>
    {failed?<div className="pdf-reader-notice pdf-error" role="alert">
     <p>{tr('Non se puido abrir o PDF aquí.','No se pudo abrir el PDF aquí.')}</p>
     {saved&&<p className="muted">{onNote?tr('A túa nota segue gardada. Podes ver a páxina cando volva a rede.','Tu nota sigue guardada. Puedes ver la página cuando vuelva la red.'):tr('Esta páxina segue nos teus Gardados.','Esta página sigue en tus Guardados.')}</p>}
@@ -130,7 +147,8 @@ export default function PdfReader({path,imageId,page:requested,onPageChange,turn
     <a className="text-button" href={url+(canRead&&page>1?`#page=${page}`:'')} target="_blank" rel="noopener noreferrer">{tr('Abrir o PDF en Galiciana','Abrir el PDF en Galiciana')}</a>
    </div>:drawing&&<p className="pdf-reader-notice" role="status">{tr('Abrindo o PDF…','Abriendo el PDF…')}</p>}
   </div>
-  {pdf&&!failed&&<div className="pdf-reader-controls">
+  {marked&&viewport.current&&!drawing&&!failed&&(editing||marked.passages?.length)?<Passages key={page} page={marked} area={viewport.current} edit={editing} auto={auto} onEdit={onEdit} focus={focus}/>:null}
+  {pdf&&!failed&&!editing&&<div className="pdf-reader-controls">
    <div className="pdf-page-controls"><button type="button" className="icon-button" disabled={turnBlocked||page===1} onClick={()=>turn(page-1)} aria-label={tr('Páxina anterior','Página anterior')}><MaterialIcon name="chevron_left"/></button>
    <button type="button" className="text-button pdf-page-count" disabled={turnBlocked} aria-label={`${tr('Ir á páxina','Ir a la página')} · ${pageLabel}`} onClick={()=>{setGoText(String(page));setGoTo(true)}}><span aria-hidden="true">{tr(`Páx. ${page} / ${pdf.numPages}`,`Pág. ${page} / ${pdf.numPages}`)}</span><span className="sr-only" role="status">{pageLabel}</span></button>
    <button type="button" className="icon-button" disabled={turnBlocked||page===pdf.numPages} onClick={()=>turn(page+1)} aria-label={tr('Páxina seguinte','Página siguiente')}><MaterialIcon name="chevron_right"/></button>

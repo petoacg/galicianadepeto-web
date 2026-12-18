@@ -2257,3 +2257,29 @@ html body .viewer-action-tiles{display:flex;gap:0;background:var(--surface-high)
 .today-covers,.native-viewer .viewer-covers{display:block;color:var(--primary);background:none;border:0;text-align:start;padding:0;cursor:pointer;min-height:44px;font:var(--md-label-l);white-space:normal}
 .native-viewer .viewer-covers{font-size:.8125rem;line-height:1.3;min-height:36px;font-weight:500;text-wrap:balance}
 .today-covers:active,.viewer-covers:active{opacity:.7}
+.archive-preview:has(.passage-flag){position:relative}
+.passage-flag{position:absolute;left:2px;top:15%;border:7px solid transparent;border-left:11px solid #99391e;filter:drop-shadow(0 0 1px white)}
+.passage-layer{position:absolute;inset:0;pointer-events:none;z-index:3}
+.passage-layer.editing{pointer-events:auto;touch-action:none;cursor:crosshair}
+.passage-layer i{position:absolute;box-sizing:border-box;pointer-events:none;border-left:3px solid #99391e;box-shadow:-1px 0 #fff8df}
+.passage-layer i:before{content:'';position:absolute;top:-2px;left:-13px;border:6px solid transparent;border-left:9px solid #99391e;filter:drop-shadow(0 0 1px white)}
+.passage-layer i.pin{border:none}
+.passage-layer i.pin:before{top:-6px;left:-10px}
+.passage-layer .selected:not(.pin){background:#ffb93721;outline:1px solid #99391e}
+.passage-layer:not(.editing) .selected:not(.pin){background:none;outline:none}
+.passage-layer i:not(.selected){opacity:.55}
+.viewer-bottom:has(.passages.editing)>:not(.passages){display:none!important}
+.passages>div{display:flex;align-items:center;justify-content:space-evenly;flex-wrap:wrap}
+.passages{font:var(--md-label-l);text-align:center}
+.passages p{margin:6px 12px;color:var(--ink)}
+.passages button{min-width:44px;min-height:44px;background:none;border:0;border-radius:24px;padding:4px 8px;font:inherit;color:var(--primary);cursor:pointer}
+.passages button[aria-label]{font-size:22px}
+.passages button:disabled{opacity:.42}
+.passages button:active{background:var(--surface-high)}
+.passages .passage-save{background:var(--primary);color:var(--surface);padding-inline:20px}
+html body .m3-snackbar:has(button+button){flex-wrap:wrap;justify-content:flex-end;gap:2px}
+html body .m3-snackbar:has(button+button) span{min-width:105px}
+.pdf-paper{position:relative;width:max-content;margin:auto}
+.pdf-reader .passages{color:var(--ink);background:var(--surface);padding-bottom:var(--bottom-inset,0px)}
+.passage-layer i.edge:before{left:0;transform:rotate(180deg)}
+.native-viewer:has(.passages.editing) .ocr-overlay{visibility:hidden}

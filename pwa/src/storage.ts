@@ -4,7 +4,7 @@ import {tr} from './i18n';
 import {within,withParents} from './folders';
 import {cachedWork,knownLabel,knownPosition,printedLabel} from './works';
 import {hitKey,rowKey,pdfPageNumber,parsePageKey} from './keys';
-import type { Hit, SearchPreset } from './types'
+import type { Hit, Passage, SearchPreset } from './types'
 import { canonical, fingerprint, jsonPref, prefJson, validatePreferences, type Preferences } from './backup'
 export type SavedSearch = SearchPreset & {id:string;createdAt:number}
 export interface ArchiveSnapshot {hits:Hit[];annotated:Hit[];notes:Record<string,string>;folders:string[];folderMap:Record<string,string[]>;searches:SavedSearch[];recent:SavedSearch[];draft:SearchPreset|null;reading:Hit|null}
@@ -72,7 +72,12 @@ function noteMap(p:Preferences):Record<string,string>{const n=mapping(p,'notes_j
 /** A folder list, or one folder written as plain text. A name that starts with «[» (as «[Vigo] fotos») is a name, not a broken list. */
 function names(raw:any):string[]{if(Array.isArray(raw)&&raw.every(v=>typeof v==='string'))return raw;if(typeof raw!=='string')return [];if(raw.startsWith('['))try{const list=JSON.parse(raw);if(Array.isArray(list))return names(list)}catch{/* a plain name */}return raw?[raw]:[]}
 const text=(p:Preferences,k:string)=>p[k]?.type==='STRING'?p[k].values[0]:undefined
-const asHit=(r:Record<string,any>,p:Preferences,n:Record<string,string>):Hit=>({title:String(r.title||text(p,`work_${r.path}`)||`Documento ${r.path}`),path:String(r.path??''),position:Math.max(1,Number(r.pos)||1),pdfPage:pdfPageNumber(r.pdfPage)??((Number(r.pos)||1)===1&&cachedWork(String(r.path))?.pdf?1:undefined),imageId:r.imageId||undefined,parentTitle:r.parent||text(p,`workp_${r.path}`)||undefined,snippets:Array.isArray(r.snips)?r.snips.map(String):String(r.snips??'').split('\n\n').filter(Boolean),label:printedLabel(r.label),savedQuery:r.q||'',savedAt:Number(r.at)||0,note:Object.hasOwn(n,rowKey(r))?n[rowKey(r)]:r.note||''})
+function passages(value:unknown):Passage[]|undefined{
+ if(!Array.isArray(value))return
+ const clean=value.filter(p=>p&&[p.x,p.y,p.w,p.h].every(n=>Number.isFinite(n)&&n>=0)&&p.x+p.w<=1.000001&&p.y+p.h<=1.000001)
+ return clean.length?clean.map(({x,y,w,h})=>({x,y,w,h})):undefined
+}
+const asHit=(r:Record<string,any>,p:Preferences,n:Record<string,string>):Hit=>({passages:passages(r.passages),title:String(r.title||text(p,`work_${r.path}`)||`Documento ${r.path}`),path:String(r.path??''),position:Math.max(1,Number(r.pos)||1),pdfPage:pdfPageNumber(r.pdfPage)??((Number(r.pos)||1)===1&&cachedWork(String(r.path))?.pdf?1:undefined),imageId:r.imageId||undefined,parentTitle:r.parent||text(p,`workp_${r.path}`)||undefined,snippets:Array.isArray(r.snips)?r.snips.map(String):String(r.snips??'').split('\n\n').filter(Boolean),label:printedLabel(r.label),savedQuery:r.q||'',savedAt:Number(r.at)||0,note:Object.hasOwn(n,rowKey(r))?n[rowKey(r)]:r.note||''})
 const toRecord=(h:Hit)=>({title:h.title,path:h.path,pos:h.position,...(h.pdfPage?{pdfPage:h.pdfPage}:{}),imageId:h.imageId??'',label:printedLabel(h.label)??knownLabel(h.path,h.position)??'',parent:h.parentTitle??'',snips:h.snippets.join('\n\n'),q:h.savedQuery??'',note:h.note??''})
 /** A page's last activity (saved, noted, filed): what «Última actividade» and each cartafol's «última» read. Old rows have none. */
 function touch(p:Preferences,key:string){const rows=records(p);if(rows.some(r=>rowKey(r)===key))writeFavs(p,rows.map(r=>rowKey(r)===key?{...r,at:Date.now()}:r))}
@@ -102,6 +107,7 @@ function settleRows(p:Preferences,path:string,image:(id:string)=>{position:numbe
  const merged:Record<string,any>[]=[],byKey=new Map<string,Record<string,any>>();
  for(const r of rows){const key=rowKey(r),twin=byKey.get(key);if(!twin){byKey.set(key,r);merged.push(r);continue}
   twin.snips=[...new Set([...String(twin.snips??'').split('\n\n'),...String(r.snips??'').split('\n\n')].filter(Boolean))].join('\n\n');
+  if(r.passages)twin.passages=[...(passages(twin.passages)??[]),...(passages(r.passages)??[])];
   twin.q=twin.q||r.q;twin.note=joinText(twin.note,r.note);twin.label=twin.label||r.label;twin.imageId=twin.imageId||r.imageId;if(r.pdfPage&&!twin.pdfPage)twin.pdfPage=r.pdfPage;twin.at=Math.max(Number(twin.at)||0,Number(r.at)||0)}
  const folders=mapping(p,'fav_folder_map'),stash=mapping(p,'fav_stash'),kept=new Set(merged.map(rowKey));
  for(const[from,to]of moves){
@@ -207,6 +213,16 @@ export const store={
  async removeSaved(keys:string[],withNotes=false){await update(p=>{const rows=records(p),stash=mapping(p,'fav_stash');for(const r of rows)if(keys.includes(rowKey(r)))stash[rowKey(r)]=withNotes?{...r,note:''}:r;if(withNotes){const n=noteMap(p);for(const k of keys)delete n[k];p.notes_json=jsonPref(n)}p.fav_stash=jsonPref(stash);writeFavs(p,rows.filter(r=>!keys.includes(rowKey(r))))})},
  /** «Desfacer» after Gardados removed pages (14 dec): each page comes back from the stash, and its note with it unless a newer one exists. */
  async restoreSaved(pages:Hit[]){await update(p=>{for(const page of pages){const h=settled(page),key=hitKey(h);addSaved(p,h);const note=page.note?.trim()?page.note:'';if(!note)continue;const n=noteMap(p);if(Object.hasOwn(n,key))continue;n[key]=note;p.notes_json=jsonPref(n);writeFavs(p,records(p).map(r=>rowKey(r)===key?{...r,note}:r))}})},
+ async savePassages(page:Hit,items:Passage[]){
+  const h=settled(page);
+  await update(p=>{
+   settleFor(p,h);
+   const rows=records(p),row=rows.find(r=>rowKey(r)===hitKey(h));
+   if(!row)throw Error('Missing saved page');
+   if(items.length)row.passages=passages(items);else delete row.passages;
+   row.at=Date.now();writeFavs(p,rows)
+  })
+ },
  async saveNote(page:Hit,value:string){const h=settled(page);if(value.length>4000)throw Error(tr('A Nota de referencia admite ata 4000 caracteres.','La Nota de referencia admite hasta 4000 caracteres.'));await update(p=>{settleFor(p,h);const note=value.trim()?value:'',key=hitKey(h);if(note)addSaved(p,h);const n=noteMap(p);n[key]=note;p.notes_json=jsonPref(n);const stash=mapping(p,'fav_stash');if(stash[key])stash[key]={...stash[key],note};p.fav_stash=jsonPref(stash);const rows=records(p);writeFavs(p,rows.map(r=>rowKey(r)===key?{...r,note,at:Date.now()}:r));rememberWork(p,h)})},
  async savePageWithReference(page:Hit,note:string,folder:string){
   const h=settled(page)

@@ -263,7 +263,7 @@ export function MoveSheet({name,folders,shelf,onMove,onClose}:{name:string;folde
  * #12476D, 4 dp corners, 48 dp tall, 12 dp from the sides and from whatever it sits on.
  * Short lasts 4 s and Long 10 s, as SnackbarDuration.
  */
-export function Snackbar({message,action,onAction,onDismiss,long=false,bottom=0,indefinite=false}:{message:string;action?:string;onAction?:()=>void;onDismiss:()=>void;long?:boolean;bottom?:number;indefinite?:boolean}){
+export function Snackbar({message,mark,action,onAction,onDismiss,long=false,bottom=0,indefinite=false}:{mark?:()=>void;message:string;action?:string;onAction?:()=>void;onDismiss:()=>void;long?:boolean;bottom?:number;indefinite?:boolean}){
  const dismiss=useRef(onDismiss),bar=useRef<HTMLDivElement>(null),shown=useRef(message);dismiss.current=onDismiss;
  useFadeOut(bar,75);
  // The first show enters from @starting-style. A later message keeps this node, and a
@@ -285,7 +285,7 @@ export function Snackbar({message,action,onAction,onDismiss,long=false,bottom=0,
   const onIn=()=>pause(),onOut=()=>{if(!t&&!document.hidden)run()};
   run();document.addEventListener('visibilitychange',onVis);el?.addEventListener('focusin',onIn);el?.addEventListener('focusout',onOut);
   return()=>{clearTimeout(t);document.removeEventListener('visibilitychange',onVis);el?.removeEventListener('focusin',onIn);el?.removeEventListener('focusout',onOut)}},[message,long,indefinite]);
- return <div className="m3-snackbar" ref={bar} role="status" style={{bottom:bottom+12}}><span>{message}</span>{action&&<button type="button" onClick={()=>{onAction?.();dismiss.current()}}>{action}</button>}</div>
+ return <div className="m3-snackbar" ref={bar} role="status" style={{bottom:bottom+12}}><span>{message}</span>{mark&&<button onClick={()=>{mark();dismiss.current()}}>Marcar</button>}{action&&<button type="button" onClick={()=>{onAction?.();dismiss.current()}}>{action}</button>}</div>
 }
 
 /** A notice a screen keeps in state: its text and, when it can be taken back, what «Desfacer» does. */

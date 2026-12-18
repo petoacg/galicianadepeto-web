@@ -117,3 +117,22 @@ test('PDF pages retain separate notes, folders and the old first-page key throug
  assert.equal(await store.isSaved(second),true);
  assert.equal(await store.isSaved(first),true);
 });
+test('marcas privadas viaxan coa páxina, conservan nota e desfacer, e poden quitarse',async()=>{
+ await store.replacePreferences({})
+ const marks=[{x:.2,y:.3,w:.1,h:.6},{x:.65,y:.1,w:0,h:0}]
+ await store.saveNote(hit,'Referencia')
+ await store.savePassages(hit,marks)
+ const zip=await exportBackup(await store.preferences())
+ await store.replacePreferences({})
+ await store.replacePreferences((await readBackup(zip)).preferences)
+ let page=(await store.snapshot()).hits[0]
+ assert.deepEqual(page.passages,marks)
+ assert.equal(page.note,'Referencia')
+ await store.toggleSaved(page)
+ await store.restoreSaved([page])
+ assert.deepEqual((await store.snapshot()).hits[0].passages,marks)
+ await store.savePassages(page,[])
+ page=(await store.snapshot()).hits[0]
+ assert.equal(page.passages,undefined)
+ assert.equal(page.note,'Referencia')
+})

@@ -473,6 +473,15 @@ test('una obra que solo está en PDF se lee y se amplía en el visor', async ({a
   const second = page.getByRole('img', {name: 'Páxina 2 de 2'});
   await expect(second).toBeVisible();
   expect(await second.evaluate(el => el.getContext('2d').getImageData(10, 10, 1, 1).data[0])).toBeGreaterThan(160);
+  await page.locator('.viewer-header').getByRole('button',{name:'Gardar páxina'}).click();
+  await page.locator('.m3-snackbar').getByText('Marcar').click();
+  await page.locator('.pdf-paper .passage-layer').click({position:{x:52,y:85}});
+  await page.locator('.passage-save').click();
+  await expect(page.locator('.passages.editing')).toHaveCount(0);
+  await expect(page.locator('.pdf-paper .pin')).toHaveCount(1);
+  await page.getByRole('button',{name:'Páxina anterior',exact:true}).click();
+  await expect(first).toBeVisible();
+  await expect(page.locator('.pdf-paper .pin')).toHaveCount(0);
   await page.getByRole('button', {name:'Volver', exact:true}).click();
   await expect(page.getByRole('heading', {name: 'Datos do catálogo'})).toBeVisible();
 });
@@ -513,6 +522,7 @@ test('o PDF conserva a páxina interna, a súa nota e o texto, mesmo ao volver',
   expect(await page.evaluate(()=>navigator.clipboard.readText())).toBe('Segunda');
   await page.getByRole('button', {name:'Pechar texto'}).click();
   await expect(page).toHaveURL(/pdfPage=2/);
+  await page.waitForFunction(()=>!history.state?.gdpOverlay);
   await page.reload();
   await expect(page.getByRole('img', {name:'Páxina 2 de 2'})).toBeVisible();
   await page.getByRole('button', {name:/Ir á páxina/}).click();
