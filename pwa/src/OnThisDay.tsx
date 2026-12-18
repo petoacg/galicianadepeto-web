@@ -11,7 +11,7 @@ import bundled from './hoxe-mes.json';
 import range from './hemeroteca-rango.json';
 
 /** One issue of a daily, as the gateway's /api/day answers it. */
-export interface DayIssue {path:string;label:string;day:string;exact:boolean;paper:string;publicationId:string;years:number;year:number;imageId:string|null;
+export interface DayIssue {covers?:number;path:string;label:string;day:string;exact:boolean;paper:string;publicationId:string;years:number;year:number;imageId:string|null;
  /** 1 when hoxe/mini/<imageId>.webp exists: Galiciana's own miniature of this cover is too small (scripts/hoxe-miniaturas.mjs). */
  mini?:1}
 interface DayAnswer {date:string;items:DayIssue[];covered?:number}
@@ -36,7 +36,7 @@ export function todayLineVisible(state:{door:boolean;ready:boolean;elapsed:numbe
 }
 const hitOf=(issue:DayIssue):Hit=>({path:issue.path,position:1,imageId:issue.imageId,title:`${issue.paper} · ${issue.label}`,parentTitle:issue.paper,snippets:[]});
 async function openIssue(issue:DayIssue,asked:string,onOpen:(hit:Hit)=>void){
- const hit:Hit={...hitOf(issue),fromToday:{publicationId:issue.publicationId,path:issue.path,imageId:issue.imageId,asked,issue:issue.day,years:issue.years,exact:issue.exact}};
+ const hit:Hit={...hitOf(issue),fromToday:{covers:issue.covers,path:issue.path,imageId:issue.imageId,asked,issue:issue.day,years:issue.years,exact:issue.exact}};
  try{await store.rememberReading(hit)}catch{/* reading on is what matters */}
  onOpen(hit);
 }
@@ -44,7 +44,7 @@ async function openIssue(issue:DayIssue,asked:string,onOpen:(hit:Hit)=>void){
 /** Precomputed months (scripts/hoxe-precalcular.mjs): the build month comes inside the app; the
  * others are small files under hoxe/, kept in the phone once fetched. A missing day asks Galiciana. */
 type Month={month:string;days:Record<string,DayIssue[]>};
-const MONTH='gdpeto-hoxe-mes-';
+const MONTH='gdpeto-hoxe-mes-v2-';
 function monthOf(month:string):Month|undefined{
  if((bundled as Month).month===month)return bundled as Month;
  try{const raw=localStorage.getItem(MONTH+month);return raw?{month,days:JSON.parse(raw)}:undefined}catch{return undefined}
@@ -68,7 +68,7 @@ function cached(key:string):DayAnswer|undefined{try{const raw=localStorage.getIt
 function keep(key:string,value:DayAnswer){try{for(let i=localStorage.length-1;i>=0;i--){const k=localStorage.key(i);if(k?.startsWith('gdpeto-hoxe-')&&k!==key)localStorage.removeItem(k)}localStorage.setItem(key,JSON.stringify(value))}catch{/* only the cache is lost */}}
 
 /** Inicio: the front page of a Galician daily of this same day, 60, 80 and 100 years ago. */
-export function TodayInHistory({onOpen}:{onOpen:(hit:Hit)=>void}){
+export function TodayInHistory({onDay,onOpen}:{onDay:(date:string)=>void;onOpen:(hit:Hit)=>void}){
  const today=isoToday(),key=`gdpeto-hoxe-${today}`;
  const varietyKey=`gdpeto-hoxe-variedade-${today}`;
  const [data,setData]=useState<DayAnswer|undefined>(()=>cached(varietyKey)??precomputed(today)??cached(key)),[error,setError]=useState(''),[retry,setRetry]=useState(0);
@@ -92,7 +92,8 @@ export function TodayInHistory({onOpen}:{onOpen:(hit:Hit)=>void}){
   const timer=setTimeout(()=>{expiry=window.setTimeout(()=>controller.abort(),8000);void varietyForDay(today,data.items,controller.signal).then(items=>{if(live&&items.some((item,i)=>item.path!==data.items[i]?.path)){const answer={date:today,items};keep(varietyKey,answer);setData(answer)}}).catch(()=>{/* the existing editions remain */}).finally(()=>clearTimeout(expiry))},3000);
   return()=>{live=false;clearTimeout(timer);clearTimeout(expiry);controller.abort()};
  },[today,!!data?.items.length]);
- const items=[...(data?.items??[])].sort((a,b)=>a.years-b.years);
+ const original=data?.items.some(i=>i.exact&&i.covers===undefined)?precomputed(today)?.items:undefined;
+ const items=(data?.items??[]).map(issue=>({...issue,covers:issue.covers??original?.find(i=>i.day===issue.day)?.covers})).sort((a,b)=>a.years-b.years);
  const row=useRowPlace('hoxe',items.length>0);
  // 15 dec: the front pages of «Tal día como hoxe» are the first thing Inicio offers to open: their page index comes ready, in one batch.
  useEffect(()=>{if(data?.items?.length)indexesAhead(data.items.map(i=>i.path))},[data]);
@@ -100,11 +101,13 @@ export function TodayInHistory({onOpen}:{onOpen:(hit:Hit)=>void}){
  return <section className="on-this-day" aria-labelledby="on-this-day-title">
   <div className="on-this-day-head"><h2 id="on-this-day-title">{tr('Tal día como hoxe','Tal día como hoy')}</h2><span>{dayName(today)}{markedDay(today)&&` · ${markedDay(today)}`}</span></div>
   {error?<p className="on-this-day-error" role="alert">{error} <button className="text-button" onClick={()=>setRetry(n=>n+1)}>{tr('Reintentar','Reintentar')}</button><OfflineWayOut error={error}/></p>
-  :<div ref={row} className="on-this-day-row" aria-busy={!data}>{data?items.map((issue,index)=><button key={issue.path} className="on-this-day-card" onClick={()=>void openIssue(issue,today,onOpen)}>
+  :<div ref={row} className="on-this-day-row" aria-busy={!data}>{data?items.map((issue,index)=><div key={issue.path} className="today-edition"><button data-cover={issue.path} className="on-this-day-card" onClick={()=>void openIssue(issue,today,onOpen)}>
     <Thumbnail eager={index===0} src={issue.mini&&issue.imageId?`./hoxe/mini/${issue.imageId}.webp?${MINI_VERSION}`:thumb(issue)} fallback={thumb(issue)} title={tr(`Portada de ${issue.paper} do ${dayName(issue.day,true)}`,`Portada de ${issue.paper} del ${dayName(issue.day,true)}`)}/>
     <span className="on-this-day-year"><strong>{issue.year}</strong><span>{tr(`hai ${issue.years} anos`,`hace ${issue.years} años`)}</span></span>
     <small>{issue.exact?issue.paper:tr(`${issue.paper} · ${dayName(issue.day)}; o ${dayName(today)} non saíu`,`${issue.paper} · ${dayName(issue.day)}; el ${dayName(today)} no salió`)}</small>
-   </button>):YEARS_AGO.map(years=><span key={years} className="on-this-day-card on-this-day-placeholder" aria-hidden="true"><span className="thumbnail"/><span className="on-this-day-year"><strong>{new Date().getFullYear()-years}</strong><span>{tr(`hai ${years} anos`,`hace ${years} años`)}</span></span><small>&nbsp;</small></span>)}</div>}
+   </button>
+   {issue.exact&&issue.covers&&issue.covers>1?<button className="today-covers" aria-label={`${issue.covers} portadas · ${dayName(issue.day,true)}`} onClick={()=>onDay(issue.day)}>{issue.covers} portadas <span aria-hidden="true">→</span></button>:null}
+   </div>):YEARS_AGO.map(years=><span key={years} className="on-this-day-card on-this-day-placeholder" aria-hidden="true"><span className="thumbnail"/><span className="on-this-day-year"><strong>{new Date().getFullYear()-years}</strong><span>{tr(`hai ${years} anos`,`hace ${years} años`)}</span></span><small>&nbsp;</small></span>)}</div>}
  {!error&&<RowArrows row={row} label={tr('Tal día como hoxe','Tal día como hoy')}/>}
  </section>;
 }
@@ -137,19 +140,23 @@ const shift=(iso:string,days:number)=>new Date(Date.parse(iso+'T12:00:00Z')+days
 interface Found {path:string;paper:string;publicationId:string;number:string;day:string;exact:boolean;order:number;monthOnly:boolean}
 /** What came out that day and, for each paper that did not, the number still in circulation: a
  * daily's of up to three days before, a weekly's of the week, a monthly's of the month. */
-async function dayContents(date:string,exclude?:string):Promise<Found[]>{
+async function dayContents(date:string,coversOnly=false):Promise<Found[]>{
  publications??=loadJson('./dias/publicacions.json').catch(e=>{publications=undefined;throw e});
- const earliest=exclude?date:shift(date,-91);
+ const earliest=coversOnly?date:shift(date,-91);
  const [list,...files]=await Promise.all([publications,...[...new Set([yearOf(earliest),yearOf(date)])].map(yearFile)]);
  const all:Record<string,Entry[]>={};for(const [i,file] of files.entries()){const y=i===0?yearOf(earliest):yearOf(date);for(const [md,entries] of Object.entries(file))all[`${y}-${md}`]=entries}
  const found=new Map<number,Found>();
- for(let back=0;back<=(exclude?0:91);back++){
+ for(let back=0;back<=(coversOnly?0:91);back++){
   const day=shift(date,-back);
   for(const [p,path,number,monthOnly] of all[day]??[]){
-   const pub=list[p];if(!pub||(exclude&&(monthOnly||pub[0]===exclude))||found.has(p)||back>=pub[2])continue;
+   const pub=list[p];if(!pub||(coversOnly&&monthOnly)||found.has(p)||back>=pub[2])continue;
    // A magazine that gives only the month never «came out that day»: it is the month's number.
    found.set(p,{path,paper:identity(pub[1]),publicationId:pub[0],number,day,exact:back===0&&!monthOnly,order:p,monthOnly:!!monthOnly});
   }
+ }
+ if(coversOnly){
+  const official=(i:Found)=>Number(/bolet[ií]n oficial/i.test(i.paper));
+  return [...found.values()].sort((a,b)=>official(a)-official(b)||a.order-b.order);
  }
  return [...found.values()].sort((a,b)=>Number(b.exact)-Number(a.exact)||a.order-b.order);
 }
@@ -201,20 +208,10 @@ function IssueCard({issue,year,onOpen}:{issue:Found;year:string;onOpen:(hit:Hit)
 }
 
 /** Everything the Hemeroteca has from one day: what came out, then what was still in circulation. */
-export function OtherPapers({date,exclude,open}:{date:string;exclude:string;open:()=>void}){
- const [available,setAvailable]=useState(false);
- useEffect(()=>{
-  let live=true;
-  void dayContents(date,exclude).then(items=>{if(live)setAvailable(items.length>0)}).catch(()=>{});
-  return()=>{live=false};
- },[date,exclude]);
- return available?<button className="text-button other-papers" onClick={open}>{tr('Que dicían os outros xornais ese día?','¿Qué decían los otros periódicos ese día?')}</button>:null;
-}
-
-export function DayPage({date,exclude,onBack,onOpen,onPick}:{date:string;exclude?:string;onBack:()=>void;onOpen:(hit:Hit)=>void;onPick:(date:string)=>void}){
+export function DayPage({date,coversOnly=false,onBack,onOpen,onPick}:{coversOnly?:boolean;date:string;onBack:()=>void;onOpen:(hit:Hit)=>void;onPick:(date:string)=>void}){
  const [data,setData]=useState<Found[]>(),[error,setError]=useState(''),[retry,setRetry]=useState(0);
  const valid=/^\d{4}-\d{2}-\d{2}$/.test(date);
- useEffect(()=>{if(!valid)return;let live=true;setData(undefined);setError('');void dayContents(date,exclude).then(d=>{if(live){setData(d);/* 15 dec: the day the reader chose: the issues that came out that day get their page index ready, in one batch */indexesAhead(d.filter(i=>i.exact).map(i=>i.path))}}).catch(e=>{if(live)setError(errorText(e))});return()=>{live=false}},[date,exclude,retry]);
+ useEffect(()=>{if(!valid)return;let live=true;setData(undefined);setError('');void dayContents(date,coversOnly).then(d=>{if(live){setData(d);/* 15 dec: the day the reader chose: the issues that came out that day get their page index ready, in one batch */indexesAhead(d.filter(i=>i.exact).map(i=>i.path))}}).catch(e=>{if(live)setError(errorText(e))});return()=>{live=false}},[date,coversOnly,retry]);
  const title=valid?dayName(date,true):tr('Un día na hemeroteca','Un día en la hemeroteca');
  const exact=data?.filter(i=>i.exact)??[],before=data?.filter(i=>!i.exact)??[];
  const grid=(items:Found[])=><div className="day-page-grid">{items.map(issue=><IssueCard key={issue.path} issue={issue} year={date.slice(0,4)} onOpen={onOpen}/>)}</div>;
@@ -222,10 +219,10 @@ export function DayPage({date,exclude,onBack,onOpen,onPick}:{date:string;exclude
   {!valid?<DayPicker onPick={onPick} titled={false}/>
   :error?<p role="alert">{error} <button className="text-button" onClick={()=>setRetry(n=>n+1)}>{tr('Reintentar','Reintentar')}</button></p>
   :!data?<p className="muted" role="status">{tr('Buscando o que saíu ese día…','Buscando lo que salió ese día…')}</p>
-  :!data.length&&exclude?<p>{tr('Non hai outras cabeceiras dese día.','No hay otras cabeceras de ese día.')}</p>
+  :!data.length&&coversOnly?<p>{tr('Non hai portadas dese día.','No hay portadas de ese día.')}</p>
   :!data.length?<p>{tr('A hemeroteca de Galiciana non ten ningún número dese día nin dos anteriores.','La hemeroteca de Galiciana no tiene ningún número de ese día ni de los anteriores.')}</p>
   :<>
-   {exact.length>0&&<section aria-labelledby="day-exact"><h2 id="day-exact" className="day-page-heading">{exclude?tr(`Outras cabeceiras · ${exact.length}`,`Otras cabeceras · ${exact.length}`):tr(`Saíron ese día · ${exact.length}`,`Salieron ese día · ${exact.length}`)}</h2>{grid(exact)}</section>}
+   {exact.length>0&&<section aria-labelledby="day-exact"><h2 id="day-exact" className="day-page-heading">{coversOnly?`Portadas · ${exact.length}`:tr(`Saíron ese día · ${exact.length}`,`Salieron ese día · ${exact.length}`)}</h2>{grid(exact)}</section>}
    {before.length>0&&<section aria-labelledby="day-before"><h2 id="day-before" className="day-page-heading">{tr(`Aínda circulaban · ${before.length}`,`Aún circulaban · ${before.length}`)}</h2><p className="day-page-note">{tr('Exemplares anteriores que seguían en circulación.','Ejemplares anteriores que seguían en circulación.')}</p><details className="day-criteria"><summary>{tr('Como se escolle?','¿Cómo se elige?')}</summary><p>{tr('O último número de antes: do diario, de ata tres días; do semanario, da semana; da revista, do seu mes ou trimestre.','El último número de antes: del diario, de hasta tres días; del semanario, de la semana; de la revista, de su mes o trimestre.')}</p></details>{grid(before)}</section>}
   </>}
  </div></>;

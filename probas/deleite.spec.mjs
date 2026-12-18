@@ -44,3 +44,26 @@ test('as efemérides elixen outros diarios que saíron na data e conservan a sel
   await page.reload();
   await expect.poll(()=>cards.allTextContents()).toEqual(names);
 });
+
+test('Inicio e visor abren as mesmas portadas e só ofrecen o enlace cando hai varias',async({page,context})=>{
+  await simulate(context,[]);
+  await page.clock.setFixedTime(new Date('2026-12-18T12:00:00Z'));
+  await page.addInitScript(()=>{
+    const issue={path:'900001',day:'1966-12-18',exact:true,paper:'Xornal',imageId:'7001',year:1966,years:60,covers:2,publicationId:'1',label:'18/12/1966'};
+    localStorage.setItem('gdpeto-hoxe-variedade-2026-12-18',JSON.stringify({date:'2026-12-18',items:[issue,{...issue,year:1946,day:'1946-12-18',years:80,path:'902',covers:1}]}));
+  });
+  await page.route('**/dias/publicacions.json',r=>r.fulfill({json:[['1','Xornal',4],['2','Outro',4]]}));
+  await page.route('**/dias/1966.json',r=>r.fulfill({json:{'12-18':[[0,'900001','1'],[1,'903','2']]}}));
+  await page.goto(site.url);
+  const links=page.locator('.today-covers');
+  await expect(links).toHaveCount(1);
+  await links.click();
+  await expect(page.locator('.day-page-issue')).toHaveCount(2);
+  await page.goBack();
+  await page.locator('button.on-this-day-card').first().click();
+  await expect(page.locator('.viewer-covers')).toContainText('2 portadas');
+  await page.locator('.viewer-covers').click();
+  await expect(page.locator('.day-page-issue')).toHaveCount(2);
+  await page.goBack();
+  await expect(page.locator('.viewer-covers')).toBeVisible();
+});

@@ -12,9 +12,26 @@ const lazyFonts = [];
 // first opening shows it with no request at all; the other months are files in hoxe/ the app asks
 // for itself (OnThisDay.tsx). They come from scripts/hoxe-precalcular.mjs.
 const hoxeFiles = await (await import('node:fs/promises')).readdir(new URL('public/hoxe/', project)).catch(() => []);
+// Only exact, dated issues count. Match the day grid's one entry per publication.
+const editions = new Map();
+async function monthWithCounts(name) {
+  const days = JSON.parse(await readFile(new URL('public/hoxe/'+name,project),'utf8'));
+  for (const issue of Object.values(days).flat()) {
+    if (!issue.exact) continue;
+    const year = issue.day.slice(0,4);
+    if (!editions.has(year)) {
+      const file = await readFile(new URL('public/dias/'+year+'.json',project),'utf8').catch(e=>{if(e.code!=='ENOENT')throw e;return '{}'});
+      editions.set(year,JSON.parse(file));
+    }
+    const entries = editions.get(year)[issue.day.slice(5)] ?? [];
+    const count = new Set(entries.filter(row=>!row[3]).map(row=>row[0])).size;
+    if (count>1) issue.covers=count;
+  }
+  return days;
+}
 const thisMonth = new Date().toISOString().slice(0, 7);
 await writeFile(new URL('src/hoxe-mes.json', project), JSON.stringify(hoxeFiles.includes(thisMonth + '.json')
-  ? {month: thisMonth, days: JSON.parse(await readFile(new URL('public/hoxe/' + thisMonth + '.json', project), 'utf8'))} : {month: '', days: {}}));
+  ? {month: thisMonth, days: await monthWithCounts(thisMonth+'.json')} : {month: '', days: {}}));
 const { outputFiles } = await build({
   absWorkingDir: fileURLToPath(project),
   entryPoints: ['src/main.tsx'],
@@ -241,7 +258,7 @@ if (endpoint) {
   await writeFile(new URL('abrir.html',site),page);
   await rm(new URL('hoxe/',site),{recursive:true,force:true});
   await mkdir(new URL('hoxe/',site),{recursive:true});
-  for (const name of hoxeFiles.filter(n => /^\d{4}-\d{2}\.json$/.test(n))) await copyFile(new URL('public/hoxe/'+name,project),new URL('hoxe/'+name,site));
+  for (const name of hoxeFiles.filter(n => /^\d{4}-\d{2}\.json$/.test(n))) await writeFile(new URL('hoxe/'+name,site),JSON.stringify(await monthWithCounts(name)));
   // Own covers for the days whose Galiciana miniature is too small (scripts/hoxe-miniaturas.mjs).
   await mkdir(new URL('hoxe/mini/',site),{recursive:true});
   for (const name of (await (await import('node:fs/promises')).readdir(new URL('public/hoxe/mini/', project)).catch(() => [])).filter(n => /^\d+\.webp$/.test(n))) await copyFile(new URL('public/hoxe/mini/'+name,project),new URL('hoxe/mini/'+name,site));

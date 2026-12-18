@@ -29,7 +29,15 @@ const [allRecords,setAllRecords]=useState(false);
  const yearFromRef=useRef<HTMLInputElement>(null),yearToRef=useRef<HTMLInputElement>(null);
  // Opening a page also hands the viewer the other pages of that document that these exact
  // results already found, so it can list them without downloading the document.
- const onOpen=(h:SearchHit)=>void withPosition(h,hit=>{lastScroll.current=window.scrollY;leaving.current=true;markVisited(hit.path,hit.position);if(h.provisional&&h.imageId)markVisited(h.path,'image:'+h.imageId);rememberPages(hit.path,preset.query,[hit,...(data?.hits||[]).filter(resolved).filter(x=>x.path===hit.path)].map(x=>x.provisional?{...x,position:knownPosition(x.path,x.imageId)??x.position}:x));primeOpen(hit,preset.query);openHit(hit)});
+ const returnKey=useRef<string>('');
+ useLayoutEffect(()=>{
+  if(!active||!returnKey.current)return;
+  const key=returnKey.current;returnKey.current='';
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const row=document.querySelector(`.search-screen .snippets[data-hit-key="${CSS.escape(key)}"]`)?.closest('.hit');
+  row?.animate?.([{backgroundColor:'color-mix(in srgb,var(--primary) 16%,transparent)',offset:0.25},{backgroundColor:'transparent'}],{duration:1100,easing:'ease-out'});
+ },[active]);
+ const onOpen=(h:SearchHit)=>void withPosition(h,hit=>{lastScroll.current=window.scrollY;leaving.current=true;markVisited(hit.path,hit.position);if(h.provisional&&h.imageId)markVisited(h.path,'image:'+h.imageId);rememberPages(hit.path,preset.query,[hit,...(data?.hits||[]).filter(resolved).filter(x=>x.path===hit.path)].map(x=>x.provisional?{...x,position:knownPosition(x.path,x.imageId)??x.position}:x));returnKey.current=keyOf(h);primeOpen(hit,preset.query);openHit(hit)});
 
  const criteria=searchKey(preset),previous=previousView(criteria),cached=previous?.view;
  const [viewBirth]=useState(()=>({generation:searchGeneration(),at:previous?.at??Date.now()}));

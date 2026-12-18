@@ -74,7 +74,7 @@ export default function Home({initialArchive, initialReading, onOpen, onOpenReco
       </section>
       {/* What the house recommends comes first, after the search: chosen by hand, Tal día follows. */}
       <HouseRecs onOpen={onOpenReco}/>
-      <TodayInHistory onOpen={onOpen}/>
+      <TodayInHistory onDay={date=>navigate({screen:'day',date,edition:'covers'})} onOpen={onOpen}/>
       <Status error={error}/>
       <Status error={dataError ? tr('Non se puideron ler as túas lecturas e páxinas gardadas neste navegador.','No se pudieron leer tus lecturas y páginas guardadas en este navegador.') : ''} retry={() => void refresh()}/>
       {/* Before anything is saved, Gardados already shows its shape: the same box, the same size, an icon

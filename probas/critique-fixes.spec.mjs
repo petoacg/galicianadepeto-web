@@ -161,18 +161,18 @@ for(const width of [320,390])test('os filtros quedan no seu sitio ao rematar a b
   }finally{release()}
 });
 
-test('Outras cabeceiras só inclúe edicións doutra publicación con data exacta', async ({page,context}) => {
+test('Portadas inclúe a cabeceira inicial e deixa os boletíns para o final', async ({page,context}) => {
   await simulate(context, [], () => 0);
   await page.route('**/dias/publicacions.json', r => r.fulfill({json:[
-    ['1','O Primeiro',7],['2','O Segundo',7],['3','Revista mensual',31]
+    ['1','Boletín Oficial de proba',7],['2','O Segundo',7],['3','Revista mensual',31]
   ]}));
   await page.route('**/dias/1931.json', r => r.fulfill({json:{
     '04-14':[[0,'901','1'],[1,'902','2'],[2,'903','3',1]],
     '04-13':[[2,'904','4']]
   }}));
-  await page.goto(site.url + '#screen=day&date=1931-04-14&exclude=1');
+  await page.goto(site.url + '#screen=day&date=1931-04-14&edition=covers');
   const covers = page.locator('.day-page-issue');
-  await expect(covers).toHaveCount(1);
+  await expect(covers).toHaveCount(2);
   await expect(covers.first()).toContainText('Segundo');
   await expect(page.locator('#day-before')).toHaveCount(0);
 });
