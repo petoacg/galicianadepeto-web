@@ -78,7 +78,7 @@ export function SearchHelp({onBack,onSearch}:{onBack:()=>void;onSearch:(query:st
    <ul>
     <li>{tr('Usa menos palabras e quita as máis comúns.','Usa menos palabras y quita las más comunes.')}</li>
     <li>{tr('Pon ? ou * nas letras dubidosas.','Pon ? o * en las letras dudosas.')}</li>
-    <li>{tr('Nos resultados, toca «Buscar tamén páxinas sen todas as palabras»: trae páxinas onde falta algunha delas.','En los resultados, toca «Buscar también páginas sin todas las palabras»: trae páginas donde falta alguna de ellas.')}</li>
+    <li>{tr('Abre «Opcións» xunto ao reconto de resultados e toca «Buscar tamén páxinas sen todas as palabras». Se non hai resultados, a acción aparece directamente.','Abre «Opciones» junto al recuento de resultados y toca «Buscar también páginas sin todas las palabras». Si no hay resultados, la acción aparece directamente.')}</li>
     <li>{tr('Abre a páxina e mira a imaxe: ás veces está o que buscas e o OCR non o leu.','Abre la página y mira la imagen: a veces está lo que buscas y el OCR no lo leyó.')}</li>
    </ul>
   </Section>

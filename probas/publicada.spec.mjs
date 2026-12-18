@@ -419,6 +419,7 @@ test('o PDF conserva a páxina interna, a súa nota e o texto, mesmo ao volver',
   await page.getByRole('button', {name:'Accións desta páxina'}).click();
   await expect(page.getByRole('heading', {name:'Páxina 2 do PDF'})).toBeVisible();
   await expect(page.getByRole('link',{name:'Abrir o PDF en Galiciana'})).toContainText('Abrir PDF orixinal');
+  await expect(page.locator('.viewer-actions a[href*="imagen_id"]')).toHaveCount(1);
   await page.getByRole('button', {name:'Nota de referencia'}).click();
   await page.getByRole('dialog').getByRole('textbox').fill('Pista que aparece no folio 2');
   await page.locator('.note-editor .note-save').click();

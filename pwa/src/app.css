@@ -584,6 +584,7 @@ mark{background:var(--match);color:var(--on-match);font-weight:700}
 .search-form .search-form-years>*{flex:1;min-width:0}
 .search-form .search-form-footer{position:sticky;bottom:var(--nav);margin:16px -20px 0;padding:8px 20px 12px;background:var(--canvas)}
 .search-form .search-active-filters{padding:8px 0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.search-form .search-form-footer.invalid-period{position:static}
 .search-form .error-text{color:var(--danger)}
 .search-form .search-submit{margin:0;min-height:48px}
 
@@ -682,7 +683,7 @@ html body .m3-dialog .m3-outlined-field{margin-bottom:8px}
 /* Nota de referencia (NoteRelevance editor). */
 .note-editor .toolbar .icon-button{color:var(--ink)}
 .note-editor .note-save{font-weight:600}
-.note-editor .note-field.error{border-color:var(--danger)}
+.note-editor .note-field[aria-invalid=true]{border-color:var(--danger)}
 .note-editor .note-label.error,.note-editor .note-counter.error{color:var(--danger)}
 .note-editor .note-counter{text-align:right}
 .note-editor .note-delete{gap:8px;color:var(--danger)}
@@ -707,6 +708,7 @@ html body .note-editor .m3-dialog-scrim{position:fixed}
 .backup-context{color:var(--primary);margin:8px 0 0!important}
 .backup-label{font-size:var(--sp-14,.875rem);font-weight:500;margin:8px 0 0!important}
 .backup-version{margin:4px 0 0!important;white-space:pre-wrap;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden;user-select:text}
+.backup-manual{display:grid;gap:8px;margin-block:8px}.backup-manual textarea{max-width:100%;user-select:text}
 .backup-version.open{display:block}
 .backup-report .m3-filled-button,.backup-preview>.m3-filled-button{margin-top:16px;min-height:48px}
 /* The archive keeps 40px under its last button for the tab bar. This block is the next group, so it gives 16 back and the step stays 24. */

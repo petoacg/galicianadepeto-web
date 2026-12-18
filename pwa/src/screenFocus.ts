@@ -1,3 +1,4 @@
+import {pageName} from './works';
 import {tr} from './i18n';
 import type {Hit,Route,SearchPreset} from './types';
 import {publicationIdentity} from './publication';
@@ -13,7 +14,7 @@ export function screenKey(route:Route):string{
 export function screenTitle(route:Route):string{
  const text=(value:unknown)=>typeof value==='string'?value.trim():'';
  const hit=route.hit as Hit|undefined,query=text((route.preset as SearchPreset|undefined)?.query);
- const name=route.screen==='viewer'&&hit?`${publicationIdentity(hit.title,hit.parentTitle).shortTitle||tr('Documento','Documento')}, ${tr('páx.','pág.')} ${hit.pdfPage??hit.position}`
+ const name=route.screen==='viewer'&&hit?`${publicationIdentity(hit.title,hit.parentTitle).shortTitle||tr('Documento','Documento')}, ${pageName(hit).replace(/^P[áa][gx]ina /,tr('páx. ','pág. '))}`
   :route.screen==='search'?[route.form?tr('Buscar','Buscar'):tr('Resultados','Resultados'),query].filter(Boolean).join(': ')
   :route.screen==='explore'?tr('Explorar','Explorar')
   :route.screen==='saved'?tr('Gardados','Guardados')

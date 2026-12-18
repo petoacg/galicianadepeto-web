@@ -32,6 +32,8 @@ test('a cápsula di primeiro o número impreso e «Ir á páxina» vai a el', as
     await expect(contador).toHaveText('Páx. 1 · 3/6');
     await expect(contador).toHaveAccessibleName('Páx. 1 · 3/6, ir á páxina');
     await expect(contador).toHaveAccessibleDescription('Páxina impresa 1, imaxe 3 de 6');
+    await expect(tab).toHaveTitle(/páx\. 1 · imaxe 3/);
+    await expect(tab.locator('.facsimile')).toHaveAccessibleName(/Páxina impresa 1, imaxe 3 de 6/);
     await contador.click();
     await tab.keyboard.type('2');
     await expect(tab.locator('.m3-field-help')).toHaveText('Imaxe 4 de 6');

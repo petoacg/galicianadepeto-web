@@ -21,11 +21,13 @@ const STEP=10;/* px per year: bar 6 + gap 4 */
 export function Timeline({navigate}:{navigate:(r:Route)=>void}){
  const all=Array.from({length:LAST-FIRST+1},(_,i)=>FIRST+i);
  const start=YEARS[String(new Date().getFullYear()-100)]?new Date().getFullYear()-100:1913;
- const [year,setYear]=useState(start),strip=useRef<HTMLDivElement>(null),frame=useRef(0);
+ const previous=history.state?.timelineYear;
+ const initial=Number.isInteger(previous)&&previous>=FIRST&&previous<=LAST?Number(previous):start;
+ const [year,setYear]=useState(initial),strip=useRef<HTMLDivElement>(null),frame=useRef(0);
  const [moved,setMoved]=useState(()=>{try{return localStorage.getItem('gdp-timeline-moved')==='1'}catch{return true}});
  const touched=()=>{if(moved)return;setMoved(true);try{localStorage.setItem('gdp-timeline-moved','1')}catch{/* shows again next visit */}};
  const place=(y:number,smooth=false)=>{const el=strip.current;if(!el)return;el.scrollTo({left:(y-FIRST)*STEP,behavior:smooth&&!matchMedia('(prefers-reduced-motion: reduce)').matches?'smooth':'instant' as ScrollBehavior})};
- useLayoutEffect(()=>place(start),[]);
+ useLayoutEffect(()=>place(initial),[]);
  const onScroll=()=>{if(frame.current)return;frame.current=requestAnimationFrame(()=>{frame.current=0;const el=strip.current;if(!el)return;const y=Math.max(FIRST,Math.min(LAST,FIRST+Math.round(el.scrollLeft/STEP)));setYear(v=>v===y?v:y)})};
  useEffect(()=>()=>cancelAnimationFrame(frame.current),[]);
  const data=YEARS[String(year)],count=data?.[0]??0;
@@ -42,7 +44,7 @@ export function Timeline({navigate}:{navigate:(r:Route)=>void}){
    </div>
    <span className="timeline-centre" aria-hidden="true"/>
   </div>
-  <button type="button" className="text-button timeline-go" disabled={!data} onClick={()=>{const d=`${year}-${data![1]}`;if(d>=range.from&&d<=range.to)navigate({screen:'day',date:d})}}>{/* 13 dec F16: «máis cheo» said nothing on its own. */tr(`Ver o día con máis números de ${year}`,`Ver el día con más números de ${year}`)}<MaterialIcon name="chevron_right" size={20}/></button>
+  <button type="button" className="text-button timeline-go" disabled={!data} onClick={()=>{const d=`${year}-${data![1]}`;if(d>=range.from&&d<=range.to){history.replaceState({...history.state,timelineYear:year},'');navigate({screen:'day',date:d})}}}>{/* 13 dec F16: «máis cheo» said nothing on its own. */tr(`Ver o día con máis números de ${year}`,`Ver el día con más números de ${year}`)}<MaterialIcon name="chevron_right" size={20}/></button>
  </div>;
 }
 

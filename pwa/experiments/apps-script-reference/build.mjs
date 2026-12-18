@@ -90,7 +90,7 @@ if (endpoint) {
   await rm(new URL('fonts/',site),{recursive:true,force:true});
   const split = await build({
     absWorkingDir: fileURLToPath(project), entryPoints: {app:'src/main.tsx'}, outdir: 'out', write: false,
-    bundle: true, minify: true, splitting: true, format: 'esm', target: 'es2022',
+    bundle: true, minify: true, splitting: true, format: 'esm', target: 'es2022', charset: 'utf8',
     entryNames: '[name]-[hash]', chunkNames: 'c-[hash]', metafile: true,
     define: { 'process.env.NODE_ENV': '"production"' }, jsx: 'automatic', external: ['/fonts/*'],
   });

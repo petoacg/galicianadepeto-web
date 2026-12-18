@@ -45,7 +45,7 @@ export async function simulate(context, log, slow = () => 0, options = {}) {
         logged = true;
         if (name === 'buscarReferencia') { await new Promise(done => setTimeout(done, slow(args[0].query))); log.push('resposta:' + args[0].query); }
         if (name === 'recursoReferencia' && args[0] === 'mets' && options.waitMets) await options.waitMets();
-        const value = name === 'buscarReferencia' ? {estado: 200, html: resultsFor(args[0].query), cursor: null}
+        const value = name === 'buscarReferencia' ? {estado: 200, html: options.resultados?.(args[0]) ?? resultsFor(args[0].query), cursor: null}
           : name === 'recursoReferencia' ? (options.fallos?.(args) ? undefined : args[0] === 'mets' ? {mets: b64(args[1] === obraPdf ? metsPdf : args[1] === obraSenTexto ? metsSenTexto : mets)} : args[0] === 'alto' ? {alto: b64(alto)} : args[0] === 'ocr' ? {ocr: b64('O mestre canteiro')} : undefined) : name === 'catalogoReferencia' && options.ficha ? options.ficha : undefined;
         return value ? {ok: true, value} : {ok: false, error: 'simulado'};
       };
