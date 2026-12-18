@@ -1385,7 +1385,7 @@ button.archive-tree-toggle:focus-visible{outline:2px solid var(--primary);outlin
 @starting-style{.archive-tree-children{opacity:0;transform:translateY(-4px)}}
 @media (prefers-reduced-motion:reduce){button.archive-tree-toggle>*,.archive-tree-children{transition:none}}
 /* A frase de achegar senta enriba da cápsula, sobre o papel. O papel é claro: vai nun recadro da superficie do visor. */
-html body .native-viewer .viewer-bottom>.viewer-zoom-hint{position:absolute;left:50%;bottom:calc(100% + 8px);z-index:2;transform:translateX(-50%);width:max-content;max-width:calc(100% - 32px);margin:0;padding:8px 16px;border-radius:8px;background:var(--surface);color:var(--ink);text-align:center;font-size:var(--sp-14, 0.875rem);line-height:1.35;pointer-events:none;box-shadow:0 2px 8px rgba(0,0,0,.35)}
+html body .native-viewer .viewer-bottom>.viewer-zoom-hint,.native-viewer .turn-quiet{position:absolute;left:50%;bottom:calc(100% + 8px);z-index:2;transform:translateX(-50%);width:max-content;max-width:calc(100% - 32px);margin:0;padding:8px 16px;border-radius:8px;background:var(--surface);color:var(--ink);text-align:center;font-size:var(--sp-14, 0.875rem);line-height:1.35;pointer-events:none;box-shadow:0 2px 8px rgba(0,0,0,.35)}
 /* Cartafol novo igual no visor e en Gardados: o oco do erro xa está reservado (30 nov) */
 .folder-field-error{min-height:16px;line-height:16px}.folder-field-error:empty{min-height:0;margin-bottom:0!important}
 html body .folder-sheet-add .m3-outlined-field{margin:4px 0 0}
@@ -2130,7 +2130,18 @@ html body .m3-sheet.fixed .m3-sheet-body{flex:1}
  .native-viewer .match-scope:not(.with-chips) .match-scope-note{flex-basis:100%;overflow-wrap:normal}
  .native-viewer .match-scope:not(.with-chips)>.match-scan{margin-left:auto}
 }
-.search-screen .result-status.waiting{min-height:calc(24px + 3lh)}
+.search-screen p.result-status.waiting{display:flex;align-items:center;min-height:48px;padding:0}
+.result-placeholder .result-tip-space{height:66px;display:grid;align-content:center;gap:8px;padding-inline:12px;border:1px solid var(--outline);border-radius:12px;box-sizing:border-box}
+.result-placeholder .result-tip-space::before,.result-placeholder .result-tip-space::after{content:"";height:9px;width:62%;border-radius:6px;background:var(--muted-surface)}
+.result-placeholder .result-tip-space::after{width:44%}
+.result-placeholder .work-placeholder{width:53%;margin:36px 0 36px}
+.result-placeholder .result-delay{margin:0;padding:12px 0}
+.result-placeholder .skeleton-row{padding-block:16px 52px}
+@media(max-width:359px){
+ .result-placeholder .result-tip-space{height:50px}
+ .result-placeholder .result-tip-space+.work-placeholder{margin-top:12px}
+ .result-placeholder .skeleton-thumb{width:76px;height:108px}
+}
 .collection-work[aria-hidden] > strong{width:80%}
 .collection-work[aria-hidden] .skeleton-line{display:block;width:100%;margin-top:4px}
 
@@ -2238,3 +2249,5 @@ html body .viewer-action-tiles{display:flex;gap:0;background:var(--surface-high)
  .search-screen .hit .thumb-button .thumbnail{width:76px;height:108px}
 }
 .search-screen .hit .thumb-button .thumbnail.no-image:not(.waiting){height:56px}
+
+.native-viewer.quiet .turn-quiet{bottom:calc(16px + var(--bottom-inset,0px));z-index:6}

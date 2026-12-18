@@ -104,6 +104,27 @@ export function Status({loading,error,retry,remote=false,saved}:{loading?:boolea
 /** (14 dec): without a connection the error is not a dead end; what is saved opens offline (publicada.spec.mjs proves it). */
 export function offline(error:string){return /conexión|conexion/i.test(error)||navigator.onLine===false}
 export function OfflineWayOut({error}:{error:string}){return offline(error)?<button type="button" className="text-button offline-way-out" onClick={()=>window.dispatchEvent(new Event('gdpeto-open-saved'))}><ShellIcon size={18} selected={false} still/>{tr('Abrir Gardados','Abrir Guardados')}</button>:null}
+// Browser lazy loading can fetch dozens of covers before the first scroll.
+// Share a single observer and reserve exactly the same space until a cover is near.
+const nearCovers=new WeakMap<Element,()=>void>();
+let coverObserver:IntersectionObserver|undefined;
+export function NearbyThumbnail(props:Parameters<typeof Thumbnail>[0]){
+ const slot=useRef<HTMLSpanElement>(null);
+ const [near,setNear]=useState(false);
+ const show=near||props.eager||!props.src||typeof IntersectionObserver==='undefined';
+ useLayoutEffect(()=>{
+  const el=slot.current;
+  if(show||!el)return;
+  const observer=coverObserver??=new IntersectionObserver(entries=>{
+   for(const entry of entries)if(entry.isIntersecting)nearCovers.get(entry.target)?.();
+  },{rootMargin:'144px'});
+  nearCovers.set(el,()=>setNear(true));
+  observer.observe(el);
+  return ()=>{observer.unobserve(el);nearCovers.delete(el)};
+ },[show]);
+ return show?<Thumbnail {...props}/>:<span ref={slot} className="thumbnail" aria-hidden="true"/>;
+}
+
 export function Thumbnail({src,fallback,title='',className='',eager=false,waiting=false,empty}:{src?:string|null;fallback?:string|null;title?:string;className?:string;/** The first image on screen: not lazy, and asked for first. */eager?:boolean;/** 17 dec (critique F4): the picture's address is still on its way: plain paper that breathes, never the «Sen miniatura» mark, which means it failed. */waiting?:boolean;empty?:ReactNode}){const [failed,setFailed]=useState(0),[ready,setReady]=useState(false);useEffect(()=>setFailed(0),[src]);const second=fallback&&fallback!==src?fallback:null;const shown=failed===0?src:failed===1?second:null;useEffect(()=>{if(waiting)setReady(false)},[shown,waiting]);return shown?<img className={'thumbnail '+className+(waiting&&!ready?' waiting':'')} src={shown.startsWith('http')?proxy(shown):shown} alt={title} loading={eager?undefined:"lazy"} fetchPriority={eager?"high":undefined} decoding="async" onLoad={e=>{rememberThumbnail(e.currentTarget);if(waiting)setReady(true);const id=imageIdOf(shown);if(id)rememberRatio('img:'+id,e.currentTarget.naturalWidth,e.currentTarget.naturalHeight)}} onError={()=>setFailed(n=>n===0&&second?1:2)}/>:waiting&&!failed?<span className={'thumbnail no-image waiting '+className} aria-hidden="true"/>:<span className={'thumbnail no-image '+className} role={empty?undefined:'img'} aria-label={empty?undefined:tr('Sen miniatura','Sin miniatura')}>{empty??<ImageOff size={24}/>}</span>}
 export function External({href,children}:{href:string;children:ReactNode}){return <a href={href} target="_blank" rel="noopener noreferrer" className="external">{children}<ExternalLink size={16}/></a>}
 export function Modal({title,onClose,children}:{title:string;onClose:()=>void;children:ReactNode}) {

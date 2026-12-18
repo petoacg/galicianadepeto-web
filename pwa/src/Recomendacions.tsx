@@ -54,7 +54,14 @@ function RecoCard({reco, onOpen, eager, place}: {reco: Reco; onOpen?: () => void
     if (connection?.effectiveType !== '4g') return;
     let timer: number | undefined;
     let idle: number | undefined;
+    let waiting:HTMLImageElement|undefined;
+    const schedule = () => {
+      if (window.requestIdleCallback) idle = window.requestIdleCallback(warm);
+      else warm();
+    };
     const cancel = () => {
+      waiting?.removeEventListener('load',schedule);
+      waiting=undefined;
       clearTimeout(timer);
       if (idle !== undefined) window.cancelIdleCallback(idle);
     };
@@ -68,9 +75,13 @@ function RecoCard({reco, onOpen, eager, place}: {reco: Reco; onOpen?: () => void
       timer = window.setTimeout(() => {
         // A slow cover has priority over speculative work. A tap always opens immediately.
         const preview = target.querySelector('img');
-        if (!preview?.complete || !preview.naturalWidth) return;
-        if (window.requestIdleCallback) idle = window.requestIdleCallback(warm);
-        else warm();
+        if (!preview) return;
+        if (preview.complete) {
+          if (preview.naturalWidth) schedule();
+        } else {
+          waiting=preview;
+          preview.addEventListener('load',schedule,{once:true});
+        }
       }, eager ? 650 : 450);
     }, {threshold: .75});
     io.observe(target);

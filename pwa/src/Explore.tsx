@@ -2,7 +2,7 @@ import {tr,dateText} from './i18n';
 import {Suspense,lazy,useEffect,useRef,useState} from 'react';
 import type {Route} from './types';
 import {api,identity,localized,thumb} from './api';
-import {MaterialIcon,TabRootBar,Thumbnail} from './components';
+import {MaterialIcon,TabRootBar,NearbyThumbnail} from './components';
 import {loadPage} from './pageImages';
 import {useOnline} from './network';
 import bundled from './hoxe-mes.json';
@@ -98,7 +98,7 @@ function Collections({navigate}:{navigate:(r:Route)=>void}){
  const open=(s:Section)=>navigate(s.children?.length?{screen:'collections',parentCode:s.code,title:localized(s.title)}:{screen:'collections',code:s.code,title:localized(s.title)});
  return <section className="explore-part" aria-labelledby="explore-collections">
   <PartHead id="explore-collections" title={tr('Coleccións','Colecciones')} note={tr('Libros, mapas, fotos e son.','Libros, mapas, fotos y sonido.')} onOpen={()=>navigate({screen:'collections'})}/>
-  {sections!==null&&!sections.length?null:<ul className="explore-shelf" role="list">{(sections??Array.from({length:4},()=>null)).map((s,i)=>s?<li key={s.code}><button type="button" className="explore-shelf-item" onClick={()=>open(s)}><Thumbnail src={thumb({imageId:s.imageId})} empty={<CollectionCover title={localized(s.title)}/>}/><span>{localized(s.title)}</span></button></li>:<li key={i} aria-hidden="true"><span className="explore-shelf-item waiting"><span className="thumb"/></span></li>)}</ul>}
+  {sections!==null&&!sections.length?null:<ul className="explore-shelf" role="list">{(sections??Array.from({length:4},()=>null)).map((s,i)=>s?<li key={s.code}><button type="button" className="explore-shelf-item" onClick={()=>open(s)}><NearbyThumbnail src={thumb({imageId:s.imageId})} empty={<CollectionCover title={localized(s.title)}/>}/><span>{localized(s.title)}</span></button></li>:<li key={i} aria-hidden="true"><span className="explore-shelf-item waiting"><span className="thumb"/></span></li>)}</ul>}
  </section>;
 }
 

@@ -227,3 +227,27 @@ test('o admin activa o modo con sete toques, sinala unha zona e publica', async 
   await page.goto(app.site.url);
   await expect(page.getByRole('region', {name: 'Recomendacións da casa'})).toBeVisible();
 });
+
+test('un recorte lento deixa paso á precarga unha vez visible',async({app})=>{
+  const {page,site,options,log}=app;
+  options.recos=publicada;
+  await page.addInitScript(()=>{
+    Object.defineProperty(navigator,'connection',{value:{effectiveType:'4g',saveData:false}});
+    const crops={'7002-200000-200000-300000-50000':'./late.webp'};
+    Object.defineProperty(window,'gdpCrops',{get:()=>crops,set:value=>Object.assign(crops,value)});
+  });
+  let release;
+  const gate=new Promise(resolve=>{release=resolve});
+  await page.route('**/late.webp',async route=>{
+    await gate;
+    await route.fulfill({contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="100" height="75"/>'});
+  });
+  try{
+    await page.goto(site.url,{waitUntil:'domcontentloaded'});
+    await expect(page.locator('.house-rec img[src*="late.webp"]')).toBeAttached();
+    await page.waitForTimeout(1000);
+    expect(log).not.toContain('imaxe:7002');
+    release();
+    await expect.poll(()=>log.filter(x=>x==='imaxe:7002')).toHaveLength(1);
+  }finally{release()}
+});

@@ -27,6 +27,7 @@ test('mentres chega o índice, a barra segue e o contador non parece desactivado
   const {context, page, release} = await abrir(browser);
   try {
     await expect(page.locator('.viewer-progress')).toBeVisible();
+    await expect(page.locator('.viewer-progress')).toHaveAccessibleName('Cargando o índice de páxinas');
     const contador = page.locator('.viewer-page-count');
     await expect(contador).toHaveText('Páx. 3 / …');
     expect(await contador.evaluate(n => getComputedStyle(n).opacity)).toBe('1');
@@ -44,6 +45,7 @@ test('«Seguinte» antes do índice queda apuntado e pasa ao chegar', async ({br
     const seguinte = page.getByRole('button', {name: 'Seguinte'});
     await seguinte.click();
     await expect(seguinte).toHaveClass(/queued/);
+    await expect(page.getByText('Seguinte páxina pendente do índice…')).toBeVisible();
     await page.waitForTimeout(300);
     await expect(page).toHaveURL(/page=3/);
     release();
@@ -198,7 +200,8 @@ test('a miniatura xa vista acompaña o dedo e queda ata chegar o facsímile', as
   try {
     await page.goto(site.url+'#screen=search&preset='+encodeURIComponent(JSON.stringify({query:'canteiro portada',fullText:true})));
     const mini=id=>page.locator('.thumb-button img[src*="id='+id+'"]');
-    await mini(7003).scrollIntoViewIfNeeded();
+    await page.locator('.hit .thumb-button').nth(2).scrollIntoViewIfNeeded();
+    await expect(mini(7003)).toBeAttached();
     await expect.poll(()=>mini(7003).evaluate(img=>img.naturalWidth)).toBe(100);
     const before=miniatures.filter(url=>url.includes('id=7003')).length;
     await mini(7002).click();
@@ -218,4 +221,30 @@ test('a miniatura xa vista acompaña o dedo e queda ata chegar o facsímile', as
     await expect(page.locator('.facsimile img.ready')).toBeVisible();
     await expect(page.locator('.facsimile canvas.page-standin')).toHaveCount(0);
   } finally {release()}
+});
+
+test('buscar cancela o paso pendente e avisa sen cambiar de páxina',async({browser})=>{
+  const {context,page,release}=await abrir(browser);
+  try{
+    await page.getByRole('button',{name:'Seguinte',exact:true}).click();
+    await page.getByRole('button',{name:'Buscar na páxina'}).click();
+    await expect(page.getByText('Cancelouse o cambio de páxina.')).toBeVisible();
+    release();
+    await expect(page.getByText('Páxina 3 de 6',{exact:true})).toBeVisible();
+  }finally{release();await context.close()}
+});
+
+for(const saveData of [true,false])test('lectura anticipada con aforro de datos '+saveData,async({page,context})=>{
+  const log=[];
+  await context.addInitScript(flag=>Object.defineProperty(navigator,'connection',{value:{saveData:flag,effectiveType:'4g'}}),saveData);
+  await simulate(context,log);
+  await page.goto(site.url+'?captura'+visor);
+  await expect(page.locator('.facsimile img.ready')).toBeVisible();
+  await expect(page.locator('.viewer-page-count')).toHaveText('Páx. 3 / 6');
+  if(!saveData)await expect.poll(()=>log.includes('imaxe:7004')).toBe(true);
+  await page.waitForTimeout(1000);
+  expect(log.filter(x=>x.startsWith('imaxe:'))).toEqual(saveData?['imaxe:7003']:['imaxe:7003','imaxe:7004']);
+  await page.getByRole('button',{name:'Seguinte',exact:true}).click();
+  await expect(page.locator('.facsimile img.ready')).toHaveAttribute('src',/7004/);
+  expect(log.filter(x=>x==='imaxe:7004')).toHaveLength(1);
 });

@@ -138,3 +138,25 @@ test('a primeira vieira ten texto e queda por riba da navegación a 320 px',asyn
   await expect(page.locator('.actions-tip')).toHaveCount(0);
   await expect(page.locator('.hit').first().locator('[aria-pressed=true]')).toBeVisible();
 });
+
+for(const width of [320,390])test('os filtros quedan no seu sitio ao rematar a busca a '+width+' px',async({page,context})=>{
+  let release;
+  const gate=new Promise(resolve=>{release=resolve});
+  await simulate(context,[]);
+  await page.route('https://script.google.com/**',async route=>{
+    if(route.request().postData()?.includes('buscarReferencia'))await gate;
+    await route.fallback();
+  });
+  await page.setViewportSize({width,height:width===320?640:844});
+  try{
+    await page.goto(site.url+'?captura'+route,{waitUntil:'domcontentloaded'});
+    if(width===320)await page.addStyleTag({content:'html{font-size:115%!important}'});
+    await expect(page.locator('.result-placeholder')).toBeVisible();
+    await page.evaluate(()=>document.fonts.ready);
+    const top=()=>page.getByRole('button',{name:'Filtros',exact:true}).evaluate(el=>el.getBoundingClientRect().top);
+    const before=await top();
+    release();
+    await expect(page.locator('.hit').first()).toBeVisible();
+    expect(Math.abs(await top()-before)).toBeLessThan(2);
+  }finally{release()}
+});

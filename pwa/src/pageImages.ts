@@ -22,7 +22,10 @@ export const pageKey = (path: string, position: number, imageId?: string) => ima
 // first frame instead of settling a few pixels when the image lands.
 const ratios = new Map<string, [number, number]>();
 export function rememberRatio(key: string, width: number, height: number) {
-  if (width > 1 && height > 1) ratios.set(key, [width, height]);
+  if (!(width > 1 && height > 1)) return;
+  ratios.delete(key);
+  ratios.set(key, [width, height]);
+  if (ratios.size > 256) ratios.delete(ratios.keys().next().value!);
 }
 export const ratioHint = (path: string, imageId?: string) => (imageId && ratios.get('img:' + imageId)) || ratios.get('work:' + path);
 export const imageIdOf = (src: string) => /(?:[?&]|%3F|%26)(?:id|idImagen)(?:=|%3D)(\d+)/.exec(src)?.[1];
@@ -82,18 +85,19 @@ export const jpegUrl = (id: string) => originalUrl(id) + '&formato=jpg&ancho=700
 
 // Share only the direct request. Turning a page must never start a multi-megabyte
 // Apps Script transfer for a neighbour the reader might never open.
-export function preloadPage(path: string, position: number, imageId: string, recommendation?: 'visible' | 'open'): Promise<PageImage> {
+export function preloadPage(path: string, position: number, imageId: string, intent: 'visible' | 'open' | 'ahead' | 'active' = 'active'): Promise<PageImage> {
   const key = pageKey(path, position, imageId);
   const ready = cachedPage(key);
   if (ready) return Promise.resolve(ready);
+  const active = intent === 'open' || intent === 'active';
   const pending = reading.get(key);
   if (pending) {
-    if (recommendation === 'open') pending.image.fetchPriority = 'high';
+    if (active) pending.image.fetchPriority = 'high';
     return pending.request;
   }
   const image = new Image();
-  if (recommendation) image.fetchPriority = recommendation === 'visible' ? 'low' : 'high';
-  const request = loadImage(recommendation ? jpegUrl(imageId) : originalUrl(imageId), image).then(page => {
+  image.fetchPriority = active ? 'high' : 'low';
+  const request = loadImage(intent === 'open' || intent === 'visible' ? jpegUrl(imageId) : originalUrl(imageId), image).then(page => {
     keep(key, page);
     return page;
   }).finally(() => reading.delete(key));
