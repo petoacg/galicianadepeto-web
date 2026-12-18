@@ -1,7 +1,7 @@
 import {useEffect,useLayoutEffect,useRef,useState} from 'react'
 import {createPortal} from 'react-dom'
 import {tr} from './i18n'
-import {useBackDismiss} from './components'
+import {MaterialIcon,useBackDismiss} from './components'
 import {keyboardInput} from './layers'
 import {store} from './storage'
 import type {Hit,Passage} from './types'
@@ -22,6 +22,8 @@ export default function Passages({page,area,edit,auto,onEdit,focus}:Props){
  const paper=area.querySelector<HTMLElement>('.facsimile,.pdf-paper')!
  const [items,setItems]=useState(page.passages??[]),[index,select]=useState(0)
  const [busy,setBusy]=useState(false),[error,setError]=useState('')
+ const [visible,setVisible]=useState(true)
+ const toggleLabel=visible?tr('Ocultar as miñas marcas','Ocultar mis marcas'):tr('Mostrar as miñas marcas','Mostrar mis marcas')
  const layer=useRef<HTMLDivElement>(null)
  const start=useRef<{x:number;y:number;id:number;prev:Passage[]}|null>(null)
  const launch=useRef(auto&&!edit),latest=useRef(focus);latest.current=focus
@@ -40,7 +42,7 @@ export default function Passages({page,area,edit,auto,onEdit,focus}:Props){
  const cancel=()=>{if(!busy){setItems(page.passages??[]);select(0);setError('');onEdit(false)}}
  async function save(){
   setBusy(true);setError('')
-  try{await store.savePassages(page,items);if(!items[index])select(0);onEdit(false)}
+  try{await store.savePassages(page,items);setVisible(true);if(!items[index])select(0);onEdit(false)}
   catch{setError(tr('Non se gardaron as marcas. Reinténtao.','No se guardaron las marcas. Inténtalo de nuevo.'))}
   finally{setBusy(false)}
  }
@@ -55,7 +57,7 @@ export default function Passages({page,area,edit,auto,onEdit,focus}:Props){
  const step=items.length>1||index>0
  if(!edit&&!items.length)return null
  return <>
- {createPortal(<div className={'passage-layer'+(edit?' editing':'')} ref={layer} tabIndex={edit?0:undefined}
+ {createPortal(<div className={'passage-layer'+(edit?' editing':'')} data-hidden={!edit&&!visible||undefined} ref={layer} tabIndex={edit?0:undefined}
   role={edit?'group':undefined} aria-label={edit?tr('Frechas para mover. Maiús e frechas para axustar.','Flechas para mover. Mayús y flechas para ajustar.'):undefined}
   onKeyDown={e=>{
    if(!edit||busy||!e.key.startsWith('Arrow'))return
@@ -87,13 +89,21 @@ export default function Passages({page,area,edit,auto,onEdit,focus}:Props){
  </div>,paper)}
  <div className={'passages'+(edit?' editing':'')}>
  {edit&&<><Dismiss cancel={cancel}/><p role="status">{error||(current?tr('Toca ou arrastra para cambiar a marca.','Toca o arrastra para cambiar la marca.'):tr('Toca o inicio ou arrastra sobre o fragmento.','Toca el inicio o arrastra sobre el fragmento.'))}</p></>}
- <div>
+ <div className={step?'multiple':undefined}>
  {step&&<button aria-label="Marca anterior" disabled={busy||!index} onClick={()=>go(index-1)}>‹</button>}
  {edit?<span aria-live="polite">{current?label:tr('Nova marca','Nueva marca')}</span>:<button onClick={()=>focus(current)}>{step?label:tr('Volver á marca','Volver a la marca')}</button>}
  {step&&<button aria-label={tr('Marca seguinte','Marca siguiente')} disabled={busy||index>=items.length-1} onClick={()=>go(index+1)}>›</button>}
  {edit?<><button disabled={busy||!current} onClick={()=>select(items.length)} aria-label={tr('Engadir marca','Añadir marca')}>＋</button>
  <button disabled={busy||!current} onClick={()=>{setItems(items.filter((_,i)=>i!==index));select(Math.max(0,index-1))}}>{tr('Quitar','Quitar')}</button></>:
- <><button onClick={()=>focus()}>{tr('Enteira','Entera')}</button><button onClick={()=>onEdit(true)}>Editar</button></>}
+ <>
+  <button onClick={()=>focus()}>{tr('Enteira','Entera')}</button>
+  <button className={visible?"passage-eye visible":"passage-eye"} title={toggleLabel} aria-label={toggleLabel} onClick={()=>setVisible(v=>!v)}>
+   <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    {visible?<><path d="M2 12Q12 -4 22 12Q12 28 2 12Z"/><circle cx="12" cy="12" r="3"/></>:<path d="M3 3L21 21M9 5Q16 3 22 12L19 16M6 6Q4 8 2 12Q9 23 17 18M10 10A3 3 0 0 0 14 14"/>}
+   </svg>
+  </button>
+  <button aria-label="Editar" title={tr('Editar marcas','Editar marcas')} onClick={()=>onEdit(true)}><MaterialIcon name="edit" size={21}/></button>
+ </>}
  </div>
  {edit&&<div><button disabled={busy} onClick={cancel}>Cancelar</button><button disabled={busy} onClick={()=>focus()}>{tr('Enteira','Entera')}</button><button className="passage-save"  disabled={busy||(!items.length&&!page.passages?.length)} onClick={save}>{tr('Gardar','Guardar')}</button></div>}
  </div>

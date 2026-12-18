@@ -479,6 +479,11 @@ test('una obra que solo está en PDF se lee y se amplía en el visor', async ({a
   await page.locator('.passage-save').click();
   await expect(page.locator('.passages.editing')).toHaveCount(0);
   await expect(page.locator('.pdf-paper .pin')).toHaveCount(1);
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.locator('.passage-eye').click();
+  await expect(page.locator('.pdf-paper .passage-layer')).toHaveCSS('opacity','0');
+  await page.locator('.passage-eye').click();
+  await expect(page.locator('.pdf-paper .passage-layer')).toHaveCSS('opacity','1');
   await page.getByRole('button',{name:'Páxina anterior',exact:true}).click();
   await expect(first).toBeVisible();
   await expect(page.locator('.pdf-paper .pin')).toHaveCount(0);
