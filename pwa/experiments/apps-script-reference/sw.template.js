@@ -64,6 +64,14 @@ async function open(request) {
 // No network: an ordinary «gateway timeout» answer. The image or script fails as it would without a
 // service worker, and Safari reports nothing (a rejected fetch or Response.error() it logs as a page error).
 const offline = () => new Response('', {status: 504, statusText: 'Sen rede'});
+// Chrome consulta o mesmo manifesto que xa coñece a instalación. Revalidalo pola rede
+// evita devolver unha copia HTTP antiga; sen rede serve o da versión activa.
+async function manifest(request) {
+  const response = await fetch(request, {cache: 'no-cache'}).catch(offline);
+  if (response.ok) return response;
+  const cache = await caches.open(key);
+  return await cache.match('./manifest.webmanifest') || response;
+}
 async function asset(request) {
   const cache = await caches.open(key);
   const hit = await cache.match(request) || await caches.match(request);
@@ -96,6 +104,7 @@ self.addEventListener('fetch', event => {
     if (url.pathname === home || url.pathname === home + 'index.html') event.respondWith(open(request));
     // Otra dirección de la web sin red: la app guardada en lugar de la página de error del navegador.
     else event.respondWith(fetch(request).catch(() => open(request)));
-  } else if (hashed(url)) event.respondWith(asset(request));
+  } else if (url.pathname === home + 'manifest.webmanifest') event.respondWith(manifest(request));
+  else if (hashed(url)) event.respondWith(asset(request));
   else if (url.pathname.startsWith(home + 'hoxe/mini/')) event.respondWith(cover(request));
 });

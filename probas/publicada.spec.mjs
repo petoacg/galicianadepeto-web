@@ -81,6 +81,23 @@ test('la versión nueva se aplica al abrir y sólo baja lo que cambió', async (
   expect(await app.page.evaluate(async path => !!(await caches.match(new URL(path, location.href).href)), 'fonts/' + pdf)).toBe(true);
   expect((await app.page.evaluate(() => caches.keys())).filter(name => name.startsWith('gdp-pages-'))).toEqual(['gdp-pages-nova']);
 });
+test('la versión nueva conserva el tema y revalida el manifiesto de la instalación anterior', async ({app, context}) => {
+  const {site, page} = app;
+  const manifest = () => page.evaluate(async () => (await (await fetch('./manifest.webmanifest')).json()).theme_color);
+  site.state.change = (file, body) => file === 'manifest.webmanifest' ? String(body).replace('#212425','#13212D') : undefined;
+  await page.goto(site.url); await app.ready(); await app.controlled();
+  expect(await manifest()).toBe('#13212D');
+  await page.evaluate(() => localStorage.setItem('ui_theme','light'));
+  site.state.change = newer;
+  expect(await manifest()).toBe('#212425');
+  await page.reload();
+  await expect(page.locator('html')).toHaveAttribute('data-nova','');
+  await app.ready(); await app.controlled();
+  await expect(page.locator('meta[name=theme-color]')).toHaveAttribute('content','#FCFCF9');
+  await context.setOffline(true);
+  expect(await manifest()).toBe('#212425');
+});
+
 test('si no está guardada entera, se abre desde la red', async ({app}) => {
   await app.page.goto(app.site.url); await app.ready(); await app.controlled();
   await app.page.evaluate(async () => { for (const name of await caches.keys()) { const cache = await caches.open(name);

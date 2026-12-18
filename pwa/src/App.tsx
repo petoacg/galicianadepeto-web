@@ -57,7 +57,6 @@ function withTransition(next:Route,apply:()=>void){
  if(nav&&!navBefore)arriving.push(nav.animate([{opacity:0},{opacity:1}],{duration:reduce?120:220,easing:reduce?'linear':EASE_OUT}));
 }
 import Home from './Home';
-import {isLight} from './theme';
 import {DayPage} from './OnThisDay';
 import {Explore} from './Explore';
 // Screens reached from a menu, not a tab, come in their own file; sw.js keeps them, so offline they still open.
@@ -75,11 +74,6 @@ export default function App(){
  const lastViewerHit=useRef<Hit | undefined>(undefined);const [nav]=useState(()=>new RootHistoryNavigator<Route>({state:()=>history.state,locationRoute:routeFromLocation,routeUrl,replace:(state,next)=>{const covered=!!(history.state as {gdpOverlay?:boolean}|null)?.gdpOverlay,url=routeUrl(next);if(covered)rewritten.set(state.gdpetoIndex,{state,url});else rewritten.delete(state.gdpetoIndex);history.replaceState(covered?{...state,gdpOverlay:true}:state,'',url)},push:(state,next)=>{rewritten.delete(state.gdpetoIndex);if(consumeOverlayEntry())history.replaceState(state,'',routeUrl(next));else history.pushState(state,'',routeUrl(next))},go:delta=>{history.go(consumeOverlayEntry()&&delta<0?delta-1:delta)},scroll:()=>window.scrollY,changed:next=>withTransition(next,()=>setRoute(next))},{screen:'home'}));// The screen the app opened on counts as the last one, so a link straight into the viewer does not
  // treat its first page turn as a change of screen (the whole screen would fade in again).
  const [route,setRoute]=useState<Route>(()=>{const first=nav.route;if(!lastScreen){lastScreen=first.screen;lastFolder=first.folder}return first}),[online,setOnline]=useState(navigator.onLine),[askInstall,setAskInstall]=useState(false),[updated,setUpdated]=useState(()=>versionChanged(APP_VERSION)),[gate,setGate]=useState(installGateWanted);
- // The status bar takes the colour of what is under it; reading with the controls hidden, the page's.
- // The status bar takes the colour at the top of the screen, light or dark as the phone is; the reader is always dark.
- const [light,setLight]=useState(isLight);
-  useEffect(()=>{const q=matchMedia('(prefers-color-scheme: light)'),change=()=>setLight(isLight());q.addEventListener('change',change);window.addEventListener('gdpeto-theme',change);return()=>{q.removeEventListener('change',change);window.removeEventListener('gdpeto-theme',change)}},[]);
- useEffect(()=>{const top=route.screen==='viewer'?(getComputedStyle(document.documentElement).getPropertyValue(route.quiet?'--reader-stage':'--reader-bar').trim()||(route.quiet?'#1C1A17':'#202222')):getComputedStyle(document.documentElement).getPropertyValue('--md-surface').trim();document.querySelector('meta[name="theme-color"]')?.setAttribute('content',top)},[route.screen,route.screen==='viewer'&&route.quiet,light]);
  const historyIndex=()=>Number((history.state as {gdpetoIndex?:number}|null)?.gdpetoIndex??0);
  const origins=useRef(new Map<number,ReturnType<typeof describeOrigin>>()),shown=useRef({key:screenKey(route),screen:route.screen,index:historyIndex(),gate});
  function navigate(next:Route,replace=false){whenSettled(()=>{

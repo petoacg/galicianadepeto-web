@@ -41,32 +41,43 @@ test.describe('Android instalado', () => {
     await expect(nav).toBeVisible();
     await simulateStandalone(page);
     const manifest = await (await page.request.get(site.url + 'manifest.webmanifest')).json();
-    const [r, g, b] = manifest.theme_color.slice(1).match(/../g).map(hex => parseInt(hex, 16));
+    const surface = theme === 'light' ? 'rgb(252, 252, 249)' : 'rgb(33, 36, 37)';
+    await expect(page.locator('meta[name=theme-color]')).toHaveAttribute('content', theme === 'dark' ? manifest.theme_color : '#FCFCF9');
     for (const name of ['Explorar', 'Gardados', 'Buscar']) {
       await nav.getByRole('button', {name, exact: true}).tap();
-      await expect(nav).toHaveCSS('background-color', `rgb(${r}, ${g}, ${b})`);
+      await expect(nav).toHaveCSS('background-color', surface);
       await expect(nav).toHaveCSS('background-image', 'none');
       await expect(nav).toHaveCSS('backdrop-filter', 'none');
       expect(await nav.evaluate(el => getComputedStyle(el).boxShadow)).not.toContain('inset');
-      await expect(nav.locator('button[aria-current="page"]')).toHaveCSS('color', 'rgb(240, 240, 235)');
-      await expect(nav.locator('button:not([aria-current])').first()).toHaveCSS('color', 'rgb(190, 194, 193)');
+      await expect(nav.locator('button[aria-current="page"]')).toHaveCSS('color', theme === 'light' ? 'rgb(32, 35, 35)' : 'rgb(240, 240, 235)');
+      await expect(nav.locator('button:not([aria-current])').first()).toHaveCSS('color', theme === 'light' ? 'rgb(80, 86, 88)' : 'rgb(190, 194, 193)');
     }
   });
 });
 
-test('a WebAPK de Chrome 133 usa o fondo negro da franxa do sistema', async ({browser}) => {
-  const context = await browser.newContext({...devices['Pixel 7'],
-    userAgent: devices['Pixel 7'].userAgent.replace(/Chrome\/[\d.]+/, 'Chrome/133.0.0.0')});
-  try {
-    await simulate(context, []);
-    const page = await context.newPage();
-    await page.goto(site.url);
-    const nav = page.locator('.bottom-nav');
-    await expect(nav).toBeVisible();
-    await simulateStandalone(page);
-    await expect(nav).toHaveCSS('background-color', 'rgb(0, 0, 0)');
-    await expect(nav).toHaveCSS('background-image', 'none');
-  } finally { await context.close(); }
+test('Axustes cambia a barra e a zona segura en directo, e segue o sistema só ao elixilo', async ({page, context}) => {
+  await simulate(context, []);
+  await page.emulateMedia({colorScheme:'light'});
+  await page.goto(site.url + '#screen=about');
+  const summary = page.locator('summary').filter({hasText:'Tema'});
+  await summary.click();
+  await simulateStandalone(page);
+  const surface = page.locator('.bottom-nav');
+  const check = async light => {
+    const inset = await page.locator('#root').evaluate(el => getComputedStyle(el, '::after').backgroundColor);
+    expect(inset).toBe(light ? 'rgb(252, 252, 249)' : 'rgb(33, 36, 37)');
+    await expect(surface).toHaveCSS('background-color', light ? 'rgb(252, 252, 249)' : 'rgb(33, 36, 37)');
+    await expect(page.locator('meta[name=theme-color]')).toHaveAttribute('content', light ? '#FCFCF9' : '#212425');
+    await expect(page.locator('meta[name=apple-mobile-web-app-status-bar-style]')).toHaveAttribute('content', light ? 'default' : 'black');
+    await expect(page.locator('html')).toHaveCSS('color-scheme', light ? 'light' : 'dark');
+  };
+  await check(false);
+  await page.getByRole('button',{name:'Claro',exact:true}).click();
+  await page.emulateMedia({colorScheme:'dark'}); await check(true);
+  await page.getByRole('button',{name:'Escuro',exact:true}).click(); await check(false);
+  await page.getByRole('button',{name:'Como o teléfono',exact:true}).click();
+  await page.emulateMedia({colorScheme:'light'}); await check(true);
+  await page.emulateMedia({colorScheme:'dark'}); await check(false);
 });
 
 // DESIGN.md › Arranque (learn-taste, 14 dic): as catro barras compróbanse coa app instalada e en pantalla completa,

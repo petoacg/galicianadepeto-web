@@ -1,4 +1,4 @@
-/* (audit 6 dec): the viewer's own colours, one place. The viewer is always dark, so they have no light variant. Values are the ones that were winning before. */
+/* A sala de lectura conserva a cor do papel en ambos os temas. */
 
 /*
  * Galiciana de Peto · versión web instalable. One stylesheet, in the order the five old ones were
@@ -387,7 +387,7 @@
 @media(min-width:800px){.native-home-content{font-size:var(--sp-14, 0.875rem)}.explore{max-width:760px}}
 @font-face{font-family:'Material Android Filled';src:url('/fonts/MaterialSymbols-AndroidFilled.ttf') format('truetype');font-style:normal;font-weight:400;font-display:block}
 .material-icon.filled{font-family:'Material Android Filled'}
-:root{font-size:initial;--native-outline:var(--md-outline);--native-outline-variant:var(--md-outline-variant);--reader-bar:#202222;--reader-viewport:#0D0E0F;--reader-controls:#212425EB;--reader-skeleton:#2E2A25;--reader-paper:#e9e4d8;--reader-snackbar:#303435;--reader-snackbar-ink:#F0F0EB;--reader-snackbar-action:#8DCAE6;--reader-stage:#1C1A17;--reader-wait:#26231F;--ocr-fill:#FFE36D59;--ocr-stroke:#996700;--ocr-fill-active:#F7C64ACC;--ocr-stroke-active:#C8901A;--ocr-ring:#FFC54DB3;--ocr-pulse:#FFC54DD9;--glass-rim:rgba(255,255,255,.07);--glass-soft:rgba(255,255,255,.05);--scrim:rgba(0,0,0,.32)}
+:root{font-size:initial;--native-outline:var(--md-outline);--native-outline-variant:var(--md-outline-variant);--reader-bar:var(--surface);--reader-viewport:#0D0E0F;--reader-controls:var(--surface);--reader-skeleton:#2E2A25;--reader-paper:#e9e4d8;--reader-snackbar:var(--muted-surface);--reader-snackbar-ink:var(--ink);--reader-snackbar-action:var(--primary);--reader-stage:#1C1A17;--reader-wait:#26231F;--ocr-fill:#FFE36D59;--ocr-stroke:#996700;--ocr-fill-active:#F7C64ACC;--ocr-stroke-active:#C8901A;--ocr-ring:#FFC54DB3;--ocr-pulse:#FFC54DD9;--glass-rim:rgba(255,255,255,.07);--glass-soft:rgba(255,255,255,.05);--scrim:rgba(0,0,0,.32)}
 
 /* 13 dec F11: centred on its own width, not the window's: beside the rail the arrow sat 92 px right of the column. */
 .page-title{min-height:56px;padding:4px max(8px,calc((100% - 760px)/2 + 8px));gap:0;border:0}
@@ -852,20 +852,13 @@ html:not(:fullscreen) body .app{--bottom-inset:env(safe-area-inset-bottom,0px)}
  html:not(:fullscreen) body .app.reading .viewer{height:calc(var(--visible-height,100dvh) - env(safe-area-inset-top,0px))}
  /* Since 0.6.77 the iPhone status bar is opaque («black»): iOS blurred the viewer title under the translucent one (Pedro, 12 dec), so env() is 0 there too and this strip only shows if a translucent bar ever comes back. Before: the strip under the clock wears the colour of the bar below it, not the canvas,
     so the top reads as one band (the iPhone captures, 12 dec). On Android env() is 0 and nothing is drawn. */
- html:not(:fullscreen) body .app::after{content:'';position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);z-index:21;pointer-events:none;background:color-mix(in srgb,var(--surface) 82%,var(--canvas))}
- html:not(:fullscreen) body .app.reading::after{background:var(--reader-bar)}
- /* Installed app: Android paints the gesture strip itself, in one fixed colour (the manifest's theme_color in Chrome, black in Firefox).
-    In dark, the glass keeps its blur and its last 14px melt into that colour, so the bar runs on into the strip instead of stopping against it. */
- html:not(:fullscreen){--system-strip:#1E2021}
- html:not(:fullscreen) body .bottom-nav{background:linear-gradient(to bottom,transparent calc(100% - 14px),var(--system-strip)),color-mix(in srgb,var(--surface) 82%,transparent)}
- /* In light the strip stays dark: a fade from light to dark reads as a smudge, so the bar ends on a clean hairline instead. */
- html:not(:fullscreen)[data-theme="light"] body .bottom-nav{background:color-mix(in srgb,var(--surface) 82%,transparent);box-shadow:0 -1px 0 var(--native-outline-variant,var(--outline)),inset 0 -1px 0 var(--native-outline-variant,var(--outline))}
+ html:not(:fullscreen) body .app::after{content:'';position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);z-index:21;pointer-events:none;background:var(--surface)}
+ html:not(:fullscreen) body .app.reading::after{background:var(--reader-bar);opacity:1}
+ /* A zona de xestos que o navegador entrega á PWA comparte a superficie dos controis. */
+ html:not(:fullscreen){background-color:var(--surface)}
+ html:not(:fullscreen) body .bottom-nav{background:var(--surface);box-shadow:0 -1px 0 var(--outline);-webkit-backdrop-filter:none;backdrop-filter:none}
+ #root::after{content:'';position:fixed;inset:auto 0 0;height:env(safe-area-inset-bottom,0px);background:var(--surface);pointer-events:none;z-index:5}
 }
-@supports (-moz-appearance:none){@media (display-mode:standalone){html:not(:fullscreen){--system-strip:#000}}}
-@media (display-mode:standalone) and (prefers-color-scheme:light){
- html:not(:fullscreen):not([data-theme="dark"]) body .bottom-nav{background:color-mix(in srgb,var(--surface) 82%,transparent);box-shadow:0 -1px 0 var(--native-outline-variant,var(--outline)),inset 0 -1px 0 var(--native-outline-variant,var(--outline))}
-}
-@media (display-mode:standalone) and ((prefers-reduced-transparency:reduce) or (prefers-contrast:more)){html:not(:fullscreen) body .bottom-nav{background:var(--surface)}}
 .native-viewer .viewer-header,.native-viewer .viewer-footer{padding-left:max(4px,env(safe-area-inset-left,0px));padding-right:max(4px,env(safe-area-inset-right,0px))}
 html body .m3-sheet-body{padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px))}
 
@@ -905,6 +898,7 @@ html body .m3-sheet-body{padding-left:max(20px,env(safe-area-inset-left,0px));pa
 .pdf-page-controls{flex:1 1 200px}
 .pdf-zoom-controls{flex:0 0 auto}
 .pdf-reader-controls .icon-button{flex:none;min-width:48px;min-height:48px}
+.pdf-reader-notice,.pdf-loading{background:var(--surface)}
 .pdf-error{display:flex;flex-direction:column;align-items:center;gap:8px}
 .pdf-error p{margin:0}
 .app.reading:has(.pdf-error) .connection{display:none}
@@ -987,10 +981,7 @@ html[data-input=keyboard] body .viewer-bibliography-wrap{transition:none!importa
 @media (prefers-reduced-transparency:reduce),(prefers-contrast:more){:is(.page-title,.archive>.archive-section-bar,.bottom-nav,.tab-root-bar,.native-viewer .viewer-top,.native-viewer .viewer-bottom){background:var(--surface);-webkit-backdrop-filter:none;backdrop-filter:none}}
 @media (prefers-reduced-transparency:reduce) and (min-width:600px),(prefers-contrast:more) and (min-width:600px){:is(.page-title,.archive>.archive-section-bar,.tab-root-bar){border-image:linear-gradient(var(--surface) 0 0) fill 0/0/0 100vmax}}
 
-/* ==== Modo claro (25 nov 2026) ====
- * The app follows the phone's light or dark setting. Only the reader stays dark: its warm stage
- * (#1C1A17) is what keeps the facsimile's own colours, so .native-viewer re-declares the dark
- * roles, and the roles built from them, for everything inside it. */
+/* Modo claro, explícito ou elixido polo sistema. */
 @media (prefers-color-scheme:light){
  :root:not([data-theme="dark"]){color-scheme:light;
  --md-primary:#225F7C;--md-on-primary:#FFFFFF;
@@ -1008,7 +999,7 @@ html[data-input=keyboard] body .viewer-bibliography-wrap{transition:none!importa
  --md-surface-bright:#FFFFFF;
  --md-inverse-surface:#303433;--md-inverse-on-surface:#EDEEE8;--md-inverse-primary:#8DCAE6;
  --md-error:#B3261E;
- --folder-amber:#A06E00;
+ --folder-amber:#A06E00;--glass-rim:rgb(0 0 0/.08);--glass-soft:rgb(0 0 0/.05);
 }
 }
 /* Axustes › Tema: «Claro» elixido aínda que o teléfono estea en escuro. */
@@ -1028,7 +1019,7 @@ html[data-input=keyboard] body .viewer-bibliography-wrap{transition:none!importa
  --md-surface-bright:#FFFFFF;
  --md-inverse-surface:#303433;--md-inverse-on-surface:#EDEEE8;--md-inverse-primary:#8DCAE6;
  --md-error:#B3261E;
- --folder-amber:#A06E00;
+ --folder-amber:#A06E00;--glass-rim:rgb(0 0 0/.08);--glass-soft:rgb(0 0 0/.05);
 }
 
 /* El botón se ve a 40 (Material) pero se toca a 48, como los de la línea de datos */
@@ -1057,8 +1048,7 @@ html.apple body *{letter-spacing:normal!important}
 @media (pointer:fine){html:not(:has(.native-viewer)){scrollbar-gutter:stable}}
 /* Reducir movemento: os cargadores quedan estáticos. A barra enche o ancho e o esqueleto conserva a forma da páxina ata que chega o contido. */
 @media (prefers-reduced-motion:reduce){html body .m3-linear-progress::after{width:40%;transform:none;animation:none}.page-skeleton::after{animation:none;opacity:0}.page-skeleton,.skeleton-row,.thumbnail.waiting{animation:none}}
-/* O visor é sempre escuro: redefine --ink, pero o texto que herda a cor da páxina tamén ten que tomala, ou en modo claro o título queda en tinta escura sobre a barra escura. */
-.native-viewer{color-scheme:dark;--md-primary:var(--dark-primary);--md-on-primary:#113344;--md-primary-container:#304E5C;--md-on-primary-container:#E0EDF2;--md-secondary:#C8CECC;--md-on-secondary:#212425;--md-secondary-container:var(--dark-selection);--md-on-secondary-container:var(--dark-on-selection);--md-tertiary:#CCCBC1;--md-on-tertiary:#33352F;--md-tertiary-container:#41453E;--md-on-tertiary-container:#E6E8DE;--md-background:#17191A;--md-on-background:var(--dark-ink);--md-surface:#212425;--md-on-surface:var(--dark-ink);--md-surface-variant:#303435;--md-on-surface-variant:var(--dark-muted);--md-outline:#898F90;--md-outline-variant:#484D4E;--md-surface-dim:#17191A;--md-surface-container-lowest:#111314;--md-surface-container-low:#212425;--md-surface-container:#282B2C;--md-surface-container-high:#2F3233;--md-surface-container-highest:#363A3B;--md-surface-bright:#404445;--md-inverse-surface:#F0F0EB;--md-inverse-on-surface:#212425;--md-inverse-primary:#304E5C;--md-error:#FFB4AB;--folder-amber:#E6C27A;--md-state-pressed:color-mix(in srgb,var(--md-primary) 16%,transparent);--md-state-hover:color-mix(in srgb,var(--md-primary) 8%,transparent);--primary:var(--md-primary);--container:var(--md-primary-container);--canvas:var(--md-background);--surface:var(--md-surface);--muted-surface:var(--md-surface-variant);--ink:var(--md-on-surface);--muted:var(--md-on-surface-variant);--outline:var(--md-outline-variant);--selection:var(--md-secondary-container);--danger:var(--md-error);--nav:80px;--on-selection:var(--md-on-secondary-container);--on-primary:var(--md-on-primary);--amber:#FFC54D;--surface-high:var(--md-surface-container-high);--native-outline:var(--md-outline);--native-outline-variant:var(--md-outline-variant);color:var(--ink)}
+.native-viewer{color:var(--ink)}
 
 /* Rediseño 28 nov 2026 (maqueta aprobada por Pedro): cada cosa en un solo sitio, «Tal día como hoxe»,
    Gardados con pestañas. Sólo estructura y color: el movimiento sigue siendo el de arriba. */
@@ -1305,8 +1295,7 @@ html body .folder-sheet-add-actions{display:flex;justify-content:flex-end;gap:8p
 .history-saved{flex:none;width:48px;display:flex;justify-content:center;color:var(--primary)}
 .history-clear{margin:24px 0}
 
-/* The viewer is always dark (29 nov): its snackbar is a dark raised surface, never a white slab
- * over the page, and it sits 8 px above the floating capsule, not against it. */
+/* O aviso do visor acompaña a cápsula. */
 html body .app.reading .m3-snackbar{background:var(--reader-snackbar);color:var(--reader-snackbar-ink);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08),0 8px 24px rgba(0,0,0,.45)}
 html body .app.reading .m3-snackbar button{color:var(--reader-snackbar-action)}
 
@@ -1851,7 +1840,7 @@ html body .folder-sheet-parent{display:block;min-height:0}
 .clip-actions{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 12px;width:100%}
 .clip-actions>button{flex:none;width:auto;margin:0}
 .clip-actions .m3-filled-button,.clip-actions .m3-outlined-button{gap:8px}
-.clip-actions .m3-text-button{color:var(--reader-snackbar-ink)}
+.clip-actions .m3-text-button{color:var(--dark-ink)}
 @media (prefers-reduced-motion:reduce){.clip-card{--clip-tilt:0deg}}
 /* Overdrive B (12 dec): «Liña do tempo» under Hemeroteca. */
 .timeline{min-width:0;max-width:100%;padding:4px 0 8px}
@@ -1935,20 +1924,8 @@ html body .native-search-field>.icon-button.home-search-go{transition-duration:.
  :is(.page-title,.archive>.archive-section-bar,.tab-root-bar,.bottom-nav){background:var(--surface);-webkit-backdrop-filter:none;backdrop-filter:none}
  @media (min-width:600px){:is(.page-title,.archive>.archive-section-bar,.tab-root-bar){border-image:linear-gradient(var(--surface) 0 0) fill 0/0/0 100vmax}}
  /* 14 dic (captura de Pedro, app instalada): as regras da app instalada e da pantalla completa son máis concretas e deixaban o 82 %. */
- html:not(:fullscreen) body .bottom-nav{background:linear-gradient(to bottom,transparent calc(100% - 14px),var(--system-strip,var(--surface))),var(--surface)}
- html:not(:fullscreen)[data-theme="light"] body .bottom-nav,html:not(:fullscreen):not([data-theme="dark"]) body .bottom-nav{background:var(--surface)}
+ html:not(:fullscreen) body .bottom-nav{background:var(--surface)}
  html:fullscreen .app:not(.reading)::after{background:var(--surface);-webkit-backdrop-filter:none;backdrop-filter:none}
-}
-/* Android instalado: o fondo das pestanas continúa ata a franxa de xestos do sistema. */
-@media (display-mode:standalone) and (width < 600px){
- html.legacy-android-nav:not(:fullscreen){--system-strip:#000}
- html.android:not(:fullscreen) body .bottom-nav{
-  --ink:var(--dark-ink);--muted:var(--dark-muted);--selection:var(--dark-selection);
-  --on-selection:var(--dark-on-selection);--primary:var(--dark-primary);
-  background:var(--system-strip);
-  box-shadow:0 -1px 0 var(--outline);
-  -webkit-backdrop-filter:none;backdrop-filter:none
- }
 }
 /* «Arriba» en Resultados (13 dic): píldora tonal centrada sobre a barra inferior, co ton do botón de buscar de Inicio.
    Entra e sae en 160 ms (opacidade e 8 px); con «reducir movemento» só cambia a opacidade. */

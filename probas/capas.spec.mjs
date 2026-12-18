@@ -321,11 +321,11 @@ test('al cambiar de pantalla, un toque durante la llegada no se pierde', async (
 });
 
 // Como una app instalada: lo que se comparte desde otra app abre como búsqueda (sin sus enlaces),
-// la página se comparte con el menú del sistema y, leyendo sin controles, la barra de estado es la página.
+// la página se comparte con el menú del sistema y las franjas siguen el tema al ocultar los controles.
 test('compartir hacia la app busca; compartir una página usa el menú del sistema', async ({web: {page, open}}) => {
   await page.addInitScript(() => { window.shared = []; navigator.share = data => { window.shared.push(data); return Promise.resolve(); }; });
   await open(visor); await expect(page).toHaveTitle(`${nome}, páx. 2 · Galiciana de Peto`);
-  await expect(page.locator('meta[name=theme-color]')).toHaveAttribute('content', '#202222');
+  await expect(page.locator('meta[name=theme-color]')).toHaveAttribute('content', '#212425');
   await page.getByRole('button', {name: 'Accións desta páxina'}).click();
   await page.getByRole('button', {name: /Compartir páxina/}).click();
   await expect.poll(() => page.evaluate(() => window.shared.length)).toBe(1);
@@ -335,7 +335,7 @@ test('compartir hacia la app busca; compartir una página usa el menú del siste
   expect(data.text).toContain('galiciana.gal');
   // A fresh load, not a reload: with the sheet just closed, a slow machine may rewrite the address first.
   await page.goto('about:blank'); await open(visor + '&quiet=1');
-  await expect(page.locator('meta[name=theme-color]')).toHaveAttribute('content', '#1C1A17');
+  await expect(page.locator('meta[name=theme-color]')).toHaveAttribute('content', '#212425');
   await open('?text=' + encodeURIComponent('mestre canteiro https://exemplo.gal/artigo') + '&title=Artigo');
   await expect(page).toHaveTitle('Resultados: mestre canteiro · Galiciana de Peto');
   expect(new URL(page.url()).searchParams.has('text')).toBe(false);
@@ -352,10 +352,10 @@ test('desde la búsqueda, las páginas sin número abren con su número y se pas
   await expect(page.getByText('Páxina 5 de 6').first()).toBeVisible();
 });
 
-// DESIGN.md › Colors: la app empieza en oscuro (9 dic) aunque el teléfono esté en claro; con «Como o teléfono» lo sigue. El visor es siempre oscuro.
+// DESIGN.md › Colors: la app empieza en oscuro (9 dic) aunque el teléfono esté en claro; con «Como o teléfono» lo sigue. El papel conserva su fondo.
 test.describe('modo claro', () => {
   test.use({colorScheme: 'light'});
-  test('las pantallas son claras y el visor sigue oscuro', async ({web: {page, open}}) => {
+  test('los controles del visor siguen el tema y el papel conserva su fondo', async ({web: {page, open}}) => {
     await open(); await expect(page.getByRole('heading', {name: 'Galiciana de Peto', level: 1})).toBeVisible();
     const fondo = () => page.evaluate(() => getComputedStyle(document.querySelector('.native-home')).backgroundColor);
     expect(await fondo()).toBe('rgb(23, 25, 26)');
@@ -364,12 +364,12 @@ test.describe('modo claro', () => {
     expect(await fondo()).toBe('rgb(243, 243, 239)');
     await expect(page.locator('meta[name=theme-color]')).toHaveAttribute('content', '#FCFCF9');
     await open(visor); await expect(page.locator('.native-viewer')).toBeVisible();
-    // La barra es vidrio del color del visor (#212425 al 80 % sobre la sala): la barra de estado lleva esa mezcla, #202222.
-    expect(await page.evaluate(() => getComputedStyle(document.querySelector('.native-viewer .viewer-top')).backgroundColor)).toMatch(/33, 36, 37|0\.1294\d* 0\.1411\d* 0\.1450\d*/);
-    await expect(page.locator('meta[name=theme-color]')).toHaveAttribute('content', '#202222');
-    // El texto del visor usa su propia tinta clara, no la oscura del modo claro que hereda de la página.
+    for (const bar of ['.viewer-top','.viewer-bottom'])
+      await expect(page.locator(bar)).toHaveCSS('background-color','rgb(252, 252, 249)');
+    await expect(page.locator('.viewer-viewport')).toHaveCSS('background-color','rgb(28, 26, 23)');
+    await expect(page.locator('meta[name=theme-color]')).toHaveAttribute('content', '#FCFCF9');
     const titulo = page.locator('.native-viewer .viewer-heading strong');
     await expect(titulo).toHaveText(obra.title);
-    expect(await titulo.evaluate(el => getComputedStyle(el).color)).toBe('rgb(240, 240, 235)');
+    expect(await titulo.evaluate(el => getComputedStyle(el).color)).toBe('rgb(32, 35, 35)');
   });
 });
