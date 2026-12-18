@@ -1,3 +1,4 @@
+import {knownLabel,printedLabel} from './works';
 import type {Hit} from './types';
 
 /**
@@ -5,7 +6,7 @@ import type {Hit} from './types';
  * the reader is noted here, newest first, one line per work (opening it again moves it up).
  * It stays in this browser only; it is not part of the backup ZIP.
  */
-export interface ReadingVisit {path:string;title:string;parentTitle?:string|null;imageId?:string|null;position:number;at:number}
+export interface ReadingVisit {path:string;title:string;parentTitle?:string|null;imageId?:string|null;position:number;label?:string|null;pdfPage?:number;at:number}
 const ON='gdpeto-reading-history-on',LIST='gdpeto-reading-history',MAX=500;
 
 export function historyOn():boolean{try{return localStorage.getItem(ON)==='1'}catch{return false}}
@@ -15,7 +16,7 @@ export function readingHistory():ReadingVisit[]{try{const value=JSON.parse(local
 
 export function noteVisit(hit:Hit){
  if(!historyOn()||!hit?.path)return;
- const visit:ReadingVisit={path:hit.path,title:hit.title,parentTitle:hit.parentTitle??null,imageId:hit.imageId??null,position:hit.position||1,at:Date.now()};
+ const visit:ReadingVisit={path:hit.path,title:hit.title,parentTitle:hit.parentTitle??null,imageId:hit.imageId??null,position:hit.position||1,label:printedLabel(hit.label)??knownLabel(hit.path,hit.position),pdfPage:hit.pdfPage,at:Date.now()};
  const list=[visit,...readingHistory().filter(v=>v.path!==hit.path)].slice(0,MAX);
  try{localStorage.setItem(LIST,JSON.stringify(list))}catch{/* a full store only loses the newest line */}
 }

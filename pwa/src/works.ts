@@ -25,14 +25,15 @@ export function knownLabel(path:string,position:number):string|undefined{return 
  * the image follows when the two differ: «Páxina 9 · imaxe 11». Without a printed number, the image's.
  * `position` may still be unknown (a result whose index is on its way): then only the printed number.
  */
-export function pageName(page:{path:string;position:number|null;label?:string|null},space=' '):string{
+export function pageName(page:{path:string;position:number|null;label?:string|null;pdfPage?:number},space=' '):string{
+ if(page.pdfPage)return `${tr('Páxina','Página')}${space}${page.pdfPage}${space}${tr('do PDF','del PDF')}`;
  const printed=printedLabel(page.label)??(page.position?knownLabel(page.path,page.position):undefined);
  const word=tr('Páxina','Página'),image=tr('imaxe','imagen');
  if(printed&&page.position&&printed!==String(page.position))return `${word}${space}${printed}${space}· ${image}${space}${page.position}`;
  return `${word}${space}${printed??page.position??''}`.trim();
 }
 /** The number a page goes by in a sentence («Abrir a páxina 9»): the printed one when there is one. */
-export function pageNumber(page:{path:string;position:number;label?:string|null}):string{return printedLabel(page.label)??knownLabel(page.path,page.position)??String(page.position)}
+export function pageNumber(page:{path:string;position:number;label?:string|null;pdfPage?:number}):string{return page.pdfPage?String(page.pdfPage):printedLabel(page.label)??knownLabel(page.path,page.position)??String(page.position)}
 
 export const workAhead=new Map<string,Promise<any>>();
 export function workForSearch(path:string):Promise<{pages:{position:number;imageId?:string|null;label?:string|null}[]}>{

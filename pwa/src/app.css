@@ -558,6 +558,8 @@ html body .m3-linear-progress::after{content:'';position:absolute;top:0;bottom:0
 .search-screen .hit>.row{align-items:center;position:relative}
 .search-screen .actions-tip{position:absolute;inset-inline:max(0px,min(106px,100% - 288px)) 0;top:calc(100% + 10px);z-index:5;display:flex;align-items:center;gap:4px;padding:4px 4px 4px 16px;border-radius:12px;background:var(--ink);color:var(--surface);box-shadow:0 3px 5px rgba(0,0,0,.2),0 6px 10px rgba(0,0,0,.14);transform-origin:var(--arrow-x,85%) 0;transition:opacity .16s var(--ease-out),transform .16s var(--ease-out)}
 /* (6 dec): the tip hangs below the action row, so it never covers the extracts it explains. */
+.search-screen .actions-tip[data-side="above"]{top:auto;bottom:calc(100% + 10px);transform-origin:var(--arrow-x,85%) 100%}
+.search-screen .actions-tip[data-side="above"]::after{top:auto;bottom:-5px}
 .search-screen .actions-tip::after{content:"";position:absolute;top:-5px;left:var(--arrow-x,85%);width:12px;height:12px;margin-left:-6px;background:inherit;border-radius:2px;transform:rotate(45deg)}
 .search-screen .actions-tip p{flex:1;margin:0;padding:8px 0;font-size:var(--sp-14,.875rem);line-height:var(--sp-20,1.25rem)}
 .search-screen .actions-tip .text-button{flex:none;color:var(--md-inverse-primary)}
@@ -579,7 +581,7 @@ mark{background:var(--match);color:var(--on-match);font-weight:700}
 .search-form .search-form-body{margin:0;color:var(--muted);font-size:var(--sp-14,.875rem);line-height:var(--sp-20,1.25rem);letter-spacing:var(--sp-0_25,.015625rem)}
 .search-form .search-theme-title{margin:8px 0 0;font-size:var(--sp-12,.75rem);line-height:var(--sp-16,1rem);font-weight:500;letter-spacing:var(--sp-0_5,.03125rem);color:var(--ink)}
 .search-form .search-form-small{margin:0;color:var(--muted);font-size:var(--sp-14,.875rem);line-height:var(--sp-20,1.25rem);letter-spacing:0}
-.search-form .search-theme-chips{display:flex;gap:14px;overflow-x:auto;margin:4px -20px 12px 0;padding-right:24px;scrollbar-width:none}
+.search-form .search-theme-chips{display:flex;flex-wrap:wrap;gap:8px 12px;margin:4px 0 12px}
 .search-form .search-theme-chips .native-chip[aria-pressed="true"]{background:var(--container);border-color:var(--container);color:var(--on-selection)}
 .search-form .search-form-toggle{display:flex;padding:0 12px}
 .search-form .search-form-fields{display:flex;flex-direction:column;gap:12px;margin-bottom:12px}
@@ -904,7 +906,14 @@ html body .m3-sheet-body{padding-left:max(20px,env(safe-area-inset-left,0px));pa
 .pdf-reader-pages canvas:not([hidden]){display:block;margin-inline:auto;border-radius:6px;background:#fff}
 .pdf-reader-notice,.pdf-loading{margin:0;padding:24px;text-align:center;color:var(--ink)}
 .pdf-reader-controls{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;padding:4px 8px max(4px,var(--bottom-inset,0px));background:var(--surface);color:var(--ink)}
-.pdf-reader-controls>span{padding-inline:6px;text-align:center}
+.pdf-reader-controls .pdf-page-count{padding-inline:6px;text-align:center;min-width:0;white-space:normal;overflow-wrap:anywhere}
+.pdf-page-controls,.pdf-zoom-controls{display:flex;align-items:center;justify-content:center;min-width:0;gap:4px}
+.pdf-page-controls{flex:1 1 200px}
+.pdf-zoom-controls{flex:0 0 auto}
+.pdf-reader-controls .icon-button{flex:none;min-width:48px;min-height:48px}
+.pdf-error{display:flex;flex-direction:column;align-items:center;gap:8px}
+.pdf-error p{margin:0}
+.app.reading:has(.pdf-error) .connection{display:none}
 .pdf-reader-controls button:disabled{opacity:.42}
 .native-viewer.quiet .pdf-reader{top:0}
 /* A work kept as one PDF: said plainly, with its cover and one way to open it. */
@@ -1203,7 +1212,7 @@ html body .search-screen .result-controls .m3-menu-anchor>.text-button{min-width
 /* «Continuar lendo»: os datos do número caben en dúas liñas como moito; a tarxeta non medra co título. */
 .native-continue small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 /* Teléfonos de 320 px: co botón de pantalla completa, o nome da app non debe cortarse. */
-@media (max-width:359px){.tab-root-bar h1{font-size:19px;padding-right:0}}/* a 320 px «Galiciana de Peto» pedía 4 px máis; o botón de ao lado xa deixa 12 px de aire */
+@media (max-width:359px){html body .tab-root-bar{padding-block:8px}.tab-root-bar h1,.tab-root-bar .tab-root-title{white-space:normal;overflow-wrap:anywhere;padding-right:0}}
 /* El fondo de la página sigue al tema elegido en Axustes, no sólo al modo del teléfono: Explorar y
  * Gardados no pintan fondo propio y dejaban ver el oscuro del primer pintado. */
 html body{background:var(--canvas);color:var(--ink)}
@@ -1211,9 +1220,9 @@ html body{background:var(--canvas);color:var(--ink)}
 html[data-theme-switching] *,html[data-theme-switching] *::before,html[data-theme-switching] *::after{transition:none!important}
 /* Como buscar (28 nov 2026): guía en secciones despregables; a primeira, aberta. Os exemplos lanzan a busca. */
 .search-help{max-width:760px;margin:0 auto;padding:24px 20px 40px;box-sizing:border-box;user-select:text}
-.search-help-intro{margin:0 0 12px;color:var(--muted);font-size:16px;line-height:24px}
+.search-help-intro{margin:0 0 12px;color:var(--muted);font-size:var(--sp-16,1rem);line-height:var(--sp-24,1.5rem)}
 .search-help-section{border-bottom:1px solid var(--md-outline-variant)}
-.search-help-section>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;margin:0 -8px;padding:0 8px;border-radius:12px;cursor:pointer;color:var(--ink);font-size:16px;font-weight:500;line-height:22px;-webkit-tap-highlight-color:transparent;user-select:none}
+.search-help-section>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;margin:0 -8px;padding:0 8px;border-radius:12px;cursor:pointer;color:var(--ink);font-size:var(--sp-16,1rem);font-weight:500;line-height:var(--sp-22,1.375rem);-webkit-tap-highlight-color:transparent;user-select:none}
 .search-help-section>summary::-webkit-details-marker{display:none}
 .search-help-section>summary:active{background:var(--md-state-pressed)}
 .search-help-section>summary:focus-visible{outline:2px solid var(--primary);outline-offset:-2px}
@@ -1225,16 +1234,16 @@ html[data-theme-switching] *,html[data-theme-switching] *::before,html[data-them
 .search-help-section[open]>.search-help-body{grid-template-rows:1fr;opacity:1;visibility:visible;transition:opacity .2s var(--ease-out),visibility 0s}
 /* 6 dec: only the fade moves (DESIGN: transform and opacity; the height drawer is the bibliography's alone), and with the keyboard nothing does. */
 html[data-input=keyboard] body .search-help-section>.search-help-body,html[data-input=keyboard] body .search-help-section>summary :is(.material-icon,svg){transition:none}
-.search-help-section>.search-help-body>div{min-height:0;overflow:hidden;padding:0 0 20px;font-size:16px;line-height:24px;color:var(--ink)}
+.search-help-section>.search-help-body>div{min-height:0;overflow:hidden;padding:0 0 20px;font-size:var(--sp-16,1rem);line-height:var(--sp-24,1.5rem);color:var(--ink)}
 .search-help-section::details-content{content-visibility:visible;height:auto;overflow:visible}
 .search-help-body p{margin:0 0 12px}
 .search-help-body ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:10px}
 .search-help-example{margin:4px 0 16px}
-.search-help-query{display:inline-flex;align-items:center;gap:8px;max-width:100%;min-height:40px;box-sizing:border-box;padding:0 16px 0 12px;border:0;border-radius:20px;background:var(--md-surface-container-high);color:var(--ink);font:inherit;font-size:14px;font-weight:500;cursor:pointer;transition:transform .16s var(--ease-out);position:relative}
+.search-help-query{display:inline-flex;align-items:center;gap:8px;max-width:100%;min-height:40px;box-sizing:border-box;padding:0 16px 0 12px;border:0;border-radius:20px;background:var(--md-surface-container-high);color:var(--ink);font:inherit;font-size:var(--sp-14,.875rem);font-weight:500;cursor:pointer;transition:transform .16s var(--ease-out);position:relative}
 .search-help-query span{overflow-wrap:anywhere;text-align:left}
 .search-help-query .material-icon{flex:none;color:var(--primary)}
 @media (prefers-reduced-motion:no-preference){.search-help-query:active{transform:scale(.97)}}
-.search-help-example p{margin:6px 0 0;color:var(--muted);font-size:14px;line-height:20px}
+.search-help-example p{margin:6px 0 0;color:var(--muted);font-size:var(--sp-14,.875rem);line-height:var(--sp-20,1.25rem)}
 @media (prefers-reduced-motion:reduce){.search-help-section>summary .material-icon,.search-help-section>summary svg,.search-help-query{transition:none}.search-help-section>.search-help-body,.search-help-section[open]>.search-help-body{transition:opacity .1s linear,visibility 0s}}
 /* Teclado: el campo de busca enseña dónde está el foco, como el resto de controles. Con el dedo no: ya sube el teclado. */
 html[data-input=keyboard] body .native-search-field:focus-within{outline:2px solid var(--primary);outline-offset:2px}
@@ -1332,8 +1341,9 @@ html:fullscreen body :is(.page-title,.tab-root-bar,.archive.archive-saved>.toolb
 /* Saved gallery: the corner radius belongs to the thumbnail, so the item's rounded clip never eats the first letter of its last caption line. */
 .native-saved-item{overflow:visible;border-radius:0}
 .native-saved-item .thumbnail{border-radius:6px;overflow:hidden}
-/* A cover that could not load keeps its paper tone with the image-off mark centred, not stuck in a corner. */
+/* A cover that could not load keeps its paper tone with a visible mark. */
 :is(.on-this-day-card,.house-rec-image,.explore-shelf-item) .thumbnail.no-image{display:flex;align-items:center;justify-content:center}
+.on-this-day-card .thumbnail.no-image{color:var(--reader-stage)}
 /* «Outros recursos» lines up with the links above it: the button's padding hangs outside the text column. */
 .about-group>.text-button{margin-left:-8px}
 
@@ -2088,3 +2098,12 @@ html body .m3-sheet.fixed .m3-sheet-body{flex:1}
 .explore-masthead.waiting{animation:gdp-breathe 1.6s ease-in-out infinite}
 @media (prefers-reduced-motion:reduce){.explore-masthead.waiting{animation:none}}
 .search-form .search-active-filters{display:flex;flex-wrap:wrap;-webkit-line-clamp:unset;overflow:visible}
+
+/* Controls stay in their groups on narrow mobile screens, including enlarged text. */
+@media (max-width:380px){
+ .search-screen .result-controls{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:stretch;column-gap:4px}
+ .search-screen .result-controls .m3-menu-anchor{min-width:0}
+ .search-screen .result-controls .m3-menu-anchor>.text-button{white-space:normal;overflow-wrap:anywhere;text-align:left;width:100%;padding-inline:4px}
+ .native-viewer .viewer-matchbar .match-query{gap:6px;padding-inline:8px;min-height:48px}
+ .native-viewer .viewer-matchbar .match-query>span:not(.sr-only):not(.material-icon){white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:anywhere;line-height:var(--sp-20,1.25rem);max-height:calc(2 * var(--sp-20,1.25rem))}
+}

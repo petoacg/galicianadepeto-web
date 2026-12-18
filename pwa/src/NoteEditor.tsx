@@ -1,3 +1,4 @@
+import {original} from './api';
 import {useEffect,useRef,useState} from 'react';
 import {tr} from './i18n';
 import type {Hit} from './types';
@@ -8,12 +9,12 @@ import {AlertDialog} from './FolderSheet';
 import {useLayer} from './layers';
 
 /** The Nota de referencia editor. Lives apart from Gardados so that Resultados and the viewer do not load the whole Archive screen for it. */
-const reference=(h:Hit)=>`${h.title}\n${pageName(h)}${h.savedQuery?`\n${tr('Busca','Búsqueda')}: ${h.savedQuery}`:''}\nhttps://biblioteca.galiciana.gal/es/catalogo_imagenes/grupo.do?path=${encodeURIComponent(h.path)}&posicion=${h.position}`
+const reference=(h:Hit)=>`${h.title}\n${pageName(h)}${h.savedQuery?`\n${tr('Busca','Búsqueda')}: ${h.savedQuery}`:''}\n${h.pdfPage?original(h):`https://biblioteca.galiciana.gal/es/catalogo_imagenes/grupo.do?path=${encodeURIComponent(h.path)}&posicion=${h.position}`}`
 export function NoteEditor({hit,onClose,onSaved}:{hit:Hit;onClose:()=>void;onSaved?:(hit:Hit)=>void}){
  const ref=useRef<HTMLDialogElement>(null),[draft,setDraft]=useState(hit.note??''),[original,setOriginal]=useState(hit.note??''),[error,setError]=useState(''),[busy,setBusy]=useState(false),[copied,setCopied]=useState(false),[ready,setReady]=useState(false),[savedPage,setSavedPage]=useState(false),[truncated,setTruncated]=useState(false),[confirmDrop,setConfirmDrop]=useState(false),[confirmDelete,setConfirmDelete]=useState(false)
  const key='gdpeto-note-draft:'+hitKey(hit),dirty=draft!==original
  useLayer(ref,()=>{},{native:true})
- useEffect(()=>{ref.current?.showModal();let alive=true;void store.snapshot().then(data=>{if(!alive)return;setSavedPage(data.hits.some(h=>hitKey(h)===hitKey(hit)));const saved=Object.hasOwn(data.notes,hitKey(hit))?data.notes[hitKey(hit)]:hit.note??'';setOriginal(saved);let pending:string|null=null;try{pending=sessionStorage.getItem(key)}catch{/* storage unavailable */}setDraft(pending??saved);setReady(true)}).catch(e=>{setError(failureText(e));setReady(true)});return()=>{alive=false}},[hit.path,hit.position])
+ useEffect(()=>{ref.current?.showModal();let alive=true;void store.snapshot().then(data=>{if(!alive)return;setSavedPage(data.hits.some(h=>hitKey(h)===hitKey(hit)));const saved=Object.hasOwn(data.notes,hitKey(hit))?data.notes[hitKey(hit)]:hit.note??'';setOriginal(saved);let pending:string|null=null;try{pending=sessionStorage.getItem(key)}catch{/* storage unavailable */}setDraft(pending??saved);setReady(true)}).catch(e=>{setError(failureText(e));setReady(true)});return()=>{alive=false}},[hit.path,hit.position,hit.pdfPage])
  useEffect(()=>{if(!ready)return;try{if(dirty)sessionStorage.setItem(key,draft);else sessionStorage.removeItem(key)}catch{/* dirty close still protected */}const stop=(e:BeforeUnloadEvent)=>{if(dirty){e.preventDefault();e.returnValue=''}};window.addEventListener('beforeunload',stop);return()=>window.removeEventListener('beforeunload',stop)},[draft,original,ready,key,dirty])
  const drop=()=>{try{sessionStorage.removeItem(key)}catch{/* optional draft */}onClose()}
  const close=()=>{if(dirty){setConfirmDrop(true);return}drop()}

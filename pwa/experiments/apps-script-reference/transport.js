@@ -200,8 +200,8 @@
     return {seen, score: best ? best + Math.min(20, strong) * 15 :
       seen.size === terms.length && terms.length > 1 ? 1000 * seen.size : 200 * seen.size};
   };
-  const hitKey = hit => hit.path + '|' + (hit.position == null ? (hit.imageId ? 'image:' + hit.imageId : 'unknown:' + hit.unknownId) : hit.position);
-  const hitAliases = hit => [hitKey(hit), ...(hit.imageId ? [hit.path + '|image:' + hit.imageId] : [])];
+  const hitKey = hit => hit.path + '|' + (hit.position == null ? (hit.imageId ? 'image:' + hit.imageId : 'unknown:' + hit.unknownId) : hit.position) + (hit.pdfPage > 1 ? '|pdf:' + hit.pdfPage : '');
+  const hitAliases = hit => [hitKey(hit), ...(hit.imageId && !(hit.pdfPage > 1) ? [hit.path + '|image:' + hit.imageId] : [])];
   const mergeHits = hits => {
     const merged = [], aliases = new Map();
     for (const hit of hits) {

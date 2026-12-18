@@ -1,3 +1,4 @@
+import {hitKey} from './keys';
 import {tr,lang} from './i18n';
 import serverMessages from './serverMessages.json';
 
@@ -32,7 +33,7 @@ import type {Hit,SearchPreset} from './types';
 export const BASE='https://biblioteca.galiciana.gal';
 export const proxy=(url:string)=>(globalThis as typeof globalThis&{gdpReferenceImage?:unknown}).gdpReferenceImage?url:'/api/media?url='+encodeURIComponent(url);
 export const thumb=(hit:Pick<Hit,'imageId'>)=>hit.imageId?proxy(`${BASE}/es/media/object-miniature.do?id=${hit.imageId}`):undefined;
-export const original=(hit:Hit)=>`${BASE}/es/catalogo_imagenes/grupo.do?path=${hit.path}&presentacion=pagina&posicion=${hit.position}`;
+export const original=(hit:Hit)=>hit.pdfPage&&hit.imageId?`${BASE}/es/catalogo_imagenes/imagen_id.do?idImagen=${hit.imageId}#page=${hit.pdfPage}`:`${BASE}/es/catalogo_imagenes/grupo.do?path=${hit.path}&presentacion=pagina&posicion=${hit.position}`;
 export async function api<T=any>(path:string,body?:unknown,signal?:AbortSignal):Promise<T>{const response=await fetch('/api/'+path,{method:body===undefined?'GET':'POST',headers:body===undefined?undefined:{'Content-Type':'application/json'},body:body===undefined?undefined:JSON.stringify(body),signal,credentials:'same-origin'});const data=await response.json().catch(()=>({error:tr('Non se recibiu unha resposta válida. Comproba a conexión e téntao de novo.','No se ha recibido una respuesta válida. Comprueba la conexión y reintenta.')}));if(!response.ok||data.error)throw new Error(data.error?friendlyError(String(data.error)):tr('Galiciana non responde agora. Téntao de novo nuns minutos.','Galiciana no responde ahora. Vuelve a intentarlo en unos minutos.'));return data;}
 export type SearchHit = Omit<Hit,'position'> & {position:number|null;unknownId?:string};
 export interface Group {title:string;parentTitle?:string;pages:SearchHit[];occurrenceCount?:number}
@@ -41,8 +42,8 @@ export interface CatalogueRecord {title:string;detail?:string;recordUrl:string;t
 export interface SearchResult {records?:CatalogueRecord[];hits:SearchHit[];groups:Group[];nextUrls:string[];sortUrls:Record<string,string>;totalWorks?:number;incomplete:boolean;globalSortAvailable:boolean;unverifiedQuoted?:SearchHit[]}
 export const emptyPreset:SearchPreset={query:'',title:'',author:'',place:'',yearFrom:'',yearTo:'',section:'',advanced:false,fullText:true};
 /** A result still on Galiciana's printed number is known by its image until it is opened or saved: the number is not its place. */
-export const keyOf=(h:SearchHit)=>`${h.path}|${h.position===null||(h.provisional&&h.imageId)?(h.imageId?'image:'+h.imageId:'unknown:'+h.unknownId):h.position}`;
-export const hitAliases=(h:SearchHit)=>[keyOf(h),...(h.imageId?[`${h.path}|image:${h.imageId}`]:[])];
+export const keyOf=(h:SearchHit)=>h.position===null||(h.provisional&&h.imageId)?`${h.path}|${h.imageId?'image:'+h.imageId:'unknown:'+h.unknownId}`:hitKey({...h,position:h.position});
+export const hitAliases=(h:SearchHit)=>[keyOf(h),...(h.imageId&&!(h.pdfPage&&h.pdfPage>1)?[`${h.path}|image:${h.imageId}`]:[])];
 export function identity(title:string){return title.replace(/\s*:\s*(rotativo|diario|semanario|periódico|periodico|revista)[\s\S]*/i,'').trim()||title;}
 let last:{shown:string;raw:string;at:number}|null=null
 /** The last failure told to the reader and the technical text behind it, for «Copiar detalles do erro». Never a search or a page. */

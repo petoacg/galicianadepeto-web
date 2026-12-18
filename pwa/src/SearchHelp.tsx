@@ -87,7 +87,7 @@ export function SearchHelp({onBack,onSearch}:{onBack:()=>void;onSearch:(query:st
    <ul>
     <li>{tr('Empeza amplo e vai engadindo: primeiro o apelido e o lugar, despois o nome.','Empieza amplio y ve añadiendo: primero el apellido y el lugar, después el nombre.')}</li>
     <li>{tr('Con «Buscar con filtros» limitas por anos, publicación ou lugar de edición.','Con «Buscar con filtros» limitas por años, publicación o lugar de edición.')}</li>
-    <li>{tr('Garda coa vieira as páxinas boas. En «As túas buscas» repites calquera busca.','Guarda con la vieira las páginas buenas. En «Tus búsquedas» repites cualquier búsqueda.')}</li>
+    <li>{tr('Garda coa vieira as páxinas boas. En «Historial» repites calquera busca.','Guarda con la vieira las páginas buenas. En «Historial» repites cualquier búsqueda.')}</li>
    </ul>
   </Section>
  </article></>;

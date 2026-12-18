@@ -48,3 +48,17 @@ test('sen número impreso, a cápsula conta só imaxes', async ({browser}) => {
     await expect(contador).toHaveAccessibleName('Páx. 2 / 6, ir á páxina');
   } finally { await context.close(); }
 });
+
+test('o historial conserva o número impreso e a posición da imaxe', async ({browser}) => {
+  const {context, tab}=await abrir(browser,3);
+  try {
+    await tab.evaluate(()=>localStorage.setItem('gdpeto-reading-history-on','1'));
+    await tab.reload();
+    await expect(tab.locator('.viewer-page-count')).toHaveText('Páx. 1 · 3/6');
+    await expect.poll(()=>tab.evaluate(()=>JSON.parse(localStorage.getItem('gdpeto-reading-history')||'[]')[0]?.label)).toBe('1');
+    await tab.goto(site.url+'#screen=history');
+    await expect(tab.locator('.history-open').first()).toContainText('Páxina 1 · imaxe 3');
+    await tab.locator('.history-open').first().click();
+    await expect(tab.locator('.viewer-page-count')).toHaveText('Páx. 1 · 3/6');
+  } finally {await context.close();}
+});

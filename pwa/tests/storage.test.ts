@@ -89,3 +89,31 @@ test('a provisional result is saved with its image and settled when the index ar
  const kept=(await store.snapshot()).hits.filter(h=>h.path==='555')
  assert.deepEqual(kept.map(h=>[h.position,h.imageId]),[[5,'77']])
 })
+
+test('PDF pages retain separate notes, folders and the old first-page key through ZIP export/import',async()=>{
+ const doc={title:'Documento PDF de proba',path:'777999',position:1,imageId:'9998',snippets:[]};
+ await store.saveNote(doc,'Nota antiga da primeira páxina');
+ const first={...doc,pdfPage:1},second={...doc,pdfPage:2},third={...doc,pdfPage:3};
+ assert.equal(await store.isSaved(first),true);
+ await store.rememberReading(first);
+ assert.equal((await store.snapshot()).hits.find(h=>h.path===doc.path)?.pdfPage,1);
+ assert.equal(await store.isSaved(second),false);
+ await store.savePageWithReference(second,'Nota da segunda páxina','Cartafol PDF');
+ await store.saveNote(third,'Nota da terceira páxina');
+ await store.rememberReading(second);
+ await store.settleWork(doc.path,[{position:1,imageId:'9998'}]);
+ const data=await store.snapshot();
+ assert.equal(data.notes['777999|1'],'Nota antiga da primeira páxina');
+ assert.equal(data.notes['777999|1|pdf:2'],'Nota da segunda páxina');
+ assert.deepEqual(data.folderMap['777999|1|pdf:2'],['Cartafol PDF']);
+ assert.equal(data.reading?.pdfPage,2);
+ const restored=await readBackup(await exportBackup(await store.preferences()));
+ await store.replacePreferences(restored.preferences);
+ const after=await store.snapshot();
+ assert.deepEqual(after.hits.filter(h=>h.path===doc.path).map(h=>[h.pdfPage??1,h.note]).sort((a,b)=>Number(a[0])-Number(b[0])),[[1,'Nota antiga da primeira páxina'],[2,'Nota da segunda páxina'],[3,'Nota da terceira páxina']]);
+ await store.removeSaved(['777999|1|pdf:2']);
+ assert.equal((await store.snapshot()).annotated.find(h=>h.pdfPage===2&&h.path===doc.path)?.note,'Nota da segunda páxina');
+ await store.restoreLooseNotes();
+ assert.equal(await store.isSaved(second),true);
+ assert.equal(await store.isSaved(first),true);
+});
