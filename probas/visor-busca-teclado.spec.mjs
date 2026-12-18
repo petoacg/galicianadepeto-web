@@ -23,6 +23,50 @@ async function abrir(browser) {
 }
 const caixa = page => page.locator('.facsimile').evaluate(n => { const r = n.getBoundingClientRect(); return [Math.round(r.top), Math.round(r.width)]; });
 
+for (const motion of ['no-preference','reduce']) for(const width of [320,412]) test(`busca local: carga e cero coincidencias na barra (${motion}, ${width})`,async({browser})=>{
+  const {context,page}=await abrir(browser);
+  try{
+    await page.setViewportSize({width,height:alto});
+    await page.emulateMedia({reducedMotion:motion});
+    await page.evaluate(()=>{
+      const original=window.fetch;
+      window.fetch=async (input,options)=>{
+        const params=new URL(String(input),location.href).searchParams;
+        if(params.get('part')==='alto'&&params.get('query')==='fallotexto')return Response.json({ocrText:'',alto:{pageSize:[1000,1400],matches:[],status:'UNAVAILABLE'},matchCount:0});
+        if(params.get('part')!=='alto'||params.get('query')!=='palabraausente')return original(input,options);
+        await new Promise(resolve=>{window.releaseLocalSearch=resolve});
+        return Response.json({ocrText:'outro texto',alto:{pageSize:[1000,1400],matches:[],status:'AVAILABLE'},matchCount:0});
+      };
+    });
+    await page.locator('.match-query').click();
+    await page.locator('.local-search input').fill('palabraausente');
+    await page.locator('.local-search button[type=submit]').click();
+    const counter=page.locator('.match-query small');
+    await expect(counter.locator('.match-loading')).toBeVisible();
+    const height=await page.locator('.viewer-bottom').evaluate(el=>el.getBoundingClientRect().height);
+    await expect(counter).toContainText('Buscando nesta páxina');
+    expect(await counter.locator('.match-loading').evaluate(el=>getComputedStyle(el,'::after').animationName)).toBe(motion==='reduce'?'none':'m3-linear');
+    await page.waitForFunction(()=>typeof window.releaseLocalSearch==='function');
+    await page.evaluate(()=>window.releaseLocalSearch());
+    await expect(counter).toContainText('0/0');
+    await expect(counter).toContainText('Sen coincidencias nesta páxina');
+    expect(await page.locator('.viewer-bottom').evaluate(el=>el.getBoundingClientRect().height)).toBe(height);
+    await expect(page.locator('.viewer-search-status')).toHaveCount(0);
+    await expect(page.getByRole('button',{name:'Seguinte coincidencia'})).toBeDisabled();
+    await page.locator('.match-query').click();
+    await page.locator('.local-search input').fill('fallotexto');
+    await page.locator('.local-search button[type=submit]').click();
+    await expect(page.locator('.match-info')).toBeVisible();
+    await expect(page.locator('.match-query small')).not.toContainText('0/0');
+    expect(await page.locator('.viewer-bottom').evaluate(el=>el.getBoundingClientRect().height)).toBe(height);
+    await page.locator('.match-query').click();
+    const details=page.getByRole('alertdialog');
+    await expect(details).toContainText('Non se puideron consultar');
+    await expect(details.getByRole('button',{name:'Reintentar'})).toBeVisible();
+    await expect(details.getByRole('button',{name:'Editar busca'})).toBeVisible();
+  }finally{await context.close()}
+});
+
 test('ao baixar o teclado a busca péchase e volve a cápsula', async ({browser}) => {
   const {context, page} = await abrir(browser);
   try {

@@ -1131,6 +1131,9 @@ html.apple body *{letter-spacing:normal!important}
 .native-viewer .viewer-matchbar .match-query>span:not(.sr-only):not(.material-icon){min-width:min(10ch,100%);text-align:left;flex:1;font-size:var(--sp-16,1rem);font-weight:500;color:var(--ink)}
 .native-viewer .viewer-matchbar .match-query>small{flex:none;font-size:var(--sp-14,.875rem);color:var(--muted)}
 .match-query>small{display:inline-grid;justify-items:end}.match-query>small>:not(.sr-only){grid-area:1/1}.match-query>small>.match-sizer{visibility:hidden}
+html body .match-query .match-loading{display:block;width:24px;height:4px;align-self:center}
+html body .match-query .match-loading::after{animation-timing-function:linear}
+.match-query .match-info{display:inline-flex;align-items:center;color:var(--primary)}
 .native-viewer .match-query:not(.viewer-matchbar .match-query)>small{justify-items:start}
 .native-viewer .viewer-footer{min-height:52px;padding:0;border-top:0;background:none}
 html:fullscreen body .native-viewer .viewer-footer{padding-bottom:0}
