@@ -74,9 +74,13 @@ for (const theme of ['dark', 'light']) test(`navegador a pantalla completa (${th
   await expect.poll(async () => (await franxa()).opacidade).toBe('0');
   const visor = await caixa(page, '.viewer'), saír = await caixa(page, '.restore-controls');
   expect(visor.y).toBe(24); expect(saír.y - visor.y).toBe(12);
-  // Saír da pantalla completa polo sistema tamén volve á pantalla anterior.
+  // Unha saída que decide o navegador cambia a presentación, non a ruta nin a páxina.
+  const url = page.url();
   await page.evaluate(() => document.exitFullscreen());
-  await expect(page).toHaveURL(/screen=search/);
+  await expect.poll(() => page.evaluate(() => !!document.fullscreenElement)).toBe(false);
+  await page.waitForTimeout(350);
+  await expect(page).toHaveURL(url);
+  await page.goBack(); await expect(page).toHaveURL(/screen=search/);
   await context.close();
 });
 
@@ -145,5 +149,30 @@ for (const theme of ['dark', 'light']) test(`Inicio a pantalla completa (${theme
   await page.evaluate(() => document.exitFullscreen());
   await expect.poll(() => page.evaluate(() => !!document.fullscreenElement)).toBe(false);
   expect((await cor()).banda).toBe(antes.banda);
+  await context.close();
+});
+
+for (const theme of ['dark', 'light']) test(`Atrás e as pestanas conservan a pantalla completa (${theme}); a saída do sistema non navega`, async ({browser}) => {
+  const {context,page}=await abrirInicio(browser,{theme});
+  const full=()=>page.evaluate(()=>!!document.fullscreenElement);
+  await page.getByRole('button',{name:'Pantalla completa',exact:true}).click();
+  await expect.poll(full).toBe(true);
+  await page.getByRole('button',{name:'Axustes'}).click();
+  await expect(page).toHaveURL(/screen=about/); await expect.poll(full).toBe(true);
+  await page.getByRole('button',{name:'Atrás'}).click();
+  await expect(page).toHaveURL(/screen=home/); await expect.poll(full).toBe(true);
+  await page.getByRole('navigation').getByRole('button',{name:'Explorar',exact:true}).click();
+  await expect(page).toHaveURL(/screen=explore/); await expect.poll(full).toBe(true);
+  await page.goBack(); await expect(page).toHaveURL(/screen=home/); await expect.poll(full).toBe(true);
+  await page.getByRole('button',{name:'Axustes'}).click(); await expect(page).toHaveURL(/screen=about/);
+  await page.evaluate(()=>document.exitFullscreen()); await expect.poll(full).toBe(false);
+  await page.waitForTimeout(350); await expect(page).toHaveURL(/screen=about/);
+  await page.getByRole('button',{name:'Atrás'}).click();
+  await expect(page).toHaveURL(/screen=home/); await expect.poll(full).toBe(true);
+  await page.getByRole('button',{name:'Saír da pantalla completa'}).click();
+  await expect.poll(full).toBe(false);
+  await page.getByRole('button',{name:'Axustes'}).click();
+  await page.getByRole('button',{name:'Atrás'}).click();
+  await expect(page).toHaveURL(/screen=home/); await expect.poll(full).toBe(false);
   await context.close();
 });

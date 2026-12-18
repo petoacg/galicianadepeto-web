@@ -83,10 +83,10 @@ export function RowArrows({row,label}:{row:React.RefObject<HTMLDivElement|null>;
  // 15 dec (layout-shift test): it appeared once the row was measured and pushed what follows 52 px down on a desktop.
  // Its place is there from the start; with nothing to scroll it stays, invisible and out of reach.
  const step=(dir:number)=>{const el=row.current;if(!el)return;el.scrollBy({left:dir*el.clientWidth*.85,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})};
- return <div className="row-arrows" role="group" aria-label={label} aria-hidden={!ends||undefined} data-idle={!ends||undefined}><button type="button" className="icon-button" disabled={!ends||ends[0]} onClick={()=>step(-1)} aria-label={tr('Anteriores','Anteriores')}><MaterialIcon name="chevron_left"/></button><button type="button" className="icon-button" disabled={!ends||ends[1]} onClick={()=>step(1)} aria-label={tr('Seguintes','Siguientes')}><MaterialIcon name="chevron_right"/></button></div>;
+ return <div className="row-arrows" role="group" aria-label={label} aria-hidden={!ends||undefined} data-idle={!ends||undefined}><button type="button" className="icon-button" disabled={!ends||ends[0]} onClick={()=>step(-1)} aria-label={'Anteriores'}><MaterialIcon name="chevron_left"/></button><button type="button" className="icon-button" disabled={!ends||ends[1]} onClick={()=>step(1)} aria-label={tr('Seguintes','Siguientes')}><MaterialIcon name="chevron_right"/></button></div>;
 }
 export function TabRootBar({title,children,heading=true}:{title:string;children?:ReactNode;heading?:boolean}){return <header className="tab-root-bar"><span className="tab-root-mark" aria-hidden="true"><ShellIcon size={24}/></span>{heading?<h1>{title}</h1>:<p className="tab-root-title">{title}</p>}{children}</header>}
-export function PageTitle({title,onBack,children}:{title:string;onBack?:()=>void;children?:ReactNode}){return <header className="page-title">{onBack&&<button className="icon-button" onClick={onBack} aria-label={tr('Atrás','Atrás')}><MaterialIcon name="arrow_back" filled/></button>}<h1>{title}</h1>{children}</header>}
+export function PageTitle({title,onBack,children}:{title:string;onBack?:()=>void;children?:ReactNode}){return <header className="page-title">{onBack&&<button className="icon-button" onClick={onBack} aria-label={'Atrás'}><MaterialIcon name="arrow_back" filled/></button>}<h1>{title}</h1>{children}</header>}
 /** remote: Galiciana failed, not the reader (13 dec night, F13): neutral ink, an icon, and the reassurance that nothing of theirs was lost. Red stays for the reader's own actions. */
 /** «Copiar detalles do erro»: what a person needs to tell Pedro what failed (version, how the app runs, the text shown and the technical one), and nothing of what they read or searched. */
 export function CopyErrorDetails({shown}:{shown:string}){
@@ -95,11 +95,11 @@ export function CopyErrorDetails({shown}:{shown:string}){
   const lines=['Galiciana de Peto '+APP_VERSION,new Date().toISOString(),(standalone?'app instalada':'navegador')+' · '+navigator.userAgent,'Mostrado: '+shown,/* 14 dec (Pedro's copy from Índices had no «Técnico»): a screen may word the failure its own way; the technical text of the failure just before still goes with it. */...(f&&f.raw&&(f.shown===shown||Date.now()-f.at<120000)?[...(f.shown!==shown?['Aviso: '+f.shown]:[]),'Técnico: '+f.raw]:[])];
   try{await navigator.clipboard.writeText(lines.join('\n'));setState('done')}catch{setState('failed')}
   setTimeout(()=>setState('idle'),3000)};
- return <button type="button" className="text-button copy-error-details" onClick={()=>void copy()}>{state==='done'?tr('Detalles copiados','Detalles copiados'):state==='failed'?tr('Non se puido copiar','No se pudo copiar'):tr('Copiar detalles do erro','Copiar detalles del error')}</button>}
+ return <button type="button" className="text-button copy-error-details" onClick={()=>void copy()}>{state==='done'?'Detalles copiados':state==='failed'?tr('Non se puido copiar','No se pudo copiar'):tr('Copiar detalles do erro','Copiar detalles del error')}</button>}
 /** 17 dec (critique F3, Pedro: «Sí, F3»): a saved page that cannot be seen offline says so and what is safe, and offers its note;
  * «Abrir Gardados» would take the reader back where they came from, to a picture that is not on the device either. */
 export type SavedOffline={line:string;note?:()=>void};
-export function Status({loading,error,retry,remote=false,saved}:{loading?:boolean;error?:string;retry?:()=>void;remote?:boolean;saved?:SavedOffline}){const savedOff=!!error&&!!saved&&offline(error);return <>{loading&&<ListSkeleton/>}{error&&<div className={'error'+(remote?' remote-error':'')} role="alert">{remote?<p><CloudOff size={20} aria-hidden="true"/><span>{error}<small>{savedOff?saved!.line:offline(error)?tr('Os teus Gardados ábrense sen conexión.','Tus Guardados se abren sin conexión.'):tr('O que gardaches segue aquí.','Lo que guardaste sigue aquí.')}</small></span></p>:<p>{error}</p>}{retry&&<button className="button secondary" onClick={retry}>{tr('Reintentar','Reintentar')}</button>}{savedOff?saved!.note&&<button type="button" className="text-button offline-way-out" onClick={saved!.note}><MaterialIcon name="notes" size={18}/>{tr('Ver a nota','Ver la nota')}</button>:<OfflineWayOut error={error}/>}<CopyErrorDetails shown={error}/></div>}</>}
+export function Status({loading,error,retry,remote=false,saved}:{loading?:boolean;error?:string;retry?:()=>void;remote?:boolean;saved?:SavedOffline}){const savedOff=!!error&&!!saved&&offline(error);return <>{loading&&<ListSkeleton/>}{error&&<div className={'error'+(remote?' remote-error':'')} role="alert">{remote?<p><CloudOff size={20} aria-hidden="true"/><span>{error}<small>{savedOff?saved!.line:offline(error)?tr('Os teus Gardados ábrense sen conexión.','Tus Guardados se abren sin conexión.'):tr('O que gardaches segue aquí.','Lo que guardaste sigue aquí.')}</small></span></p>:<p>{error}</p>}{retry&&<button className="button secondary" onClick={retry}>{'Reintentar'}</button>}{savedOff?saved!.note&&<button type="button" className="text-button offline-way-out" onClick={saved!.note}><MaterialIcon name="notes" size={18}/>{tr('Ver a nota','Ver la nota')}</button>:<OfflineWayOut error={error}/>}<CopyErrorDetails shown={error}/></div>}</>}
 /** (14 dec): without a connection the error is not a dead end; what is saved opens offline (publicada.spec.mjs proves it). */
 export function offline(error:string){return /conexión|conexion/i.test(error)||navigator.onLine===false}
 export function OfflineWayOut({error}:{error:string}){return offline(error)?<button type="button" className="text-button offline-way-out" onClick={()=>window.dispatchEvent(new Event('gdpeto-open-saved'))}><ShellIcon size={18} selected={false} still/>{tr('Abrir Gardados','Abrir Guardados')}</button>:null}
@@ -134,7 +134,7 @@ export function ClearableField({value,onChange,label,placeholder,onSearch,clearL
   <input ref={field} aria-label={ariaLabel||label||placeholder} value={value} placeholder={placeholder} inputMode={inputMode} maxLength={maxLength} autoComplete="off" autoCorrect="off" spellCheck={false} autoFocus={autoFocus} onFocus={onFocus} enterKeyHint={onSearch?'search':'done'} onChange={e=>onChange(e.target.value)} onKeyDown={e=>{if(e.key==='Enter'){e.preventDefault();if(onSearch)onSearch();(e.target as HTMLInputElement).blur()}}}/>
   {value?<button type="button" className="icon-button" aria-label={clearLabel||(label?tr(`Borrar ${label.toLocaleLowerCase()}`,`Borrar ${label.toLocaleLowerCase()}`):tr('Borrar o texto','Borrar el texto'))} onClick={()=>{onChange('');field.current?.focus()}}><MaterialIcon name="close"/></button>
   :onHelp?<button type="button" className="icon-button" aria-label={tr('Como buscar','Cómo buscar')} title={tr('Como buscar','Cómo buscar')} onClick={onHelp}><MaterialIcon name="help_outline"/></button>:null}
-  {go&&onSearch&&<button type="button" className="icon-button home-search-go" aria-label={tr('Buscar','Buscar')} title={tr('Buscar','Buscar')} onClick={()=>{if(!value.trim()&&!allowEmpty){field.current?.focus();return}onSearch()}}><MaterialIcon name="search"/></button>}
+  {go&&onSearch&&<button type="button" className="icon-button home-search-go" aria-label={'Buscar'} title={'Buscar'} onClick={()=>{if(!value.trim()&&!allowEmpty){field.current?.focus();return}onSearch()}}><MaterialIcon name="search"/></button>}
  </label>
 }
 
@@ -199,9 +199,21 @@ export function SortMenu({label,items,disabled,align}:{label:ReactNode;disabled?
  </span>
 }
 
+/** Only new content enters; a list already available from memory is ready from the first frame.
+ * Limit the number of composited rows and leave every control interactive throughout. */
+export function useContentArrival(ready:boolean,selector:string){
+ const seen=useRef(ready);
+ useLayoutEffect(()=>{
+  if(!ready||seen.current)return;seen.current=true;
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const offset=keyboardInput()?'none':'translateY(6px)';
+  Array.from(document.querySelectorAll(selector)).slice(0,4).forEach((row,i)=>row.animate?.([{opacity:.55,transform:offset},{opacity:1,transform:'none'}],{duration:200,delay:i*20,easing:'cubic-bezier(.23,1,.32,1)',fill:'backwards'}));
+ },[ready,selector]);
+}
+
 /** A designed wait: a fine bar and rows with the shape of what is coming, never a loose spinner. */
-export function ListSkeleton({rows=4,thumbs=false}:{rows?:number;thumbs?:boolean}){
- return <div className="list-skeleton" role="status" aria-label={tr('Consultando Galiciana…','Consultando Galiciana…')}>
+export function ListSkeleton({rows=4,thumbs=false,label='Consultando Galiciana…'}:{rows?:number;thumbs?:boolean;label?:string}){
+ return <div className="list-skeleton" role="status" aria-label={label}>
   <div className="m3-linear-progress"/>
   {Array.from({length:rows},(_,i)=><div className={'skeleton-row'+(thumbs?' with-thumb':'')} key={i}>{thumbs&&<span className="skeleton-thumb"/>}<span className="skeleton-lines"><span className="skeleton-line" style={{width:`${[78,64,86,58][i%4]}%`}}/><span className="skeleton-line short" style={{width:`${[44,36,50,30][i%4]}%`}}/></span></div>)}
  </div>
@@ -259,5 +271,5 @@ export function BackToTop({hidden}:{hidden:boolean}){
   const on=()=>{if(!frame)frame=requestAnimationFrame(check)};
   addEventListener('scroll',on,{passive:true});return()=>{removeEventListener('scroll',on);cancelAnimationFrame(frame)}},[]);
  const visible=shown&&!hidden;
- return <button type="button" className="back-to-top" data-shown={visible||undefined} tabIndex={visible?0:-1} aria-hidden={!visible||undefined} onClick={e=>{window.scrollTo({top:0,behavior:'instant'});setShown(false);const h=(e.currentTarget.closest('.kept-search')??document.getElementById('main'))?.querySelector<HTMLElement>('h1');if(h){h.tabIndex=-1;h.focus({preventScroll:true})}}}><MaterialIcon name="arrow_upward"/>{tr('Arriba','Arriba')}</button>;
+ return <button type="button" className="back-to-top" data-shown={visible||undefined} tabIndex={visible?0:-1} aria-hidden={!visible||undefined} onClick={e=>{window.scrollTo({top:0,behavior:'instant'});setShown(false);const h=(e.currentTarget.closest('.kept-search')??document.getElementById('main'))?.querySelector<HTMLElement>('h1');if(h){h.tabIndex=-1;h.focus({preventScroll:true})}}}><MaterialIcon name="arrow_upward"/>{'Arriba'}</button>;
 }

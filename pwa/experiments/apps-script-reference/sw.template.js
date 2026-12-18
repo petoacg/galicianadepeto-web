@@ -25,8 +25,18 @@ self.addEventListener('install', event => event.waitUntil(
     if (failed.length) throw results[startup.indexOf(failed[0])].reason;
   })));
 
-// The app's "Actualizar" button asks the waiting worker to take over (as the gateway build's sw does).
-self.addEventListener('message', event => { if (event.data && event.data.type === 'ACTIVATE') self.skipWaiting(); });
+// An older client can still request its manual update. New clients only activate at a safe time.
+self.addEventListener('message', event => {
+  if (event.data?.type === 'ACTIVATE') event.waitUntil(self.skipWaiting());
+  if (event.data?.type !== 'AUTO_ACTIVATE') return;
+  event.waitUntil((async () => {
+    const clients = await self.clients.matchAll({type: 'window', includeUncontrolled: true});
+    const alone = clients.every(client => client.id === event.source?.id || !client.url.startsWith(self.registration.scope));
+    const accepted = alone && Date.now() <= event.data.deadline;
+    event.ports[0]?.postMessage(accepted);
+    if (accepted) await self.skipWaiting();
+  })());
+});
 
 // Al actualizar se conservan las piezas opcionales que siguen siendo las mismas (las del PDF).
 async function tidy() {
@@ -44,7 +54,7 @@ async function tidy() {
 self.addEventListener('activate', event => event.waitUntil(tidy()));
 
 // La app se abre con la copia guardada, sin esperar a la red. La versión nueva la busca el navegador
-// por detrás (sw.js) y se ofrece con «Actualizar». Sin copia completa, se pide a la red.
+// por detrás (sw.js) y se aplica cando a aplicación está libre. Sin copia completa, se pide a la red.
 async function open(request) {
   const cache = await caches.open(key);
   const [page, ...files] = await Promise.all(['./', ...essential].map(path => cache.match(path)));

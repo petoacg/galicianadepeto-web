@@ -69,19 +69,13 @@ test('abre aunque la red no responda', async ({app}) => {
   await app.page.reload({waitUntil: 'commit'}); await app.ready();
   expect(Date.now() - start).toBeLessThan(4000);
 });
-test('la versión nueva se ofrece, y al actualizar sólo baja lo que cambió', async ({app}) => {
+test('la versión nueva se aplica al abrir y sólo baja lo que cambió', async ({app}) => {
   await app.page.goto(app.site.url); await app.ready(); await app.controlled();
   // Una pieza del PDF ya usada debe seguir guardada después de actualizar.
   const pdf = (await readdir(root + 'fonts')).find(name => name.startsWith('NotoSans'));
   await app.page.evaluate(path => fetch(path).then(r => r.arrayBuffer()), 'fonts/' + pdf);
   app.site.state.change = newer; app.site.state.requests.length = 0;
   await app.page.reload();
-  await expect(app.page.getByText('Nova versión dispoñible')).toBeVisible();
-  // Hasta que la persona acepta, se sigue con la versión anterior.
-  await expect(app.page.locator('html')).not.toHaveAttribute('data-nova');
-  // El diálogo sale solo al abrir la app con una versión esperando.
-  await expect(app.page.getByRole('alertdialog')).toContainText('Hai unha versión nova da aplicación');
-  await app.page.getByRole('alertdialog').getByRole('button', {name: 'Actualizar'}).click();
   await expect(app.page.locator('html')).toHaveAttribute('data-nova', ''); await app.ready();
   expect(app.site.state.requests.filter(path => /\/(assets|fonts)\//.test(path))).toEqual([]);
   expect(await app.page.evaluate(async path => !!(await caches.match(new URL(path, location.href).href)), 'fonts/' + pdf)).toBe(true);
@@ -102,31 +96,73 @@ test('si falta ' + que + ' y el servidor ya cambió, se abre la versión nueva',
   await app.page.reload(); await app.ready();
   await expect(app.page.locator('html')).toHaveAttribute('data-nova', '');
 });
-test('el aviso de versión nueva se anuncia', async ({app}) => {
+test('el aviso de actualización terminada se anuncia sólo una vez', async ({app}) => {
   await app.page.goto(app.site.url); await app.ready(); await app.controlled();
+  const notice = app.page.getByRole('status').filter({hasText: 'Actualizouse á versión'});
+  await expect(notice).toHaveCount(0);
   app.site.state.change = newer; await app.page.reload();
-  await expect(app.page.getByRole('status').filter({hasText: 'Nova versión dispoñible'})).toBeVisible();
+  await expect(app.page.locator('html')).toHaveAttribute('data-nova', '');
+  await expect(notice).toBeVisible();
+  await expect(app.page.getByRole('alertdialog')).toHaveCount(0);
+  const nav = app.page.getByRole('navigation',{name:'Navegación principal'});
+  await nav.getByRole('button',{name:'Gardados',exact:true}).click();
+  await expect(notice).toHaveCount(0);
+  await nav.getByRole('button',{name:'Buscar',exact:true}).click();
+  await expect(notice).toHaveCount(0);
+  await app.page.reload(); await app.ready();
+  await expect(notice).toHaveCount(0);
 });
-test('el diálogo de versión nueva sale cada vez que se abre la app, y «Agora non» deja el aviso', async ({app}) => {
-  await app.page.goto(app.site.url); await app.ready(); await app.controlled();
-  app.site.state.change = newer; await app.page.reload();
-  const dialog = app.page.getByRole('alertdialog');
-  await expect(dialog).toContainText('Hai unha versión nova da aplicación');
-  await dialog.getByRole('button', {name: 'Agora non'}).click();
-  await expect(dialog).toHaveCount(0);
-  await expect(app.page.getByText('Nova versión dispoñible')).toBeVisible();
-  // En la misma apertura no vuelve a salir solo; el botón del aviso lo abre.
-  await app.page.waitForTimeout(1200);
-  await expect(dialog).toHaveCount(0);
-  await app.page.locator('.update-banner').getByRole('button', {name: 'Actualizar'}).click();
-  await expect(dialog).toBeVisible();
-  await dialog.getByRole('button', {name: 'Agora non'}).click();
-  // Cerrar el diálogo vuelve un paso atrás en el historial: recargar antes de que acabe cortaba la recarga (ERR_ABORTED).
-  await expect(dialog).toHaveCount(0);
-  await app.page.waitForFunction(() => !history.state?.gdpOverlay);
-  // Al abrir la app otra vez, sale de nuevo.
-  await app.page.reload();
-  await expect(dialog).toContainText('Hai unha versión nova da aplicación');
+test('una versión pendiente no interrumpe una nota en edición', async ({app, context}) => {
+  await simulate(context, []);
+  const {page} = app;
+  await page.goto(app.site.url); await app.ready(); await app.controlled();
+  await busca(page, 'mestre canteiro');
+  await page.locator('.thumb-button').first().click();
+  await page.getByRole('button',{name:'Accións desta páxina'}).click();
+  await page.getByRole('button',{name:'Nota de referencia'}).click();
+  await page.locator('#reference-note').fill('Pista aínda sen gardar');
+  app.site.state.change = newer;
+  await page.evaluate(async () => (await navigator.serviceWorker.getRegistration()).update());
+  await page.waitForFunction(async () => !!(await navigator.serviceWorker.getRegistration()).waiting);
+  await page.waitForTimeout(1600);
+  await expect(page.locator('#reference-note')).toHaveValue('Pista aínda sen gardar');
+  await expect(page.locator('html')).not.toHaveAttribute('data-nova');
+  await page.locator('.note-save').click();
+  await page.waitForFunction(()=>!history.state?.gdpOverlay);
+  await page.getByRole('button',{name:'Volver',exact:true}).click(); await expect(page).toHaveURL(/screen=search/);
+  await page.getByRole('navigation',{name:'Navegación principal'}).getByRole('button',{name:'Buscar',exact:true}).click();
+  await expect(page.locator('html')).toHaveAttribute('data-nova','');
+});
+test('a outra xanela aberta conserva a súa sesión; actualizarase ao quedar libre', async ({app, context}) => {
+  const {page} = app;
+  await page.goto(app.site.url); await app.ready(); await app.controlled();
+  const other = await context.newPage();
+  await other.goto(app.site.url);
+  await other.waitForFunction(() => !!navigator.serviceWorker.controller);
+  app.site.state.change = newer;
+  await page.reload(); await app.ready();
+  await page.waitForFunction(async () => !!(await navigator.serviceWorker.getRegistration()).waiting);
+  await page.waitForTimeout(1800);
+  await expect(page.locator('html')).not.toHaveAttribute('data-nova');
+  await expect(other.locator('html')).not.toHaveAttribute('data-nova');
+  await other.close();
+  await page.reload();
+  await expect(page.locator('html')).toHaveAttribute('data-nova','');
+  await app.ready();
+});
+test('a actualización espera mentres o documento está a pantalla completa', async ({app}) => {
+  const {page} = app;
+  await page.goto(app.site.url); await app.ready(); await app.controlled();
+  await page.evaluate(()=>document.documentElement.requestFullscreen());
+  await expect.poll(()=>page.evaluate(()=>!!document.fullscreenElement)).toBe(true);
+  app.site.state.change = newer;
+  await page.evaluate(async ()=>(await navigator.serviceWorker.getRegistration()).update());
+  await page.waitForFunction(async()=>!!(await navigator.serviceWorker.getRegistration()).waiting);
+  await page.waitForTimeout(1600);
+  await expect(page.locator('html')).not.toHaveAttribute('data-nova');
+  await expect.poll(()=>page.evaluate(()=>!!document.fullscreenElement)).toBe(true);
+  await page.evaluate(()=>document.exitFullscreen());
+  await expect(page.locator('html')).toHaveAttribute('data-nova','');
 });
 test('al compartir el enlace hay título, texto e imagen', async ({site, request}) => {
   const page = await (await request.get(site.url)).text();
@@ -159,6 +195,40 @@ const busca = async (page, text) => {
   await page.getByRole('textbox', {name: 'A túa busca'}).fill(text);
   await page.getByRole('textbox', {name: 'A túa busca'}).press('Enter');
 };
+for (const reducedMotion of ['no-preference', 'reduce']) test(`a entrada dos resultados e das pestanas é breve e non se repite ao volver (${reducedMotion})`, async ({app, context}) => {
+  await simulate(context, []);
+  const {page} = app;
+  await page.emulateMedia({reducedMotion});
+  await page.addInitScript(() => {
+    globalThis.__arrivals = [];
+    const animate = Element.prototype.animate;
+    Element.prototype.animate = function(frames, options) {
+      if(this.id==='main'||this.matches('.work-heading,.hit,.actions-tip')) globalThis.__arrivals.push({target:this.id||this.className,frames,options});
+      return animate.call(this,frames,options);
+    };
+  });
+  await page.goto(app.site.url); await app.ready();
+  const nav = page.getByRole('navigation', {name:'Navegación principal'});
+  await nav.getByRole('button',{name:'Gardados',exact:true}).click();
+  await expect(page.getByRole('heading',{name:'Gardados',exact:true})).toBeVisible();
+  const tab = await page.evaluate(()=>globalThis.__arrivals.filter(a=>a.target==='main'));
+  if(reducedMotion==='reduce') expect(tab).toHaveLength(0);
+  else { expect(tab).toHaveLength(1); expect(tab[0].frames.every(frame=>!frame.transform)).toBe(true); expect(tab[0].options.duration).toBeLessThan(220); }
+  await nav.getByRole('button',{name:'Buscar',exact:true}).click();
+  await busca(page,'mestre canteiro');
+  await expect(page.locator('.hit')).toHaveCount(2);
+  const arrivals = () => page.evaluate(()=>globalThis.__arrivals.filter(a=>a.target!=='main'));
+  const first = await arrivals();
+  if(reducedMotion==='reduce') expect(first).toHaveLength(0);
+  else {
+    expect(first.length).toBeGreaterThan(0); expect(first.length).toBeLessThanOrEqual(4);
+    expect(first.every(a=>a.options.duration+a.options.delay<=260)).toBe(true);
+  }
+  await page.locator('.thumb-button').first().click();
+  await expect(page).toHaveURL(/screen=viewer/);
+  await page.goBack(); await expect(page.locator('.hit')).toHaveCount(2);
+  expect(await arrivals()).toEqual(first);
+});
 test('a axuda inicial e os controis seguen visibles con letra grande a 320 px', async ({app, context}) => {
   await simulate(context, []);
   const {page, site}=app;
@@ -492,29 +562,23 @@ test('todo lo que nombra el service worker existe', async ({site, request}) => {
   for (const [, path] of worker.matchAll(/"(\.\/[^"]*)"/g)) expect((await request.get(new URL(path, site.url).href)).status(), path).toBe(200);
 });
 // La app instalada vuelve del segundo plano sin recargar: al volver tiene que mirar si hay versión nueva.
-test('al volver a la app se busca la versión nueva sin recargar', async ({app}) => {
+test('al volver a Inicio se busca y aplica una versión nueva si la app está libre', async ({app}) => {
   await app.page.addInitScript(() => { const real = Date.now.bind(Date); globalThis.__skew = 0; Date.now = () => real() + globalThis.__skew; });
   await app.page.goto(app.site.url); await app.ready(); await app.controlled();
   app.site.state.change = newer;
   // Menos de un minuto después no vuelve a preguntar.
   await app.page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
   await app.page.waitForTimeout(500);
-  await expect(app.page.getByText('Nova versión dispoñible')).toHaveCount(0);
+  await expect(app.page.locator('html')).not.toHaveAttribute('data-nova');
   await app.page.evaluate(() => { globalThis.__skew = 120_000; document.dispatchEvent(new Event('visibilitychange')); });
-  await expect(app.page.getByText('Nova versión dispoñible')).toBeVisible();
+  await expect(app.page.locator('html')).toHaveAttribute('data-nova','');
 });
-test('en Axustes se busca a man: última versión, versión nueva y Actualizar', async ({app}) => {
+test('en Axustes se busca a man e actualiza automaticamente', async ({app}) => {
   await app.page.goto(app.site.url + '#screen=about'); await app.controlled();
   const row = app.page.locator('.about-row').filter({hasText: 'Comprobar se hai versión nova'});
-  const width = async () => (await row.getByRole('button').boundingBox()).width;
-  const before = await width();
   await row.getByRole('button', {name: 'Comprobar'}).click();
   await expect(row.getByText('Xa tes a última versión.')).toBeVisible();
   app.site.state.change = newer;
   await row.getByRole('button', {name: 'Comprobar'}).click();
-  await expect(row.getByText('Hai unha versión nova lista.')).toBeVisible();
-  expect(await width()).toBe(before);
-  await row.getByRole('button', {name: 'Actualizar'}).click();
-  await app.page.getByRole('alertdialog').getByRole('button', {name: 'Actualizar'}).click();
   await expect(app.page.locator('html')).toHaveAttribute('data-nova', '');
 });
