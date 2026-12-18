@@ -19,7 +19,10 @@ type Entry={kind:'search';at:number;search:SearchPreset}|{kind:'reading';at:numb
 type Filter='all'|'searches'|'readings';
 const label=(s:SearchPreset)=>s.query||s.title||s.author||s.place||(s.yearFrom||s.yearTo?tr(`Busca de ${s.yearFrom||'…'} a ${s.yearTo||'…'}`,`Búsqueda de ${s.yearFrom||'…'} a ${s.yearTo||'…'}`):tr('Consulta sen palabras','Consulta sin palabras'));
 const HISTORY_BATCH=50;
-const summary=(s:SearchPreset)=>[s.fullText===false?'Catálogo':'Texto completo',s.advanced&&s.title&&`${'Título'}: ${s.title}`,s.advanced&&s.author&&`${'Autor'}: ${s.author}`,s.place&&`${'Lugar'}: ${s.place}`,s.section&&`${'Tema'}: ${s.section}`,(s.yearFrom||s.yearTo)&&`${s.yearFrom||'…'}–${s.yearTo||'…'}`].filter(Boolean).join('\u00a0· ');
+const summary=(s:SearchPreset)=>[
+ (s.yearFrom||s.yearTo)&&`${s.yearFrom||'…'}–${s.yearTo||'…'}`,
+ s.fullText===false?'Catálogo':'Texto completo',
+ s.advanced&&s.title&&`${'Título'}: ${s.title}`,s.advanced&&s.author&&`${'Autor'}: ${s.author}`,s.place&&`${'Lugar'}: ${s.place}`,s.section&&`${'Tema'}: ${s.section}`].filter(Boolean).join('\u00a0· ');
 const criteria=(s:SearchPreset)=>JSON.stringify([s.query,s.title??'',s.author??'',s.place??'',s.yearFrom??'',s.yearTo??'',s.section??'',s.fullText??true]);
 const clock=(at:number)=>{const d=new Date(at);return `${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`};
 function dayOf(at:number){

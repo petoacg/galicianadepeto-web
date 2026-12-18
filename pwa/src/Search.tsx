@@ -144,7 +144,8 @@ const [allRecords,setAllRecords]=useState(false);
   :preset.yearFrom?`Desde ${preset.yearFrom}`:preset.yearTo?tr(`Ata ${preset.yearTo}`,`Hasta ${preset.yearTo}`):'';
  const appliedFilters=[preset.title&&`${'Título'}: ${preset.title}`,preset.author&&`${'Autor'}: ${preset.author}`,preset.place&&`${'Lugar'}: ${preset.place}`,periodLabel,preset.section&&`${'Tema'}: ${preset.section}`].filter(Boolean).join(' · ');
  const clearFilters=()=>{const next={...draft,title:'',author:'',place:'',yearFrom:'',yearTo:'',section:'',advanced:false};setDraft(next);void store.saveDraft(next).catch(e=>setError(errorText(e)))};
- const focusSearchProblem=(form:HTMLFormElement)=>{if(yearError){setPeriodFilters(true);requestAnimationFrame(()=>yearToRef.current?.focus());return}form.querySelector<HTMLInputElement>('input')?.focus();setMessage(tr('Engade palabras, unha publicación, autor, lugar ou anos para buscar.','Añade palabras, una publicación, autor, lugar o años para buscar.'))};
+ const correctPeriod=()=>{setPeriodFilters(true);requestAnimationFrame(()=>yearToRef.current?.focus())};
+ const focusSearchProblem=(form:HTMLFormElement)=>{if(yearError){correctPeriod();return}form.querySelector<HTMLInputElement>('input')?.focus();setMessage(tr('Engade palabras, unha publicación, autor, lugar ou anos para buscar.','Añade palabras, una publicación, autor, lugar o años para buscar.'))};
  const canSearch=!yearError&&!!(draft.query.trim()||draft.title?.trim()||draft.author?.trim()||draft.place?.trim()||draft.yearFrom?.trim()||draft.yearTo?.trim());
  // The form opened with nothing in it brings back the last draft with its filters, as Android does.
  useEffect(()=>{if(!initialForm)return;const empty=!preset.query&&!preset.title&&!preset.author&&!preset.place&&!preset.yearFrom&&!preset.yearTo&&!preset.section;if(!empty)return;void store.snapshot().then(snap=>{const d=snap.draft;if(!d)return;setDraft({...emptyPreset,...d,advanced:true});setPublicationFilters(!!(d.title||d.author||d.place));setPeriodFilters(!!(d.yearFrom||d.yearTo))}).catch(()=>{})},[]);
@@ -157,6 +158,7 @@ if(!canSearch&&!yearError){focusSearchProblem(e.currentTarget as HTMLFormElement
  onSubmit(next,form)};
  const [saveResult,setSaveResult]=useState<{key:string;error?:string}|null>(null);
  const savedHere=saveResult?.key===JSON.stringify(draft)?saveResult:null;
+ const presetSaved=!!savedHere&&!savedHere.error;
  async function savePreset(value:SearchPreset){
   const key=JSON.stringify(value);
   try{await store.saveSearch(value);setSaveResult({key})}
@@ -184,7 +186,8 @@ if(!canSearch&&!yearError){focusSearchProblem(e.currentTarget as HTMLFormElement
  // (0.6.70): a wait that goes past 4 s says what Galiciana is doing, as the viewer does.
 
  return <><PageTitle title={form?'Buscar con filtros':'Resultados'} onBack={()=>{if(picking){endPicking();return}onBack()}}/><div className="content search-screen">{form?<form onSubmit={submit} className="search-form">
- <div className="row search-form-links"><button className="text-button" type="button" onClick={onHistory}>{'Historial'}</button><button className="text-button" type="button" onClick={e=>{if(!canSearch){focusSearchProblem(e.currentTarget.closest('form')!);return}void savePreset(draft)}}><MaterialIcon name="bookmark_add" size={18}/><span aria-live="polite">{savedHere&&!savedHere.error?tr('Busca gardada','Búsqueda guardada'):tr('Gardar busca','Guardar búsqueda')}</span></button></div>
+ <div className="row search-form-links"><button className="text-button" type="button" onClick={onHistory}>{presetSaved?'Ver en Historial':'Historial'}</button>
+ <button className="text-button" type="button" onClick={e=>{if(!canSearch){focusSearchProblem(e.currentTarget.closest('form')!);return}void savePreset(draft)}}><MaterialIcon name="bookmark_add" size={18}/><span aria-live="polite">{presetSaved?tr('Busca gardada','Búsqueda guardada'):tr('Gardar busca','Guardar búsqueda')}</span></button></div>
  {savedHere?.error&&<p className="search-form-small error-text" role="alert">{savedHere.error}</p>}
  <ClearableField value={draft.query} onChange={v=>update('query',v)} label={tr('A túa busca','Tu búsqueda')} placeholder={tr('Palabras, persoas ou lugares','Palabras, personas o lugares')} onSearch={()=>{if(canSearch)(document.querySelector('.search-form') as HTMLFormElement|null)?.requestSubmit()}}/>
  <p className="search-form-label">{'Buscar en'}</p>
@@ -193,9 +196,10 @@ if(!canSearch&&!yearError){focusSearchProblem(e.currentTarget as HTMLFormElement
  {onGuide&&<button className="text-button" type="button" onClick={onGuide}>{tr('Como buscar mellor','Cómo buscar mejor')}</button>}
  <button type="button" className="text-button search-form-toggle" aria-expanded={publicationFilters} onClick={()=>setPublicationFilters(!publicationFilters)}><MaterialIcon name={publicationFilters?'expand_less':'expand_more'} size={20}/>{publicationFilters?tr('Ocultar publicación, autor e lugar','Ocultar publicación, autor y lugar'):tr('Publicación, autor e lugar','Publicación, autor y lugar')}</button>
  {publicationFilters&&<div className="search-form-fields">{(['title','author','place'] as const).map((field,i)=><ClearableField key={field} value={draft[field]||''} onChange={v=>update(field,v)} label={['Título','Autor',tr('Lugar de edición/impresión','Lugar edición/impresión')][i]}/>)}</div>}
- <button type="button" className="text-button search-form-toggle" aria-expanded={periodFilters} onClick={()=>setPeriodFilters(!periodFilters)}><MaterialIcon name={periodFilters?'expand_less':'expand_more'} size={20}/>{periodFilters?tr('Ocultar período','Ocultar periodo'):tr('Período de publicación','Periodo de publicación')}</button>
+ <button type="button" className="text-button search-form-toggle" aria-expanded={periodFilters} aria-describedby={yearError&&!periodFilters?'year-range-error':undefined} onClick={()=>!periodFilters&&yearError?correctPeriod():setPeriodFilters(!periodFilters)}><MaterialIcon name={periodFilters?'expand_less':'expand_more'} size={20}/>{periodFilters?tr('Ocultar período','Ocultar periodo'):tr('Período de publicación','Periodo de publicación')}</button>
  {periodFilters&&<div className="search-form-years">{(['yearFrom','yearTo'] as const).map((field,i)=><ClearableField key={field} inputRef={i?yearToRef:yearFromRef} errorId={i&&yearError?'year-range-error':undefined} value={draft[field]||''} onChange={v=>update(field,v.replace(/\D/g,'').slice(0,4))} inputMode="numeric" maxLength={4} label={i?tr('Ano ata','Año hasta'):tr('Ano desde','Año desde')}/>)}</div>}
- {periodFilters&&yearError&&<p id="year-range-error" role="status" className="search-form-small error-text">{yearError}</p>}
+ {yearError&&<p id="year-range-error" role="status" className="search-form-small error-text">{yearError}</p>}
+ {yearError&&!periodFilters&&<button type="button" className="text-button correct-period" onClick={correctPeriod}>{tr('Corrixir período','Corregir periodo')}</button>}
  <button type="button" className="text-button search-themes-toggle" aria-controls="search-theme-options" aria-expanded={themesOpen} onClick={()=>setThemesOpen(!themesOpen)}><MaterialIcon name={themesOpen?'expand_less':'expand_more'} size={20}/>{draft.section?tr(`Tema: ${draft.section}`,`Tema: ${draft.section}`):tr('Tema orientativo','Tema orientativo')}</button>
  {themesOpen&&<div id="search-theme-options"><p className="search-form-small">{tr('Engade á consulta estas palabras, en castelán porque así se escribían os xornais. Non distingue as seccións do xornal.','Añade a la consulta estas palabras, en castellano porque así se escribían los periódicos. No distingue las secciones del periódico.')}</p>
  <div className="search-theme-chips">{themes.map(section=><button type="button" className="native-chip" aria-pressed={draft.section===section} key={section} onClick={()=>update('section',draft.section===section?'':section)}>{section}</button>)}</div></div>}

@@ -84,9 +84,14 @@ test('erro de período e confirmación na busca avanzada', async ({page}) => {
   await expect(to).toHaveAttribute('aria-invalid','true');
   await expect(to).toHaveAccessibleDescription(/ano final/i);
   await expect(page.locator('.search-form-footer')).toHaveCSS('position','static');
+  await page.getByRole('button',{name:'Ocultar período'}).click();
+  await expect(page.locator('#year-range-error')).toBeVisible();
+  await page.getByRole('button',{name:'Corrixir período'}).click();
+  await expect(to).toBeFocused();
   await to.fill('1920');
   await page.getByRole('button',{name:'Gardar busca'}).press('Enter');
   await expect(page.getByRole('button',{name:'Busca gardada'})).toBeFocused();
+  await expect(page.getByRole('button',{name:'Ver en Historial'})).toBeVisible();
   await to.fill('1930');
   await expect(page.getByRole('button',{name:'Gardar busca'})).toBeVisible();
 });
@@ -155,4 +160,28 @@ test('ampliar unha consulta de dúas palabras desde Opcións',async ({page})=>{
   await options.click();
   await expect(options).toHaveAttribute('aria-expanded','true');
   await expect(page.getByRole('button',{name:'Buscar tamén páxinas sen todas as palabras'})).toBeVisible();
+});
+
+test('o período distingue buscas gardadas co mesmo título longo', async ({page}) => {
+  await page.setViewportSize({width:320,height:640});
+  await page.goto(site.url);
+  const button = name => page.getByRole('button',{name,exact:true});
+  await button('Buscar con filtros').click();
+  await page.locator('form input').first().fill('Pontevedra');
+  await button('Publicación, autor e lugar').click();
+  await page.locator('.search-form-fields input').first().fill('Boletín Oficial de la Provincia de Pontevedra');
+  await button('Período de publicación').click();
+  await page.getByRole('textbox',{name:'Ano desde'}).fill('1900');
+  for (const end of ['1909','1929']) {
+    await page.getByRole('textbox',{name:'Ano ata'}).fill(end);
+    await button('Gardar busca').click();
+    await expect(button('Ver en Historial')).toBeVisible();
+  }
+  await button('Ver en Historial').click();
+  const summaries = page.locator('.history-kept small');
+  await expect(summaries).toHaveCount(2);
+  for (const end of ['1909','1929']) {
+    const row = summaries.filter({hasText:'1900–'+end});
+    await expect(row).toHaveText(new RegExp('^1900–'+end));
+  }
 });
