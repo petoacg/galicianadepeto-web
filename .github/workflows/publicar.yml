@@ -88,7 +88,7 @@ jobs:
             rm -rf "$dir"
             cp -a "$SITE/$dir" "$dir"
           done
-          for file in index.html sw.js .nojekyll README.md manifest.webmanifest icon.svg icon-192.png icon-512.png apple-touch-icon.png install-badge.svg compartir.jpg; do
+          for file in index.html abrir.html sw.js .nojekyll README.md manifest.webmanifest icon.svg icon-192.png icon-512.png apple-touch-icon.png install-badge.svg compartir.jpg; do
             cp -a "$SITE/$file" "$file"
           done
           js=$(grep -o 'assets/app-[^"]*\.js' index.html)
@@ -104,7 +104,7 @@ jobs:
           set -eu
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A -- index.html sw.js .nojekyll README.md manifest.webmanifest icon.svg icon-192.png icon-512.png apple-touch-icon.png install-badge.svg compartir.jpg assets fonts hoxe dias screenshots pwa/src/Viewer.tsx pwa/src/app.css pwa/src/components.tsx pwa/src/version.ts pwa/package.json pwa/package-lock.json
+          git add -A -- index.html abrir.html sw.js .nojekyll README.md manifest.webmanifest icon.svg icon-192.png icon-512.png apple-touch-icon.png install-badge.svg compartir.jpg assets fonts hoxe dias screenshots pwa/src/Viewer.tsx pwa/src/app.css pwa/src/components.tsx pwa/src/version.ts pwa/package.json pwa/package-lock.json
           if git diff --cached --quiet; then
             echo "La web compilada no cambia."
             exit 0

@@ -213,6 +213,8 @@ if (endpoint) {
     startupChunks.map(c => '<link rel="modulepreload" href="./assets/' + c + '">').join('') +
     '<script type="module" src="./assets/' + entryJs + '" onerror="gdpFail()"></script></body></html>';
   await writeFile(new URL('index.html',site),page);
+  // Unha entrada de rede para recuperar a app cando unha xanela conserva o servizo anterior.
+  await writeFile(new URL('abrir.html',site),page);
   await rm(new URL('hoxe/',site),{recursive:true,force:true});
   await mkdir(new URL('hoxe/',site),{recursive:true});
   for (const name of hoxeFiles.filter(n => /^\d{4}-\d{2}\.json$/.test(n))) await copyFile(new URL('public/hoxe/'+name,project),new URL('hoxe/'+name,site));

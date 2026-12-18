@@ -17,9 +17,24 @@ async function fill(cache, path) {
   if (!response.ok) throw Error(path + ': ' + response.status);
   await cache.put(url.href, response);
 }
+// 0.6.172: unha etiqueta absoluta ensanchaba Inicio e deixaba o diálogo de instalación fóra da pantalla.
+// Se a versión nova espera porque hai outra xanela aberta, reparar só a folla de estilo daquela
+// versión permite que a seguinte recarga xa funcione. Os datos persoais e o resto da caché non se modifican.
+async function repair172() {
+  const affected = 'gdp-pages-c9af3e64ffc9';
+  if (!(await caches.has(affected))) return;
+  const cache = await caches.open(affected);
+  const url = new URL('./assets/app-1BB87983.css', self.location.href).href;
+  const response = await cache.match(url);
+  if (!response) return;
+  const css = await response.text();
+  const repair = '.house-rec{position:relative}';
+  if (!css.includes(repair)) await cache.put(url, new Response(css + '\n' + repair, {headers: {'Content-Type':'text/css; charset=utf-8','Cache-Control':'no-cache'}}));
+}
 // Sólo lo esencial hace fallar la instalación: un icono o una fuente que no llega no debe impedir tener la app sin conexión.
 self.addEventListener('install', event => event.waitUntil(
   caches.open(key).then(async cache => {
+    await repair172().catch(() => {});
     const results = await Promise.allSettled(startup.map(path => fill(cache, path)));
     const failed = startup.filter((path, i) => results[i].status === 'rejected' && (essential.includes(path) || path === './' || path === './index.html'));
     if (failed.length) throw results[startup.indexOf(failed[0])].reason;

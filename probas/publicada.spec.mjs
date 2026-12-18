@@ -98,6 +98,32 @@ test('la versión nueva conserva el tema y revalida el manifiesto de la instalac
   expect(await manifest()).toBe('#212425');
 });
 
+test('a actualización repara a folla da 0.6.172 mesmo se outra xanela atrasa a activación', async ({app, context}) => {
+  const {page,site}=app;
+  await page.goto(site.url); await app.ready(); await app.controlled();
+  const other=await context.newPage();
+  await other.goto(site.url);
+  await other.waitForFunction(()=>navigator.serviceWorker.controller);
+  try {
+    await page.evaluate(async()=>{
+      const cache=await caches.open('gdp-pages-c9af3e64ffc9');
+      await cache.put(new URL('./assets/app-1BB87983.css',location.href),new Response('.house-rec{display:flex}',{headers:{'Content-Type':'text/css'}}));
+      localStorage.setItem('test-recovery-preserves','yes');
+    });
+    site.state.change=newer;
+    await page.evaluate(async()=>{const reg=await navigator.serviceWorker.getRegistration();await reg.update()});
+    await page.waitForFunction(async()=>!!(await navigator.serviceWorker.getRegistration()).waiting);
+    const repaired=await page.evaluate(async()=>{
+      const cache=await caches.open('gdp-pages-c9af3e64ffc9');
+      const response=await cache.match(new URL('./assets/app-1BB87983.css',location.href));
+      return response?.text();
+    });
+    expect(repaired).toContain('.house-rec{position:relative}');
+    expect(await page.evaluate(()=>localStorage.getItem('test-recovery-preserves'))).toBe('yes');
+    expect((await page.request.get(site.url+'abrir.html')).ok()).toBe(true);
+  }finally{await other.close()}
+});
+
 test('si no está guardada entera, se abre desde la red', async ({app}) => {
   await app.page.goto(app.site.url); await app.ready(); await app.controlled();
   await app.page.evaluate(async () => { for (const name of await caches.keys()) { const cache = await caches.open(name);

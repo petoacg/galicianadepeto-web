@@ -62,15 +62,17 @@ function RecoCard({reco, onOpen, eager, place}: {reco: Reco; onOpen?: () => void
     io.observe(target);
     return () => {clearTimeout(timer); io.disconnect();};
   }, [path, position, imageId, eager]);
+  const title = identity.shortTitle || reco.title;
+  const publication = reco.whole ? tr('Toda a publicación','Toda la publicación') : date;
+  const accessibleName = place ? [reco.note, title, publication, place].filter(Boolean).join('. ') : undefined;
   const body = <>
     <span className={'house-rec-image' + (zone ? ' fragment' : '')}>
       {zone || reco.crop ? <FragmentImage key={frameKey(reco)} reco={reco} zone={zone} eager={eager}/> : <Thumbnail src={thumb(reco)} eager={eager}/>}
     </span>
     {reco.note && <span className="house-rec-note">{reco.note}</span>}
-    <span className="house-rec-source"><strong>{identity.shortTitle || reco.title}</strong>{date && <small>{date}</small>}{reco.whole && <small>{tr('Toda a publicación','Toda la publicación')}</small>}</span>
-    {place&&<span className="sr-only">{place}</span>}
+    <span className="house-rec-source"><strong>{title}</strong>{publication && <small>{publication}</small>}</span>
   </>;
-  return onOpen ? <button ref={button} type="button" className="house-rec" onClick={() => {
+  return onOpen ? <button ref={button} type="button" className="house-rec" aria-label={accessibleName} onClick={() => {
     if (imageId) void preloadPage(path, position, imageId, 'open').catch(() => {});
     onOpen();
   }}>{body}</button> : <div className="house-rec">{body}</div>;

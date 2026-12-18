@@ -39,7 +39,7 @@ test('o carrusel indica e anuncia a posición tras un desprazamento', async ({pa
   const row = page.locator('.house-recs-row'), position = page.locator('.house-recs-position');
   await expect(row.locator('.house-rec')).toHaveCount(3);
   await expect(position).toHaveText('1/3');
-  await expect(row.locator('.house-rec').last()).toContainText('Recomendación 3 de 3');
+  await expect(row.locator('.house-rec').last()).toHaveAccessibleName(/Recomendación 3 de 3/);
   await row.evaluate(el => {el.scrollLeft = el.scrollWidth - el.clientWidth;});
   await expect(position).toHaveText('3/3');
 });
