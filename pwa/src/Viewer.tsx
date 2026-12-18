@@ -1,5 +1,4 @@
 import {keyboardInput} from './layers';
-import {fullscreenReaderBack} from './Fullscreen';
 import {holdBackground} from './network';
 import {project,rubberband,springFrames} from './spring';
 import {tr} from './i18n';
@@ -373,7 +372,6 @@ export default function Viewer({hit,onBack,onChange,quiet=false,onQuiet=()=>{},g
   flushPinch();
   if(holdStill.current){const g=gesture.current,point=pointers.current.get(id);if(!point)return;const tap=!cancelled&&pointers.current.size===1&&!g.moved&&Math.hypot(point.x-g.x,point.y-g.y)<6;pointers.current.delete(id);if(tap){clearTimeout(tapTimer.current);tapTimer.current=setTimeout(()=>onQuiet(!quiet),300)}if(!pointers.current.size){holdStill.current=false;gesture.current={x:0,y:0,left:0,top:0,zoom:1}}return}
   const g=gesture.current,point=pointers.current.get(id);if(!point)return;
-  if(pointers.current.size===1&&fullscreenReaderBack(point.x,point.y))cancelled=true;
   // Android ViewerScreen: a turn needs a fifth of the width and a mostly horizontal drag.
   // A quick flick turns too: what counts is where its momentum would carry the page (Apple).
   const dx=point.x-g.x,dy=point.y-g.y,now=performance.now(),samples=track.current.filter(p=>now-p.t<100)/* a finger that stopped before lifting throws nothing */,a=samples[0],b=samples[samples.length-1],vx=a&&b&&b.t>a.t?(b.x-a.x)/(b.t-a.t):0,thrown=dx+project(vx);track.current=[];
@@ -502,7 +500,6 @@ export default function Viewer({hit,onBack,onChange,quiet=false,onQuiet=()=>{},g
   if(cropping)return;
   if(!pointers.current.has(e.pointerId))return;
   pointers.current.set(e.pointerId,{x:e.clientX,y:e.clientY});
-  if(pointers.current.size===1&&fullscreenReaderBack(e.clientX,e.clientY)){gesture.current.moved=true;return}
   if(holdStill.current){const g=gesture.current,dx=e.clientX-g.x,dy=e.clientY-g.y;if(Math.hypot(dx,dy)>=6)g.moved=true;
    // 14 dec (Pedro, «1»): right after a turn the arriving page is still loading, and a swipe then was lost. Turning needs no
    // image (the next page comes in attached even while it loads), so a clearly horizontal drag becomes a swipe; pan, pinch and the loupe still wait for the image.

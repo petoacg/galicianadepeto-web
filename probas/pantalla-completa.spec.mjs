@@ -168,7 +168,9 @@ for (const theme of ['dark', 'light']) test(`Atrás e as pestanas conservan a pa
   await page.evaluate(()=>document.exitFullscreen()); await expect.poll(full).toBe(false);
   await page.waitForTimeout(350); await expect(page).toHaveURL(/screen=about/);
   await page.getByRole('button',{name:'Atrás'}).click();
-  await expect(page).toHaveURL(/screen=home/); await expect.poll(full).toBe(true);
+  await expect(page).toHaveURL(/screen=home/); await expect.poll(full).toBe(false);
+  await page.getByRole('button',{name:'Pantalla completa',exact:true}).click();
+  await expect.poll(full).toBe(true);
   await page.getByRole('button',{name:'Saír da pantalla completa'}).click();
   await expect.poll(full).toBe(false);
   await page.getByRole('button',{name:'Axustes'}).click();
@@ -177,84 +179,55 @@ for (const theme of ['dark', 'light']) test(`Atrás e as pestanas conservan a pa
   await context.close();
 });
 
-// O Android virtual entrega touchend incluso tras pointercancel no primeiro xesto inmersivo.
-// Esta reprodución dos eventos comproba o historial; o xesto real replícase no emulador.
-async function edgeSwipe(page,{right=false,dx=125,dy=0,cancelled=false,multiple=false,pointerCancelled=true}={}){
- await page.evaluate(async ({right,dx,dy,cancelled,multiple,pointerCancelled})=>{
-  const x=right?innerWidth-1:1,y=innerHeight/2,direction=right?-1:1,target=document.body;
-  const point=(clientX,clientY,id=1)=>new Touch({identifier:id,target,clientX,clientY});
-  const from=point(x,y),to=point(x+direction*dx,y+dy);
-  target.dispatchEvent(new TouchEvent('touchstart',{bubbles:true,touches:[from],changedTouches:[from]}));
-  if(multiple){const second=point(x+40,y+40,2);target.dispatchEvent(new TouchEvent('touchstart',{bubbles:true,touches:[from,second],changedTouches:[second]}))}
-  if(pointerCancelled)target.dispatchEvent(new PointerEvent('pointercancel',{bubbles:true,pointerType:'touch',pointerId:1}));
-  target.dispatchEvent(new TouchEvent(cancelled?'touchcancel':'touchend',{bubbles:true,touches:[],changedTouches:[to]}));
-  if(cancelled)await document.exitFullscreen();
- },{right,dx,dy,cancelled,multiple,pointerCancelled});
-}
-
-test('Android: un xesto lateral completo retrocede sen abandonar a pantalla completa', async ({browser})=>{
+// A saída nativa de pantalla completa non crea pasos nin interpreta os eventos táctiles do sistema.
+test('Android: o xesto do sistema e a saída nativa respectan a ruta; Atrás da app funciona normalmente', async ({browser})=>{
  const {context,page}=await abrirInicio(browser,{android:true});
- const full=()=>page.evaluate(()=>!!document.fullscreenElement);
- await page.getByRole('button',{name:'Pantalla completa',exact:true}).click();
- await page.getByRole('button',{name:'Axustes'}).click();
- await page.getByRole('button',{name:'Aviso legal e licenza'}).click();
- await expect(page).toHaveURL(/screen=legal/);
- for(const options of [{dx:10},{dx:25,dy:100},{multiple:true},{pointerCancelled:false}]){
-  await edgeSwipe(page,options); await page.waitForTimeout(70); await expect(page).toHaveURL(/screen=legal/);
- }
- await edgeSwipe(page); await expect(page).toHaveURL(/screen=about/); await expect.poll(full).toBe(true);
- await edgeSwipe(page,{right:true}); await expect(page).toHaveURL(/screen=home/); await expect.poll(full).toBe(true);
- await edgeSwipe(page); await page.waitForTimeout(80); await expect(page).toHaveURL(/screen=home/);
- await page.getByRole('button',{name:'Saír da pantalla completa'}).click(); await expect.poll(full).toBe(false);
- await context.close();
+ try {
+  const full=()=>page.evaluate(()=>!!document.fullscreenElement);
+  await page.getByRole('button',{name:'Pantalla completa',exact:true}).click();
+  await page.getByRole('button',{name:'Axustes'}).click();
+  await expect(page).toHaveURL(/screen=about/);
+  const before=await page.evaluate(()=>history.state.gdpetoIndex);
+  await page.evaluate(()=>{
+   const target=document.body,y=innerHeight/2;
+   const point=x=>new Touch({identifier:1,target,clientX:x,clientY:y});
+   target.dispatchEvent(new TouchEvent('touchstart',{bubbles:true,touches:[point(1)],changedTouches:[point(1)]}));
+   target.dispatchEvent(new PointerEvent('pointercancel',{bubbles:true,pointerType:'touch',pointerId:1}));
+   target.dispatchEvent(new TouchEvent('touchend',{bubbles:true,touches:[],changedTouches:[point(136)]}));
+  });
+  await page.waitForTimeout(300);
+  await expect(page).toHaveURL(/screen=about/); await expect.poll(full).toBe(true);
+  await page.evaluate(()=>document.exitFullscreen());
+  await expect.poll(full).toBe(false);
+  await expect(page).toHaveURL(/screen=about/);
+  expect(await page.evaluate(()=>history.state.gdpetoIndex)).toBe(before);
+  await page.getByRole('button',{name:'Atrás'}).click();
+  await expect(page).toHaveURL(/screen=home/); await expect.poll(full).toBe(false);
+  await page.getByRole('navigation').getByRole('button',{name:'Explorar',exact:true}).click();
+  await expect(page).toHaveURL(/screen=explore/); await expect.poll(full).toBe(false);
+  await page.goBack(); await expect(page).toHaveURL(/screen=home/); await expect.poll(full).toBe(false);
+ } finally {await context.close()}
 });
 
-test('Android: un segundo xesto que Chrome cancela sae e retrocede só un paso', async ({browser})=>{
+// Ao volver ao navegador ordinario, o teclado non reabre a pantalla completa nin altera a ruta.
+test('Android: abrir e pechar o teclado despois da saída nativa conserva a busca e o alto das barras', async ({browser})=>{
  const {context,page}=await abrirInicio(browser,{android:true});
- await page.getByRole('button',{name:'Pantalla completa',exact:true}).click();
- await page.getByRole('button',{name:'Axustes'}).click();
- await page.getByRole('button',{name:'Aviso legal e licenza'}).click();
- await expect(page).toHaveURL(/screen=legal/);
- await edgeSwipe(page,{cancelled:true,dx:8});
- await expect(page).toHaveURL(/screen=about/); await page.waitForTimeout(150);
- await expect(page).toHaveURL(/screen=about/);
- await expect.poll(()=>page.evaluate(()=>!!document.fullscreenElement)).toBe(false);
- await page.getByRole('button',{name:'Atrás'}).click();
- await expect(page).toHaveURL(/screen=home/); await expect.poll(()=>page.evaluate(()=>!!document.fullscreenElement)).toBe(true);
- await context.close();
-});
-
-test('Android: o xesto lateral pecha o menú antes de volver á pantalla anterior', async ({browser})=>{
- const {context,page}=await abrirInicio(browser,{android:true});
- await page.getByRole('button',{name:'Pantalla completa',exact:true}).click();
- await page.getByRole('navigation').getByRole('button',{name:'Gardados',exact:true}).click();
- await page.getByRole('button',{name:'Máis accións de Gardados'}).click();
- await expect(page.getByRole('menu')).toBeVisible();
- await edgeSwipe(page);
- await expect(page.getByRole('menu')).toHaveCount(0); await expect(page).toHaveURL(/screen=saved/);
- await expect.poll(()=>page.evaluate(()=>!!document.fullscreenElement)).toBe(true);
- await edgeSwipe(page); await expect(page).toHaveURL(/screen=home/);
- await context.close();
-});
-
-
-test('Android: o visor reserva só o bordo para volver e conserva o xiro de páxinas interior', async ({browser})=>{
- const {context,page}=await abrirInicio(browser,{android:true});
- await page.getByRole('button',{name:'Pantalla completa',exact:true}).click();
- const query=page.getByRole('textbox',{name:'A túa busca'});
- await query.fill('mestre canteiro'); await query.press('Enter');
- await page.locator('.thumb-button').first().click();
- await expect(page.locator('.facsimile img.ready')).toBeVisible(); await expect(page).toHaveURL(/page=2/);
- const cdp=await context.newCDPSession(page);
- const box=await page.locator('.viewer-viewport').boundingBox(),y=box.y+box.height/2;
- const swipe=async(x0,x1)=>{
-  await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:x0,y,id:1}]});
-  for(let n=1;n<=10;n++){await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:x0+(x1-x0)*n/10,y,id:1}]});await page.waitForTimeout(20)}
-  await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
- };
- // A swipe from inside the page turns it as before.
- await swipe(300,100); await expect(page).toHaveURL(/page=3/); await quieto(page);
- await swipe(411,275); await expect(page).toHaveURL(/screen=search/);
- await expect.poll(()=>page.evaluate(()=>!!document.fullscreenElement)).toBe(true);
- await context.close();
+ try {
+  await page.getByRole('button',{name:'Pantalla completa',exact:true}).click();
+  await expect.poll(()=>page.evaluate(()=>!!document.fullscreenElement)).toBe(true);
+  await page.evaluate(()=>document.exitFullscreen());
+  await expect.poll(()=>page.evaluate(()=>!!document.fullscreenElement)).toBe(false);
+  await expect(page).toHaveURL(/screen=home/);
+  const query=page.getByRole('textbox',{name:'A túa busca'});
+  await query.fill('mestre canteiro');
+  await page.setViewportSize({width:412,height:520});
+  await expect.poll(()=>page.evaluate(()=>document.documentElement.style.getPropertyValue('--visible-height'))).toBe('520px');
+  await expect(query).toHaveValue('mestre canteiro');
+  await page.setViewportSize({width:412,height:860});
+  await expect.poll(()=>page.evaluate(()=>document.documentElement.style.getPropertyValue('--visible-height'))).toBe('860px');
+  await query.press('Enter');
+  await expect(page).toHaveURL(/screen=search/);
+  await expect.poll(()=>page.evaluate(()=>!!document.fullscreenElement)).toBe(false);
+  await page.locator('.thumb-button').first().waitFor();
+ } finally {await context.close()}
 });
