@@ -15,7 +15,7 @@ const hashed = url => url.pathname.includes('/assets/') || url.pathname.includes
 async function fill(cache, path) {
   const url = new URL(path, self.location.href);
   const known = hashed(url) ? await caches.match(url.href) : undefined;
-  const response = known || await fetch(new Request(url.href, {cache: 'reload'}));
+  const response = known || await fetch(new Request(url.href, {cache: hashed(url) ? 'default' : 'reload'}));
   if (!response.ok) throw Error(path + ': ' + response.status);
   await cache.put(url.href, response);
 }

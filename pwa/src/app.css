@@ -2219,3 +2219,9 @@ html body .viewer-action-tiles{display:flex;gap:0;background:var(--surface-high)
 @media (max-width:380px) and (display-mode:browser){
  html:not(:fullscreen) .house-rec-image{aspect-ratio:10/3}
 }
+
+/* The shell already shows the saved state. Keep its description for screen readers
+   on phones without changing the height used to fit the facsimile. */
+@media(max-width:599px){
+ .native-viewer .viewer-heading .viewer-saved-state{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+}

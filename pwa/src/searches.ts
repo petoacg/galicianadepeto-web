@@ -7,6 +7,7 @@
  * and they go when the recent searches are cleared.
  */
 import {api, type SearchResult} from './api';
+import {searchKey as cacheKey} from './searchIdentity';
 import type {SearchPreset} from './types';
 
 const KEEP = 20, MAX_AGE = 6 * 3600_000;
@@ -14,7 +15,21 @@ interface Kept {key: string; at: number; result: SearchResult}
 const onTheWay = new Map<string, Promise<SearchResult>>();
 let generation = 0;
 
-function cacheKey(preset: SearchPreset): string {
+type ResultView = {data:SearchResult;sort:string;asc:boolean;variants?:SearchResult;recovery?:SearchResult;scroll:number};
+const views = new Map<string,{at:number;view:ResultView}>();
+export const searchGeneration = () => generation;
+export function previousView(key:string) {
+  const entry=views.get(key);
+  return entry && Date.now()-entry.at<MAX_AGE ? entry : undefined;
+}
+export function keepView(key:string,view:ResultView,born:number,at:number) {
+  if (born!==generation || Date.now()-at>=MAX_AGE) return;
+  views.delete(key);
+  views.set(key,{at,view});
+  if(views.size>KEEP)views.delete(views.keys().next().value!);
+}
+
+function legacyKey(preset: SearchPreset): string {
   const {id, createdAt, ...criteria} = preset;
   return JSON.stringify({...criteria, query: criteria.query.replace(/[“”«»„‟]/g, '"').replace(/[\s\u200B\u2060]+/gu, ' ').trim()});
 }
@@ -38,7 +53,12 @@ export async function keptSearch(preset: SearchPreset): Promise<SearchResult | u
     const key = cacheKey(preset), legacy = JSON.stringify(preset);
     const recent = (kept?:Kept) => kept && Date.now() - kept.at < MAX_AGE ? kept.result : undefined;
     const kept = recent(await withStore<Kept>('readonly', store => store.get(key)));
-    return kept ?? (key === legacy ? undefined : recent(await withStore<Kept>('readonly', store => store.get(legacy))));
+    if (kept) return kept;
+    for(const old of new Set([legacyKey(preset),legacy])){
+      if(old===key) continue;
+      const copy=recent(await withStore<Kept>('readonly',store=>store.get(old)));
+      if(copy)return copy;
+    }
   } catch { return undefined; }
 }
 
@@ -53,6 +73,8 @@ async function keep(key: string, result: SearchResult) {
 
 export async function forgetSearches() {
   generation++;
+  views.clear();
+  onTheWay.clear();
   try { await withStore('readwrite', store => store.clear()); } catch { /* nothing kept */ }
 }
 
@@ -64,7 +86,7 @@ export function firstResults(preset: SearchPreset, signal: AbortSignal): Promise
     request = api<SearchResult>('search', {preset, sort: 'Relevancia', asc: false}).then(result => {
       if (result.hits.length && born === generation) void keep(key, result);
       return result;
-    }).finally(() => onTheWay.delete(key));
+    }).finally(() => {if(onTheWay.get(key)===request)onTheWay.delete(key)});
     onTheWay.set(key, request);
   }
   const shared = request;

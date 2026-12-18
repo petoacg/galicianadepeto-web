@@ -1,3 +1,4 @@
+import {searchKey as criteria,distinctSearchIds} from './searchIdentity';
 import {forgetSearches} from './searches';
 import {tr} from './i18n';
 import {within,withParents} from './folders';
@@ -23,8 +24,8 @@ function database():Promise<IDBDatabase>{
  return dbPromise
 }
 async function readPreferences():Promise<Preferences>{const db=await database();return new Promise((resolve,reject)=>{const tx=db.transaction('state','readonly'),request=tx.objectStore('state').get('preferences');let value:Preferences=Object.create(null);request.onsuccess=()=>{value=request.result??Object.create(null)};tx.oncomplete=()=>resolve(structuredClone(value));tx.onerror=tx.onabort=()=>reject(tx.error??Error(tr('Non se puido ler o arquivo local.','No se pudo leer el archivo local.')))})}
-async function update(fn:(prefs:Preferences)=>void):Promise<void>{const db=await database();return new Promise((resolve,reject)=>{const tx=db.transaction('state','readwrite'),table=tx.objectStore('state'),request=table.get('preferences');let failure:unknown;request.onsuccess=()=>{try{const prefs:Preferences=request.result??Object.create(null);fn(prefs);table.put(validatePreferences(prefs),'preferences')}catch(e){failure=e;tx.abort()}};tx.oncomplete=()=>{notify();resolve()};tx.onerror=tx.onabort=()=>reject(failure??(console.warn(tx.error),Error(tr('Non se puido gardar. Consérvase o contido anterior.','No se pudo guardar. El contenido anterior se conserva.')+' '+storageCause())))})}
-function records(p:Preferences,key='fav_json'):Record<string,any>[]{const value=prefJson(p,key,[]);if(!Array.isArray(value)||value.some(v=>!v||typeof v!=='object'||Array.isArray(v)))throw Error(tr('O arquivo contén rexistros ilexibles. Consérvanse os datos e bloquéanse os cambios para evitar perdas.','El archivo contiene registros ilegibles. Se conservan los datos y se bloquean los cambios para evitar pérdidas.'));return value}
+async function update(fn:(prefs:Preferences)=>void, announce=true):Promise<void>{const db=await database();return new Promise((resolve,reject)=>{const tx=db.transaction('state','readwrite'),table=tx.objectStore('state'),request=table.get('preferences');let failure:unknown;request.onsuccess=()=>{try{const prefs:Preferences=request.result??Object.create(null);fn(prefs);table.put(validatePreferences(prefs),'preferences')}catch(e){failure=e;tx.abort()}};tx.oncomplete=()=>{if(announce)notify();resolve()};tx.onerror=tx.onabort=()=>reject(failure??(console.warn(tx.error),Error(tr('Non se puido gardar. Consérvase o contido anterior.','No se pudo guardar. El contenido anterior se conserva.')+' '+storageCause())))})}
+function records(p:Preferences,key='fav_json'):Record<string,any>[]{const value=prefJson(p,key,[]);if(!Array.isArray(value)||value.some(v=>!v||typeof v!=='object'||Array.isArray(v)))throw Error(tr('O arquivo contén rexistros ilexibles. Consérvanse os datos e bloquéanse os cambios para evitar perdas.','El archivo contiene registros ilegibles. Se conservan los datos y se bloquean los cambios para evitar pérdidas.'));return key==='search_saved_json'||key==='search_history_json'?distinctSearchIds(value):value}
 function mapping(p:Preferences,key:string):Record<string,any>{const v=prefJson(p,key,{});if(!v||typeof v!=='object'||Array.isArray(v))throw Error(tr('O arquivo contén datos ilexibles. Consérvanse sen cambios.','El archivo contiene datos ilegibles. Se conservan sin cambios.'));return v}
 function noteMap(p:Preferences):Record<string,string>{const n=mapping(p,'notes_json');if(Object.values(n).some(v=>typeof v!=='string'))throw Error(tr('Non se poden ler as Notas de referencia. Os datos consérvanse.','No se pueden leer las Notas de referencia. Los datos se conservan.'));return n}
 /** A folder list, or one folder written as plain text. A name that starts with «[» (as «[Vigo] fotos») is a name, not a broken list. */
@@ -76,17 +77,90 @@ function settleRows(p:Preferences,path:string,image:(id:string)=>{position:numbe
 /** Before a page is saved, noted or filed: a row of the same image saved under another number is moved to this one. */
 function settleFor(p:Preferences,h:Hit){if(h.imageId&&records(p).some(r=>String(r.path)===h.path&&r.imageId===h.imageId&&(Number(r.pos)||1)!==h.position))settleRows(p,h.path,id=>id===h.imageId?{position:h.position,label:printedLabel(h.label)}:undefined)}
 function rememberWork(p:Preferences,h:Hit){if(h.title&& !/^Documento(?:\s|$)/i.test(h.title)){p[`work_${h.path}`]={type:'STRING',values:[h.title]};p[`workp_${h.path}`]={type:'STRING',values:[h.parentTitle??'']}}}
-function addSaved(p:Preferences,page:Hit){const h=settled(page);settleFor(p,h);const rows=records(p),key=hitKey(h);if(rows.some(r=>rowKey(r)===key))return;const stash=mapping(p,'fav_stash')[key]??{},n=noteMap(p);const raw={...stash,...toRecord(h)};if(!h.snippets.length&&stash.snips)raw.snips=stash.snips;if(!h.savedQuery&&stash.q)raw.q=stash.q;if(!h.imageId&&stash.imageId)raw.imageId=stash.imageId;if(Object.hasOwn(n,key))raw.note=n[key];raw.at=Date.now();rows.unshift(raw);writeFavs(p,rows);rememberWork(p,h)}
-const criteria=(s:SearchPreset)=>[s.query,s.title??'',s.author??'',s.place??'',s.yearFrom??'',s.yearTo??'',s.section??'',s.advanced??false,s.fullText??true].join('\0')
+function savedRecord(h:Hit,stash:Record<string,any>,notes:Record<string,string>){
+ const key=hitKey(h),prior=stash[key]??{};
+ const row={...prior,...toRecord(h),at:Date.now()};
+ if(!h.snippets.length&&prior.snips)row.snips=prior.snips;
+ if(!h.savedQuery&&prior.q)row.q=prior.q;
+ if(!h.imageId&&prior.imageId)row.imageId=prior.imageId;
+ if(Object.hasOwn(notes,key))row.note=notes[key];
+ return row;
+}
+function addSaved(p:Preferences,page:Hit){
+ const h=settled(page);
+ settleFor(p,h);
+ const rows=records(p);
+ if(rows.some(r=>rowKey(r)===hitKey(h)))return;
+ rows.unshift(savedRecord(h,mapping(p,'fav_stash'),noteMap(p)));
+ writeFavs(p,rows);
+ rememberWork(p,h);
+}
 function searchRecord(s:SearchPreset):SavedSearch{return{query:s.query,title:s.title??'',author:s.author??'',place:s.place??'',yearFrom:s.yearFrom??'',yearTo:s.yearTo??'',section:s.section??'',advanced:s.advanced??false,fullText:s.fullText??true,id:s.id??crypto.randomUUID(),createdAt:s.createdAt??Date.now()}}
+function prependSearch(p:Preferences,key:string,s:SearchPreset){
+ const list=records(p,key) as SavedSearch[];
+ const identity=criteria(s);
+ const same=list.find(r=>criteria(r)===identity);
+ // Reuse only the ID of this exact search in this list, never the ID of its source draft.
+ const row=searchRecord({...s,id:same?.id,createdAt:undefined});
+ return [row,...list.filter(r=>criteria(r)!==identity)];
+}
 export const store={
  subscribe(fn:()=>void){listeners.add(fn);if(typeof BroadcastChannel!=='undefined'&&!channel){channel=new BroadcastChannel('galiciana-de-peto');channel.onmessage=()=>listeners.forEach(f=>f())}return()=>{listeners.delete(fn)}},
  preferences:readPreferences,
  async saveFavoritesAnchor(anchor:{key:string;offset:number;context:string}){await update(p=>{p.favorites_browse=jsonPref({...mapping(p,'favorites_browse'),webAnchor:anchor})})},
  async favoritesBrowse():Promise<Record<string,unknown>>{return structuredClone(mapping(await readPreferences(),'favorites_browse'))},
  async saveFavoritesBrowse(state:{folder:string;query:string;notesOnly:boolean;sort:string;ascending:boolean}){await update(p=>{p.favorites_browse=jsonPref({...mapping(p,'favorites_browse'),...state})})},
- async snapshot():Promise<ArchiveSnapshot>{const p=await readPreferences(),n=noteMap(p),raw=records(p),hits=raw.map(r=>asHit(r,p,n)).filter(h=>/^\d+$/.test(h.path)),stash=mapping(p,'fav_stash');const annotated=new Map(hits.filter(h=>h.note?.trim()).map(h=>[hitKey(h),h]));for(const[key,note]of Object.entries(n)){if(!note.trim())continue;const match=parsePageKey(key);if(!match)continue;const h=hits.find(h=>hitKey(h)===key)??asHit({...stash[key],...match},p,n);annotated.set(key,{...h,note})}const folders=names(prefJson(p,'fav_folders',[]));const folderMap=Object.fromEntries(Object.entries(mapping(p,'fav_folder_map')).map(([k,v])=>[k,names(v)]));let draft:SearchPreset|null=null,reading:Hit|null=null;if(p.search_draft_json)draft=prefJson(p,'search_draft_json',null);if(p.last_reading){const r=prefJson(p,'last_reading',null);if(r?.path)reading=asHit(r,p,n)}return{hits,annotated:[...annotated.values()],notes:n,folders,folderMap,searches:records(p,'search_saved_json')as SavedSearch[],recent:records(p,'search_history_json')as SavedSearch[],draft,reading}},
+ async snapshot():Promise<ArchiveSnapshot>{
+  const p=await readPreferences(),notes=noteMap(p),stash=mapping(p,'fav_stash');
+  const hits=records(p).map(r=>asHit(r,p,notes)).filter(h=>/^\d+$/.test(h.path));
+  const byKey=new Map<string,Hit>(),annotated=new Map<string,Hit>();
+  for(const hit of hits){
+   const key=hitKey(hit);
+   if(!byKey.has(key))byKey.set(key,hit);
+   if(hit.note?.trim())annotated.set(key,hit);
+  }
+  for(const [key,note] of Object.entries(notes)){
+   if(!note.trim())continue;
+   const match=parsePageKey(key);
+   if(!match)continue;
+   const hit=byKey.get(key)??asHit({...stash[key],...match},p,notes);
+   annotated.set(key,{...hit,note});
+  }
+  const folders=names(prefJson(p,'fav_folders',[]));
+  const folderMap=Object.fromEntries(Object.entries(mapping(p,'fav_folder_map')).map(([k,v])=>[k,names(v)]));
+  const last=prefJson(p,'last_reading',null);
+  return {
+   hits,annotated:[...annotated.values()],notes,folders,folderMap,
+   searches:records(p,'search_saved_json') as SavedSearch[],
+   recent:records(p,'search_history_json') as SavedSearch[],
+   draft:prefJson(p,'search_draft_json',null),
+   reading:last?.path?asHit(last,p,notes):null,
+  };
+ },
  async isSaved(h:Hit){return(await this.snapshot()).hits.some(x=>hitKey(x)===hitKey(h)||(!h.pdfPage&&!x.pdfPage&&!!h.imageId&&x.path===h.path&&x.imageId===h.imageId))},
+ async savePages(pages:Hit[]){
+  let added=0;
+  await update(p=>{
+   const batch=pages.map(settled);
+   const images=new Map(records(p).filter(r=>r.imageId).map(r=>[r.path+'|'+r.imageId,Number(r.pos)||1]));
+   for(const h of batch){
+    const previous=h.imageId&&images.get(h.path+'|'+h.imageId);
+    if(previous&&previous!==h.position)settleFor(p,h);
+   }
+   const rows=records(p),keys=new Set(rows.map(rowKey));
+   const stash=mapping(p,'fav_stash'),notes=noteMap(p),fresh=[];
+   for(const h of batch){
+    const key=hitKey(h);
+    if(keys.has(key))continue;
+    fresh.push(savedRecord(h,stash,notes));
+    keys.add(key);
+    rememberWork(p,h);
+   }
+   added=fresh.length;
+   if(added)writeFavs(p,[...fresh.reverse(),...rows]);
+  });
+  return added;
+ },
  async toggleSaved(page:Hit){let selected=false;const h=settled(page);await update(p=>{settleFor(p,h);const rows=records(p),key=hitKey(h),found=rows.find(r=>rowKey(r)===key);if(found){const stash=mapping(p,'fav_stash');stash[key]=found;p.fav_stash=jsonPref(stash);writeFavs(p,rows.filter(r=>rowKey(r)!==key))}else{addSaved(p,h);selected=true}});return selected},
  /** A note is part of its page (Pedro, 6 dec): Gardados removes both when asked; the shell elsewhere keeps the note for «Desfacer». */
  async removeSaved(keys:string[],withNotes=false){await update(p=>{const rows=records(p),stash=mapping(p,'fav_stash');for(const r of rows)if(keys.includes(rowKey(r)))stash[rowKey(r)]=withNotes?{...r,note:''}:r;if(withNotes){const n=noteMap(p);for(const k of keys)delete n[k];p.notes_json=jsonPref(n)}p.fav_stash=jsonPref(stash);writeFavs(p,rows.filter(r=>!keys.includes(rowKey(r))))})},
@@ -136,13 +210,13 @@ export const store={
  async deleteFolder(name:string){if(name.toLowerCase()==='archivador general')throw Error(tr('O arquivador xeral non se elimina.','El archivador general no se elimina.'));const undo:FolderUndo={order:[],links:{}};await update(p=>{undo.order=names(prefJson(p,'fav_folders',[]));undo.links={};p.fav_folders=jsonPref(undo.order.filter(n=>!within(n,name)));const m=mapping(p,'fav_folder_map');for(const[k,v]of Object.entries(m)){const all=names(v),keep=all.filter(n=>!within(n,name));if(keep.length===all.length)continue;undo.links[k]=all.filter(n=>within(n,name));if(keep.length)m[k]=keep;else delete m[k]}p.fav_folder_map=jsonPref(m)});return undo},
  /** Undoes deleteFolder: the folders return to their place and each page to its folders. Whatever changed in between is kept. */
  async restoreFolder(undo:FolderUndo){await update(p=>{const now=names(prefJson(p,'fav_folders',[])),back=new Set(undo.order),gone=undo.order.filter(n=>!now.includes(n));p.fav_folders=jsonPref([...undo.order.filter(n=>now.includes(n)||gone.includes(n)),...now.filter(n=>!back.has(n))]);const rows=new Set(records(p).map(r=>rowKey(r))),m=mapping(p,'fav_folder_map');for(const[k,list]of Object.entries(undo.links)){if(!rows.has(k))continue;m[k]=[...new Set([...names(m[k]),...list])]}p.fav_folder_map=jsonPref(m)})},
- async saveSearch(s:SearchPreset){await update(p=>{p.search_saved_json=jsonPref([searchRecord(s),...records(p,'search_saved_json').filter(r=>criteria(r as SearchPreset)!==criteria(s))])})},
+ async saveSearch(s:SearchPreset){await update(p=>{p.search_saved_json=jsonPref(prependSearch(p,'search_saved_json',s))})},
  /** Puts a saved search back where it was: «Desfacer» after removing it in Historial. */
  async restoreSearch(r:SavedSearch,at:number){await update(p=>{const list=records(p,'search_saved_json').filter(x=>x.id!==r.id);list.splice(Math.min(Math.max(at,0),list.length),0,r);p.search_saved_json=jsonPref(list)})},
  async removeSearch(id:string,recent=false){if(recent)await forgetSearches();await update(p=>{const key=recent?'search_history_json':'search_saved_json';p[key]=jsonPref(records(p,key).filter(r=>r.id!==id))})},
  async clearRecent(){await forgetSearches();await update(p=>{p.search_history_json=jsonPref([])})},
- async rememberSearch(s:SearchPreset){if(![s.query,s.title,s.author,s.place,s.yearFrom,s.yearTo,s.section].some(v=>String(v??'').trim()))return;await update(p=>{p.search_history_json=jsonPref([searchRecord(s),...records(p,'search_history_json').filter(r=>criteria(r as SearchPreset)!==criteria(s))].slice(0,40));p.search_draft_json=jsonPref(searchRecord(s))})},
- async saveDraft(s:SearchPreset){await update(p=>{p.search_draft_json=jsonPref(searchRecord(s))})},
+ async rememberSearch(s:SearchPreset){if(![s.query,s.title,s.author,s.place,s.yearFrom,s.yearTo,s.section].some(v=>String(v??'').trim()))return;await update(p=>{p.search_history_json=jsonPref(prependSearch(p,'search_history_json',s).slice(0,40));p.search_draft_json=jsonPref(searchRecord(s))})},
+ async saveDraft(s:SearchPreset){await update(p=>{p.search_draft_json=jsonPref(searchRecord(s))},false)},
  async rememberReading(page:Hit){const h=page.provisional?{...page,position:knownPosition(page.path,page.imageId)??page.position,provisional:false}:page;await update(p=>{p.last_reading=jsonPref(toRecord(h));if(h.pdfPage===1){const rows=records(p),old=rows.find(r=>rowKey(r)===hitKey(h));if(old&&!old.pdfPage)writeFavs(p,rows.map(r=>r===old?{...r,pdfPage:1}:r))}rememberWork(p,h)})},
  async replacePreferences(next:Preferences,expectedFingerprint?:string){const validated=validatePreferences(next);const before=await readPreferences();if(expectedFingerprint&&await fingerprint(before)!==expectedFingerprint)throw Error(tr('Os teus datos cambiaron desde a vista previa. Volve abrir a copia antes de importala.','Tus datos cambiaron desde la vista previa. Reabre la copia antes de importarla.'));const expected=canonical(before);await update(p=>{if(canonical(p)!==expected)throw Error(tr('Os teus datos cambiaron. Volve abrir a vista previa da copia.','Tus datos cambiaron. Reabre la vista previa de la copia.'));for(const key of Object.keys(p))delete p[key];Object.assign(p,validated)})},
 }

@@ -1,4 +1,4 @@
-import {useEffect, useRef, useState} from 'react';
+import {useLayoutEffect, useEffect, useRef, useState} from 'react';
 import {tr} from './i18n';
 import {errorText, thumb} from './api';
 import {MaterialIcon, RowArrows, Thumbnail, useRowPlace} from './components';
@@ -51,16 +51,30 @@ function RecoCard({reco, onOpen, eager, place}: {reco: Reco; onOpen?: () => void
     const target = button.current;
     if (!target || !imageId || typeof IntersectionObserver !== 'function' || holdBackground()) return;
     const connection = (navigator as Navigator & {connection?: {effectiveType?: string}}).connection;
-    if (connection?.effectiveType && connection.effectiveType !== '4g') return;
+    if (connection?.effectiveType !== '4g') return;
     let timer: number | undefined;
-    const io = new IntersectionObserver(entries => {
+    let idle: number | undefined;
+    const cancel = () => {
       clearTimeout(timer);
-      if (entries[entries.length - 1].intersectionRatio >= .75) timer = window.setTimeout(() => {
-        if (!document.hidden && !holdBackground()) void preloadPage(path, position, imageId, 'visible').catch(() => {});
-      }, eager ? 0 : 450);
+      if (idle !== undefined) window.cancelIdleCallback(idle);
+    };
+    const warm = () => {
+      if (!document.hidden && !holdBackground() && connection.effectiveType === '4g')
+        void preloadPage(path, position, imageId, 'visible').catch(() => {});
+    };
+    const io = new IntersectionObserver(entries => {
+      cancel();
+      if (entries[entries.length - 1].intersectionRatio < .75) return;
+      timer = window.setTimeout(() => {
+        // A slow cover has priority over speculative work. A tap always opens immediately.
+        const preview = target.querySelector('img');
+        if (!preview?.complete || !preview.naturalWidth) return;
+        if (window.requestIdleCallback) idle = window.requestIdleCallback(warm);
+        else warm();
+      }, eager ? 650 : 450);
     }, {threshold: .75});
     io.observe(target);
-    return () => {clearTimeout(timer); io.disconnect();};
+    return () => {cancel(); io.disconnect();};
   }, [path, position, imageId, eager]);
   const title = identity.shortTitle || reco.title;
   const publication = reco.whole ? tr('Toda a publicación','Toda la publicación') : date;
@@ -278,6 +292,18 @@ export function AdminSection() {
     window.addEventListener('gdpeto-recos', read);
     return () => {off(); window.removeEventListener('gdpeto-recos', read);};
   }, [on]);
+  const pendingMove = useRef<{key:string; j:number; by:-1|1} | null>(null);
+  useLayoutEffect(() => {
+    const move = pendingMove.current;
+    if (!move || !on) {pendingMove.current = null; return;}
+    const {key, j, by} = move;
+    if (list?.keys[j] !== key) return;
+    pendingMove.current = null;
+    const card = preview.current?.querySelector<HTMLElement>(`[data-key="${CSS.escape(key)}"]`);
+    card?.scrollIntoView({block: 'nearest', inline: 'nearest'});
+    const target = card?.querySelector<HTMLButtonElement>(`[data-move="${by}"]:not(:disabled)`) ?? card?.querySelector<HTMLButtonElement>('[data-move]:not(:disabled)');
+    target?.focus({preventScroll: true});
+  }, [list, on]);
   if (!on) return null;
   const items = list?.items ?? [], all = list ? [...list.items, ...list.extra] : [];
   /** One place earlier or later; the arrow keeps the focus, so it can be pressed again at once. */
@@ -286,13 +312,8 @@ export function AdminSection() {
     const keys = [...list.keys], j = i + by;
     if (j < 0 || j >= keys.length) return;
     [keys[i], keys[j]] = [keys[j], keys[i]];
+    pendingMove.current = {key: keys[j], j, by};
     setRecoOrder(keys); setState('idle');
-    requestAnimationFrame(() => requestAnimationFrame(() => {
-      const card = preview.current?.querySelector<HTMLElement>(`[data-key="${CSS.escape(keys[j])}"]`);
-      card?.scrollIntoView({block: 'nearest', inline: 'nearest'});
-      const target = card?.querySelector<HTMLButtonElement>(`[data-move="${by}"]:not(:disabled)`) ?? card?.querySelector<HTMLButtonElement>('[data-move]:not(:disabled)');
-      target?.focus({preventScroll: true});
-    }));
   }
   async function publish() {
     setState('publishing'); setError(''); setProgress('');

@@ -7,7 +7,8 @@ import type {Hit,SearchPreset} from './types';
 import {api,emptyPreset,errorText,hitAliases,keyOf,thumb,type SearchHit,type SearchResult,type Group,type CatalogueRecord} from './api';
 import {PageTitle,CopyErrorDetails,OfflineWayOut,offline,Status,Thumbnail,Mark,ShellIcon,MaterialIcon,ClearableField,SortMenu,sortItems,sortLabel,visitedPages,markVisited,ListSkeleton,actionsHintSeen,actionsHintDone,BackToTop,useContentArrival} from './components';
 import {store,hitKey} from './storage';
-import {firstResults,keptSearch} from './searches';
+import {searchKey} from './searchIdentity';
+import {firstResults,keptSearch,previousView,keepView,searchGeneration} from './searches';
 import {NoteEditor} from './NoteEditor';
 import {FolderSheet,Snackbar,AlertDialog,useSnackbarBottom,savedIn,pageSavedText} from './FolderSheet';
 import {readAhead,primeOpen} from './Viewer';
@@ -15,7 +16,7 @@ import {readAhead,primeOpen} from './Viewer';
  * as «Gardar» for a moment (a quick tap then took it out of Gardados). The store refreshes it right after. */
 let lastMarks:{saved:Set<string>;filed:Set<string>;noted:Set<string>}={saved:new Set(),filed:new Set(),noted:new Set()};
 import {knownPosition,pageName,workForSearch} from './works';
-const cache=new Map<string,{data:SearchResult;sort:string;asc:boolean;variants?:SearchResult;recovery?:SearchResult;scroll:number}>();
+
 function merge(hits:SearchHit[]):SearchHit[]{const result:SearchHit[]=[],aliases=new Map<string,number>();for(const hit of hits){const previous=hitAliases(hit).map(key=>aliases.get(key)).find(index=>index!==undefined),index=previous??result.length,old=result[index];result[index]=old?{...hit,...old,position:old.position??hit.position,imageId:old.imageId||hit.imageId,snippets:[...new Set([...old.snippets,...hit.snippets])]}:hit;for(const key of [...hitAliases(hit),...hitAliases(result[index])])aliases.set(key,index)}return result}
 const resolved=(hit:SearchHit):hit is Hit=>hit.position!==null;
 const moreRecords=(old:SearchResult|undefined,next:SearchResult)=>[...new Map([...(old?.records??[]),...(next.records??[])].map(r=>[r.recordUrl,r])).values()];
@@ -23,14 +24,15 @@ const moreRecords=(old:SearchResult|undefined,next:SearchResult)=>[...new Map([.
 function ActionsTip({onDone}:{onDone:()=>void}){
  return <div className="actions-tip" role="note"><p>{tr('A vieira garda a páxina; «Nota» abre a súa Nota de referencia.','La vieira guarda la página; «Nota» abre su Nota de referencia.')}</p><button type="button" className="text-button" onClick={onDone}>Entendido</button></div>;
 }
-export default function Search({onShowFolder,onRecord,onGuide,preset,onBack,onOpen:openHit,onSubmit,initialForm=false,onHistory,onFilters,pickingStep=false,onPickingStep}:{onShowFolder?:(folder:string)=>void;pickingStep?:boolean;onPickingStep?:(on:boolean)=>void;onHistory?:()=>void;initialForm?:boolean;preset:SearchPreset;onBack:()=>void;onOpen:(hit:Hit)=>void;onSubmit:(preset:SearchPreset,fromForm:boolean)=>void;onFilters?:()=>void;onGuide?:()=>void;onRecord?:(record:CatalogueRecord)=>void}){
+export default function Search({active=true,onShowFolder,onRecord,onGuide,preset,onBack,onOpen:openHit,onSubmit,initialForm=false,onHistory,onFilters,pickingStep=false,onPickingStep}:{active?:boolean;onShowFolder?:(folder:string)=>void;pickingStep?:boolean;onPickingStep?:(on:boolean)=>void;onHistory?:()=>void;initialForm?:boolean;preset:SearchPreset;onBack:()=>void;onOpen:(hit:Hit)=>void;onSubmit:(preset:SearchPreset,fromForm:boolean)=>void;onFilters?:()=>void;onGuide?:()=>void;onRecord?:(record:CatalogueRecord)=>void}){
 const [allRecords,setAllRecords]=useState(false);
  const yearFromRef=useRef<HTMLInputElement>(null),yearToRef=useRef<HTMLInputElement>(null);
  // Opening a page also hands the viewer the other pages of that document that these exact
  // results already found, so it can list them without downloading the document.
  const onOpen=(h:SearchHit)=>void withPosition(h,hit=>{lastScroll.current=window.scrollY;leaving.current=true;markVisited(hit.path,hit.position);if(h.provisional&&h.imageId)markVisited(h.path,'image:'+h.imageId);rememberPages(hit.path,preset.query,[hit,...(data?.hits||[]).filter(resolved).filter(x=>x.path===hit.path)].map(x=>x.provisional?{...x,position:knownPosition(x.path,x.imageId)??x.position}:x));primeOpen(hit,preset.query);openHit(hit)});
 
- const criteria=JSON.stringify(preset),cached=cache.get(criteria);
+ const criteria=searchKey(preset),previous=previousView(criteria),cached=previous?.view;
+ const [viewBirth]=useState(()=>({generation:searchGeneration(),at:previous?.at??Date.now()}));
  const currentCriteria=useRef(criteria),mounted=useRef(true);currentCriteria.current=criteria;
  useEffect(()=>{mounted.current=true;return()=>{mounted.current=false}},[]);
  const [draft,setDraft]=useState(preset),[form,setForm]=useState(initialForm),[data,setData]=useState<SearchResult|undefined>(cached?.data),[sort,setSort]=useState(cached?.sort||'Relevancia'),[asc,setAsc]=useState(cached?.asc||false),[loading,setLoading]=useState(false),[error,setError]=useState(''),[details,setDetails]=useState(false),[themesOpen,setThemesOpen]=useState(false),[variants,setVariants]=useState<SearchResult|undefined>(cached?.variants),[recovery,setRecovery]=useState<SearchResult|undefined>(cached?.recovery),[note,setNote]=useState<Hit>(),[saved,setSaved]=useState<Set<string>>(()=>lastMarks.saved),[message,setMessage]=useState(''),[publicationFilters,setPublicationFilters]=useState(!!(preset.title||preset.author||preset.place)),[periodFilters,setPeriodFilters]=useState(!!(preset.yearFrom||preset.yearTo)),[expanded,setExpanded]=useState<Set<string>>(new Set()),[organize,setOrganize]=useState<Hit>(),[filed,setFiled]=useState<Set<string>>(()=>lastMarks.filed),[noted,setNoted]=useState<Set<string>>(()=>lastMarks.noted);
@@ -40,6 +42,23 @@ const [allRecords,setAllRecords]=useState(false);
  const [silentOpen,setSilentOpen]=useState(false);useEffect(()=>setSilentOpen(false),[preset.query]);
  const seen=visitedPages();
  const [hintSeen,setHintSeen]=useState(actionsHintSeen);
+ // A viewer can teach the action while the results remain mounted behind it.
+ const anchor=useRef<{node:Element;top:number}|null>(null);
+ useLayoutEffect(()=>{
+  if(!active)return;
+  if(!hintSeen&&actionsHintSeen()){
+   const tip=document.querySelector('.kept-search:not(.away) .actions-tip');
+   const node=tip?.nextElementSibling;
+   if(node&&tip&&history.state?.gdpetoScroll>tip.getBoundingClientRect().top+scrollY){
+    anchor.current={node,top:node.getBoundingClientRect().top+scrollY};
+   }
+   setHintSeen(true);
+  }else if(anchor.current){
+   const {node,top}=anchor.current;
+   anchor.current=null;
+   if(node.isConnected)window.scrollBy(0,node.getBoundingClientRect().top+scrollY-top);
+  }
+ },[active,hintSeen]);
  const hintDone=()=>{actionsHintDone();setHintSeen(true)};
  const [variantLoading,setVariantLoading]=useState(false),[variantFailed,setVariantFailed]=useState(false),[recoveryLoading,setRecoveryLoading]=useState(false),[recoverySearched,setRecoverySearched]=useState(!!cached?.recovery);
  // The list position is followed while reading it, so returning from a page puts the user back on the same result.
@@ -51,8 +70,20 @@ const [allRecords,setAllRecords]=useState(false);
  const [picking,setPicking]=useState(false),[picked,setPicked]=useState<Map<string,Hit>>(()=>new Map()),[bulkNotice,setBulkNotice]=useState('');
  const togglePick=(hit:SearchHit)=>void withPosition(hit,page=>setPicked(old=>{const next=new Map(old),row=keyOf(hit);next.has(row)?next.delete(row):next.set(row,page);return next}),true);
  const endPicking=()=>{setPicking(false);setPicked(new Map())};
- async function savePicked(){let added=0;try{for(const hit of picked.values()){if(!saved.has(keyOf(hit))&&await store.toggleSaved({...hit,savedQuery:preset.query}))added++}
-  const already=picked.size-added;setBulkNotice((added===1?tr('1 páxina gardada en Gardados','1 página guardada en Guardados'):tr(`${added} páxinas gardadas en Gardados`,`${added} páginas guardadas en Guardados`))+(already>0?tr(` · ${already} xa estaban`,` · ${already} ya estaban`):''));endPicking()}catch(e){setError(errorText(e))}}
+ const savingSelection=useRef(false);
+ const [savingPicked,setSavingPicked]=useState(false);
+ async function savePicked(){
+  if(savingSelection.current||!picked.size)return;
+  savingSelection.current=true;
+  setSavingPicked(true);
+  try{
+   const added=await store.savePages(Array.from(picked.values(),hit=>({...hit,savedQuery:preset.query})));
+   const already=picked.size-added;
+   setBulkNotice((added===1?tr('1 páxina gardada en Gardados','1 página guardada en Guardados'):tr(`${added} páxinas gardadas en Gardados`,`${added} páginas guardadas en Guardados`))+(already>0?tr(` · ${already} xa estaban`,` · ${already} ya estaban`):''));
+   endPicking()
+  }catch(e){setError(errorText(e))}
+  finally{savingSelection.current=false;setSavingPicked(false)}
+ }
 // The selection is a step of the history: Back from the browser ends it too.
  useEffect(()=>{if(!onPickingStep)return;if(picking&&!pickingStep)onPickingStep(true);else if(!picking&&pickingStep)onPickingStep(false)},[picking]);
  useEffect(()=>{if(!pickingStep&&picking){setPicking(false);setPicked(new Map())}},[pickingStep]);
@@ -120,7 +151,7 @@ const [allRecords,setAllRecords]=useState(false);
  useEffect(()=>{setSlow(false);if(!loading)return;const timer=setTimeout(()=>setSlow(true),6000);return()=>clearTimeout(timer)},[loading]);
  const latest=useRef({data,sort,asc,variants,recovery});latest.current={data,sort,asc,variants,recovery};
  useEffect(()=>{const update=()=>{store.snapshot().then(s=>{const image=new Map(s.hits.filter(h=>h.imageId&&(!h.pdfPage||h.pdfPage===1)).map(h=>[hitKey(h),`${h.path}|image:${h.imageId}`])),aliased=(keys:string[])=>new Set(keys.flatMap(k=>image.has(k)?[k,image.get(k)!]:[k]));lastMarks={saved:aliased(s.hits.map(keyOf)),filed:aliased(Object.entries(s.folderMap).filter(([,v])=>v.length).map(([k])=>k)),noted:aliased(Object.entries(s.notes).filter(([,v])=>String(v).trim()).map(([k])=>k))};setSaved(lastMarks.saved);setFiled(lastMarks.filed);setNoted(lastMarks.noted)}).catch(e=>setError(errorText(e)))};update();return store.subscribe(update)},[]);
- useEffect(()=>{setDraft(preset);setPublicationFilters(!!(preset.title||preset.author||preset.place));setPeriodFilters(!!(preset.yearFrom||preset.yearTo));setExpanded(new Set());setForm(initialForm);setDetails(false);if(initialForm)return;if(cached){setData(cached.data);setSort(cached.sort);setAsc(cached.asc);const target=cached.scroll;/* Audit 13 dic: un dedo que xa move a lista manda; a posición gardada non lla quita. */let moved=false;const mine=()=>{moved=true};for(const k of ['touchstart','wheel','keydown'])addEventListener(k,mine,{passive:true,once:true});requestAnimationFrame(()=>requestAnimationFrame(()=>{for(const k of ['touchstart','wheel','keydown'])removeEventListener(k,mine);if(!moved)window.scrollTo(0,target)}));if(!cached.variants)findVariants(cached.data.hits)}else void run();return()=>{abort.current?.abort();extra.current?.abort();const current=latest.current;if(current.data)cache.set(criteria,{...current,data:current.data,scroll:lastScroll.current})}},[criteria]);
+ useEffect(()=>{setDraft(preset);setPublicationFilters(!!(preset.title||preset.author||preset.place));setPeriodFilters(!!(preset.yearFrom||preset.yearTo));setExpanded(new Set());setForm(initialForm);setDetails(false);if(initialForm)return;if(cached){setData(cached.data);setSort(cached.sort);setAsc(cached.asc);const target=cached.scroll;/* Audit 13 dic: un dedo que xa move a lista manda; a posición gardada non lla quita. */let moved=false;const mine=()=>{moved=true};for(const k of ['touchstart','wheel','keydown'])addEventListener(k,mine,{passive:true,once:true});requestAnimationFrame(()=>requestAnimationFrame(()=>{for(const k of ['touchstart','wheel','keydown'])removeEventListener(k,mine);if(!moved)window.scrollTo(0,target)}));if(!cached.variants)findVariants(cached.data.hits)}else void run();return()=>{abort.current?.abort();extra.current?.abort();const current=latest.current;if(current.data)keepView(criteria,{...current,data:current.data,scroll:lastScroll.current},viewBirth.generation,viewBirth.at)}},[criteria]);
  const failedAction=useRef<()=>void>(()=>{});
  const [waitingPath,setWaitingPath]=useState<string|null>(null);
  useLayoutEffect(()=>{if(!data?.hits.length)return;const list=(data.groups?.length?data.groups.flatMap(g=>g.pages):data.hits).filter(resolved);const ahead=readAhead(list);if(!ahead){setWaitingPath(null);return}const path=list[0].path;setWaitingPath(path);let live=true;const done=()=>{if(live)setWaitingPath(p=>p===path?null:p)};const timer=setTimeout(done,4000);void ahead.finally(done);return()=>{live=false;clearTimeout(timer)}},[data]);
@@ -144,6 +175,20 @@ const [allRecords,setAllRecords]=useState(false);
   :preset.yearFrom?`Desde ${preset.yearFrom}`:preset.yearTo?tr(`Ata ${preset.yearTo}`,`Hasta ${preset.yearTo}`):'';
  const appliedFilters=[preset.title&&`${'Título'}: ${preset.title}`,preset.author&&`${'Autor'}: ${preset.author}`,preset.place&&`${'Lugar'}: ${preset.place}`,periodLabel,preset.section&&`${'Tema'}: ${preset.section}`].filter(Boolean).join(' · ');
  const clearFilters=()=>{const next={...draft,title:'',author:'',place:'',yearFrom:'',yearTo:'',section:'',advanced:false};setDraft(next);void store.saveDraft(next).catch(e=>setError(errorText(e)))};
+ const revealPeriod=useRef(false);
+ useLayoutEffect(()=>{
+  if(!revealPeriod.current||!periodFilters||!form||!active)return;
+  revealPeriod.current=false;
+  const years=yearFromRef.current?.closest('.search-form-years');
+  const footer=years?.closest('form')?.querySelector('.search-form-footer');
+  if(!years||!footer)return;
+  const frame=requestAnimationFrame(()=>{
+   const bottom=Math.min(footer.getBoundingClientRect().top,document.querySelector('.bottom-nav')?.getBoundingClientRect().top??innerHeight,innerHeight);
+   const delta=years.getBoundingClientRect().bottom+8-bottom;
+   if(delta>0&&years.getBoundingClientRect().top<innerHeight)window.scrollBy(0,delta);
+  });
+  return()=>cancelAnimationFrame(frame);
+ },[periodFilters,form,active]);
  const correctPeriod=()=>{setPeriodFilters(true);requestAnimationFrame(()=>yearToRef.current?.focus())};
  const focusSearchProblem=(form:HTMLFormElement)=>{if(yearError){correctPeriod();return}form.querySelector<HTMLInputElement>('input')?.focus();setMessage(tr('Engade palabras, unha publicación, autor, lugar ou anos para buscar.','Añade palabras, una publicación, autor, lugar o años para buscar.'))};
  const canSearch=!yearError&&!!(draft.query.trim()||draft.title?.trim()||draft.author?.trim()||draft.place?.trim()||draft.yearFrom?.trim()||draft.yearTo?.trim());
@@ -196,7 +241,11 @@ if(!canSearch&&!yearError){focusSearchProblem(e.currentTarget as HTMLFormElement
  {onGuide&&<button className="text-button" type="button" onClick={onGuide}>{tr('Como buscar mellor','Cómo buscar mejor')}</button>}
  <button type="button" className="text-button search-form-toggle" aria-expanded={publicationFilters} onClick={()=>setPublicationFilters(!publicationFilters)}><MaterialIcon name={publicationFilters?'expand_less':'expand_more'} size={20}/>{publicationFilters?tr('Ocultar publicación, autor e lugar','Ocultar publicación, autor y lugar'):tr('Publicación, autor e lugar','Publicación, autor y lugar')}</button>
  {publicationFilters&&<div className="search-form-fields">{(['title','author','place'] as const).map((field,i)=><ClearableField key={field} value={draft[field]||''} onChange={v=>update(field,v)} label={['Título','Autor',tr('Lugar de edición/impresión','Lugar edición/impresión')][i]}/>)}</div>}
- <button type="button" className="text-button search-form-toggle" aria-expanded={periodFilters} aria-describedby={yearError&&!periodFilters?'year-range-error':undefined} onClick={()=>!periodFilters&&yearError?correctPeriod():setPeriodFilters(!periodFilters)}><MaterialIcon name={periodFilters?'expand_less':'expand_more'} size={20}/>{periodFilters?tr('Ocultar período','Ocultar periodo'):tr('Período de publicación','Periodo de publicación')}</button>
+ <button type="button" className="text-button search-form-toggle" aria-expanded={periodFilters} aria-describedby={yearError&&!periodFilters?'year-range-error':undefined} onClick={()=>{
+  if(!periodFilters&&yearError){correctPeriod();return}
+  revealPeriod.current=!periodFilters;
+  setPeriodFilters(!periodFilters);
+ }}><MaterialIcon name={periodFilters?'expand_less':'expand_more'} size={20}/>{periodFilters?tr('Ocultar período','Ocultar periodo'):tr('Período de publicación','Periodo de publicación')}</button>
  {periodFilters&&<div className="search-form-years">{(['yearFrom','yearTo'] as const).map((field,i)=><ClearableField key={field} inputRef={i?yearToRef:yearFromRef} errorId={i&&yearError?'year-range-error':undefined} value={draft[field]||''} onChange={v=>update(field,v.replace(/\D/g,'').slice(0,4))} inputMode="numeric" maxLength={4} label={i?tr('Ano ata','Año hasta'):tr('Ano desde','Año desde')}/>)}</div>}
  {yearError&&<p id="year-range-error" role="status" className="search-form-small error-text">{yearError}</p>}
  {yearError&&!periodFilters&&<button type="button" className="text-button correct-period" onClick={correctPeriod}>{tr('Corrixir período','Corregir periodo')}</button>}
@@ -257,7 +306,7 @@ if(!canSearch&&!yearError){focusSearchProblem(e.currentTarget as HTMLFormElement
  {!!recovery?.hits.length&&<section><h2 className="tier-heading recovery-heading">{tr(`Coincidencias máis amplas · ${recovery.hits.length} páxinas (máximo 100)`,`Coincidencias más amplias · ${recovery.hits.length} páginas (máximo 100)`)}</h2><p className="result-note">{tr('Candidatos máis flexibles: poden faltar palabras da túa consulta. Comproba o texto de cada páxina. Conservan os filtros de título, autor, lugar e anos; non limitan as palabras de sección.','Candidatos más flexibles: pueden faltar palabras de tu consulta. Comprueba el texto de cada página. Conservan los filtros de título, autor, lugar y años; no limitan las palabras de sección.')}</p>{groups(recovery.groups,'h3')}{recovery.incomplete&&<p className="result-note">{tr('Hai máis candidatos en Galiciana; a busca ampliada detívose no límite indicado.','Hay más candidatos en Galiciana; la búsqueda ampliada se ha detenido en el límite indicado.')}</p>}</section>}
  {recoverySearched&&!recovery?.hits.length&&!recoveryLoading&&<p className="result-note recovery-heading">{tr('Non se atoparon candidatos adicionais na busca ampliada.','No se encontraron candidatos adicionales en la búsqueda ampliada.')}</p>}
  {message&&<p role="status" className="result-note">{message}</p>}{/* 13 dec night F3: while a notice shows, the list gets its height again at the end, so the row under it can always be scrolled clear (nothing above moves). */snack&&<div className="snack-room" aria-hidden="true"/>}{hits.length>0&&<BackToTop hidden={!!snack||picking}/>}{snack&&<Snackbar key={snack.key} message={snack.text} long={!!snack.action} action={snack.action} onAction={()=>{snack.run?.();setSnack(null)}} bottom={snackBottom} onDismiss={()=>setSnack(null)}/>}{askRemove&&<AlertDialog title={tr('Quitar a páxina e a súa nota?','¿Quitar la página y su nota?')} text={tr('A nota é parte da páxina: bórrase con ela.','La nota es parte de la página: se borra con ella.')} confirm={tr('Quitar as dúas','Quitar las dos')} danger onConfirm={removeWithNote} onCancel={()=>setAskRemove(null)}/>}
- {(picking||bulkNotice)&&<div className="pick-bar" role="region" aria-label={tr('Gardar varias páxinas','Guardar varias páginas')}><span aria-live="polite">{bulkNotice||(picked.size?tr(`${picked.size} ${picked.size===1?'páxina seleccionada':'páxinas seleccionadas'}`,`${picked.size} ${picked.size===1?'página seleccionada':'páginas seleccionadas'}`):tr('Toca as páxinas que queres gardar','Toca las páginas que quieres guardar'))}</span>{bulkNotice?<button className="text-button" onClick={()=>setBulkNotice('')}>Entendido</button>:<button className="m3-filled-button pick-save" disabled={!picked.size} onClick={()=>void savePicked()}>{tr('Gardar','Guardar')}</button>}</div>}
+ {(picking||bulkNotice)&&<div className="pick-bar" role="region" aria-label={tr('Gardar varias páxinas','Guardar varias páginas')}><span aria-live="polite">{bulkNotice||(picked.size?tr(`${picked.size} ${picked.size===1?'páxina seleccionada':'páxinas seleccionadas'}`,`${picked.size} ${picked.size===1?'página seleccionada':'páginas seleccionadas'}`):tr('Toca as páxinas que queres gardar','Toca las páginas que quieres guardar'))}</span>{bulkNotice?<button className="text-button" onClick={()=>setBulkNotice('')}>Entendido</button>:<button className="m3-filled-button pick-save" disabled={!picked.size||savingPicked} onClick={()=>void savePicked()}>{tr('Gardar','Guardar')}</button>}</div>}
  </>})()}</> }</div>{organize&&<FolderSheet hit={organize} onClose={()=>setOrganize(undefined)} onConfirmed={f=>setSnack({text:savedIn(f),...(f.length===1&&onShowFolder?{action:'Ver',run:()=>onShowFolder(f[0])}:{}),key:Date.now()})}/>} {note&&<NoteEditor hit={note} onClose={()=>setNote(undefined)} onSaved={h=>{setNote(undefined);setSnack({text:h.note?tr('Nota gardada','Nota guardada'):'Nota eliminada',action:'Organizar',run:()=>setOrganize(h),key:Date.now()})}}/>}</>;
 }
 

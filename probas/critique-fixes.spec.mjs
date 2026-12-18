@@ -86,3 +86,37 @@ test('o carrusel de oito recomendacións non despraza a páxina nin impide insta
   await expect(page.locator('.install-gate-actions').getByRole('status')).toContainText('Pediches instalar a app');
   expect(await page.evaluate(()=>window.gdpInstallPromptCalled)).toBe(true);
 });
+
+test('ao abrir o período vense os dous anos sen abrir o teclado',async({page,context})=>{
+  await simulate(context,[]);
+  await page.setViewportSize({width:320,height:640});
+  await page.goto(site.url+'?captura');
+  await page.addStyleTag({content:'html{font-size:115%!important}'});
+  await page.getByRole('button',{name:'Buscar con filtros'}).tap();
+  await page.getByRole('button',{name:'Período de publicación'}).tap();
+  await expect.poll(()=>page.evaluate(()=>{
+    const fields=document.querySelector('.search-form-years');
+    if(!fields)return false;
+    const rect=fields.getBoundingClientRect();
+    return !fields.contains(document.activeElement)&&rect.top>=0&&rect.bottom<=document.querySelector('.search-form-footer').getBoundingClientRect().top;
+  })).toBe(true);
+});
+
+test('gardar no visor mantén o encadre e retira a axuda ao volver',async({page,context})=>{
+  await simulate(context,[]);
+  await page.setViewportSize({width:320,height:640});
+  await page.goto(site.url+'?captura'+route);
+  await page.addStyleTag({content:'html{font-size:115%!important}'});
+  await expect(page.locator('.actions-tip')).toBeVisible();
+  await page.locator('.hit').first().click();
+  await expect(page.locator('.facsimile img.ready').first()).toBeVisible();
+  await page.evaluate(()=>document.fonts.ready);
+  const height=()=>page.locator('.viewer-header').evaluate(el=>el.offsetHeight);
+  const before=await height();
+  await page.locator('.viewer-header').getByRole('button',{name:'Gardar páxina'}).click();
+  await expect(page.locator('.viewer-header .viewer-saved-state')).toBeAttached();
+  expect(await height()).toBe(before);
+  await page.locator('.viewer-header').getByRole('button',{name:'Volver'}).click();
+  await expect(page.locator('.hit').first()).toBeVisible();
+  await expect(page.locator('.actions-tip')).toHaveCount(0);
+});

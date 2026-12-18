@@ -1,3 +1,4 @@
+import {searchKey as criteria} from './searchIdentity';
 import {pageName,printedLabel,knownLabel} from './works';
 import {tr,dateText} from './i18n';
 import {useEffect,useRef,useState} from 'react';
@@ -24,7 +25,6 @@ const summary=(s:SearchPreset)=>[
  searchSubject(s)&&(s.yearFrom||s.yearTo)&&`${s.yearFrom||'…'}–${s.yearTo||'…'}`,
  s.fullText===false?'Catálogo':'Texto completo',
  s.advanced&&s.title&&`${'Título'}: ${s.title}`,s.advanced&&s.author&&`${'Autor'}: ${s.author}`,s.place&&`${'Lugar'}: ${s.place}`,s.section&&`${'Tema'}: ${s.section}`].filter(Boolean).join('\u00a0· ');
-const criteria=(s:SearchPreset)=>JSON.stringify([s.query,s.title??'',s.author??'',s.place??'',s.yearFrom??'',s.yearTo??'',s.section??'',s.fullText??true]);
 const clock=(at:number)=>{const d=new Date(at);return `${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`};
 function dayOf(at:number){
  const d=new Date(at),start=(x:Date)=>new Date(x.getFullYear(),x.getMonth(),x.getDate()).getTime(),today=start(new Date()),day=start(d);

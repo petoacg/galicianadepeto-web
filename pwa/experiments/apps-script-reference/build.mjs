@@ -127,6 +127,27 @@ if (endpoint) {
     files.push(name);
     crops[file.slice(0,-5)] = name;
   }
+  // Discover the cover at publication time. Only a local, fingerprinted filename
+  // goes into the page. A changed or withdrawn recommendation is never rendered here.
+  let firstCrop;
+  if (process.env.GITHUB_ACTIONS === 'true') {
+    try {
+      const response = await fetch(apiUrl, {
+        method:'POST', headers:{'Content-Type':'text/plain;charset=UTF-8'},
+        body: JSON.stringify({name:'leerRecomendaciones',args:[]}),
+        signal: AbortSignal.timeout(6000),
+      });
+      const result = await response.json();
+      const first = result.ok && result.value?.items?.[0], z = first?.zones?.[0];
+      if (first?.imageId && z && !first.crop && !first.whole) {
+        firstCrop = crops[[first.imageId,...[z.x,z.y,z.w,z.h].map(v=>Math.round(v*1e6))].join('-')];
+      }
+    } catch { console.warn('A portada cargarase coa resposta de recomendacións.'); }
+  }
+  const homeRecos='(!location.hash||/^(#screen=home)(?:&|$)/.test(location.hash))&&!new URLSearchParams(location.search).has("instalar")';
+  const coverHint = firstCrop ? '<script>if('+homeRecos+'&&!navigator.serviceWorker?.controller&&!navigator.connection?.saveData){try{'+
+    'if(!localStorage.getItem("gdp-recomendacions")){const l=document.createElement("link");l.as="image";l.rel="preload";'+
+    'l.fetchPriority="high";l.href='+JSON.stringify(firstCrop)+';document.head.append(l)}}catch{}}</script>' : '';
   let entryJs, entryCss;
   // Fonts carry their fingerprint too: an update downloads only what really changed.
   const fontFiles = new Set(), startupFonts = [];
@@ -171,7 +192,7 @@ if (endpoint) {
     "return new Response(decode('GDP_PDF_FONT_BASE64'), {headers:{'Content-Type':'font/ttf'}});",
     "return fetchOriginal(new URL('fonts/" + pdfFontName + "', document.baseURI));");
   if (transportSource.includes('GDP_PDF_FONT_BASE64')) throw Error('transport.js: no se pudo cambiar la fuente del PDF.');
-  const pagesTransport = (await transform(transportSource, {target:'es2022',minifyWhitespace:true})).code
+  const pagesTransport = (await transform(transportSource, {target:'es2022',minify:true})).code
     + 'globalThis.gdpCrops=' + JSON.stringify(crops) + ';';
   const transportName = 'transport-' + createHash('sha256').update(pagesTransport).digest('hex').slice(0,8) + '.js';
   await writeFile(new URL('assets/' + transportName, site), pagesTransport);
@@ -185,7 +206,7 @@ if (endpoint) {
     description:about,url:home,image:home+'compartir.jpg','image:width':1200,'image:height':630,'image:type':'image/jpeg',
     'image:alt':'Galiciana de Peto: persoas, lugares e historias entre as súas páxinas',locale:'gl_ES','locale:alternate':'es_ES'})
     .map(([name,value]) => '<meta property="og:' + name + '" content="' + value + '">').join('') + '<meta name="twitter:card" content="summary_large_image">';
-  const homeRecos='(!location.hash||/^(#screen=home)(?:&|$)/.test(location.hash))&&!new URLSearchParams(location.search).has("instalar")';
+
   const earlyRecos='<script>if('+homeRecos+'&&!globalThis.google?.script?.run){' +
     'const control=new AbortController(),timer=setTimeout(()=>control.abort(),90000);' +
     'globalThis.gdpRecsEarly=fetch(globalThis.gdpAppsScriptEndpoint,{method:"POST",credentials:"omit",headers:{"Content-Type":"text/plain;charset=UTF-8"},body:\'{"name":"leerRecomendaciones","args":[]}\',signal:control.signal})' +
@@ -202,14 +223,14 @@ if (endpoint) {
     // not on Apple devices, which read in their own (main.tsx, html.apple).
     '<script>(function(){function p(h,t){var l=document.createElement("link");l.rel="preload";l.as="font";l.type=t;l.crossOrigin="";l.href=h;document.head.appendChild(l)}' +
     'p("./fonts/' + iconFont + '","font/ttf");p("./fonts/' + filledFont + '","font/ttf");if(/Macintosh|iPhone|iPad|iPod/.test(navigator.userAgent))document.documentElement.classList.add("apple");else p("./fonts/' + textFont + '","font/woff2")})()</script>' +
-    '<script>globalThis.gdpAppsScriptEndpoint=' + JSON.stringify(apiUrl.href) + ';globalThis.gdpFail=function(){' + failure + 'navigator.serviceWorker?.getRegistration().then(r=>r?.waiting?.postMessage({type:"ACTIVATE"}));};</script>' + earlyRecos + '<title>').replace('</head>', () => '<link rel="stylesheet" href="./assets/' + entryCss + '"></head>') +
+    '<script>globalThis.gdpAppsScriptEndpoint=' + JSON.stringify(apiUrl.href) + ';globalThis.gdpFail=function(){' + failure + 'navigator.serviceWorker?.getRegistration().then(r=>r?.waiting?.postMessage({type:"ACTIVATE"}));};</script>' + earlyRecos + coverHint + '<title>').replace('</head>', () => '<link rel="stylesheet" href="./assets/' + entryCss + '"></head>') +
     '<script src="./assets/' + transportName + '"></script>' +
     // Start the one Home request while the module graph loads. Its first published crop can
     // then be discovered before React mounts; the full page keeps its existing viewer warmup.
     '<script>if('+homeRecos+'){' +
     'globalThis.gdpRecsEarly??=fetch("/api/recomendacions").then(async r=>{const v=await r.json();if(!r.ok||v.error)throw Error(v.error||"recomendacions");return v});' +
     'globalThis.gdpRecsEarly.then(v=>{const first=v.items?.[0],z=first?.zones?.[0];if(!first?.imageId||first.whole||first.crop||!z)return;' +
-    'const key=[first.imageId,...[z.x,z.y,z.w,z.h].map(n=>Math.round(n*1e6))].join("-");const src=globalThis.gdpCrops?.[key];if(!src)return;' +
+    'const key=[first.imageId,...[z.x,z.y,z.w,z.h].map(n=>Math.round(n*1e6))].join("-");const src=globalThis.gdpCrops?.[key];if(!src||[...document.querySelectorAll("link[as=image]")].some(l=>l.getAttribute("href")===src))return;' +
     'const link=document.createElement("link");link.rel="preload";link.as="image";link.href=src;link.fetchPriority="high";document.head.append(link)},()=>{});' +
     '}</script>' +
     // The pieces the app imports on start are asked for with it, not after it arrives.
