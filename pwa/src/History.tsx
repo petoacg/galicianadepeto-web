@@ -17,10 +17,11 @@ import {historyOn,readingHistory,clearReadingHistory,type ReadingVisit} from './
  */
 type Entry={kind:'search';at:number;search:SearchPreset}|{kind:'reading';at:number;visit:ReadingVisit};
 type Filter='all'|'searches'|'readings';
-const label=(s:SearchPreset)=>s.query||s.title||s.author||s.place||(s.yearFrom||s.yearTo?tr(`Busca de ${s.yearFrom||'…'} a ${s.yearTo||'…'}`,`Búsqueda de ${s.yearFrom||'…'} a ${s.yearTo||'…'}`):tr('Consulta sen palabras','Consulta sin palabras'));
+const searchSubject=(s:SearchPreset)=>s.query||s.title||s.author||s.place;
+const label=(s:SearchPreset)=>searchSubject(s)||(s.yearFrom||s.yearTo?tr(`Busca de ${s.yearFrom||'…'} a ${s.yearTo||'…'}`,`Búsqueda de ${s.yearFrom||'…'} a ${s.yearTo||'…'}`):tr('Consulta sen palabras','Consulta sin palabras'));
 const HISTORY_BATCH=50;
 const summary=(s:SearchPreset)=>[
- (s.yearFrom||s.yearTo)&&`${s.yearFrom||'…'}–${s.yearTo||'…'}`,
+ searchSubject(s)&&(s.yearFrom||s.yearTo)&&`${s.yearFrom||'…'}–${s.yearTo||'…'}`,
  s.fullText===false?'Catálogo':'Texto completo',
  s.advanced&&s.title&&`${'Título'}: ${s.title}`,s.advanced&&s.author&&`${'Autor'}: ${s.author}`,s.place&&`${'Lugar'}: ${s.place}`,s.section&&`${'Tema'}: ${s.section}`].filter(Boolean).join('\u00a0· ');
 const criteria=(s:SearchPreset)=>JSON.stringify([s.query,s.title??'',s.author??'',s.place??'',s.yearFrom??'',s.yearTo??'',s.section??'',s.fullText??true]);

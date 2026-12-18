@@ -595,6 +595,9 @@ mark{background:var(--match);color:var(--on-match);font-weight:700}
 .search-form .search-form-years>*{flex:1;min-width:0}
 .search-form .search-form-footer{position:sticky;bottom:var(--nav);margin:16px -20px 0;padding:8px 20px 12px;background:var(--canvas)}
 .search-form .search-active-filters{padding:8px 0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+/* Keep the focused control clear of the sticky header and the variable-height filter summary. */
+.search-form :focus-visible{scroll-margin-block-start:80px}
+.search-form:has(:focus-visible) .search-form-footer,
 .search-form .search-form-footer.invalid-period{position:static}
 .search-form .error-text{color:var(--danger)}
 .search-form .correct-period{display:flex;margin-inline-start:-12px;padding-inline:12px;min-height:48px}

@@ -185,3 +185,37 @@ test('o período distingue buscas gardadas co mesmo título longo', async ({page
     await expect(row).toHaveText(new RegExp('^1900–'+end));
   }
 });
+
+test('o resumo de filtros non tapa o foco ao avanzar e retroceder', async ({page}) => {
+  await page.setViewportSize({width:320,height:640});
+  await page.goto(site.url);
+  await page.addStyleTag({content:'html{font-size:115%!important}'});
+  const button = name => page.getByRole('button',{name,exact:true});
+  await button('Buscar con filtros').click();
+  await button('Publicación, autor e lugar').click();
+  await page.locator('.search-form-fields input').first().fill('Boletín Oficial de la Provincia de Pontevedra');
+  await button('Ocultar publicación, autor e lugar').click();
+  await button('Publicación, autor e lugar').focus();
+  for (const [key, name] of [['Tab','Período de publicación'],['Tab','Tema orientativo'],['Shift+Tab','Período de publicación']]) {
+    await page.keyboard.press(key);
+    const control = button(name);
+    await expect(control).toBeFocused();
+    await expect.poll(() => control.evaluate(el => {
+      const r = el.getBoundingClientRect();
+      return [r.top+2,r.bottom-2].every(y => el.contains(document.elementFromPoint(r.left+r.width/2,y)));
+    })).toBe(true);
+  }
+});
+
+test('as buscas só por período amosan os anos unha soa vez', async ({page}) => {
+  await page.goto(site.url);
+  const button = name => page.getByRole('button',{name,exact:true});
+  await button('Buscar con filtros').click();
+  await button('Período de publicación').click();
+  await page.getByRole('textbox',{name:'Ano desde'}).fill('1975');
+  await page.getByRole('textbox',{name:'Ano ata'}).fill('1980');
+  await button('Gardar busca').click();
+  await button('Ver en Historial').click();
+  await expect(page.locator('.history-kept strong')).toHaveText('Busca de 1975 a 1980');
+  await expect(page.locator('.history-kept small')).toHaveText('Texto completo');
+});
