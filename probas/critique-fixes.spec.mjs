@@ -285,7 +285,24 @@ test('Estoxo conserva o encadre e permite revisar unha cita antes de gardar',asy
   await page.mouse.down();
   await page.mouse.move(b.x+b.width*.6,b.y+b.height*.32,{steps:5});
   await page.mouse.up();
+  await page.evaluate(()=>{
+    const orig=window.fetch;
+    let first=true;
+    window.fetch=async (input,...args)=>{
+      if(first&&String(input).includes('transcription')){first=false;throw new TypeError('Failed to fetch')}
+      return orig(input,...args);
+    };
+  });
   await page.locator('.research-context').getByText('Copiar cita').click();
+  await page.getByRole('button',{name:'Reintentar'}).click();
+  const text=page.locator('.research-quote textarea');
+  await expect(text).toHaveValue('mestre canteiro');
+  await text.fill('CORRECCIÓN');
+  await page.keyboard.press('Escape');
+  await expect(text).toBeHidden();
+  await page.locator('.research-context').getByText('Copiar cita').click();
+  await expect(text).toHaveValue('CORRECCIÓN');
+  await page.locator('.research-quote').getByText('Descartar').click();
   await expect(page.locator('.research-quote textarea')).toHaveValue('mestre canteiro');
   await page.getByText('Volver ao subliñador').click();
   await page.locator('.passage-save').click();

@@ -1,4 +1,4 @@
-import {Quote} from './Quote'
+import {Quote,draftKey,type Reader} from './Quote'
 import {NoteEditor} from './NoteEditor'
 import {useEffect,useLayoutEffect,useRef,useState} from 'react'
 import {createPortal} from 'react-dom'
@@ -19,8 +19,9 @@ function Dismiss({cancel}:{cancel:()=>void}){
  return null
 }
 
-type Props={crop:(z:Passage)=>void;read?:(z:Passage)=>Promise<string>;page:Hit; area:HTMLElement; edit:boolean; auto:boolean; onEdit:(v:boolean)=>void; focus:(z?:Passage)=>void}
+type Props={crop:(z:Passage)=>void;read?:Reader;page:Hit; area:HTMLElement; edit:boolean; auto:boolean; onEdit:(v:boolean)=>void; focus:(z?:Passage)=>void}
 export default function Passages({crop,read,page,area,edit,auto,onEdit,focus}:Props){
+ const lastQuote=useRef<string[]>([])
  const [quote,setQuote]=useState(false),[note,setNote]=useState(false)
  const paper=area.querySelector<HTMLElement>('.facsimile,.pdf-paper')!
  const [items,setItems]=useState(page.passages??[]),[index,select]=useState(0)
@@ -97,7 +98,7 @@ export default function Passages({crop,read,page,area,edit,auto,onEdit,focus}:Pr
  {edit?<span aria-live="polite">{current?label:tr('Novo subliñado','Nuevo subrayado')}</span>:<button aria-label={step?`${tr("Subliñado","Subrayado")} ${index+1} de ${items.length}`:undefined} onClick={()=>focus(current)}>{step?label:tr('Ver subliñado','Ver subrayado')}</button>}
  {step&&<button aria-label={tr('Subliñado seguinte','Subrayado siguiente')} disabled={busy||index>=items.length-1} onClick={()=>go(index+1)}>›</button>}
  {edit?<><button disabled={busy||!current} onClick={()=>select(items.length)} aria-label={tr('Engadir subliñado','Añadir subrayado')}>＋</button>
- <button disabled={busy||!current} onClick={()=>{setItems(items.filter((_,i)=>i!==index));select(Math.max(0,index-1))}}>{tr('Quitar','Quitar')}</button></>:
+ <button disabled={busy||!current} onClick={()=>{lastQuote.current.splice(index,1);setItems(items.filter((_,i)=>i!==index));select(Math.max(0,index-1))}}>{tr('Quitar','Quitar')}</button></>:
  <>
   <button onClick={()=>focus()}>{tr('Enteira','Entera')}</button>
   <button className={visible?"passage-eye visible":"passage-eye"} title={toggleLabel} aria-label={toggleLabel} onClick={()=>setVisible(v=>!v)}>
@@ -112,7 +113,7 @@ export default function Passages({crop,read,page,area,edit,auto,onEdit,focus}:Pr
  {current.w>0&&<button disabled={busy} onClick={()=>setQuote(true)}>Copiar cita</button>}
  <button disabled={busy} onClick={()=>setNote(true)}>{page.note?'Nota de referencia':tr('Engadir nota','Añadir nota')}</button>
  </div>}
- {quote&&current&&createPortal(<Quote page={page} zone={current} read={read} close={()=>setQuote(false)} crop={()=>{setQuote(false);crop(current)}}/>,document.body)}
+ {quote&&current&&createPortal(<Quote paper={paper} previous={lastQuote.current[index]} page={page} zone={current} read={read} close={()=>{lastQuote.current[index]=draftKey(page,current);setQuote(false)}} crop={()=>{lastQuote.current[index]=draftKey(page,current);setQuote(false);crop(current)}}/>,document.body)}
  {note&&<NoteEditor hit={page} onClose={()=>setNote(false)} onSaved={()=>setNote(false)}/>}
  {edit&&<div><button disabled={busy} onClick={cancel}>Cancelar</button><button disabled={busy} onClick={()=>focus()}>{tr('Enteira','Entera')}</button><button className="passage-save"  disabled={busy||(!items.length&&!page.passages?.length)} onClick={save}>{tr('Gardar','Guardar')}</button></div>}
  </div>

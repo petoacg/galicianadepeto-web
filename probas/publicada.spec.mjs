@@ -706,7 +706,7 @@ test('en Axustes se busca a man e actualiza automaticamente', async ({app}) => {
 test('Estoxo PDF permite revisar a cita e recortar cunha ligazón', async ({app,context})=>{
   const {PDFDocument}=requireFromApp('pdf-lib');
   const doc=await PDFDocument.create();
-  doc.addPage([300,400]).drawText('Galiciana',{x:40,y:290,size:18});
+  doc.addPage([300,400]).drawText('ANTES  GALICIA  DESPUES',{x:20,y:290,size:17});
   await simulate(context,[],undefined,{ficha:ficha(obraPdf),pdf:await doc.saveAsBase64()});
   await abreFicha(app);
   const {page}=app;
@@ -716,12 +716,23 @@ test('Estoxo PDF permite revisar a cita e recortar cunha ligazón', async ({app,
   const layer=page.locator('.pdf-paper .passage-layer');
   await layer.waitFor();
   const b=await layer.boundingBox();
-  await page.mouse.move(b.x+5,b.y+b.height*.14);
+  await page.mouse.move(b.x+b.width*.29,b.y+b.height*.14);
   await page.mouse.down();
-  await page.mouse.move(b.x+b.width*.75,b.y+b.height*.4,{steps:5});
+  await page.mouse.move(b.x+b.width*.5,b.y+b.height*.4,{steps:5});
   await page.mouse.up();
   await page.getByRole('button',{name:'Copiar cita'}).click();
-  await expect(page.locator('.research-quote textarea')).toHaveValue('Galiciana');
+  const transcription=page.locator('.research-quote textarea').first();
+  await expect(transcription).toHaveValue('GALICIA');
+  const copy=page.locator('.research-quote').getByRole('button',{name:'Copiar cita',exact:true});
+  await expect(copy).toBeDisabled();
+  await transcription.fill('CORRECCIÓN');
+  await page.locator('.quote-check input').check();
+  await page.evaluate(()=>Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async()=>{throw Error('denied')}}}));
+  await copy.click();
+  const manual=page.getByLabel('Cita completa para copiar');
+  await expect(manual).toBeFocused();
+  expect(await manual.inputValue()).toContain('«CORRECCIÓN»');
+  expect(await manual.evaluate(e=>e.selectionEnd-e.selectionStart===e.value.length)).toBe(true);
   await page.getByText('Recortar fragmento').click();
   await page.getByRole('switch',{name:'Engadir ligazón'}).click();
   await page.getByRole('button',{name:'Recortar',exact:true}).click();

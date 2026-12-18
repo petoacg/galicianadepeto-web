@@ -2326,10 +2326,9 @@ html body .m3-snackbar:has(button+button) span{min-width:105px}
  .estoxo{padding-inline:0}
  .estoxo-grid .viewer-action-tile{font-size:var(--sp-13,.8125rem)}
 }
-@media(max-width:19rem){.estoxo-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(prefers-reduced-motion:no-preference){
- .open-kit svg{transition:transform .16s ease-out}
- .open-kit[aria-expanded=true] svg{transform:rotate(-8deg)}
+ html body .m3-sheet-scrim:has(.estoxo)>.m3-sheet:not(.leaving),
+ html body .m3-sheet-scrim:has(.estoxo)>.m3-sheet-veil{animation-duration:.2s}
 }
 html body .m3-sheet:has(.estoxo){max-width:520px}
 html body .m3-sheet-body:has(.estoxo){padding:0 12px max(8px,var(--bottom-inset,0px))}
@@ -2338,3 +2337,15 @@ html body .m3-sheet-body:has(.estoxo){padding:0 12px max(8px,var(--bottom-inset,
 .estoxo-head .icon-button{width:44px;height:44px}
 @media (hover:none){.estoxo-grid .viewer-action-tile:hover:not(.on,.ink,:focus-visible){background:none}}
 @media(max-height:540px){.crop-bar{max-height:55dvh;overflow-y:auto}}
+
+.estoxo-grid{font:var(--md-label-l);grid-template-columns:repeat(auto-fit,minmax(min(100%,max(7em,30%)),1fr))}
+@media(max-width:359px){.estoxo-grid{font-size:var(--sp-13,.8125rem)}}
+.quote-original{margin-top:4px}
+.quote-original>div{max-height:23dvh;overflow:auto;background:var(--surface-high);border-radius:8px;overscroll-behavior:contain}
+.quote-original canvas{display:block;width:100%;max-height:23dvh;object-fit:contain;margin:auto}
+.quote-original button[aria-expanded=true]+div{max-height:42dvh}
+.quote-original button[aria-expanded=true]+div canvas{width:200%;max-height:none}
+.research-quote label.quote-check{display:flex;align-items:center;gap:12px;min-height:48px}
+.quote-check input{flex:none;width:24px;height:24px;accent-color:var(--primary)}
+.research-quote textarea{min-height:72px;max-height:32dvh}
+.research-quote .text-button{min-height:44px;white-space:normal}

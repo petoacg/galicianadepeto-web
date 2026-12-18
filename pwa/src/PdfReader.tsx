@@ -149,17 +149,40 @@ export default function PdfReader({tools,fit,crop,onReady,marked,auto,editing,on
    </div>:drawing&&<p className="pdf-reader-notice" role="status">{tr('Abrindo o PDF…','Abriendo el PDF…')}</p>}
   </div>
   {marked&&viewport.current&&!drawing&&!failed&&(editing||marked.passages?.length)?<Passages crop={crop} read={async z=>{
-    if(!pdf)return ''
+    if(!pdf)throw Error('PDF')
     const sheet=await pdf.getPage(page),v=sheet.getViewport({scale:1})
     const parts=await sheet.getTextContent()
-    return parts.items.flatMap(item=>{
-     if(!('str' in item)||!item.str.trim()||!item.width||v.rotation||item.transform[1]||item.transform[2])return []
-     const [x,y]=v.convertToViewportPoint(item.transform[4],item.transform[5])
-     const mid=(y-item.height/2)/v.height
-     if(mid<z.y||mid>z.y+z.h||x+item.width<z.x*v.width||x>(z.x+z.w)*v.width)return []
-     // PDF text runs can contain several words. Keep the whole intersecting run for review.
-     return [item.str+(item.hasEOL?'\n':' ')]
-    }).join('')
+    const ctx=document.createElement('canvas').getContext('2d')
+    const words:string[]=[]
+    let approximate=false,positioned=false
+    for(const item of parts.items){
+     if(!('str' in item)||!item.str.trim()||!item.width||!item.height)continue
+     const [a,b,,,x,y]=item.transform,length=Math.hypot(a,b)
+     if(!length||item.dir==='ttb')continue
+     positioned=true
+     // Map the baseline and its normal through the rotated PDF viewport.
+     const at=(ratio:number)=>{
+      const along=item.width*ratio/length,up=item.height/(2*length)
+      const [px,py]=v.convertToViewportPoint(x+a*along-b*up,y+b*along+a*up)
+      return px/v.width>=z.x&&px/v.width<=z.x+z.w&&py/v.height>=z.y&&py/v.height<=z.y+z.h
+     }
+     if(at(0)&&at(1)){words.push(item.str.trim());continue}
+     // Embedded glyph advances aren't exposed. Approximate relative widths and require review.
+     if(ctx)ctx.font='100px '+(parts.styles[item.fontName]?.fontFamily||'sans-serif')
+     const measure=(s:string)=>ctx?.measureText(s).width||s.length
+     const tokens=(item.str.match(/\S+|\s+/gu)||[]).map(text=>({text,width:measure(text)}))
+     const total=tokens.reduce((sum,t)=>sum+t.width,0)
+     let offset=0
+     for(const {text,width} of tokens){
+      const center=(offset+width/2)/total
+      offset+=width
+      if(!text.trim())continue
+      if(!at(item.dir==='rtl'?1-center:center))continue
+      approximate=true
+      words.push(text)
+     }
+    }
+    return {text:words.join(' '),approximate,missing:!positioned}
    }} key={page} page={marked} area={viewport.current} edit={editing} auto={auto} onEdit={onEdit} focus={focus}/>:null}
   {pdf&&!failed&&!editing&&<div className="pdf-reader-controls">
    <div className="pdf-page-controls"><button type="button" className="icon-button" disabled={turnBlocked||page===1} onClick={()=>turn(page-1)} aria-label={tr('Páxina anterior','Página anterior')}><MaterialIcon name="chevron_left"/></button>
