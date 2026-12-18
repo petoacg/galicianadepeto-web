@@ -124,8 +124,8 @@ for (const quiet of [false, true]) test(`un deslizamento xusto despois de xirar 
   await context.close();
 });
 
-async function abrirInicio(browser, {theme = 'dark'} = {}) {
-  const context = await browser.newContext({viewport: {width: 412, height: 860}, isMobile: true, hasTouch: true});
+async function abrirInicio(browser, {theme = 'dark', android = false} = {}) {
+  const context = await browser.newContext({viewport: {width: 412, height: 860}, isMobile: true, hasTouch: true, ...(android ? {userAgent:'Mozilla/5.0 (Linux; Android 16; Pixel 10) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/150.0.0.0 Mobile Safari/537.36'} : {})});
   await simulate(context, []);
   await context.addInitScript(t => { localStorage.setItem('ui_theme', t); localStorage.setItem('gdp_fullscreen_offer', '0'); }, theme);
   const page = await context.newPage();
@@ -175,4 +175,86 @@ for (const theme of ['dark', 'light']) test(`Atrás e as pestanas conservan a pa
   await page.getByRole('button',{name:'Atrás'}).click();
   await expect(page).toHaveURL(/screen=home/); await expect.poll(full).toBe(false);
   await context.close();
+});
+
+// O Android virtual entrega touchend incluso tras pointercancel no primeiro xesto inmersivo.
+// Esta reprodución dos eventos comproba o historial; o xesto real replícase no emulador.
+async function edgeSwipe(page,{right=false,dx=125,dy=0,cancelled=false,multiple=false,pointerCancelled=true}={}){
+ await page.evaluate(async ({right,dx,dy,cancelled,multiple,pointerCancelled})=>{
+  const x=right?innerWidth-1:1,y=innerHeight/2,direction=right?-1:1,target=document.body;
+  const point=(clientX,clientY,id=1)=>new Touch({identifier:id,target,clientX,clientY});
+  const from=point(x,y),to=point(x+direction*dx,y+dy);
+  target.dispatchEvent(new TouchEvent('touchstart',{bubbles:true,touches:[from],changedTouches:[from]}));
+  if(multiple){const second=point(x+40,y+40,2);target.dispatchEvent(new TouchEvent('touchstart',{bubbles:true,touches:[from,second],changedTouches:[second]}))}
+  if(pointerCancelled)target.dispatchEvent(new PointerEvent('pointercancel',{bubbles:true,pointerType:'touch',pointerId:1}));
+  target.dispatchEvent(new TouchEvent(cancelled?'touchcancel':'touchend',{bubbles:true,touches:[],changedTouches:[to]}));
+  if(cancelled)await document.exitFullscreen();
+ },{right,dx,dy,cancelled,multiple,pointerCancelled});
+}
+
+test('Android: un xesto lateral completo retrocede sen abandonar a pantalla completa', async ({browser})=>{
+ const {context,page}=await abrirInicio(browser,{android:true});
+ const full=()=>page.evaluate(()=>!!document.fullscreenElement);
+ await page.getByRole('button',{name:'Pantalla completa',exact:true}).click();
+ await page.getByRole('button',{name:'Axustes'}).click();
+ await page.getByRole('button',{name:'Aviso legal e licenza'}).click();
+ await expect(page).toHaveURL(/screen=legal/);
+ for(const options of [{dx:10},{dx:25,dy:100},{multiple:true},{pointerCancelled:false}]){
+  await edgeSwipe(page,options); await page.waitForTimeout(70); await expect(page).toHaveURL(/screen=legal/);
+ }
+ await edgeSwipe(page); await expect(page).toHaveURL(/screen=about/); await expect.poll(full).toBe(true);
+ await edgeSwipe(page,{right:true}); await expect(page).toHaveURL(/screen=home/); await expect.poll(full).toBe(true);
+ await edgeSwipe(page); await page.waitForTimeout(80); await expect(page).toHaveURL(/screen=home/);
+ await page.getByRole('button',{name:'Saír da pantalla completa'}).click(); await expect.poll(full).toBe(false);
+ await context.close();
+});
+
+test('Android: un segundo xesto que Chrome cancela sae e retrocede só un paso', async ({browser})=>{
+ const {context,page}=await abrirInicio(browser,{android:true});
+ await page.getByRole('button',{name:'Pantalla completa',exact:true}).click();
+ await page.getByRole('button',{name:'Axustes'}).click();
+ await page.getByRole('button',{name:'Aviso legal e licenza'}).click();
+ await expect(page).toHaveURL(/screen=legal/);
+ await edgeSwipe(page,{cancelled:true,dx:8});
+ await expect(page).toHaveURL(/screen=about/); await page.waitForTimeout(150);
+ await expect(page).toHaveURL(/screen=about/);
+ await expect.poll(()=>page.evaluate(()=>!!document.fullscreenElement)).toBe(false);
+ await page.getByRole('button',{name:'Atrás'}).click();
+ await expect(page).toHaveURL(/screen=home/); await expect.poll(()=>page.evaluate(()=>!!document.fullscreenElement)).toBe(true);
+ await context.close();
+});
+
+test('Android: o xesto lateral pecha o menú antes de volver á pantalla anterior', async ({browser})=>{
+ const {context,page}=await abrirInicio(browser,{android:true});
+ await page.getByRole('button',{name:'Pantalla completa',exact:true}).click();
+ await page.getByRole('navigation').getByRole('button',{name:'Gardados',exact:true}).click();
+ await page.getByRole('button',{name:'Máis accións de Gardados'}).click();
+ await expect(page.getByRole('menu')).toBeVisible();
+ await edgeSwipe(page);
+ await expect(page.getByRole('menu')).toHaveCount(0); await expect(page).toHaveURL(/screen=saved/);
+ await expect.poll(()=>page.evaluate(()=>!!document.fullscreenElement)).toBe(true);
+ await edgeSwipe(page); await expect(page).toHaveURL(/screen=home/);
+ await context.close();
+});
+
+
+test('Android: o visor reserva só o bordo para volver e conserva o xiro de páxinas interior', async ({browser})=>{
+ const {context,page}=await abrirInicio(browser,{android:true});
+ await page.getByRole('button',{name:'Pantalla completa',exact:true}).click();
+ const query=page.getByRole('textbox',{name:'A túa busca'});
+ await query.fill('mestre canteiro'); await query.press('Enter');
+ await page.locator('.thumb-button').first().click();
+ await expect(page.locator('.facsimile img.ready')).toBeVisible(); await expect(page).toHaveURL(/page=2/);
+ const cdp=await context.newCDPSession(page);
+ const box=await page.locator('.viewer-viewport').boundingBox(),y=box.y+box.height/2;
+ const swipe=async(x0,x1)=>{
+  await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:x0,y,id:1}]});
+  for(let n=1;n<=10;n++){await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:x0+(x1-x0)*n/10,y,id:1}]});await page.waitForTimeout(20)}
+  await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+ };
+ // A swipe from inside the page turns it as before.
+ await swipe(300,100); await expect(page).toHaveURL(/page=3/); await quieto(page);
+ await swipe(411,275); await expect(page).toHaveURL(/screen=search/);
+ await expect.poll(()=>page.evaluate(()=>!!document.fullscreenElement)).toBe(true);
+ await context.close();
 });

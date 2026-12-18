@@ -57,7 +57,7 @@ export default function Home({onOpen, onOpenReco, onSearch, navigate}: Props) {
   return <div className="native-home">
     {/* Axustes (language, theme, install, full screen, about) from the gear; install and «As túas buscas» are also here, where a first visit looks. */}
     <TabRootBar title="Galiciana de Peto">
-      {fullscreenSupported() && <button className="icon-button" aria-label={fullscreen ? tr('Saír da pantalla completa','Salir de pantalla completa') : tr('Pantalla completa','Pantalla completa')} onClick={() => void toggleFullscreen()}><MaterialIcon name={fullscreen ? 'fullscreen_exit' : 'fullscreen'}/></button>}
+      {fullscreenSupported() && <button className="icon-button" aria-label={fullscreen ? tr('Saír da pantalla completa','Salir de pantalla completa') : 'Pantalla completa'} onClick={() => void toggleFullscreen()}><MaterialIcon name={fullscreen ? 'fullscreen_exit' : 'fullscreen'}/></button>}
       <button className="icon-button" aria-label={tr('Axustes','Ajustes')} onClick={() => navigate({screen: 'about'})}><MaterialIcon name="settings"/></button>
     </TabRootBar>
     <div className="native-home-content">
@@ -65,8 +65,8 @@ export default function Home({onOpen, onOpenReco, onSearch, navigate}: Props) {
         {/* The main action is visible, not only the keyboard key (Pedro, 6 dec): the tonal square with the magnifier. Since 13 dec night (F6) this is the one search field of the app. */}
         <ClearableField value={query} onChange={setQuery} label={tr('A túa busca','Tu búsqueda')} placeholder={tr('Un nome, un lugar, unha frase…','Un nombre, un lugar, una frase…')} clearLabel={tr('Borrar a túa busca','Borrar tu búsqueda')} inputRef={field} onFocus={warmUp} onSearch={search} onHelp={() => navigate({screen: 'searchhelp'})} go/>
         <div className="native-search-links">
-          <button className="text-button" onClick={() => navigate({screen: 'history'})}><MaterialIcon name="history" size={18}/>{tr('Historial','Historial')}</button>
-          <button className="text-button" onClick={() => navigate({screen: 'search', preset: {...emptyPreset, query: query.trim(), advanced: true}, form: true})}><MaterialIcon name="tune" size={18}/>{tr('Buscar con filtros','Buscar con filtros')}</button>
+          <button className="text-button" onClick={() => navigate({screen: 'history'})}><MaterialIcon name="history" size={18}/>{'Historial'}</button>
+          <button className="text-button" onClick={() => navigate({screen: 'search', preset: {...emptyPreset, query: query.trim(), advanced: true}, form: true})}><MaterialIcon name="tune" size={18}/>{'Buscar con filtros'}</button>
         </div>
       </section>
       {/* What the house recommends comes first, after the search: chosen by hand, Tal día follows. */}
@@ -89,7 +89,7 @@ export default function Home({onOpen, onOpenReco, onSearch, navigate}: Props) {
       {data && <section className="native-saved">
         <div className="native-saved-heading">
           <h2>{tr('Gardado hai pouco','Guardado hace poco')}</h2>
-          {saved.length > 0 && <button className="text-button" onClick={() => navigate({screen: 'saved', folder: ARCHIVADOR, recent: true})}>{tr('Ver todos','Ver todos')}</button>}
+          {saved.length > 0 && <button className="text-button" onClick={() => navigate({screen: 'saved', folder: ARCHIVADOR, recent: true})}>{'Ver todos'}</button>}
         </div>
         <div className="native-saved-gallery">
           {!saved.length && <div className="native-saved-item native-empty">

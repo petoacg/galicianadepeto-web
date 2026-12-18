@@ -22,7 +22,15 @@ export function setFullscreenOffer(on:boolean){try{localStorage.setItem(KEY,on?'
 // Keep the choice for this document, even if Android or the browser temporarily exits it.
 let wantsFullscreen=false;
 export const fullscreenWanted=()=>wantsFullscreen;
+// The observer is only used by Android browser fullscreen. Fetch it off the launch path.
+let backObserver:Promise<void>|undefined,readerBack:((x:number,y:number)=>boolean)|undefined;
+export const fullscreenReaderBack=(x:number,y:number)=>readerBack?.(x,y)||false;
+function prepareFullscreenBack(){
+ if(!/Android.*Chrome\//.test(navigator.userAgent)||installedApp())return;
+ backObserver??=import('./fullscreenBack').then(m=>{readerBack=m.observeFullscreenBack(fullscreenWanted)}).catch(()=>{backObserver=undefined});
+}
 export async function enterFullscreen():Promise<boolean>{
+ prepareFullscreenBack();
  try{await document.documentElement.requestFullscreen({navigationUI:'hide'});wantsFullscreen=true;return true}catch{return false}
 }
 export async function exitFullscreen(){wantsFullscreen=false;if(document.fullscreenElement)await document.exitFullscreen()}
@@ -32,10 +40,16 @@ export function restoreFullscreen(){
  if(wantsFullscreen&&!document.fullscreenElement&&fullscreenSupported()&&navigator.userActivation?.isActive)void enterFullscreen();
 }
 // The browser may reserve Back for exiting fullscreen before sending any navigation event.
-// A fullscreen change is a presentation change: never synthesize a step in the history.
-if(typeof document!=='undefined')document.addEventListener('fullscreenchange',()=>{
- if(!document.fullscreenElement&&wantsFullscreen)window.dispatchEvent(new Event('gdp-fullscreen-left'));
-});
+// A fullscreen change alone is only a presentation change. A verified edge swipe is handled separately.
+if(typeof document!=='undefined'){
+ if(fullscreenSupported()){
+  if(window.requestIdleCallback)window.requestIdleCallback(prepareFullscreenBack,{timeout:1500});
+  else setTimeout(prepareFullscreenBack,1000);
+ }
+ document.addEventListener('fullscreenchange',()=>{
+  if(!document.fullscreenElement&&wantsFullscreen)window.dispatchEvent(new Event('gdp-fullscreen-left'));
+ });
+}
 
 /** Something already speaks to the user: a sheet, a dialog, the note editor or another snackbar. */
 const busyScreen=()=>!!document.querySelector('dialog[open],.m3-menu-scrim,.m3-sheet-scrim,.m3-dialog-scrim,.modal-backdrop,.m3-snackbar');

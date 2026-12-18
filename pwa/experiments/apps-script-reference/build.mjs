@@ -254,8 +254,8 @@ if (endpoint) {
   const later = new Set();
   for (const {path, kind} of split.metafile.outputs['out/' + entryJs].imports) {
     const file = path.split('/').pop();
-    // The browser installation guide is only useful when explicitly opened.
-    if (split.metafile.outputs['out/' + file]?.entryPoint === 'src/InstallGate.tsx') continue;
+    // Browser-only features are optional and kept on demand, outside the installed app's startup.
+    if (['src/InstallGate.tsx','src/fullscreenBack.ts'].includes(split.metafile.outputs['out/' + file]?.entryPoint)) continue;
     if (kind === 'dynamic-import' && file.endsWith('.js')) { const one = new Set(); const walk = f => { if (one.has(f)) return; one.add(f);
       for (const i of split.metafile.outputs['out/' + f].imports) if (i.kind === 'import-statement' && i.path.endsWith('.js')) walk(i.path.split('/').pop()); }; walk(file);
       for (const f of one) if (!shared.has('./assets/' + f)) later.add('./assets/' + f); }

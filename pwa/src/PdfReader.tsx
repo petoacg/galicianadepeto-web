@@ -119,14 +119,14 @@ export default function PdfReader({path,imageId,page:requested,onPageChange,turn
   return()=>clearTimeout(timer);
  },[goTo]);
  function retry(){setFailed(false);setDrawing(true);setPdf(undefined);setAttempt(n=>n+1)}
- return <section className="pdf-reader" aria-label={tr('Documento PDF','Documento PDF')}>
+ return <section className="pdf-reader" aria-label={'Documento PDF'}>
   <div ref={viewport} className="pdf-reader-pages" aria-busy={!failed&&drawing}>
    <canvas ref={canvas} hidden={failed||drawing} role="img" aria-label={pageLabel}/>
    {failed?<div className="pdf-reader-notice pdf-error" role="alert">
     <p>{tr('Non se puido abrir o PDF aquí.','No se pudo abrir el PDF aquí.')}</p>
     {saved&&<p className="muted">{onNote?tr('A túa nota segue gardada. Podes ver a páxina cando volva a rede.','Tu nota sigue guardada. Puedes ver la página cuando vuelva la red.'):tr('Esta páxina segue nos teus Gardados.','Esta página sigue en tus Guardados.')}</p>}
     {onNote&&<button type="button" className="button tonal" onClick={onNote}>{tr('Ver a nota','Ver la nota')}</button>}
-    {canRead&&<button type="button" className="text-button" onClick={retry}>{tr('Reintentar','Reintentar')}</button>}
+    {canRead&&<button type="button" className="text-button" onClick={retry}>{'Reintentar'}</button>}
     <a className="text-button" href={url+(canRead&&page>1?`#page=${page}`:'')} target="_blank" rel="noopener noreferrer">{tr('Abrir o PDF en Galiciana','Abrir el PDF en Galiciana')}</a>
    </div>:drawing&&<p className="pdf-reader-notice" role="status">{tr('Abrindo o PDF…','Abriendo el PDF…')}</p>}
   </div>
@@ -134,8 +134,8 @@ export default function PdfReader({path,imageId,page:requested,onPageChange,turn
    <div className="pdf-page-controls"><button type="button" className="icon-button" disabled={turnBlocked||page===1} onClick={()=>turn(page-1)} aria-label={tr('Páxina anterior','Página anterior')}><MaterialIcon name="chevron_left"/></button>
    <button type="button" className="text-button pdf-page-count" disabled={turnBlocked} aria-label={`${tr('Ir á páxina','Ir a la página')} · ${pageLabel}`} onClick={()=>{setGoText(String(page));setGoTo(true)}}><span aria-hidden="true">{tr(`Páx. ${page} / ${pdf.numPages}`,`Pág. ${page} / ${pdf.numPages}`)}</span><span className="sr-only" role="status">{pageLabel}</span></button>
    <button type="button" className="icon-button" disabled={turnBlocked||page===pdf.numPages} onClick={()=>turn(page+1)} aria-label={tr('Páxina seguinte','Página siguiente')}><MaterialIcon name="chevron_right"/></button>
-   </div><div className="pdf-zoom-controls"><button type="button" className="icon-button" disabled={zoom<=1} onClick={()=>setZoom(n=>Math.max(1,n-.5))} aria-label={tr('Reducir','Reducir')}><MaterialIcon name="zoom_out"/></button>
-   <button type="button" className="icon-button" disabled={zoom>=3} onClick={()=>setZoom(n=>Math.min(3,n+.5))} aria-label={tr('Ampliar','Ampliar')}><MaterialIcon name="zoom_in"/></button>
+   </div><div className="pdf-zoom-controls"><button type="button" className="icon-button" disabled={zoom<=1} onClick={()=>setZoom(n=>Math.max(1,n-.5))} aria-label={'Reducir'}><MaterialIcon name="zoom_out"/></button>
+   <button type="button" className="icon-button" disabled={zoom>=3} onClick={()=>setZoom(n=>Math.min(3,n+.5))} aria-label={'Ampliar'}><MaterialIcon name="zoom_in"/></button>
   </div></div>}
   {goTo&&<AlertDialog title={tr('Ir á páxina','Ir a la página')} confirm="Ir" confirmDisabled={!goValid} onCancel={()=>setGoTo(false)} onConfirm={()=>{if(goValid){jumpAfterClose.current=wanted;setGoTo(false)}}}>
    <label className={'m3-outlined-field'+(goText&&!goValid?' error':'')}><span>{tr('Páxina do PDF','Página del PDF')}</span><input type="text" inputMode="numeric" value={goText} onChange={e=>setGoText(e.target.value)} aria-invalid={!!goText&&!goValid}/></label>
