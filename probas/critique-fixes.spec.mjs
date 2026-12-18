@@ -192,10 +192,10 @@ test('Volver aquí garda un punto e unha columna e permite revisar e quitar',asy
   await page.locator('.hit').first().click();
   await page.locator('.facsimile img.ready').first().waitFor();
   await page.locator('.viewer-header').getByRole('button',{name:'Gardar páxina'}).click();
-  await page.locator('.m3-snackbar').getByText('Destacar').click();
+  await page.locator('.m3-snackbar').getByText('Subliñador').click();
   const layer=page.locator('.passage-layer');
   await layer.click({position:{x:90,y:100}});
-  await page.getByLabel('Engadir destacado').click();
+  await page.getByLabel('Engadir subliñado').click();
   const box=await layer.boundingBox();
   await page.mouse.move(box.x+155,box.y+55);
   await page.mouse.down();
@@ -215,7 +215,7 @@ test('Volver aquí garda un punto e unha columna e permite revisar e quitar',asy
   const bounds=await layer.boundingBox();
   await eye.click();
   await expect(layer).toHaveCSS('opacity','0');
-  await expect(eye).toHaveAccessibleName('Mostrar os meus destacados');
+  await expect(eye).toHaveAccessibleName('Mostrar os meus subliñados');
   expect(await layer.boundingBox()).toEqual(bounds);
   await expect(page.locator('.ocr-overlay .match.active').first()).toBeVisible();
   await page.waitForFunction(()=>!history.state?.gdpOverlay);
@@ -226,7 +226,7 @@ test('Volver aquí garda un punto e unha columna e permite revisar e quitar',asy
   await page.locator('.archive-preview').first().click();
   await expect(page.locator('.passages')).toBeVisible();
   await expect.poll(()=>page.locator('.facsimile').evaluate(e=>e.offsetWidth)).toBeGreaterThan(320);
-  await page.getByLabel('Destacado seguinte').click();
+  await page.getByLabel('Subliñado seguinte').click();
   await expect(page.locator('.passages')).toContainText('2 / 2');
   await expect(layer).toHaveCSS('opacity','1');
   await eye.click();
@@ -246,7 +246,7 @@ test('Localizar conserva as comiñas da busca exacta sen duplicalas na cápsula'
   await page.locator('.hit').first().click();
   await page.locator('.facsimile img.ready').first().waitFor();
   await page.locator('.viewer-header').getByRole('button',{name:'Gardar páxina'}).click();
-  await expect(page.locator('.m3-snackbar').getByText('Destacar')).toBeVisible();
+  await expect(page.locator('.m3-snackbar').getByText('Subliñador')).toBeVisible();
   await page.locator('.viewer-header').getByRole('button',{name:'Volver'}).click();
   await page.locator('.bottom-nav').getByRole('button',{name:'Gardados'}).click();
   await page.locator('.archive-shelf-lead').click();
@@ -257,6 +257,65 @@ test('Localizar conserva as comiñas da busca exacta sen duplicalas na cápsula'
   await expect(page.locator(".ocr-overlay .match.active").first()).toBeVisible();
   await expect(page.locator('.passages.editing')).toHaveCount(0);
   await page.getByRole("button",{name:"Accións desta páxina"}).click();
-  await expect(page.getByRole("button",{name:"Destacar",exact:true})).toBeVisible();
+
   await expect(page.getByText("Amosar coincidencias",{exact:true})).toBeVisible();
+});
+
+test('Estoxo conserva o encadre e permite revisar unha cita antes de gardar',async({page,context})=>{
+  await simulate(context,[]);
+  await page.setViewportSize({width:320,height:680});
+  await page.goto(site.url+'?captura'+route);
+  await page.locator('.hit').first().click();
+  await page.locator('.facsimile img.ready').first().waitFor();
+  const box=await page.locator('.facsimile').boundingBox();
+  const open=page.getByRole('button',{name:'Estoxo'});
+  await open.click();
+  const grid=page.locator('.estoxo-grid');
+  await expect(grid.getByRole('button')).toHaveCount(9);
+  await page.keyboard.press('Escape');
+  await expect(grid).toHaveCount(0);
+  expect(await page.locator('.facsimile').boundingBox()).toEqual(box);
+  const pen=page.locator('.research-tools button').first();
+  await pen.click();
+  await page.locator('.passages').getByText('Cancelar').click();
+  await expect(page.getByRole('button',{name:'Gardar páxina'})).toBeVisible();
+  await pen.click();
+  const b=await page.locator('.passage-layer').boundingBox();
+  await page.mouse.move(b.x+b.width*.1,b.y+b.height*.14);
+  await page.mouse.down();
+  await page.mouse.move(b.x+b.width*.6,b.y+b.height*.32,{steps:5});
+  await page.mouse.up();
+  await page.locator('.research-context').getByText('Copiar cita').click();
+  await expect(page.locator('.research-quote textarea')).toHaveValue('mestre canteiro');
+  await page.getByText('Volver ao subliñador').click();
+  await page.locator('.passage-save').click();
+  await expect(page.getByRole('button',{name:'Quitar de Gardados'})).toBeVisible();
+});
+
+test('Estuche copia la referencia sin la búsqueda y ofrece recorte sin OCR',async({page,context})=>{
+  await simulate(context,[]);
+  await page.addInitScript(()=>{
+    localStorage.setItem('ui_language','es');
+    Object.defineProperty(navigator,'clipboard',{value:{writeText:async text=>{window.copied=text}}});
+  });
+  await page.goto(site.url+'?captura'+route);
+  await page.locator('.hit').first().click();
+  await page.locator('.facsimile img.ready').first().waitFor();
+  await page.getByRole('button',{name:'Estuche'}).click();
+  await page.getByRole('button',{name:'Copiar referencia'}).click();
+  const copied=await page.evaluate(()=>window.copied);
+  expect(copied).toContain('biblioteca.galiciana.gal');
+  expect(copied).not.toContain('canteiro');
+  await page.getByRole('button',{name:'Subrayador',exact:true}).click();
+  const layer=page.locator('.passage-layer');
+  await layer.waitFor();
+  const b=await layer.boundingBox();
+  await page.mouse.move(b.x+5,b.y+b.height*.55);
+  await page.mouse.down();
+  await page.mouse.move(b.x+b.width*.75,b.y+b.height*.75,{steps:4});
+  await page.mouse.up();
+  await page.getByRole('button',{name:'Copiar cita'}).click();
+  await expect(page.getByText('No se pudo localizar texto en esta zona.')).toBeVisible();
+  await page.getByText('Recortar fragmento').click();
+  await expect(page.locator('.crop-frame')).toBeVisible();
 });

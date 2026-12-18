@@ -172,7 +172,7 @@ test('o admin activa o modo con sete toques, sinala unha zona e publica', async 
   await page.getByRole('button', {name: 'Gardar', exact: true}).click();
   await expect(page.getByText('Zonas gardadas. Publícanse desde Axustes.')).toBeVisible();
   // With a Nota de referencia, the tick copies it into the comment and taking it off empties it (Pedro, 1 dec).
-  await page.getByRole('button', {name: 'Accións desta páxina'}).click();
+  await page.getByRole('button', {name: 'Estoxo'}).click();
   await page.getByRole('button', {name: 'Nota de referencia'}).click();
   await page.locator('.note-editor textarea').fill('A nota da casa.');
   await page.locator('.note-editor .note-save').click();

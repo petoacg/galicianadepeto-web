@@ -1,4 +1,4 @@
-import {original} from './api';
+import {reference} from './citation';
 import {useEffect,useRef,useState} from 'react';
 import {tr} from './i18n';
 import type {Hit} from './types';
@@ -9,7 +9,6 @@ import {AlertDialog} from './FolderSheet';
 import {useLayer} from './layers';
 
 /** The Nota de referencia editor. Lives apart from Gardados so that Resultados and the viewer do not load the whole Archive screen for it. */
-const reference=(h:Hit)=>`${h.title}\n${pageName(h)}${h.label?`\n${tr('Numeración proporcionada por Galiciana','Numeración proporcionada por Galiciana')}`:''}${h.savedQuery?`\n${tr('Busca','Búsqueda')}: ${h.savedQuery}`:''}\n${h.pdfPage?original(h):`https://biblioteca.galiciana.gal/es/catalogo_imagenes/grupo.do?path=${encodeURIComponent(h.path)}&posicion=${h.position}`}`
 export function NoteEditor({hit,onClose,onSaved}:{hit:Hit;onClose:()=>void;onSaved?:(hit:Hit)=>void}){
  const ref=useRef<HTMLDialogElement>(null),[draft,setDraft]=useState(hit.note??''),[original,setOriginal]=useState(hit.note??''),[error,setError]=useState(''),[busy,setBusy]=useState(false),[copied,setCopied]=useState(false),[manualCopy,setManualCopy]=useState(false),[ready,setReady]=useState(false),[savedPage,setSavedPage]=useState(false),[confirmDrop,setConfirmDrop]=useState(false),[confirmDelete,setConfirmDelete]=useState(false)
  const excess=Math.max(0,draft.length-4000);

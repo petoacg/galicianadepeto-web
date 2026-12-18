@@ -1,3 +1,5 @@
+import {Quote} from './Quote'
+import {NoteEditor} from './NoteEditor'
 import {useEffect,useLayoutEffect,useRef,useState} from 'react'
 import {createPortal} from 'react-dom'
 import {tr} from './i18n'
@@ -10,20 +12,21 @@ const clamp=(v:number)=>Math.max(0,Math.min(1,v))
 function Dismiss({cancel}:{cancel:()=>void}){
  useBackDismiss(cancel)
  useEffect(()=>{
-  const key=(e:KeyboardEvent)=>{if(e.key==='Escape')cancel()}
+  const key=(e:KeyboardEvent)=>{if(e.key==='Escape'&&!document.querySelector('.crop-layer,.clip-box'))cancel()}
   window.addEventListener('keydown',key)
   return()=>window.removeEventListener('keydown',key)
  },[cancel])
  return null
 }
 
-type Props={page:Hit; area:HTMLElement; edit:boolean; auto:boolean; onEdit:(v:boolean)=>void; focus:(z?:Passage)=>void}
-export default function Passages({page,area,edit,auto,onEdit,focus}:Props){
+type Props={crop:(z:Passage)=>void;read?:(z:Passage)=>Promise<string>;page:Hit; area:HTMLElement; edit:boolean; auto:boolean; onEdit:(v:boolean)=>void; focus:(z?:Passage)=>void}
+export default function Passages({crop,read,page,area,edit,auto,onEdit,focus}:Props){
+ const [quote,setQuote]=useState(false),[note,setNote]=useState(false)
  const paper=area.querySelector<HTMLElement>('.facsimile,.pdf-paper')!
  const [items,setItems]=useState(page.passages??[]),[index,select]=useState(0)
  const [busy,setBusy]=useState(false),[error,setError]=useState('')
  const [visible,setVisible]=useState(true)
- const toggleLabel=visible?tr('Ocultar os meus destacados','Ocultar mis destacados'):tr('Mostrar os meus destacados','Mostrar mis destacados')
+ const toggleLabel=visible?tr('Ocultar os meus subliñados','Ocultar mis subrayados'):tr('Mostrar os meus subliñados','Mostrar mis subrayados')
  const layer=useRef<HTMLDivElement>(null)
  const start=useRef<{x:number;y:number;id:number;prev:Passage[]}|null>(null)
  const launch=useRef(auto&&!edit),latest=useRef(focus);latest.current=focus
@@ -43,7 +46,7 @@ export default function Passages({page,area,edit,auto,onEdit,focus}:Props){
  async function save(){
   setBusy(true);setError('')
   try{await store.savePassages(page,items);setVisible(true);if(!items[index])select(0);onEdit(false)}
-  catch{setError(tr('Non se gardaron os destacados. Reinténtao.','No se guardaron los destacados. Inténtalo de nuevo.'))}
+  catch{setError(tr('Non se gardaron os subliñados. Reinténtao.','No se guardaron los subrayados. Inténtalo de nuevo.'))}
   finally{setBusy(false)}
  }
  const point=(e:React.PointerEvent)=>{
@@ -88,12 +91,12 @@ export default function Passages({page,area,edit,auto,onEdit,focus}:Props){
   {items.map((p,i)=><i key={i} className={(p.x<.05?'edge ':'')+(i===index?'selected ':'')+(!p.w&&!p.h?'pin':'')} style={{left:p.x*100+'%',top:p.y*100+'%',width:p.w*100+'%',height:p.h*100+'%'}}/>)}
  </div>,paper)}
  <div className={'passages'+(edit?' editing':'')}>
- {edit&&<><Dismiss cancel={cancel}/><p role="status">{error||(current?tr('Toca ou arrastra para cambiar o destacado.','Toca o arrastra para cambiar el destacado.'):tr('Toca o inicio ou arrastra sobre o fragmento.','Toca el inicio o arrastra sobre el fragmento.'))}</p></>}
+ {edit&&<>{!quote&&!note&&<Dismiss cancel={cancel}/>}<p role="status">{error||(current?tr('Toca ou arrastra para cambiar o subliñado.','Toca o arrastra para cambiar el subrayado.'):tr('Toca o inicio ou arrastra sobre o fragmento.','Toca el inicio o arrastra sobre el fragmento.'))}</p></>}
  <div className={step?'multiple':undefined}>
- {step&&<button aria-label="Destacado anterior" disabled={busy||!index} onClick={()=>go(index-1)}>‹</button>}
- {edit?<span aria-live="polite">{current?label:tr('Novo destacado','Nuevo destacado')}</span>:<button aria-label={step?`Destacado ${index+1} de ${items.length}`:undefined} onClick={()=>focus(current)}>{step?label:tr('Ver destacado','Ver destacado')}</button>}
- {step&&<button aria-label={tr('Destacado seguinte','Destacado siguiente')} disabled={busy||index>=items.length-1} onClick={()=>go(index+1)}>›</button>}
- {edit?<><button disabled={busy||!current} onClick={()=>select(items.length)} aria-label={tr('Engadir destacado','Añadir destacado')}>＋</button>
+ {step&&<button aria-label={tr('Subliñado anterior','Subrayado anterior')} disabled={busy||!index} onClick={()=>go(index-1)}>‹</button>}
+ {edit?<span aria-live="polite">{current?label:tr('Novo subliñado','Nuevo subrayado')}</span>:<button aria-label={step?`${tr("Subliñado","Subrayado")} ${index+1} de ${items.length}`:undefined} onClick={()=>focus(current)}>{step?label:tr('Ver subliñado','Ver subrayado')}</button>}
+ {step&&<button aria-label={tr('Subliñado seguinte','Subrayado siguiente')} disabled={busy||index>=items.length-1} onClick={()=>go(index+1)}>›</button>}
+ {edit?<><button disabled={busy||!current} onClick={()=>select(items.length)} aria-label={tr('Engadir subliñado','Añadir subrayado')}>＋</button>
  <button disabled={busy||!current} onClick={()=>{setItems(items.filter((_,i)=>i!==index));select(Math.max(0,index-1))}}>{tr('Quitar','Quitar')}</button></>:
  <>
   <button onClick={()=>focus()}>{tr('Enteira','Entera')}</button>
@@ -102,9 +105,15 @@ export default function Passages({page,area,edit,auto,onEdit,focus}:Props){
     {visible?<><path d="M2 12Q12 -4 22 12Q12 28 2 12Z"/><circle cx="12" cy="12" r="3"/></>:<path d="M3 3L21 21M9 5Q16 3 22 12L19 16M6 6Q4 8 2 12Q9 23 17 18M10 10A3 3 0 0 0 14 14"/>}
    </svg>
   </button>
-  <button aria-label="Editar destacados" title="Editar destacados" onClick={()=>onEdit(true)}><MaterialIcon name="edit" size={21}/></button>
+  <button aria-label={tr('Editar subliñados','Editar subrayados')} title={tr('Editar subliñados','Editar subrayados')} onClick={()=>onEdit(true)}><MaterialIcon name="edit" size={21}/></button>
  </>}
  </div>
+ {edit&&current&&<div className="research-context">
+ {current.w>0&&<button disabled={busy} onClick={()=>setQuote(true)}>Copiar cita</button>}
+ <button disabled={busy} onClick={()=>setNote(true)}>{page.note?'Nota de referencia':tr('Engadir nota','Añadir nota')}</button>
+ </div>}
+ {quote&&current&&createPortal(<Quote page={page} zone={current} read={read} close={()=>setQuote(false)} crop={()=>{setQuote(false);crop(current)}}/>,document.body)}
+ {note&&<NoteEditor hit={page} onClose={()=>setNote(false)} onSaved={()=>setNote(false)}/>}
  {edit&&<div><button disabled={busy} onClick={cancel}>Cancelar</button><button disabled={busy} onClick={()=>focus()}>{tr('Enteira','Entera')}</button><button className="passage-save"  disabled={busy||(!items.length&&!page.passages?.length)} onClick={save}>{tr('Gardar','Guardar')}</button></div>}
  </div>
  </>

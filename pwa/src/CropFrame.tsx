@@ -1,3 +1,5 @@
+import {CROP_GUTTER} from './viewerGeometry'
+import {useBackDismiss} from './components'
 import {useEffect,useLayoutEffect,useRef,useState} from 'react';
 import type React from 'react';
 import {tr} from './i18n';
@@ -8,12 +10,9 @@ export interface CropPinch {phase:'start'|'move'|'end';distance:number;x:number;
 type Handle='nw'|'ne'|'sw'|'se'|'n'|'e'|'s'|'w';
 
 const clamp=(value:number,min:number,max:number)=>Math.min(max,Math.max(min,value));
-/** Android and iOS take a swipe that starts this close to a side of the screen as «back»: the frame keeps its edges and handles out of it (14 dec, Pedro). */
-export const CROP_GUTTER=28;
-
 /** The rectangle the reader adjusts. The caption is not drawn here; it is added under the file. */
 export function CropFrame({imageRef,top,norm,busy,barRef,cite,onChange,onCancel,onDownload,onPinch,onZoomAt,onWheelZoom}:{
- imageRef:React.RefObject<HTMLImageElement|null>
+ imageRef:React.RefObject<HTMLImageElement|HTMLCanvasElement|null>
  top:number
  norm:CropNorm
  busy:boolean
@@ -21,23 +20,24 @@ export function CropFrame({imageRef,top,norm,busy,barRef,cite,onChange,onCancel,
  cite:string
  onChange:(next:CropNorm)=>void
  onCancel:()=>void
- onDownload:(caption:boolean)=>void
+ onDownload:(caption:boolean,link:boolean)=>void
  onPinch?:(gesture:CropPinch)=>void
  onZoomAt?:(x:number,y:number)=>void
  onWheelZoom?:(x:number,y:number,deltaY:number)=>void
 }){
  const layer=useRef<HTMLDivElement>(null),drag=useRef<{handle?:Handle;pointer:number;x:number;y:number;lastX:number;lastY:number;imageLeft:number;imageTop:number;start:CropNorm}|null>(null);
+ useBackDismiss(()=>{if(!busy)onCancel()})
  const points=useRef(new Map<number,{x:number;y:number}>()),pinching=useRef(false);
  const pan=useRef<{pointer:number;x:number;y:number;left:number;top:number;samples:{x:number;y:number;t:number}[]}|null>(null);
  const coast=useRef(0);
  const edgePan=useRef(0);
  const placed=useRef(false);
- const [caption,setCaption]=useState(true);
+ const [caption,setCaption]=useState(true),[link,setLink]=useState(false);
  const [stepsOpen,setStepsOpen]=useState(false),[side,setSide]=useState<'n'|'e'|'s'|'w'>('n');
  const [announcement,setAnnouncement]=useState('');
  const [,setTick]=useState(0);
  useLayoutEffect(()=>{
-  const img=imageRef.current,view=img?.closest('.viewer-viewport');
+  const img=imageRef.current,view=img?.closest('.viewer-viewport,.pdf-reader-pages');
   if(!img)return;
   const bump=()=>setTick(n=>n+1);
   const observer=new ResizeObserver(bump);
@@ -55,8 +55,8 @@ export function CropFrame({imageRef,top,norm,busy,barRef,cite,onChange,onCancel,
   const current=imageRef.current,shown=current?.getBoundingClientRect();
   if(!current||!shown||!shown.width||!shown.height)return {minW:1,minH:1};
   return {
-   minW:Math.min(1,Math.max(64/shown.width,32/Math.max(1,current.naturalWidth))),
-   minH:Math.min(1,Math.max(64/shown.height,32/Math.max(1,current.naturalHeight))),
+   minW:Math.min(1,Math.max(64/shown.width,32/Math.max(1,(current instanceof HTMLCanvasElement?current.width:current.naturalWidth)))),
+   minH:Math.min(1,Math.max(64/shown.height,32/Math.max(1,(current instanceof HTMLCanvasElement?current.height:current.naturalHeight)))),
   };
  }
  /** The frame may sit under the card. The page is what moves it back into the hand. */
@@ -314,6 +314,7 @@ export function CropFrame({imageRef,top,norm,busy,barRef,cite,onChange,onCancel,
   </div>
   <div className="crop-bar" ref={barRef}>
    <label className="crop-ref"><span>{tr('Incluír referencia','Incluir referencia')}</span><input type="checkbox" className="m3-switch" role="switch" checked={caption} disabled={busy} onChange={e=>setCaption(e.target.checked)}/></label>
+    {caption&&<label className="crop-ref"><span>{tr('Engadir ligazón','Añadir enlace')}</span><input type="checkbox" className="m3-switch" role="switch" checked={link} disabled={busy} onChange={e=>setLink(e.target.checked)}/></label>}
    {caption&&cite&&<p className="crop-cite">{cite}</p>}
    <button type="button" className="crop-steps-toggle text-button" aria-expanded={stepsOpen} aria-controls="crop-steps" disabled={busy} onClick={()=>setStepsOpen(open=>!open)}>{tr('Axustar bordos','Ajustar bordes')}</button>
    <div className="crop-steps" id="crop-steps" hidden={!stepsOpen} role="group" aria-label={tr('Axuste dos bordos do recorte','Ajuste de los bordes del recorte')}>
@@ -325,7 +326,7 @@ export function CropFrame({imageRef,top,norm,busy,barRef,cite,onChange,onCancel,
    </div>
    <span className="sr-only" role="status" aria-live="polite">{announcement}</span>
    <button type="button" className="text-button" onClick={onCancel}>{tr('Cancelar','Cancelar')}</button>
-   <button type="button" className="m3-filled-button inline" disabled={busy} aria-busy={busy} onClick={()=>onDownload(caption)}>{tr('Recortar','Recortar')}</button>
+   <button type="button" className="m3-filled-button inline" disabled={busy} aria-busy={busy} onClick={()=>onDownload(caption,caption&&link)}>{tr('Recortar','Recortar')}</button>
   </div>
  </>;
 }

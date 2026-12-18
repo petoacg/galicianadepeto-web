@@ -67,7 +67,7 @@ function titleLines(ctx:CanvasRenderingContext2D,text:string,max:number,size:num
 
 export const fragmentName=(hit:Hit)=>`galiciana-${hit.path}-${hit.position}-fragmento.jpg`;
 /** The clipping as a JPEG blob (Overdrive A shows it before it is kept or shared). */
-export async function fragmentJpeg(source:CanvasImageSource,image:{width:number;height:number},crop:{x:number;y:number;width:number;height:number},title:string,meta:string,caption=true):Promise<Blob>{
+export async function fragmentJpeg(source:CanvasImageSource,image:{width:number;height:number},crop:{x:number;y:number;width:number;height:number},title:string,meta:string,caption=true,link=""):Promise<Blob>{
  const x=Math.max(0,Math.min(image.width-1,Math.round(crop.x)));
  const y=Math.max(0,Math.min(image.height-1,Math.round(crop.y)));
  const width=Math.max(1,Math.min(image.width-x,Math.round(crop.width)));
@@ -80,7 +80,18 @@ export async function fragmentJpeg(source:CanvasImageSource,image:{width:number;
  const max=strip?Math.max(0,width-strip.padX*2):0;
  const titleBlock=strip?titleLines(ctx,title,max,strip.titleSize,face):undefined;
  const titleLine=titleBlock?Math.round(titleBlock.size*1.25):0;
- const extra=titleBlock?Math.max(0,titleBlock.lines.length-1)*titleLine:0;
+ const urls:string[]=[]
+ if(strip&&link){
+  ctx.font='400 '+strip.metaSize+'px '+face
+  let row=''
+  for(const char of link){
+   if(row&&ctx.measureText(row+char).width>max){urls.push(row);row=''}
+   row+=char
+  }
+  if(row)urls.push(row)
+ }
+ const linkStep=strip?Math.ceil(strip.metaSize*1.35):0
+ const extra=urls.length*linkStep+(titleBlock?Math.max(0,titleBlock.lines.length-1)*titleLine:0);
  canvas.width=width;canvas.height=height+(strip?.stripHeight??0)+extra;
  ctx.drawImage(source,x,y,width,height,0,0,width,height);
  if(strip&&titleBlock){
@@ -94,6 +105,7 @@ export async function fragmentJpeg(source:CanvasImageSource,image:{width:number;
   titleBlock.lines.forEach((line,i)=>ctx.fillText(line,strip.padX,height+strip.padY+i*titleLine));
   ctx.font=`500 ${strip.metaSize}px ${face}`;
   ctx.fillStyle='#4A453E';
+  urls.forEach((url,i)=>ctx.fillText(url,strip.padX,height+strip.padY+titleBlock.lines.length*titleLine+strip.gap+(i+1)*linkStep,max))
   ctx.fillText(clipLine(ctx,meta,max),strip.padX,height+strip.padY+titleBlock.lines.length*titleLine+strip.gap);
  }
  return await new Promise<Blob>((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(Error(tr('Non se puido converter a JPEG.','No se pudo convertir a JPEG.'))),'image/jpeg',0.95));

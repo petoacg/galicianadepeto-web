@@ -119,18 +119,18 @@ test('las hojas y diálogos del visor retienen el foco y lo devuelven', async ({
   await page.keyboard.press('Escape'); await expect(page.getByRole('alertdialog')).toHaveCount(0); await expect(go).toBeFocused();
   // De la hoja a otra cosa: al cerrarla, el foco vuelve al botón de la hoja y nada queda bloqueado.
   for (const [name, selector] of [[/^Nota de referencia/, '.note-editor'], [/^Cartafol/, '.m3-sheet'], [/^Descargar páxina/, '.m3-dialog'], [/^Ler e copiar texto/, '.m3-sheet']]) {
-    await more.focus(); await page.keyboard.press('Enter');
+    await page.getByRole('button',{name:'Estoxo'}).focus(); await page.keyboard.press('Enter');
     await page.getByRole('dialog').getByRole('button', {name}).press('Enter');
-    await expect(page.locator(selector)).toBeVisible(); await expect(page.locator('.viewer-actions')).toHaveCount(0);
+    await expect(page.locator(selector)).toBeVisible(); await expect(page.locator('.estoxo')).toHaveCount(0);
     if (selector !== '.note-editor') await encerrado(page, selector, 14);
     await page.keyboard.press('Escape'); await expect(page.locator(selector)).toHaveCount(0);
-    await expect(more).toBeFocused(); expect(await page.locator('[inert]').count()).toBe(0);
+    await expect(page.getByRole('button',{name:'Estoxo'})).toBeFocused(); expect(await page.locator('[inert]').count()).toBe(0);
     await page.waitForTimeout(100);
   }
 });
 test('«Gardar en» crea un cartafol dentro doutro, retén o foco e Escape a pecha', async ({web: {page, open}}) => {
   await open(visor); await expect(page.locator('.facsimile img').first()).toBeVisible();
-  await page.getByRole('button', {name: 'Accións desta páxina'}).click();
+  await page.getByRole('button', {name: 'Estoxo'}).click();
   await page.getByRole('button', {name: /^Cartafol/}).click();
   await page.getByRole('button', {name: 'Novo cartafol'}).click();
   await page.getByRole('textbox', {name: 'Nome do cartafol'}).fill('Prensa');
@@ -148,13 +148,13 @@ test('«Gardar en» crea un cartafol dentro doutro, retén o foco e Escape a pec
 });
 test('«Gardar en»: pechar a folla crea o cartafol que quedou escrito e garda a páxina nel', async ({web: {page, open}}) => {
   await open(visor); await expect(page.locator('.facsimile img').first()).toBeVisible();
-  await page.getByRole('button', {name: 'Accións desta páxina'}).click();
+  await page.getByRole('button', {name: 'Estoxo'}).click();
   await page.getByRole('button', {name: /^Cartafol/}).click();
   await page.getByRole('button', {name: 'Novo cartafol'}).click();
   await page.getByRole('textbox', {name: 'Nome do cartafol'}).fill('Sen premer Crear');
   await page.keyboard.press('Escape');
   await expect(page.locator('.m3-sheet')).toHaveCount(0);
-  await page.getByRole('button', {name: 'Accións desta páxina'}).click();
+  await page.getByRole('button', {name: 'Estoxo'}).click();
   await page.getByRole('button', {name: /^Cartafol/}).click();
   await expect(page.locator('.shelf-row', {hasText: 'Sen premer Crear'}).getByRole('checkbox')).toBeChecked();
 });
@@ -326,7 +326,7 @@ test('compartir hacia la app busca; compartir una página usa el menú del siste
   await page.addInitScript(() => { window.shared = []; navigator.share = data => { window.shared.push(data); return Promise.resolve(); }; });
   await open(visor); await expect(page).toHaveTitle(`${nome}, páx. 2 · Galiciana de Peto`);
   await expect(page.locator('meta[name=theme-color]')).toHaveAttribute('content', '#212425');
-  await page.getByRole('button', {name: 'Accións desta páxina'}).click();
+  await page.getByRole('button', {name: 'Estoxo'}).click();
   await page.getByRole('button', {name: /Compartir páxina/}).click();
   await expect.poll(() => page.evaluate(() => window.shared.length)).toBe(1);
   const [data] = await page.evaluate(() => window.shared);
@@ -349,14 +349,14 @@ test('a referencia compartida conserva o folio e permite recuperarse dun erro', 
     Object.defineProperty(navigator, 'clipboard', {value: {writeText: async text => { window.copiedReference = text; }}, configurable: true});
   });
   await open(visor + '&label=1');
-  await page.getByRole('button', {name: 'Accións desta páxina'}).click();
+  await page.getByRole('button', {name: 'Estoxo'}).click();
   await page.getByRole('button', {name: 'Compartir páxina'}).click();
   await expect.poll(() => page.evaluate(() => window.copiedReference)).toContain('Páxina 1 · imaxe 2');
   expect((await page.evaluate(() => window.shared[0])).title).toContain('Páxina 1 · imaxe 2');
   await expect(page.getByText('Non se puido compartir. Ligazón e referencia copiadas.')).toBeVisible();
   await page.getByRole('button', {name: 'Seguinte', exact: true}).click();
   await expect(page).toHaveURL(/page=3/);
-  await page.getByRole('button', {name: 'Accións desta páxina'}).click();
+  await page.getByRole('button', {name: 'Estoxo'}).click();
   await page.getByRole('button', {name: 'Compartir páxina'}).click();
   await expect.poll(() => page.evaluate(() => window.shared[1]?.title)).toContain('Páxina 3');
 });
@@ -364,7 +364,7 @@ test('a referencia compartida conserva o folio e permite recuperarse dun erro', 
 test('se falla copiar, a referencia completa segue seleccionable sen perder a nota', async ({web: {page, open}}) => {
   await page.addInitScript(() => Object.defineProperty(navigator, 'clipboard', {value: {writeText: async () => { throw new Error('denied'); }}, configurable: true}));
   await open(visor + '&label=1');
-  await page.getByRole('button', {name: 'Accións desta páxina'}).click();
+  await page.getByRole('button', {name: 'Estoxo'}).click();
   await page.getByRole('button', {name: 'Nota de referencia'}).click();
   await page.locator('#reference-note').fill('Pista que non debe perderse');
   await page.getByRole('button', {name: 'Copiar referencia'}).click();

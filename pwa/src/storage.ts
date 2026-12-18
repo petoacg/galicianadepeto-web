@@ -217,6 +217,7 @@ export const store={
   const h=settled(page);
   await update(p=>{
    settleFor(p,h);
+   if(items.length)addSaved(p,h);
    const rows=records(p),row=rows.find(r=>rowKey(r)===hitKey(h));
    if(!row)throw Error('Missing saved page');
    if(items.length)row.passages=passages(items);else delete row.passages;

@@ -123,6 +123,7 @@
   // Galiciana responde 500 (o 404) cuando una página no tiene texto; cualquier otra cosa es un fallo.
   const absent = error => /^Galiciana respondió HTTP (?:404|500)$/.test(error?.message || '');
   const page = async (path, position, imageId, query, part, signal) => {
+    if (part === 'transcription') return {xml:text(await resource('alto', path, position, imageId || '0', signal))};
     const [ocr, alto] = await Promise.allSettled([
       part === 'alto' ? Promise.resolve(null) : resource('ocr', path, position, imageId || '0', signal),
       query && part !== 'ocr' ? resource('alto', path, position, imageId || '0', signal) : Promise.resolve(null),

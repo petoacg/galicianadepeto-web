@@ -31,9 +31,10 @@ export async function renderPdfJpeg(bytes:Uint8Array,page:number):Promise<Uint8A
 
 /** A PDF uses its own page numbers. They are never recorded as facsimile image IDs. */
 export type PdfText={page:number;text?:string;failed?:boolean};
-export default function PdfReader({onReady,marked,auto,editing,onEdit,path,imageId,page:requested,onPageChange,turnBlocked,textOpen,textRetry,onText,saved,onNote}:{onReady:(v:boolean)=>void;marked?:Hit;auto:boolean;editing:boolean;onEdit:(v:boolean)=>void;path:string;imageId?:string;page:number;onPageChange:(page:number)=>void;turnBlocked:boolean;textOpen:boolean;textRetry:number;onText:(result:PdfText|undefined)=>void;saved?:boolean;onNote?:()=>void}){
+export default function PdfReader({tools,fit,crop,onReady,marked,auto,editing,onEdit,path,imageId,page:requested,onPageChange,turnBlocked,textOpen,textRetry,onText,saved,onNote}: {tools:React.ReactNode;fit:number;crop:(z:Passage)=>void;onReady:(v:boolean)=>void;marked?:Hit;auto:boolean;editing:boolean;onEdit:(v:boolean)=>void;path:string;imageId?:string;page:number;onPageChange:(page:number)=>void;turnBlocked:boolean;textOpen:boolean;textRetry:number;onText:(result:PdfText|undefined)=>void;saved?:boolean;onNote?:()=>void}){
  const canvas=useRef<HTMLCanvasElement>(null), viewport=useRef<HTMLDivElement>(null);
  const [pdf,setPdf]=useState<PDFDocumentProxy>(),[zoom,setZoom]=useState(1),[width,setWidth]=useState(0);
+ useEffect(()=>{if(fit)setZoom(1)},[fit])
  const [goTo,setGoTo]=useState(false),[goText,setGoText]=useState('');
  const jumpAfterClose=useRef<number|undefined>(undefined);
  const [failed,setFailed]=useState(false),[drawing,setDrawing]=useState(true),[attempt,setAttempt]=useState(0);
@@ -147,12 +148,24 @@ export default function PdfReader({onReady,marked,auto,editing,onEdit,path,image
     <a className="text-button" href={url+(canRead&&page>1?`#page=${page}`:'')} target="_blank" rel="noopener noreferrer">{tr('Abrir o PDF en Galiciana','Abrir el PDF en Galiciana')}</a>
    </div>:drawing&&<p className="pdf-reader-notice" role="status">{tr('Abrindo o PDF…','Abriendo el PDF…')}</p>}
   </div>
-  {marked&&viewport.current&&!drawing&&!failed&&(editing||marked.passages?.length)?<Passages key={page} page={marked} area={viewport.current} edit={editing} auto={auto} onEdit={onEdit} focus={focus}/>:null}
+  {marked&&viewport.current&&!drawing&&!failed&&(editing||marked.passages?.length)?<Passages crop={crop} read={async z=>{
+    if(!pdf)return ''
+    const sheet=await pdf.getPage(page),v=sheet.getViewport({scale:1})
+    const parts=await sheet.getTextContent()
+    return parts.items.flatMap(item=>{
+     if(!('str' in item)||!item.str.trim()||!item.width||v.rotation||item.transform[1]||item.transform[2])return []
+     const [x,y]=v.convertToViewportPoint(item.transform[4],item.transform[5])
+     const mid=(y-item.height/2)/v.height
+     if(mid<z.y||mid>z.y+z.h||x+item.width<z.x*v.width||x>(z.x+z.w)*v.width)return []
+     // PDF text runs can contain several words. Keep the whole intersecting run for review.
+     return [item.str+(item.hasEOL?'\n':' ')]
+    }).join('')
+   }} key={page} page={marked} area={viewport.current} edit={editing} auto={auto} onEdit={onEdit} focus={focus}/>:null}
   {pdf&&!failed&&!editing&&<div className="pdf-reader-controls">
    <div className="pdf-page-controls"><button type="button" className="icon-button" disabled={turnBlocked||page===1} onClick={()=>turn(page-1)} aria-label={tr('Páxina anterior','Página anterior')}><MaterialIcon name="chevron_left"/></button>
    <button type="button" className="text-button pdf-page-count" disabled={turnBlocked} aria-label={`${tr('Ir á páxina','Ir a la página')} · ${pageLabel}`} onClick={()=>{setGoText(String(page));setGoTo(true)}}><span aria-hidden="true">{tr(`Páx. ${page} / ${pdf.numPages}`,`Pág. ${page} / ${pdf.numPages}`)}</span><span className="sr-only" role="status">{pageLabel}</span></button>
    <button type="button" className="icon-button" disabled={turnBlocked||page===pdf.numPages} onClick={()=>turn(page+1)} aria-label={tr('Páxina seguinte','Página siguiente')}><MaterialIcon name="chevron_right"/></button>
-   </div><div className="pdf-zoom-controls"><button type="button" className="icon-button" disabled={zoom<=1} onClick={()=>setZoom(n=>Math.max(1,n-.5))} aria-label={'Reducir'}><MaterialIcon name="zoom_out"/></button>
+   </div>{tools}<div className="pdf-zoom-controls"><button type="button" className="icon-button" disabled={zoom<=1} onClick={()=>setZoom(n=>Math.max(1,n-.5))} aria-label={'Reducir'}><MaterialIcon name="zoom_out"/></button>
    <button type="button" className="icon-button" disabled={zoom>=3} onClick={()=>setZoom(n=>Math.min(3,n+.5))} aria-label={'Ampliar'}><MaterialIcon name="zoom_in"/></button>
   </div></div>}
   {goTo&&<AlertDialog title={tr('Ir á páxina','Ir a la página')} confirm="Ir" confirmDisabled={!goValid} onCancel={()=>setGoTo(false)} onConfirm={()=>{if(goValid){jumpAfterClose.current=wanted;setGoTo(false)}}}>

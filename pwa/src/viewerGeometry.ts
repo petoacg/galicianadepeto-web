@@ -12,3 +12,6 @@ export function anchoredScroll(anchor:Point,point:Point,viewport:Size,image:Size
   y:Math.max(0,Math.min(Math.max(0,extent.height-viewport.height),origin.y+anchor.y*image.height-point.y)),
  };
 }
+
+/** Android and iOS take a swipe that starts this close to a side of the screen as «back»: the frame keeps its edges and handles out of it (14 dec, Pedro). */
+export const CROP_GUTTER=28;

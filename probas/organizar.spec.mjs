@@ -62,7 +62,7 @@ test('«Organizar» trae a nota e pechase con «Feito»', async ({browser}) => {
 
 test('o marco do recorte nace lonxe dos bordos de xestos', async ({browser}) => {
   const {context, page} = await abrir(browser);
-  await page.getByRole('button', {name: 'Accións desta páxina'}).click();
+  await page.getByRole('button', {name: 'Estoxo'}).click();
   await page.getByRole('button', {name: /Recortar fragmento/}).click();
   await page.waitForTimeout(600);
   const r = await page.locator('.crop-frame').boundingBox();
@@ -73,7 +73,7 @@ test('o marco do recorte nace lonxe dos bordos de xestos', async ({browser}) => 
 
 test('os bordos do recorte axústanse con toques e teclado sen arrastrar', async ({browser}) => {
   const {context, page} = await abrir(browser);
-  await page.getByRole('button', {name: 'Accións desta páxina'}).click();
+  await page.getByRole('button', {name: 'Estoxo'}).click();
   await page.getByRole('button', {name: /Recortar fragmento/}).click();
   const frame = page.locator('.crop-frame');
   const width = async () => (await frame.boundingBox()).width;
@@ -99,7 +99,7 @@ test('os bordos do recorte axústanse con toques e teclado sen arrastrar', async
 
 test('os controis do recorte caben en 320 px sen tapar as accións', async ({browser}) => {
   const {context, page} = await abrir(browser, 320);
-  await page.getByRole('button', {name: 'Accións desta páxina'}).click();
+  await page.getByRole('button', {name: 'Estoxo'}).click();
   await page.getByRole('button', {name: /Recortar fragmento/}).click();
   await page.getByRole('button', {name: 'Axustar bordos'}).click();
   const controls = page.locator('.crop-steps');
@@ -116,7 +116,7 @@ test('os controis do recorte caben en 320 px sen tapar as accións', async ({bro
 
 test('o recorte ampliado deixa mover o papel con dous dedos e estender o marco no bordo', async ({browser}) => {
   const {context, page} = await abrir(browser);
-  await page.getByRole('button', {name: 'Accións desta páxina'}).click();
+  await page.getByRole('button', {name: 'Estoxo'}).click();
   await page.getByRole('button', {name: /Recortar fragmento/}).click();
   const view = page.locator('.viewer-viewport');
   await expect(page.locator('.crop-frame')).toBeVisible();
@@ -161,7 +161,7 @@ test('Desfacer conserva a páxina orixinal, nota e cartafol aínda despois de xi
   const {context,page}=await abrir(browser,390);
   try {
     await expect(page.locator('.viewer-page-count')).toHaveText('Páx. 2 / 6');
-    await page.getByRole('button',{name:'Accións desta páxina'}).click();
+    await page.getByRole('button',{name:'Estoxo'}).click();
     await page.getByRole('button',{name:'Nota de referencia'}).click();
     await page.locator('#reference-note').fill('Pista que pertence exclusivamente a páxina 2');
     await page.locator('.note-save').click();
@@ -207,7 +207,7 @@ test('o visor táctil permite ampliar e copiar o texto de toda a páxina', async
     await page.getByRole('button',{name:'Achegar',exact:true}).click();
     await expect.poll(async()=>(await img.boundingBox()).width).toBeGreaterThan(before);
     await expect(page.getByRole('dialog')).toHaveCount(0);
-    await page.getByRole('button',{name:'Accións desta páxina'}).click();
+    await page.getByRole('button',{name:'Estoxo'}).click();
     await page.getByRole('button',{name:/Ler e copiar texto/}).click();
     await expect(page.locator('.ocr-text')).toHaveText('O mestre canteiro');
     await page.getByRole('button',{name:'Copiar texto',exact:true}).click();

@@ -52,7 +52,7 @@ test('Gardados deixa ler a cita e a busca de orixe desde Detalles', async ({page
 test('unha cita longa conserva o último carácter e o borrador ao recargar', async ({page}) => {
   await page.goto(site.url + '#screen=viewer&path=900001&page=3&imageId=7003&title=Boletin');
   const open = async () => {
-    await page.getByRole('button', {name:'Accións desta páxina'}).click();
+    await page.getByRole('button', {name:'Estoxo'}).click();
     await page.getByRole('button', {name:'Nota de referencia'}).click();
   };
   await open();

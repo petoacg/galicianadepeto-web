@@ -167,7 +167,7 @@ test('una versión pendiente no interrumpe una nota en edición', async ({app, c
   await page.goto(app.site.url); await app.ready(); await app.controlled();
   await busca(page, 'mestre canteiro');
   await page.locator('.thumb-button').first().click();
-  await page.getByRole('button',{name:'Accións desta páxina'}).click();
+  await page.getByRole('button',{name:'Estoxo'}).click();
   await page.getByRole('button',{name:'Nota de referencia'}).click();
   await page.locator('#reference-note').fill('Pista aínda sen gardar');
   app.site.state.change = newer;
@@ -474,7 +474,7 @@ test('una obra que solo está en PDF se lee y se amplía en el visor', async ({a
   await expect(second).toBeVisible();
   expect(await second.evaluate(el => el.getContext('2d').getImageData(10, 10, 1, 1).data[0])).toBeGreaterThan(160);
   await page.locator('.viewer-header').getByRole('button',{name:'Gardar páxina'}).click();
-  await page.locator('.m3-snackbar').getByText('Destacar').click();
+  await page.locator('.m3-snackbar').getByText('Subliñador').click();
   await page.locator('.pdf-paper .passage-layer').click({position:{x:52,y:85}});
   await page.locator('.passage-save').click();
   await expect(page.locator('.passages.editing')).toHaveCount(0);
@@ -512,14 +512,15 @@ test('o PDF conserva a páxina interna, a súa nota e o texto, mesmo ao volver',
   await expect(page.getByRole('img', {name:'Páxina 2 de 2'})).toBeVisible();
   await expect(page.getByRole('button', {name:'Gardar páxina'})).toBeVisible();
   await page.getByRole('button', {name:'Accións desta páxina'}).click();
-  await expect(page.getByRole('heading', {name:'Páxina 2 do PDF'})).toBeVisible();
+  await expect(page.getByRole('heading', {name:'Lectura e fonte'})).toBeVisible();
   await expect(page.getByRole('link',{name:'Abrir o PDF en Galiciana'})).toContainText('Abrir PDF orixinal');
   await expect(page.locator('.viewer-actions a[href*="imagen_id"]')).toHaveCount(1);
+  await page.keyboard.press('Escape');await page.getByRole('button',{name:'Estoxo'}).click();
   await page.getByRole('button', {name:'Nota de referencia'}).click();
   await page.getByRole('dialog').getByRole('textbox').fill('Pista que aparece no folio 2');
   await page.locator('.note-editor .note-save').click();
   await expect(page.getByRole('dialog')).toHaveCount(0);
-  await page.getByRole('button', {name:'Accións desta páxina'}).click();
+  await page.getByRole('button', {name:'Estoxo'}).click();
   await page.getByRole('button', {name:/Ler e copiar texto/}).click();
   await expect(page.locator('.ocr-text')).toHaveText('Segunda');
   await page.getByRole('button',{name:'Copiar texto',exact:true}).click();
@@ -599,7 +600,7 @@ test('abrir otra página no pide el texto, que se pide al abrirlo; y un fallo no
   await page.getByRole('button', {name: 'Anterior', exact: true}).click();
   await expect(page.getByText('Páxina 2 de 6')).toBeVisible();
   expect(log.filter(x => /alto:[23]$/.test(x))).toHaveLength(2);
-  await page.getByRole('button', {name: 'Accións desta páxina'}).click();
+  await page.getByRole('button', {name: 'Estoxo'}).click();
   await page.getByRole('button', {name: /Ler e copiar texto/}).click();
   await expect(page.getByText('Non se puido cargar o texto desta páxina')).toBeVisible();
   falla = false;
@@ -658,7 +659,7 @@ test('una página guardada sin conexión ofrece su nota, no «Abrir Gardados»',
   await page.getByRole('button', {name: 'Seguinte', exact: true}).click();
   await expect(page.locator('.viewer-page-count')).toHaveText('Páx. 3 / 6');
   await page.getByRole('button', {name: 'Gardar páxina'}).click();
-  await page.getByRole('button', {name: 'Accións desta páxina'}).click();
+  await page.getByRole('button', {name: 'Estoxo'}).click();
   await page.getByRole('button', {name: 'Nota de referencia'}).click();
   await page.getByRole('dialog').getByRole('textbox').fill('Cita para o capítulo 2');
   await page.locator('.note-editor .note-save').click();
@@ -700,4 +701,29 @@ test('en Axustes se busca a man e actualiza automaticamente', async ({app}) => {
   app.site.state.change = newer;
   await row.getByRole('button', {name: 'Comprobar'}).click();
   await expect(app.page.locator('html')).toHaveAttribute('data-nova', '');
+});
+
+test('Estoxo PDF permite revisar a cita e recortar cunha ligazón', async ({app,context})=>{
+  const {PDFDocument}=requireFromApp('pdf-lib');
+  const doc=await PDFDocument.create();
+  doc.addPage([300,400]).drawText('Galiciana',{x:40,y:290,size:18});
+  await simulate(context,[],undefined,{ficha:ficha(obraPdf),pdf:await doc.saveAsBase64()});
+  await abreFicha(app);
+  const {page}=app;
+  await page.getByRole('button',{name:'Abrir copia dixital'}).click();
+  await page.locator('.pdf-paper canvas').waitFor();
+  await page.locator('.research-tools button').first().click();
+  const layer=page.locator('.pdf-paper .passage-layer');
+  await layer.waitFor();
+  const b=await layer.boundingBox();
+  await page.mouse.move(b.x+5,b.y+b.height*.14);
+  await page.mouse.down();
+  await page.mouse.move(b.x+b.width*.75,b.y+b.height*.4,{steps:5});
+  await page.mouse.up();
+  await page.getByRole('button',{name:'Copiar cita'}).click();
+  await expect(page.locator('.research-quote textarea')).toHaveValue('Galiciana');
+  await page.getByText('Recortar fragmento').click();
+  await page.getByRole('switch',{name:'Engadir ligazón'}).click();
+  await page.getByRole('button',{name:'Recortar',exact:true}).click();
+  await expect(page.locator('.clip-box img')).toBeVisible();
 });
