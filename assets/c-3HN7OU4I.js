@@ -1,0 +1,1 @@
+var o=t=>Math.max(1,Math.min(8,t));function r(t,h){return{x:(t.x-h.left)/Math.max(1,h.width),y:(t.y-h.top)/Math.max(1,h.height)}}function a(t,h,n,e,i={x:0,y:0},x=e){return{x:Math.max(0,Math.min(Math.max(0,x.width-n.width),i.x+t.x*e.width-h.x)),y:Math.max(0,Math.min(Math.max(0,x.height-n.height),i.y+t.y*e.height-h.y))}}var m=28;export{o as a,r as b,a as c,m as d};
