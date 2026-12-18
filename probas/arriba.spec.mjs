@@ -14,12 +14,15 @@ const resultados = '#screen=search&preset=' + encodeURIComponent(JSON.stringify(
 test('«Arriba» aparece ao subir tras baixar moito e leva ao principio', async ({page, context}) => {
   await simulate(context, []);
   // Unha pantalla baixa para que dúas pantallas caiban nos resultados simulados.
-  await page.setViewportSize({width: 412, height: 260});
+  await page.setViewportSize({width: 412, height: 200});
   await page.goto(site.url + resultados); await expect(page.locator('.hit')).toHaveCount(2);
   const arriba = page.locator('.back-to-top');
   await expect(arriba).toBeHidden();
   await page.mouse.move(200, 150);
-  await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight)); await page.waitForTimeout(150);
+  await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight - innerHeight - 80));
+  await page.waitForTimeout(150);
+  await page.mouse.wheel(0, 60);
+  await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(2 * 200 + 60);
   await expect(arriba).toBeHidden();
   await page.mouse.wheel(0, -60); await expect(arriba).toBeVisible();
   await page.mouse.wheel(0, 60); await expect(arriba).toBeHidden();

@@ -290,7 +290,15 @@ for (const reducedMotion of ['no-preference', 'reduce']) test(`a entrada dos res
   await page.locator('.thumb-button').first().click();
   await expect(page).toHaveURL(/screen=viewer/);
   await page.goBack(); await expect(page.locator('.hit')).toHaveCount(2);
-  expect(await arrivals()).toEqual(first);
+  const after = await arrivals();
+  expect(after.slice(0, first.length)).toEqual(first);
+  const returned = after.slice(first.length);
+  if(reducedMotion==='reduce') expect(returned).toHaveLength(0);
+  else {
+    expect(returned).toHaveLength(1);
+    expect(returned[0].target).toBe('hit');
+    expect(returned[0].frames[0]).toHaveProperty('backgroundColor');
+  }
 });
 test('a axuda inicial e os controis seguen visibles con letra grande a 320 px', async ({app, context}) => {
   await simulate(context, []);

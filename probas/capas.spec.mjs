@@ -353,6 +353,8 @@ test('a referencia compartida conserva o folio e permite recuperarse dun erro', 
   await page.getByRole('button', {name: 'Compartir páxina'}).click();
   await expect.poll(() => page.evaluate(() => window.copiedReference)).toContain('Páxina 1 · imaxe 2');
   expect((await page.evaluate(() => window.shared[0])).title).toContain('Páxina 1 · imaxe 2');
+  expect((await page.evaluate(() => window.shared[0])).text).toContain('Numeración proporcionada por Galiciana');
+  expect(await page.evaluate(() => window.copiedReference)).toContain('Numeración proporcionada por Galiciana');
   await expect(page.getByText('Non se puido compartir. Ligazón e referencia copiadas.')).toBeVisible();
   await page.getByRole('button', {name: 'Seguinte', exact: true}).click();
   await expect(page).toHaveURL(/page=3/);

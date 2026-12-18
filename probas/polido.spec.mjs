@@ -2,6 +2,7 @@
 import {test, expect} from '@playwright/test';
 import {fileURLToPath} from 'node:url';
 import {serve} from './servidor.mjs';
+import {simulate} from './galiciana.mjs';
 
 const root = fileURLToPath(new URL(process.env.GDP_SITE ?? '../', import.meta.url));
 let site;
@@ -38,7 +39,8 @@ for (const language of ['gl', 'es']) test(`Resultados a 320 px (${language}): Fi
 });
 
 // Optimize do 6 dec: o día de Explorar queda ata a medianoite ou «Outro día»; volver non pide outra plancha (~2,3 MB).
-test('Explorar: ao volver segue o mesmo día e non pide outra plancha; «Outro día» cámbiao', async ({page}) => {
+test('Explorar: ao volver segue o mesmo día e non pide outra plancha; «Outro día» cámbiao', async ({page,context}) => {
+  await simulate(context, []);
   await page.setViewportSize({width: 412, height: 900});
   await page.goto(site.url + '#screen=explore');
   const date = page.locator('.explore-day');
