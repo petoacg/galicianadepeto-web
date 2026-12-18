@@ -36,7 +36,7 @@ export function todayLineVisible(state:{door:boolean;ready:boolean;elapsed:numbe
 }
 const hitOf=(issue:DayIssue):Hit=>({path:issue.path,position:1,imageId:issue.imageId,title:`${issue.paper} · ${issue.label}`,parentTitle:issue.paper,snippets:[]});
 async function openIssue(issue:DayIssue,asked:string,onOpen:(hit:Hit)=>void){
- const hit:Hit={...hitOf(issue),fromToday:{path:issue.path,imageId:issue.imageId,asked,issue:issue.day,years:issue.years,exact:issue.exact}};
+ const hit:Hit={...hitOf(issue),fromToday:{publicationId:issue.publicationId,path:issue.path,imageId:issue.imageId,asked,issue:issue.day,years:issue.years,exact:issue.exact}};
  try{await store.rememberReading(hit)}catch{/* reading on is what matters */}
  onOpen(hit);
 }
@@ -137,16 +137,16 @@ const shift=(iso:string,days:number)=>new Date(Date.parse(iso+'T12:00:00Z')+days
 interface Found {path:string;paper:string;publicationId:string;number:string;day:string;exact:boolean;order:number;monthOnly:boolean}
 /** What came out that day and, for each paper that did not, the number still in circulation: a
  * daily's of up to three days before, a weekly's of the week, a monthly's of the month. */
-async function dayContents(date:string):Promise<Found[]>{
+async function dayContents(date:string,exclude?:string):Promise<Found[]>{
  publications??=loadJson('./dias/publicacions.json').catch(e=>{publications=undefined;throw e});
- const earliest=shift(date,-91);
+ const earliest=exclude?date:shift(date,-91);
  const [list,...files]=await Promise.all([publications,...[...new Set([yearOf(earliest),yearOf(date)])].map(yearFile)]);
  const all:Record<string,Entry[]>={};for(const [i,file] of files.entries()){const y=i===0?yearOf(earliest):yearOf(date);for(const [md,entries] of Object.entries(file))all[`${y}-${md}`]=entries}
  const found=new Map<number,Found>();
- for(let back=0;back<=91;back++){
+ for(let back=0;back<=(exclude?0:91);back++){
   const day=shift(date,-back);
   for(const [p,path,number,monthOnly] of all[day]??[]){
-   const pub=list[p];if(!pub||found.has(p)||back>=pub[2])continue;
+   const pub=list[p];if(!pub||(exclude&&(monthOnly||pub[0]===exclude))||found.has(p)||back>=pub[2])continue;
    // A magazine that gives only the month never «came out that day»: it is the month's number.
    found.set(p,{path,paper:identity(pub[1]),publicationId:pub[0],number,day,exact:back===0&&!monthOnly,order:p,monthOnly:!!monthOnly});
   }
@@ -201,10 +201,20 @@ function IssueCard({issue,year,onOpen}:{issue:Found;year:string;onOpen:(hit:Hit)
 }
 
 /** Everything the Hemeroteca has from one day: what came out, then what was still in circulation. */
-export function DayPage({date,onBack,onOpen,onPick}:{date:string;onBack:()=>void;onOpen:(hit:Hit)=>void;onPick:(date:string)=>void}){
+export function OtherPapers({date,exclude,open}:{date:string;exclude:string;open:()=>void}){
+ const [available,setAvailable]=useState(false);
+ useEffect(()=>{
+  let live=true;
+  void dayContents(date,exclude).then(items=>{if(live)setAvailable(items.length>0)}).catch(()=>{});
+  return()=>{live=false};
+ },[date,exclude]);
+ return available?<button className="text-button other-papers" onClick={open}>{tr('Que dicían os outros xornais ese día?','¿Qué decían los otros periódicos ese día?')}</button>:null;
+}
+
+export function DayPage({date,exclude,onBack,onOpen,onPick}:{date:string;exclude?:string;onBack:()=>void;onOpen:(hit:Hit)=>void;onPick:(date:string)=>void}){
  const [data,setData]=useState<Found[]>(),[error,setError]=useState(''),[retry,setRetry]=useState(0);
  const valid=/^\d{4}-\d{2}-\d{2}$/.test(date);
- useEffect(()=>{if(!valid)return;let live=true;setData(undefined);setError('');void dayContents(date).then(d=>{if(live){setData(d);/* 15 dec: the day the reader chose: the issues that came out that day get their page index ready, in one batch */indexesAhead(d.filter(i=>i.exact).map(i=>i.path))}}).catch(e=>{if(live)setError(errorText(e))});return()=>{live=false}},[date,retry]);
+ useEffect(()=>{if(!valid)return;let live=true;setData(undefined);setError('');void dayContents(date,exclude).then(d=>{if(live){setData(d);/* 15 dec: the day the reader chose: the issues that came out that day get their page index ready, in one batch */indexesAhead(d.filter(i=>i.exact).map(i=>i.path))}}).catch(e=>{if(live)setError(errorText(e))});return()=>{live=false}},[date,exclude,retry]);
  const title=valid?dayName(date,true):tr('Un día na hemeroteca','Un día en la hemeroteca');
  const exact=data?.filter(i=>i.exact)??[],before=data?.filter(i=>!i.exact)??[];
  const grid=(items:Found[])=><div className="day-page-grid">{items.map(issue=><IssueCard key={issue.path} issue={issue} year={date.slice(0,4)} onOpen={onOpen}/>)}</div>;
@@ -212,9 +222,10 @@ export function DayPage({date,onBack,onOpen,onPick}:{date:string;onBack:()=>void
   {!valid?<DayPicker onPick={onPick} titled={false}/>
   :error?<p role="alert">{error} <button className="text-button" onClick={()=>setRetry(n=>n+1)}>{tr('Reintentar','Reintentar')}</button></p>
   :!data?<p className="muted" role="status">{tr('Buscando o que saíu ese día…','Buscando lo que salió ese día…')}</p>
+  :!data.length&&exclude?<p>{tr('Non hai outras cabeceiras dese día.','No hay otras cabeceras de ese día.')}</p>
   :!data.length?<p>{tr('A hemeroteca de Galiciana non ten ningún número dese día nin dos anteriores.','La hemeroteca de Galiciana no tiene ningún número de ese día ni de los anteriores.')}</p>
   :<>
-   {exact.length>0&&<section aria-labelledby="day-exact"><h2 id="day-exact" className="day-page-heading">{tr(`Saíron ese día · ${exact.length}`,`Salieron ese día · ${exact.length}`)}</h2>{grid(exact)}</section>}
+   {exact.length>0&&<section aria-labelledby="day-exact"><h2 id="day-exact" className="day-page-heading">{exclude?tr(`Outras cabeceiras · ${exact.length}`,`Otras cabeceras · ${exact.length}`):tr(`Saíron ese día · ${exact.length}`,`Salieron ese día · ${exact.length}`)}</h2>{grid(exact)}</section>}
    {before.length>0&&<section aria-labelledby="day-before"><h2 id="day-before" className="day-page-heading">{tr(`Aínda circulaban · ${before.length}`,`Aún circulaban · ${before.length}`)}</h2><p className="day-page-note">{tr('Exemplares anteriores que seguían en circulación.','Ejemplares anteriores que seguían en circulación.')}</p><details className="day-criteria"><summary>{tr('Como se escolle?','¿Cómo se elige?')}</summary><p>{tr('O último número de antes: do diario, de ata tres días; do semanario, da semana; da revista, do seu mes ou trimestre.','El último número de antes: del diario, de hasta tres días; del semanario, de la semana; de la revista, de su mes o trimestre.')}</p></details>{grid(before)}</section>}
   </>}
  </div></>;

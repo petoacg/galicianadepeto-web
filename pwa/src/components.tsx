@@ -13,8 +13,20 @@ export function ShellIcon({size=28,selected=true,still=false}:{size?:number;sele
  const ink=selected?'var(--shell-ink,#12384F)':'var(--shell-idle,var(--muted))';
  // Saving (not removing, not drawing a saved list) gives the shell a small grow as confirmation.
  const svg=useRef<SVGSVGElement>(null),was=useRef(selected);
- useEffect(()=>{if(selected&&!was.current&&!still&&svg.current?.animate&&!keyboardInput()&&!matchMedia('(prefers-reduced-motion: reduce)').matches){svg.current.animate([{transform:'scale(.95)'},{transform:'scale(1)'}],{duration:150,easing:'cubic-bezier(.23,1,.32,1)'});/* (0.6.70): the shell fills as it grows */svg.current.querySelector('path')?.animate([{fillOpacity:0},{fillOpacity:1}],{duration:150,easing:'cubic-bezier(.23,1,.32,1)'})}was.current=selected},[selected]);
- return <svg ref={svg} className="shell-icon" width={size} height={size} viewBox="0 0 28 28" aria-hidden="true"><path d={outline} style={{stroke:ink,fill:selected?'var(--shell-fill)':'none'}} strokeWidth={Math.max(1.05,1.6/dpr)} strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke"/>{Array.from({length:7},(_,i)=>{const a=Math.PI+i*Math.PI/6.2;return <path key={i} d={`M${cx},${28*.78} L${cx+r*.78*Math.cos(a)},${cy+r*.72*Math.sin(a)}`} style={{stroke:ink}} strokeWidth={Math.max(.85,1.15/dpr)} strokeLinecap="round" vectorEffect="non-scaling-stroke"/>})}</svg>
+ useLayoutEffect(()=>{
+  const el=svg.current,added=selected&&!was.current;
+  was.current=selected;
+  if(!added||still||!el?.animate||keyboardInput()||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const timing={duration:144,easing:'cubic-bezier(.23,1,.32,1)'};
+  const animations=[el.animate([{transform:'scale(.95)'},{transform:'scale(1)'}],timing),
+   el.querySelector('path')!.animate([{fillOpacity:0},{fillOpacity:1}],timing)];
+  el.querySelectorAll('path[pathLength]').forEach((rib,i)=>{
+   animations.push(rib.animate([{strokeDasharray:'1 1',strokeDashoffset:1,opacity:0},{strokeDasharray:'1 1',strokeDashoffset:0,opacity:1}],
+    {...timing,delay:Math.abs(i-3)*12,fill:'backwards'}));
+  });
+  return()=>animations.forEach(a=>a.cancel());
+ },[selected,still]);
+ return <svg ref={svg} className="shell-icon" width={size} height={size} viewBox="0 0 28 28" aria-hidden="true"><path d={outline} style={{stroke:ink,fill:selected?'var(--shell-fill)':'none'}} strokeWidth={Math.max(1.05,1.6/dpr)} strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke"/>{Array.from({length:7},(_,i)=>{const a=Math.PI+i*Math.PI/6.2;return <path pathLength="1" key={i} d={`M${cx},${28*.78} L${cx+r*.78*Math.cos(a)},${cy+r*.72*Math.sin(a)}`} style={{stroke:ink}} strokeWidth={Math.max(.85,1.15/dpr)} strokeLinecap="round" vectorEffect="non-scaling-stroke"/>})}</svg>
 }
 /** Material Symbols paths for the few icons the bundled icon font subset lacks. */
 const svgIcons:Record<string,string>={

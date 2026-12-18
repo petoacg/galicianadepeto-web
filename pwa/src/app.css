@@ -2251,3 +2251,4 @@ html body .viewer-action-tiles{display:flex;gap:0;background:var(--surface-high)
 .search-screen .hit .thumb-button .thumbnail.no-image:not(.waiting){height:56px}
 
 .native-viewer.quiet .turn-quiet{bottom:calc(16px + var(--bottom-inset,0px));z-index:6}
+.viewer-actions .other-papers{white-space:normal;height:auto;min-height:48px;line-height:1.35;padding:12px 0;text-align:start}
