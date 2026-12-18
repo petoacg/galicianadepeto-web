@@ -285,7 +285,7 @@ export function Snackbar({message,mark,action,onAction,onDismiss,long=false,bott
   const onIn=()=>pause(),onOut=()=>{if(!t&&!document.hidden)run()};
   run();document.addEventListener('visibilitychange',onVis);el?.addEventListener('focusin',onIn);el?.addEventListener('focusout',onOut);
   return()=>{clearTimeout(t);document.removeEventListener('visibilitychange',onVis);el?.removeEventListener('focusin',onIn);el?.removeEventListener('focusout',onOut)}},[message,long,indefinite]);
- return <div className="m3-snackbar" ref={bar} role="status" style={{bottom:bottom+12}}><span>{message}</span>{mark&&<button onClick={()=>{mark();dismiss.current()}}>Marcar</button>}{action&&<button type="button" onClick={()=>{onAction?.();dismiss.current()}}>{action}</button>}</div>
+ return <div className="m3-snackbar" ref={bar} role="status" style={{bottom:bottom+12}}><span>{message}</span>{mark&&<button onClick={()=>{mark();dismiss.current()}}>Destacar</button>}{action&&<button type="button" onClick={()=>{onAction?.();dismiss.current()}}>{action}</button>}</div>
 }
 
 /** A notice a screen keeps in state: its text and, when it can be taken back, what «Desfacer» does. */

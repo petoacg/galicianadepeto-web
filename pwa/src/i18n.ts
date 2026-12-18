@@ -35,3 +35,8 @@ export function dateText(d:Date,{year=false,short=false,utc=false}={}):string{
  if(short)return `${day} ${name.slice(0,3)}.`;
  return `${day} de ${name}${year?` de ${y}`:''}`;
 }
+
+/** Strip only a single enclosing quote pair for display. Keep compound searches intact. */
+export function queryCaption(query: string): string {
+  return query.trim().replace(/^(?:"([^"]+)"|«([^«»]+)»|“([^“”]+)”)$/, '$1$2$3');
+}

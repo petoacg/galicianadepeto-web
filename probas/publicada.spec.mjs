@@ -474,7 +474,7 @@ test('una obra que solo está en PDF se lee y se amplía en el visor', async ({a
   await expect(second).toBeVisible();
   expect(await second.evaluate(el => el.getContext('2d').getImageData(10, 10, 1, 1).data[0])).toBeGreaterThan(160);
   await page.locator('.viewer-header').getByRole('button',{name:'Gardar páxina'}).click();
-  await page.locator('.m3-snackbar').getByText('Marcar').click();
+  await page.locator('.m3-snackbar').getByText('Destacar').click();
   await page.locator('.pdf-paper .passage-layer').click({position:{x:52,y:85}});
   await page.locator('.passage-save').click();
   await expect(page.locator('.passages.editing')).toHaveCount(0);

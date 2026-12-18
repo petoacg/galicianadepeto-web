@@ -43,7 +43,7 @@ test('co × e o teclado abaixo, o visor queda limpo e coa cápsula', async ({bro
   try {
     await page.locator('.match-query').click();
     await page.setViewportSize({width: 412, height: alto - teclado}); await page.waitForTimeout(150);
-    await page.getByRole('button', {name: 'Quitar a busca e as marcas'}).click();
+    await page.getByRole('button', {name: 'Quitar a busca e as coincidencias'}).click();
     await expect(page.locator('.viewer-search input')).toHaveValue('');
     await page.setViewportSize({width: 412, height: alto});
     await expect(page.locator('.viewer-search')).toHaveCount(0);

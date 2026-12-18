@@ -192,10 +192,10 @@ test('Volver aquí garda un punto e unha columna e permite revisar e quitar',asy
   await page.locator('.hit').first().click();
   await page.locator('.facsimile img.ready').first().waitFor();
   await page.locator('.viewer-header').getByRole('button',{name:'Gardar páxina'}).click();
-  await page.locator('.m3-snackbar').getByText('Marcar').click();
+  await page.locator('.m3-snackbar').getByText('Destacar').click();
   const layer=page.locator('.passage-layer');
   await layer.click({position:{x:90,y:100}});
-  await page.getByLabel('Engadir marca').click();
+  await page.getByLabel('Engadir destacado').click();
   const box=await layer.boundingBox();
   await page.mouse.move(box.x+155,box.y+55);
   await page.mouse.down();
@@ -215,7 +215,7 @@ test('Volver aquí garda un punto e unha columna e permite revisar e quitar',asy
   const bounds=await layer.boundingBox();
   await eye.click();
   await expect(layer).toHaveCSS('opacity','0');
-  await expect(eye).toHaveAccessibleName('Mostrar as miñas marcas');
+  await expect(eye).toHaveAccessibleName('Mostrar os meus destacados');
   expect(await layer.boundingBox()).toEqual(bounds);
   await expect(page.locator('.ocr-overlay .match.active').first()).toBeVisible();
   await page.waitForFunction(()=>!history.state?.gdpOverlay);
@@ -226,8 +226,8 @@ test('Volver aquí garda un punto e unha columna e permite revisar e quitar',asy
   await page.locator('.archive-preview').first().click();
   await expect(page.locator('.passages')).toBeVisible();
   await expect.poll(()=>page.locator('.facsimile').evaluate(e=>e.offsetWidth)).toBeGreaterThan(320);
-  await page.getByLabel('Marca seguinte').click();
-  await expect(page.locator('.passages')).toContainText('Marca 2 / 2');
+  await page.getByLabel('Destacado seguinte').click();
+  await expect(page.locator('.passages')).toContainText('2 / 2');
   await expect(layer).toHaveCSS('opacity','1');
   await eye.click();
   await expect(layer).toHaveCSS('opacity','0');
@@ -237,4 +237,26 @@ test('Volver aquí garda un punto e unha columna e permite revisar e quitar',asy
   await page.locator('.passages').getByText('Quitar').click();
   await page.locator('.passage-save').click();
   await expect(layer.locator('i')).toHaveCount(1);
+});
+
+test('Localizar conserva as comiñas da busca exacta sen duplicalas na cápsula',async({page,context})=>{
+  await simulate(context,[]);
+  const query='"canteiro"';
+  await page.goto(site.url+'?captura#screen=search&preset='+encodeURIComponent(JSON.stringify({query})));
+  await page.locator('.hit').first().click();
+  await page.locator('.facsimile img.ready').first().waitFor();
+  await page.locator('.viewer-header').getByRole('button',{name:'Gardar páxina'}).click();
+  await expect(page.locator('.m3-snackbar').getByText('Destacar')).toBeVisible();
+  await page.locator('.viewer-header').getByRole('button',{name:'Volver'}).click();
+  await page.locator('.bottom-nav').getByRole('button',{name:'Gardados'}).click();
+  await page.locator('.archive-shelf-lead').click();
+  await page.locator('.archive-preview').first().click();
+  await expect(page.locator('.match-scope-note')).toHaveText('Atopada buscando «canteiro»');
+  await page.getByRole('button',{name:'Localizar',exact:true}).click();
+  await expect(page.getByRole("button",{name:/^"canteiro".*Editar busca/})).toBeVisible();
+  await expect(page.locator(".ocr-overlay .match.active").first()).toBeVisible();
+  await expect(page.locator('.passages.editing')).toHaveCount(0);
+  await page.getByRole("button",{name:"Accións desta páxina"}).click();
+  await expect(page.getByRole("button",{name:"Destacar",exact:true})).toBeVisible();
+  await expect(page.getByText("Amosar coincidencias",{exact:true})).toBeVisible();
 });

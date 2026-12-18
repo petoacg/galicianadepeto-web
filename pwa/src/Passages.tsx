@@ -23,7 +23,7 @@ export default function Passages({page,area,edit,auto,onEdit,focus}:Props){
  const [items,setItems]=useState(page.passages??[]),[index,select]=useState(0)
  const [busy,setBusy]=useState(false),[error,setError]=useState('')
  const [visible,setVisible]=useState(true)
- const toggleLabel=visible?tr('Ocultar as miñas marcas','Ocultar mis marcas'):tr('Mostrar as miñas marcas','Mostrar mis marcas')
+ const toggleLabel=visible?tr('Ocultar os meus destacados','Ocultar mis destacados'):tr('Mostrar os meus destacados','Mostrar mis destacados')
  const layer=useRef<HTMLDivElement>(null)
  const start=useRef<{x:number;y:number;id:number;prev:Passage[]}|null>(null)
  const launch=useRef(auto&&!edit),latest=useRef(focus);latest.current=focus
@@ -43,7 +43,7 @@ export default function Passages({page,area,edit,auto,onEdit,focus}:Props){
  async function save(){
   setBusy(true);setError('')
   try{await store.savePassages(page,items);setVisible(true);if(!items[index])select(0);onEdit(false)}
-  catch{setError(tr('Non se gardaron as marcas. Reinténtao.','No se guardaron las marcas. Inténtalo de nuevo.'))}
+  catch{setError(tr('Non se gardaron os destacados. Reinténtao.','No se guardaron los destacados. Inténtalo de nuevo.'))}
   finally{setBusy(false)}
  }
  const point=(e:React.PointerEvent)=>{
@@ -53,7 +53,7 @@ export default function Passages({page,area,edit,auto,onEdit,focus}:Props){
  const replace=(p:Passage)=>setItems(list=>[...list.slice(0,index),p,...list.slice(index+1)])
  const go=(i:number)=>{select(i);if(!edit)focus(items[i])}
  const current=items[index]
- const label='Marca '+(index+1)+' / '+items.length
+ const label=(index+1)+' / '+items.length
  const step=items.length>1||index>0
  if(!edit&&!items.length)return null
  return <>
@@ -88,12 +88,12 @@ export default function Passages({page,area,edit,auto,onEdit,focus}:Props){
   {items.map((p,i)=><i key={i} className={(p.x<.05?'edge ':'')+(i===index?'selected ':'')+(!p.w&&!p.h?'pin':'')} style={{left:p.x*100+'%',top:p.y*100+'%',width:p.w*100+'%',height:p.h*100+'%'}}/>)}
  </div>,paper)}
  <div className={'passages'+(edit?' editing':'')}>
- {edit&&<><Dismiss cancel={cancel}/><p role="status">{error||(current?tr('Toca ou arrastra para cambiar a marca.','Toca o arrastra para cambiar la marca.'):tr('Toca o inicio ou arrastra sobre o fragmento.','Toca el inicio o arrastra sobre el fragmento.'))}</p></>}
+ {edit&&<><Dismiss cancel={cancel}/><p role="status">{error||(current?tr('Toca ou arrastra para cambiar o destacado.','Toca o arrastra para cambiar el destacado.'):tr('Toca o inicio ou arrastra sobre o fragmento.','Toca el inicio o arrastra sobre el fragmento.'))}</p></>}
  <div className={step?'multiple':undefined}>
- {step&&<button aria-label="Marca anterior" disabled={busy||!index} onClick={()=>go(index-1)}>‹</button>}
- {edit?<span aria-live="polite">{current?label:tr('Nova marca','Nueva marca')}</span>:<button onClick={()=>focus(current)}>{step?label:tr('Volver á marca','Volver a la marca')}</button>}
- {step&&<button aria-label={tr('Marca seguinte','Marca siguiente')} disabled={busy||index>=items.length-1} onClick={()=>go(index+1)}>›</button>}
- {edit?<><button disabled={busy||!current} onClick={()=>select(items.length)} aria-label={tr('Engadir marca','Añadir marca')}>＋</button>
+ {step&&<button aria-label="Destacado anterior" disabled={busy||!index} onClick={()=>go(index-1)}>‹</button>}
+ {edit?<span aria-live="polite">{current?label:tr('Novo destacado','Nuevo destacado')}</span>:<button aria-label={step?`Destacado ${index+1} de ${items.length}`:undefined} onClick={()=>focus(current)}>{step?label:tr('Ver destacado','Ver destacado')}</button>}
+ {step&&<button aria-label={tr('Destacado seguinte','Destacado siguiente')} disabled={busy||index>=items.length-1} onClick={()=>go(index+1)}>›</button>}
+ {edit?<><button disabled={busy||!current} onClick={()=>select(items.length)} aria-label={tr('Engadir destacado','Añadir destacado')}>＋</button>
  <button disabled={busy||!current} onClick={()=>{setItems(items.filter((_,i)=>i!==index));select(Math.max(0,index-1))}}>{tr('Quitar','Quitar')}</button></>:
  <>
   <button onClick={()=>focus()}>{tr('Enteira','Entera')}</button>
@@ -102,7 +102,7 @@ export default function Passages({page,area,edit,auto,onEdit,focus}:Props){
     {visible?<><path d="M2 12Q12 -4 22 12Q12 28 2 12Z"/><circle cx="12" cy="12" r="3"/></>:<path d="M3 3L21 21M9 5Q16 3 22 12L19 16M6 6Q4 8 2 12Q9 23 17 18M10 10A3 3 0 0 0 14 14"/>}
    </svg>
   </button>
-  <button aria-label="Editar" title={tr('Editar marcas','Editar marcas')} onClick={()=>onEdit(true)}><MaterialIcon name="edit" size={21}/></button>
+  <button aria-label="Editar destacados" title="Editar destacados" onClick={()=>onEdit(true)}><MaterialIcon name="edit" size={21}/></button>
  </>}
  </div>
  {edit&&<div><button disabled={busy} onClick={cancel}>Cancelar</button><button disabled={busy} onClick={()=>focus()}>{tr('Enteira','Entera')}</button><button className="passage-save"  disabled={busy||(!items.length&&!page.passages?.length)} onClick={save}>{tr('Gardar','Guardar')}</button></div>}
