@@ -50,7 +50,7 @@ test.describe('quien visita', () => {
     await expect(section).not.toContainText('Aquí, o mestre canteiro.');
     // First of Inicio's sections after the search.
     expect(await page.evaluate(() => document.querySelector('.native-home-search')?.nextElementSibling?.className)).toBe('house-recs');
-    // The card shows the marked fragment, framed from the page itself, filling its 4:3 window.
+    // The card shows the marked fragment, framed from the page itself, filling its window.
     await expect(section.locator('img.house-rec-frame.framed')).toBeVisible();
     const frame = await section.locator('.house-rec-image').first().evaluate(box => {const b = box.getBoundingClientRect(), i = box.querySelector('img').getBoundingClientRect(); return {wide: i.width / b.width, covers: i.left <= b.left + .5 && i.right >= b.right - .5 && i.top <= b.top + .5 && i.bottom >= b.bottom - .5};});
     expect(frame.wide).toBeGreaterThan(2);

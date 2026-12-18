@@ -24,10 +24,12 @@ test('a cronoloxía volve ao ano escollido desde o seu día', async ({page}) => 
 test('os temas adicionais conservan a selección e o foco ao pechar a lista', async ({page}) => {
   await page.goto(site.url);
   await page.getByRole('button',{name:'Buscar con filtros'}).click();
-  await page.getByRole('button',{name:'Ver todos os temas'}).click();
-  const anuncios=page.getByRole('button',{name:'Anuncios'});
+  await page.getByRole('button',{name:'Tema orientativo'}).click();
+  const anuncios=page.locator('.search-theme-chips').getByRole('button',{name:'Anuncios'});
   await anuncios.click();
-  await page.getByRole('button',{name:'Ver menos temas'}).click();
+  await page.getByRole('button',{name:'Tema: Anuncios'}).click();
+  await expect(anuncios).toBeHidden();
+  await page.getByRole('button',{name:'Tema: Anuncios'}).click();
   await expect(anuncios).toBeVisible();
   await expect(anuncios).toHaveAttribute('aria-pressed','true');
   await anuncios.click();

@@ -276,8 +276,8 @@ test('a axuda inicial e os controis seguen visibles con letra grande a 320 px', 
   const controls=page.locator('.result-controls');
   expect(await controls.evaluate(el=>new Set([...el.querySelectorAll('.text-button')].map(b=>Math.round(b.getBoundingClientRect().top))).size)).toBe(1);
   await page.getByRole('button',{name:'Filtros',exact:true}).click();
-  await expect(page.locator('.search-theme-chips .native-chip')).toHaveCount(4);
-  await page.getByRole('button',{name:'Ver todos os temas'}).click();
+  await expect(page.locator('.search-theme-chips .native-chip')).toHaveCount(0);
+  await page.getByRole('button',{name:'Tema orientativo'}).click();
   await expect(page.locator('.search-theme-chips .native-chip')).toHaveCount(8);
   expect(await page.locator('.search-theme-chips').evaluate(el=>el.scrollWidth<=el.clientWidth&&el.getBoundingClientRect().top>document.querySelector('.search-form-toggle').getBoundingClientRect().top)).toBe(true);
 });

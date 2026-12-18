@@ -55,7 +55,7 @@ const fmt=(n:number)=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g,'.');
 let timelineExpanded=false;
 
 function OneDay({navigate}:{navigate:(r:Route)=>void}){
- const [issue,setIssue]=useState<Issue|undefined>(()=>kept()??(!navigator.onLine?pick():undefined));
+ const [issue,setIssue]=useState<Issue|undefined>(()=>kept()??pick());
  const [choosing,setChoosing]=useState(false),[chooseError,setChooseError]=useState(false);
  const request=useRef<AbortController|null>(null);
  const [src,setSrc]=useState<string>(),[loaded,setLoaded]=useState(false),[dateFallback,setDateFallback]=useState(false),failures=useRef(0),field=useRef<HTMLInputElement>(null);
@@ -65,7 +65,7 @@ function OneDay({navigate}:{navigate:(r:Route)=>void}){
  useEffect(()=>{if(!issue?.imageId)return;let live=true;setSrc(undefined);setLoaded(false);void loadPage(issue.path,1,issue.imageId).then(p=>{if(live){setSrc(p.url);failures.current=0}}).catch(()=>{if(live){if(++failures.current<=2&&navigator.onLine)another();else setChooseError(true)}});return()=>{live=false}},[issue]);
  const change=(i:Issue|undefined)=>{if(i)keep(i);setIssue(i)};
  const another=()=>{if(!navigator.onLine){const n=pick(issue);change(n);return}request.current?.abort();const controller=new AbortController();request.current=controller;setChoosing(true);setChooseError(false);const timer=window.setTimeout(()=>controller.abort(new DOMException('Timed out','TimeoutError')),8000);void randomIssue(issue,controller.signal).then(i=>{if(!controller.signal.aborted)change(i)}).catch(()=>{if(!controller.signal.aborted||controller.signal.reason?.name==='TimeoutError'){if(!issue)change(pick());setChooseError(true)}}).finally(()=>{clearTimeout(timer);if(!controller.signal.aborted||controller.signal.reason?.name==='TimeoutError')setChoosing(false)})};
- useEffect(()=>{if(!kept()&&navigator.onLine)another();return()=>request.current?.abort()},[]);
+ useEffect(()=>{if(issue&&!kept())keep(issue);return()=>request.current?.abort()},[]);
  // Where the picker cannot open, Tal día has a visible date field: never focus the hidden one.
  const choose=()=>{if(!field.current?.showPicker){setDateFallback(true);return}try{field.current.showPicker()}catch{setDateFallback(true)}};
  const go=(date:string)=>{if(date>=range.from&&date<=range.to)navigate({screen:'day',date})};
@@ -98,8 +98,14 @@ function Collections({navigate}:{navigate:(r:Route)=>void}){
  const open=(s:Section)=>navigate(s.children?.length?{screen:'collections',parentCode:s.code,title:localized(s.title)}:{screen:'collections',code:s.code,title:localized(s.title)});
  return <section className="explore-part" aria-labelledby="explore-collections">
   <PartHead id="explore-collections" title={tr('Coleccións','Colecciones')} note={tr('Libros, mapas, fotos e son.','Libros, mapas, fotos y sonido.')} onOpen={()=>navigate({screen:'collections'})}/>
-  {sections!==null&&!sections.length?null:<ul className="explore-shelf" role="list">{(sections??Array.from({length:4},()=>null)).map((s,i)=>s?<li key={s.code}><button type="button" className="explore-shelf-item" onClick={()=>open(s)} aria-label={localized(s.title)}><Thumbnail src={thumb({imageId:s.imageId})}/><span>{localized(s.title)}</span></button></li>:<li key={i} aria-hidden="true"><span className="explore-shelf-item waiting"><span className="thumb"/></span></li>)}</ul>}
+  {sections!==null&&!sections.length?null:<ul className="explore-shelf" role="list">{(sections??Array.from({length:4},()=>null)).map((s,i)=>s?<li key={s.code}><button type="button" className="explore-shelf-item" onClick={()=>open(s)} aria-label={localized(s.title)}><Thumbnail src={thumb({imageId:s.imageId})} empty={<CollectionCover title={localized(s.title)}/>}/><span>{localized(s.title)}</span></button></li>:<li key={i} aria-hidden="true"><span className="explore-shelf-item waiting"><span className="thumb"/></span></li>)}</ul>}
  </section>;
+}
+
+function CollectionCover({title}:{title:string}){
+ const name=title.toLocaleLowerCase();
+ const [icon,label]=/mapa|cartograf|plano/.test(name)?['map',tr('Mapa','Mapa')]:/fot|imaxe|imagen|postal|gravado|grabado/.test(name)?['photo_library',tr('Imaxe','Imagen')]:/partitura/.test(name)?['menu_book',tr('Partitura','Partitura')]:/v[ií]deo|film|cine/.test(name)?['movie',tr('Vídeo','Vídeo')]:/son|audio|m[uú]sic|disco/.test(name)?['music_note',tr('Son','Sonido')]:/xornal|peri[oó]dic|revista|prensa/.test(name)?['receipt',tr('Prensa','Prensa')]:/libr|manuscrit|c[oó]dice/.test(name)?['menu_book',tr('Libro','Libro')]:['inventory_2',tr('Colección','Colección')];
+ return <span className="explore-cover-kind" role="img" aria-label={tr(`Sen portada: ${label.toLocaleLowerCase()}`,`Sin portada: ${label.toLocaleLowerCase()}`)}><MaterialIcon name={icon} size={28}/><small>{label}</small></span>;
 }
 
 export function Explore({navigate}:{navigate:(r:Route)=>void}){

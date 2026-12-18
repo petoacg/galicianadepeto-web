@@ -61,6 +61,8 @@ test('o sorteo de Explorar pode escoller anos afastados do mes de hoxe', async (
   await page.addInitScript(() => { Math.random = () => 0; });
   await page.goto(site.url + '#screen=explore');
   const date = page.locator('.explore-day-date');
+  await expect(date).toBeVisible();
+  await page.getByRole('button', {name: /Outro día/}).click();
   await expect(date).toContainText('1800');
   await page.evaluate(() => { Math.random = () => .99999; });
   await page.getByRole('button', {name: /Outro día/}).click();
@@ -72,9 +74,37 @@ test('o sorteo de Explorar pode escoller anos afastados do mes de hoxe', async (
 test('se falla o índice do sorteo, Explorar mostra un aviso e deixa reintentar', async ({page}) => {
   await page.route('**/dias/publicacions.json', route => route.abort());
   await page.goto(site.url + '#screen=explore');
+  const first = await page.locator('.explore-day-date').textContent();
+  await page.getByRole('button', {name: /Outro día/}).click();
   await expect(page.getByText('Non se atopou outro número. Téntao de novo.')).toBeVisible();
+  await expect(page.locator('.explore-day-date')).toHaveText(first);
   await expect(page.getByRole('button', {name: /Outro día/})).toBeEnabled();
   await expect(page.getByRole('heading', {name: 'Hemeroteca', exact: true})).toBeVisible();
+});
+
+test('Explorar debuxa e conserva un número local sen esperar polo índice remoto', async ({page}) => {
+  await page.route('**/dias/publicacions.json', route => route.abort());
+  await page.goto(site.url + '#screen=explore');
+  const date = page.locator('.explore-day-date');
+  await expect(date).toBeVisible();
+  const first = await date.textContent();
+  await expect(page.locator('.explore-masthead')).toBeVisible();
+  await page.reload();
+  await expect(date).toHaveText(first);
+  await expect(page.getByText('Non se atopou outro número. Téntao de novo.')).toHaveCount(0);
+});
+
+test('Coleccións amosa a categoría cando falta a portada, sen símbolo de imaxe rota', async ({page}) => {
+  await page.route('**/object-miniature.do?*', route => route.abort());
+  await page.goto(site.url + '#screen=explore');
+  const shelf = page.locator('.explore-shelf');
+  await expect(shelf.locator('.explore-shelf-item')).toHaveCount(8);
+  for (const item of await shelf.locator('.explore-shelf-item').all()) await item.scrollIntoViewIfNeeded();
+  const covers = page.locator('.explore-cover-kind');
+  await expect(covers).toHaveCount(8);
+  await expect(covers).toHaveText(['Libro','Mapa','Libro','Imaxe','Colección','Son','Vídeo','Partitura']);
+  await expect(page.locator('.explore-shelf .lucide-image-off')).toHaveCount(0);
+  await expect(page.getByRole('button', {name:'Mapas e planos'})).toBeVisible();
 });
 
 // 6 dec: as obras sen texto recoñecido van ao final, pregadas; as que teñen texto van diante.

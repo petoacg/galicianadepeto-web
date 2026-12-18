@@ -41,7 +41,7 @@ function FragmentImage({reco, zone, eager}: {reco: Reco; zone?: Zone; eager?: bo
 }
 
 /** One recommendation as a card: the marked fragment itself when there is one, the page otherwise. */
-function RecoCard({reco, onOpen, eager}: {reco: Reco; onOpen?: () => void; eager?: boolean}) {
+function RecoCard({reco, onOpen, eager, place}: {reco: Reco; onOpen?: () => void; eager?: boolean; place?: string}) {
   const identity = publicationIdentity(reco.title, reco.parentTitle);
   const date = reco.whole ? '' : identity.dateLabel;
   const zone = reco.whole ? undefined : reco.zones[0];
@@ -68,6 +68,7 @@ function RecoCard({reco, onOpen, eager}: {reco: Reco; onOpen?: () => void; eager
     </span>
     {reco.note && <span className="house-rec-note">{reco.note}</span>}
     <span className="house-rec-source"><strong>{identity.shortTitle || reco.title}</strong>{date && <small>{date}</small>}{reco.whole && <small>{tr('Toda a publicación','Toda la publicación')}</small>}</span>
+    {place&&<span className="sr-only">{place}</span>}
   </>;
   return onOpen ? <button ref={button} type="button" className="house-rec" onClick={() => {
     if (imageId) void preloadPage(path, position, imageId, 'open').catch(() => {});
@@ -87,16 +88,30 @@ export function HouseRecs({onOpen}: {onOpen: (hit: Hit, guide: string) => void})
   }, []);
   const items = data?.items ?? [];
   const row = useRowPlace('recos', items.length > 0);
+  const [place, setPlace] = useState(0);
+  useEffect(() => {
+    const el = row.current;
+    if (!el || !items.length) return;
+    const update = () => {
+      const cards = [...el.querySelectorAll<HTMLElement>('.house-rec')];
+      const left = el.scrollLeft;
+      let nearest = 0;
+      cards.forEach((card, i) => {if (Math.abs(card.offsetLeft - cards[0].offsetLeft - left) < Math.abs(cards[nearest].offsetLeft - cards[0].offsetLeft - left)) nearest = i;});
+      setPlace(nearest);
+    };
+    update(); el.addEventListener('scroll', update, {passive: true});
+    return () => el.removeEventListener('scroll', update);
+  }, [items.length]);
   // Never an empty box: with nothing published the section is not there. Only the very first visit
   // (no copy on the phone yet) keeps its place while asking, so Tal día does not jump down later.
   if (!items.length && (data || asked)) return null;
   return <section className="house-recs" aria-labelledby="house-recs-title" aria-busy={!data}>
     <div className="house-recs-head">
-      <h2 id="house-recs-title">{tr('Recomendacións da casa','Recomendaciones de la casa')}</h2>
+      <div className="house-recs-heading"><h2 id="house-recs-title">{tr('Recomendacións da casa','Recomendaciones de la casa')}</h2>{items.length>1&&<span className="house-recs-position" role="status" aria-live="polite">{place+1}/{items.length}</span>}</div>
       <p>{tr('O admin ensínache, ilusionado, a última parvada que atopou e insiste en que a vexas.','El admin te enseña ilusionado la última tontería que encontró e insiste en que la veas.')}</p>
     </div>
-    <div ref={row} className={'house-recs-row' + (items.length === 1 ? ' single' : '')}>
-      {items.length ? items.map((r, i) => <RecoCard key={recoKey(r)} reco={r} eager={i === 0} onOpen={() => onOpen(recoHit(r), recoKey(r))}/>)
+    <div ref={row} className={'house-recs-row' + (items.length === 1 ? ' single' : '')} role="group" aria-label={tr('Recomendacións da casa','Recomendaciones de la casa')}>
+      {items.length ? items.map((r, i) => <RecoCard key={recoKey(r)} reco={r} eager={i === 0} place={tr(`Recomendación ${i+1} de ${items.length}`,`Recomendación ${i+1} de ${items.length}`)} onOpen={() => onOpen(recoHit(r), recoKey(r))}/>)
         : <span className="house-rec house-rec-placeholder" aria-hidden="true"><span className="house-rec-image"/><span className="house-rec-note">&nbsp;</span><span className="house-rec-source"><strong>&nbsp;</strong><small>&nbsp;</small></span></span>}
     </div>
     <RowArrows row={row} label={tr('Recomendacións','Recomendaciones')}/>
