@@ -40,6 +40,13 @@ if (viewport) {
 }
 // Apple devices read in Apple's own letter (DESIGN.md › Typography); the rest keep Roboto.
 if(/Macintosh|iPhone|iPad|iPod/.test(navigator.userAgent))document.documentElement.classList.add('apple');
+if (/Android/i.test(navigator.userAgent)) {
+  const root = document.documentElement;
+  root.classList.add('android');
+  // Chrome's WebAPK could not use the manifest colour for the system navigation bar before M153.
+  const chrome = navigator.userAgent.match(/Chrome\/(\d+)/);
+  if (chrome && Number(chrome[1]) < 153) root.classList.add('legacy-android-nav');
+}
 startLaunches();
 void updateAtLaunch().then(applied=>{
  if(applied)return;

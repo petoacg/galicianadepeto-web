@@ -1,6 +1,6 @@
 // Barras opacas nas pantallas táctiles (DESIGN.md › Arranque, 13 dic), tamén na app instalada:
 // o 14 dic a barra de abaixo seguía ao 82 % porque as regras de `display-mode: standalone` eran máis concretas.
-import {test, expect} from '@playwright/test';
+import {test, expect, devices} from '@playwright/test';
 import {fileURLToPath} from 'node:url';
 import {serve} from './servidor.mjs';
 import {simulate} from './galiciana.mjs';
@@ -10,17 +10,63 @@ let site;
 test.beforeAll(async () => { site = await serve(root); });
 test.afterAll(async () => { await site?.close(); });
 
-for (const theme of ['dark', 'light']) test(`a barra de abaixo é opaca no móbil coa app instalada (${theme})`, async ({browser}) => {
-  const context = await browser.newContext({viewport: {width: 412, height: 860}, isMobile: true, hasTouch: true});
-  await simulate(context, []); await context.addInitScript(t => localStorage.setItem('ui_theme', t), theme);
-  const page = await context.newPage();
-  await page.goto(site.url); await expect(page.locator('.bottom-nav')).toBeVisible();
-  // Chromium non deixa emular `display-mode`: as súas regras actívanse a man, no mesmo sitio da folla.
-  const rules = await page.evaluate(() => { let k = 0; const walk = list => { for (const r of list) { if (r instanceof CSSMediaRule && /^\(display-mode: ?standalone\)$/.test(r.media.mediaText)) { r.media.mediaText = 'all'; k++ } if (r.cssRules) walk(r.cssRules) } }; for (const s of document.styleSheets) { try { walk(s.cssRules) } catch { /* outra orixe */ } } return k; });
-  expect(rules).toBeGreaterThan(0);
-  const nav = await page.locator('.bottom-nav').evaluate(n => { const s = getComputedStyle(n); return {color: s.backgroundColor, blur: s.backdropFilter}; });
-  expect(nav.color).toMatch(/^rgb\(/); expect(nav.blur).toBe('none');
-  await context.close();
+// Substitúe só a condición standalone e conserva as de ancho, contraste e tema.
+async function simulateStandalone(page) {
+  const count = await page.evaluate(() => {
+    let count = 0;
+    function walk(rules) {
+      for (const rule of rules) {
+        if (rule instanceof CSSMediaRule && rule.media.mediaText.includes('display-mode: standalone')) {
+          rule.media.mediaText = rule.media.mediaText.replaceAll('(display-mode: standalone)', '(min-width: 0px)');
+          count++;
+        }
+        if (rule.cssRules) walk(rule.cssRules);
+      }
+    }
+    for (const sheet of document.styleSheets) {
+      if (!sheet.href || new URL(sheet.href).origin === location.origin) walk(sheet.cssRules);
+    }
+    return count;
+  });
+  expect(count).toBeGreaterThan(0);
+}
+
+test.describe('Android instalado', () => {
+  test.use({userAgent: devices['Pixel 7'].userAgent});
+  for (const theme of ['dark', 'light']) test(`as pestanas da PWA Android comparten a cor da franxa do sistema (${theme})`, async ({page, context}) => {
+    await simulate(context, []);
+    await page.addInitScript(t => localStorage.setItem('ui_theme', t), theme);
+    await page.goto(site.url);
+    const nav = page.locator('.bottom-nav');
+    await expect(nav).toBeVisible();
+    await simulateStandalone(page);
+    const manifest = await (await page.request.get(site.url + 'manifest.webmanifest')).json();
+    const [r, g, b] = manifest.theme_color.slice(1).match(/../g).map(hex => parseInt(hex, 16));
+    for (const name of ['Explorar', 'Gardados', 'Buscar']) {
+      await nav.getByRole('button', {name, exact: true}).tap();
+      await expect(nav).toHaveCSS('background-color', `rgb(${r}, ${g}, ${b})`);
+      await expect(nav).toHaveCSS('background-image', 'none');
+      await expect(nav).toHaveCSS('backdrop-filter', 'none');
+      expect(await nav.evaluate(el => getComputedStyle(el).boxShadow)).not.toContain('inset');
+      await expect(nav.locator('button[aria-current="page"]')).toHaveCSS('color', 'rgb(240, 240, 235)');
+      await expect(nav.locator('button:not([aria-current])').first()).toHaveCSS('color', 'rgb(190, 194, 193)');
+    }
+  });
+});
+
+test('a WebAPK de Chrome 133 usa o fondo negro da franxa do sistema', async ({browser}) => {
+  const context = await browser.newContext({...devices['Pixel 7'],
+    userAgent: devices['Pixel 7'].userAgent.replace(/Chrome\/[\d.]+/, 'Chrome/133.0.0.0')});
+  try {
+    await simulate(context, []);
+    const page = await context.newPage();
+    await page.goto(site.url);
+    const nav = page.locator('.bottom-nav');
+    await expect(nav).toBeVisible();
+    await simulateStandalone(page);
+    await expect(nav).toHaveCSS('background-color', 'rgb(0, 0, 0)');
+    await expect(nav).toHaveCSS('background-image', 'none');
+  } finally { await context.close(); }
 });
 
 // DESIGN.md › Arranque (learn-taste, 14 dic): as catro barras compróbanse coa app instalada e en pantalla completa,
@@ -33,8 +79,7 @@ for (const theme of ['dark', 'light']) for (const mode of ['instalada', 'pantall
     const page = await context.newPage();
     await page.goto(site.url + hash); await expect(page.locator(bar).first()).toBeVisible();
     if (mode === 'instalada') {
-      const rules = await page.evaluate(() => { let k = 0; const walk = list => { for (const r of list) { if (r instanceof CSSMediaRule && /^\(display-mode: ?standalone\)$/.test(r.media.mediaText)) { r.media.mediaText = 'all'; k++ } if (r.cssRules) walk(r.cssRules) } }; for (const s of document.styleSheets) { try { walk(s.cssRules) } catch { /* outra orixe */ } } return k; });
-      expect(rules).toBeGreaterThan(0);
+      await simulateStandalone(page);
     } else {
       await page.locator(bar).first().click({position: {x: 2, y: 2}, force: true});
       await page.evaluate(() => document.documentElement.requestFullscreen()); await expect.poll(() => page.evaluate(() => !!document.fullscreenElement)).toBe(true);
@@ -44,4 +89,20 @@ for (const theme of ['dark', 'light']) for (const mode of ['instalada', 'pantall
     await page.close();
   }
   await context.close();
+});
+
+for (const width of [360, 412]) test(`navegación principal ao pé da pantalla a ${width} px`, async ({page, context}) => {
+  await page.setViewportSize({width, height: 860});
+  await simulate(context, []);
+  await page.goto(site.url);
+  const nav = page.locator('.bottom-nav:visible');
+  for (const [label, screen] of [['Explorar', 'explore'], ['Gardados', 'saved'], ['Buscar', 'home']]) {
+    const tab = nav.getByRole('button', {name: label, exact: true});
+    await tab.tap();
+    await expect(nav).toHaveCount(1);
+    await expect(nav.locator('[aria-current="page"]')).toHaveCount(1);
+    await expect(tab).toHaveAttribute('aria-current', 'page');
+    await expect.poll(() => new URLSearchParams(page.url().split('#')[1]).get('screen') || 'home').toBe(screen);
+    await expect.poll(() => nav.evaluate(el => Math.abs(el.getBoundingClientRect().bottom - innerHeight))).toBeLessThanOrEqual(1);
+  }
 });
