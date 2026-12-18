@@ -30,3 +30,19 @@ test('desfacer non pisa unha nota máis nova nin duplica unha páxina que volveu
  assert.equal(s.hits.filter(h=>hitKey(h)===hitKey(a as any)).length,1)
  assert.equal(s.notes[hitKey(a as any)],'Nota nova')
 })
+
+test('desfacer é idempotente e conserva unha eliminación posterior da nota',async()=>{
+ const page={title:'Documento C',path:'903',position:3,snippets:[]};
+ await store.saveNote(page,'Nota inicial');
+ const prior=(await store.snapshot()).hits.find(h=>hitKey(h)===hitKey(page))!;
+ await store.removeSaved([hitKey(page)],true);
+ await store.restoreSaved([prior]);
+ await store.restoreSaved([prior]);
+ assert.equal((await store.snapshot()).hits.filter(h=>hitKey(h)===hitKey(page)).length,1);
+ await store.removeSaved([hitKey(page)],true);
+ await store.toggleSaved(page);await store.saveNote(page,'');
+ await store.restoreSaved([prior]);
+ const state=await store.snapshot();
+ assert.equal(state.hits.filter(h=>hitKey(h)===hitKey(page)).length,1);
+ assert.equal(state.notes[hitKey(page)],'');
+});

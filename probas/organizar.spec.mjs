@@ -156,3 +156,63 @@ test('o recorte ampliado deixa mover o papel con dous dedos e estender o marco n
   await expect(page.locator('.crop-frame')).toBeVisible();
   await context.close();
 });
+
+test('Desfacer conserva a páxina orixinal, nota e cartafol aínda despois de xirar', async ({browser}) => {
+  const {context,page}=await abrir(browser,390);
+  try {
+    await expect(page.locator('.viewer-page-count')).toHaveText('Páx. 2 / 6');
+    await page.getByRole('button',{name:'Accións desta páxina'}).click();
+    await page.getByRole('button',{name:'Nota de referencia'}).click();
+    await page.locator('#reference-note').fill('Pista que pertence exclusivamente a páxina 2');
+    await page.locator('.note-save').click();
+    await page.getByRole('button',{name:'Organizar',exact:true}).click();
+    const sheet=page.locator('.m3-sheet.fixed');
+    await sheet.getByRole('button',{name:'Novo cartafol'}).click();
+    await sheet.getByRole('textbox',{name:'Nome do cartafol'}).fill('Pistas de investigación');
+    await sheet.getByRole('button',{name:'Crear',exact:true}).click();
+    const folder=sheet.locator('.shelf-pick').filter({hasText:'Pistas de investigación'}).first();
+    await expect(folder).toContainText('1 páxina');
+    await sheet.getByRole('button',{name:'Feito',exact:true}).click();
+    await page.getByRole('button',{name:'Quitar de Gardados',exact:true}).click();
+    await page.getByRole('alertdialog').getByRole('button',{name:'Quitar as dúas'}).click();
+    await expect(page.getByRole('button',{name:'Desfacer',exact:true})).toBeVisible();
+    await page.getByRole('button',{name:'Seguinte',exact:true}).click();
+    await expect(page.locator('.viewer-page-count')).toHaveText('Páx. 3 / 6');
+    await page.getByRole('button',{name:'Desfacer',exact:true}).click();
+    await expect(page.locator('.viewer-page-count')).toHaveText('Páx. 3 / 6');
+    await expect(page.getByRole('button',{name:'Gardar páxina',exact:true})).toBeVisible();
+    await page.setViewportSize({width:320,height:690});
+    await page.goto(site.url+'#screen=saved');
+    await page.evaluate(()=>document.documentElement.style.fontSize='18.4px');
+    await page.locator('.archive-shelf-row').filter({hasText:'Pistas de investigación'}).click();
+    await expect(page.locator('.archive-native-hit')).toHaveCount(1);
+    await expect(page.locator('.archive-native-hit')).toHaveAttribute('data-page-key','900001|2');
+    await expect(page.getByText('Pista que pertence exclusivamente a páxina 2')).toBeVisible();
+    const row=page.locator('.archive-sort-row');
+    expect(await row.evaluate(el=>el.querySelector('.m3-menu-anchor').getBoundingClientRect().right<=el.getBoundingClientRect().right+.5)).toBe(true);
+    await page.getByRole('button',{name:'Seleccionar',exact:true}).click();
+    const bar=page.locator('.archive-pick-bar');
+    expect(await bar.evaluate(el=>[...el.querySelectorAll('button')].every(b=>{const r=b.getBoundingClientRect();return r.left>=12&&r.right<=innerWidth-12&&r.height>=44&&r.width>=44}))).toBe(true);
+  } finally {await context.close()}
+});
+
+test('o visor táctil permite ampliar e copiar o texto de toda a páxina', async ({browser}) => {
+  const {context,page}=await abrir(browser,390);
+  try {
+    await context.grantPermissions(['clipboard-read','clipboard-write']);
+    const img=page.locator('.facsimile img.ready');
+    await expect(img).toBeVisible();
+    const before=(await img.boundingBox()).width;
+    await page.getByRole('button',{name:'Accións desta páxina'}).click();
+    await page.getByText('Controis de ampliación',{exact:true}).click();
+    await page.getByRole('button',{name:'Achegar',exact:true}).click();
+    await expect.poll(async()=>(await img.boundingBox()).width).toBeGreaterThan(before);
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    await page.getByRole('button',{name:'Accións desta páxina'}).click();
+    await page.getByRole('button',{name:/Ler e copiar texto/}).click();
+    await expect(page.locator('.ocr-text')).toHaveText('O mestre canteiro');
+    await page.getByRole('button',{name:'Copiar texto',exact:true}).click();
+    await expect(page.getByRole('status').filter({hasText:'Texto copiado'})).toBeVisible();
+    expect(await page.evaluate(()=>navigator.clipboard.readText())).toBe('O mestre canteiro');
+  } finally {await context.close()}
+});

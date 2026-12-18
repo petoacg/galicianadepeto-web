@@ -18,7 +18,7 @@ function hideOthers(el:HTMLElement){
   }
  return()=>{for(const other of mine){const n=(held.get(other)??1)-1;held.set(other,n);if(!n)(other as HTMLElement).inert=false}};
 }
-export const focusables=(el:HTMLElement)=>Array.from(el.querySelectorAll<HTMLElement>('button,input,select,textarea,a[href],[tabindex="0"]')).filter(x=>!(x as HTMLButtonElement).disabled&&!x.closest('[inert]')&&x.getClientRects().length>0);
+export const focusables=(el:HTMLElement)=>Array.from(el.querySelectorAll<HTMLElement>('button,input,select,textarea,a[href],details>summary:first-child,[tabindex="0"]')).filter(x=>{const closed=x.closest('details:not([open])');return !(x as HTMLButtonElement).disabled&&!x.closest('[inert]')&&(!closed||x===closed.firstElementChild)&&x.getClientRects().length>0});
 /** Focus is nowhere useful: on the page itself or on something that is no longer there. */
 // Safari does not focus a button when it is clicked or tapped, so the layer it opens would not know
 // where to send the focus back. The last control pressed stands in for it (still focused or not).

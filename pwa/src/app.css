@@ -336,8 +336,8 @@
 .native-search-field input{background:transparent;color:var(--ink);border:0;outline:0;width:100%;min-width:0;padding:0;font-size:var(--sp-16, 1rem);letter-spacing:var(--sp-0_1, 0.00625rem)}
 .native-search-field input::placeholder{opacity:0;color:var(--muted)}
 /* The label floats by transform alone (12/16 = .75), to where top:8px at 12 sp put it: no layout per frame. */
-.native-search-field:focus-within>span,.native-search-field.has-value>span{transform:translateY(calc(-50% - (20px - var(--sp-16, 1rem) / 2))) scale(.75)}
-.native-search-field:focus-within input::placeholder{opacity:1}
+.native-search-field:has(input:focus)>span,.native-search-field.has-value>span{transform:translateY(calc(-50% - (20px - var(--sp-16, 1rem) / 2))) scale(.75)}
+.native-search-field:has(input:focus) input::placeholder{opacity:1}
 
 .native-search-field>.icon-button{color:var(--muted);margin-right:-12px}
 
@@ -417,10 +417,10 @@ body{font-family:var(--app-font);font-optical-sizing:none;font-size:var(--sp-16,
 /* Compose TextField measures the expanded body line plus 16dp padding on each side. */
 .native-search-field{padding:16px;align-items:center}
 .native-search-field input{height:1.5em;line-height:1.5}
-.native-search-field:focus-within,.native-search-field.has-value{padding-top:calc(8px + var(--sp-12,.75rem) * 1.3333333333);padding-bottom:8px}
+.native-search-field:has(input:focus),.native-search-field.has-value{padding-top:calc(8px + var(--sp-12,.75rem) * 1.3333333333);padding-bottom:8px}
 
 /* TextField trailing icon is measured independently of text+label padding. */
-.native-search-field.has-value input,.native-search-field:focus-within input{padding-top:0;padding-right:40px}
+.native-search-field.has-value input,.native-search-field:has(input:focus) input{padding-top:0;padding-right:40px}
 .native-search-field>.icon-button{position:absolute;right:16px;top:50%;transform:translateY(-50%);margin:0;width:48px;height:48px;min-width:48px;min-height:48px;padding:12px}
 .native-legal-screen>.page-title{min-height:64px;height:64px}
 html:fullscreen .app{--fullscreen-top:max(24px,env(safe-area-inset-top,0px));padding-top:var(--fullscreen-top)}
@@ -556,15 +556,9 @@ html body .m3-linear-progress::after{content:'';position:absolute;top:0;bottom:0
 
 /* Consello da vieira (4 dec): un globo sobre a primeira vieira que flota sobre a lista en vez de empuxala. Sae unha vez; vaise con «Entendido» ou ao tocar a vieira. */
 .search-screen .hit>.row{align-items:center;position:relative}
-.search-screen .actions-tip{position:absolute;inset-inline:max(0px,min(106px,100% - 288px)) 0;top:calc(100% + 10px);z-index:5;display:flex;align-items:center;gap:4px;padding:4px 4px 4px 16px;border-radius:12px;background:var(--ink);color:var(--surface);box-shadow:0 3px 5px rgba(0,0,0,.2),0 6px 10px rgba(0,0,0,.14);transform-origin:var(--arrow-x,85%) 0;transition:opacity .16s var(--ease-out),transform .16s var(--ease-out)}
-/* (6 dec): the tip hangs below the action row, so it never covers the extracts it explains. */
-.search-screen .actions-tip[data-side="above"]{top:auto;bottom:calc(100% + 10px);transform-origin:var(--arrow-x,85%) 100%}
-.search-screen .actions-tip[data-side="above"]::after{top:auto;bottom:-5px}
-.search-screen .actions-tip::after{content:"";position:absolute;top:-5px;left:var(--arrow-x,85%);width:12px;height:12px;margin-left:-6px;background:inherit;border-radius:2px;transform:rotate(45deg)}
-.search-screen .actions-tip p{flex:1;margin:0;padding:8px 0;font-size:var(--sp-14,.875rem);line-height:var(--sp-20,1.25rem)}
-.search-screen .actions-tip .text-button{flex:none;color:var(--md-inverse-primary)}
-@starting-style{.search-screen .actions-tip{opacity:0;transform:translateY(-4px) scale(.97)}}
-@media (prefers-reduced-motion:reduce){.search-screen .actions-tip{transition:opacity .12s linear}@starting-style{.search-screen .actions-tip{transform:none}}}
+.search-screen .actions-tip{display:flex;align-items:center;gap:8px;margin:0 0 12px;padding:4px 8px 4px 12px;border:1px solid var(--outline);border-radius:12px;background:var(--muted-surface);color:var(--ink)}
+.search-screen .actions-tip p{flex:1;min-width:0;margin:0;padding:8px 0;font-size:var(--sp-14,.875rem);line-height:var(--sp-20,1.25rem)}
+.search-screen .actions-tip .text-button{flex:none;color:var(--primary);min-height:48px}
 .search-screen .load-more{display:block;width:100%;margin:12px 0;min-height:40px;border:0;border-radius:20px;background:var(--primary);color:var(--on-primary);font-size:var(--sp-14,.875rem);font-weight:500}
 :is(.search-screen,.archive) .pick-bar{position:sticky;bottom:var(--nav);display:flex;align-items:center;min-height:56px;margin:0 -20px;padding:4px 20px 0;background:var(--canvas);border-top:1px solid var(--outline)}
 :is(.search-screen,.archive) .pick-bar .pick-save{width:auto;margin:0;flex:none}
@@ -2107,3 +2101,17 @@ html body .m3-sheet.fixed .m3-sheet-body{flex:1}
  .native-viewer .viewer-matchbar .match-query{gap:6px;padding-inline:8px;min-height:48px}
  .native-viewer .viewer-matchbar .match-query>span:not(.sr-only):not(.material-icon){white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:anywhere;line-height:var(--sp-20,1.25rem);max-height:calc(2 * var(--sp-20,1.25rem))}
 }
+
+/* The archive's actions fit the small phone at enlarged type without giving up the 48px touch areas. */
+@media (max-width:380px){
+ html body .archive-saved .archive-sort-row>.row{margin-inline-end:0;justify-self:stretch;min-width:0}
+ html body .archive-saved .archive-sort-row .m3-menu-anchor{flex:1;min-width:0}
+ html body .archive-saved .archive-sort-row .m3-menu-anchor>.text-button{min-width:0;width:100%;padding-inline:4px;justify-content:flex-start;white-space:normal;text-align:left;overflow-wrap:anywhere}
+ html body .archive .archive-pick-bar{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:4px;padding-inline:16px}
+ .archive .archive-pick-bar>button{min-width:48px;padding-inline:4px;white-space:normal;font-size:var(--sp-14,.875rem);line-height:var(--sp-20,1.25rem);min-height:48px}
+ .archive .archive-pick-bar>.pick-save{min-width:0;width:100%;margin-inline:0;text-align:center;overflow-wrap:anywhere}
+}
+.viewer-text-copy{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;margin-top:8px}
+.viewer-text-copy .text-button{min-height:48px;padding-inline:8px}
+.viewer-text-copy [role=status]{flex:1;min-width:0;overflow-wrap:anywhere}
+.viewer-action-tile>span{max-width:100%;overflow-wrap:anywhere;text-align:center;line-height:var(--sp-16,1rem)}

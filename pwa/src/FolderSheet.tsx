@@ -180,12 +180,19 @@ export function FolderSheet({hit,hits,onClose,onConfirmed}:{hit?:Hit;hits?:Hit[]
  // F3 (0.6.70, Pedro: «Marcas al momento»): every tick is stored as it is made, like Gmail's
  // labels. Nothing waits for a button, so closing the sheet never loses a choice.
  const latest=useRef<string[]>([]),changed=useRef(false),queue=useRef<Promise<void>>(Promise.resolve());
+ const refreshShelf=async()=>{
+  const snapshot=await store.snapshot();
+  // The pending page will be saved when the sheet closes; include its persisted assignment in the live count.
+  const current=hit&&!snapshot.hits.some(h=>hitKey(h)===hitKey(hit))&&snapshot.folderMap[hitKey(hit)]?.length?[...snapshot.hits,hit]:snapshot.hits;
+  setShelf({hits:current,folderMap:snapshot.folderMap});
+ };
  const apply=(next:string[],name:string,added:boolean)=>{setSelected(next);latest.current=next;changed.current=true;
   queue.current=queue.current.then(async()=>{
-   if(hit){await store.setFolders(hit,[ARCHIVADOR,...next.filter(n=>!same(n,ARCHIVADOR))]);return}
-   if(added){await store.addToFolder(many.map(hitKey),name);return}
+   if(hit){await store.setFolders(hit,[ARCHIVADOR,...next.filter(n=>!same(n,ARCHIVADOR))]);await refreshShelf();return}
+   if(added){await store.addToFolder(many.map(hitKey),name);await refreshShelf();return}
    const map=(await store.snapshot()).folderMap;
    for(const h of many){const now=map[hitKey(h)]??[];if(now.some(n=>same(n,name)))await store.setFolders(h,now.filter(n=>!same(n,name)))}
+   await refreshShelf();
   }).catch(e=>setError(errorText(e)))};
  const toggle=(name:string)=>on(name)?apply(selected.filter(n=>!same(n,name)),name,false):apply([...selected,name],name,true);
  const target=childName(parent,draft),clash=!!draft.trim()&&folders.some(n=>same(n,target));
@@ -229,7 +236,7 @@ export function FolderSheet({hit,hits,onClose,onConfirmed}:{hit?:Hit;hits?:Hit[]
    :!adding&&<p className="shelf-empty">{tr('Aínda non tes cartafoles. Con «Novo» fas o primeiro e a páxina entra nel.','Aún no tienes carpetas. Con «Nueva» haces la primera y la página entra en ella.')}</p>}
   {error&&<p className="folder-sheet-error" role="alert">{error}</p>}
  </>}</BottomSheet>
- {writing&&hit&&<NoteEditor hit={{...hit,note:note??''}} onClose={()=>setWriting(false)} onSaved={h=>{setNote(h.note??'');setWriting(false)}}/>}</>
+ {writing&&hit&&<NoteEditor hit={{...hit,note:note??''}} onClose={()=>setWriting(false)} onSaved={h=>{setNote(h.note??'');setWriting(false);void refreshShelf().catch(e=>setError(errorText(e)))}}/>}</>
 }
 
 /**

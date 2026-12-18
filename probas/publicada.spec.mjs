@@ -167,6 +167,10 @@ test('a axuda inicial e os controis seguen visibles con letra grande a 320 px', 
   await page.evaluate(()=>{document.documentElement.style.fontSize='18.4px';window.dispatchEvent(new Event('resize'));});
   const mainHeading=page.locator('.tab-root-bar h1');
   expect(await mainHeading.evaluate(el=>parseFloat(getComputedStyle(el).fontSize))).toBeGreaterThan(22);
+  const input=page.getByRole('textbox',{name:'A túa busca'});
+  const initialY=(await input.boundingBox()).y;
+  await page.getByRole('button',{name:'Como buscar'}).focus();
+  await expect.poll(async()=>Math.abs((await input.boundingBox()).y-initialY)).toBeLessThan(1);
   await page.getByRole('button',{name:'Como buscar'}).click();
   await expect(page.locator('.search-help-intro')).toBeVisible();
   expect(await page.locator('.search-help-intro').evaluate(el=>parseFloat(getComputedStyle(el).fontSize))).toBeGreaterThan(16);
@@ -176,14 +180,15 @@ test('a axuda inicial e os controis seguen visibles con letra grande a 320 px', 
   await expect(tip).toBeVisible();
   await expect.poll(()=>tip.evaluate(el=>{
     const bounds=el.getBoundingClientRect(),nav=document.querySelector('.bottom-nav').getBoundingClientRect();
-    return bounds.top>=0&&bounds.bottom<=nav.top;
+    const first=document.querySelector('.hit-content').getBoundingClientRect();
+    return bounds.top>=0&&bounds.bottom<=nav.top&&bounds.bottom<=first.top;
   })).toBe(true);
   await tip.getByRole('button',{name:'Entendido'}).click();
   const controls=page.locator('.result-controls');
   expect(await controls.evaluate(el=>new Set([...el.querySelectorAll('.text-button')].map(b=>Math.round(b.getBoundingClientRect().top))).size)).toBe(1);
   await page.getByRole('button',{name:'Filtros',exact:true}).click();
   await expect(page.locator('.search-theme-chips .native-chip')).toHaveCount(8);
-  expect(await page.locator('.search-theme-chips').evaluate(el=>el.scrollWidth<=el.clientWidth)).toBe(true);
+  expect(await page.locator('.search-theme-chips').evaluate(el=>el.scrollWidth<=el.clientWidth&&el.getBoundingClientRect().top>document.querySelector('.search-form-toggle').getBoundingClientRect().top)).toBe(true);
 });
 test('una búsqueda que se deja a medias no se pide dos veces y avisa si tarda', async ({app, context}) => {
   const log = []; await simulate(context, log, () => 8500);
@@ -312,6 +317,7 @@ test('o PDF conserva a páxina interna, a súa nota e o texto, mesmo ao volver',
   }
   await simulate(context, [], undefined, {ficha: ficha(obraPdf), pdf: await pdf.saveAsBase64()});
   const {page} = app;
+  await context.grantPermissions(['clipboard-read','clipboard-write']);
   await page.setViewportSize({width: 320, height: 690});
   await abreFicha(app);
   await page.getByRole('button', {name:'Abrir copia dixital'}).click();
@@ -323,6 +329,7 @@ test('o PDF conserva a páxina interna, a súa nota e o texto, mesmo ao volver',
   await expect(page.getByRole('button', {name:'Gardar páxina'})).toBeVisible();
   await page.getByRole('button', {name:'Accións desta páxina'}).click();
   await expect(page.getByRole('heading', {name:'Páxina 2 do PDF'})).toBeVisible();
+  await expect(page.getByRole('link',{name:'Abrir o PDF en Galiciana'})).toContainText('Abrir PDF orixinal');
   await page.getByRole('button', {name:'Nota de referencia'}).click();
   await page.getByRole('dialog').getByRole('textbox').fill('Pista que aparece no folio 2');
   await page.locator('.note-editor .note-save').click();
@@ -330,6 +337,9 @@ test('o PDF conserva a páxina interna, a súa nota e o texto, mesmo ao volver',
   await page.getByRole('button', {name:'Accións desta páxina'}).click();
   await page.getByRole('button', {name:/Ler e copiar texto/}).click();
   await expect(page.locator('.ocr-text')).toHaveText('Segunda');
+  await page.getByRole('button',{name:'Copiar texto',exact:true}).click();
+  await expect(page.getByRole('status').filter({hasText:'Texto copiado'})).toBeVisible();
+  expect(await page.evaluate(()=>navigator.clipboard.readText())).toBe('Segunda');
   await page.getByRole('button', {name:'Pechar texto'}).click();
   await expect(page).toHaveURL(/pdfPage=2/);
   await page.reload();

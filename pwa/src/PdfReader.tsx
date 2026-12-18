@@ -132,7 +132,7 @@ export default function PdfReader({path,imageId,page:requested,onPageChange,turn
   </div>
   {pdf&&!failed&&<div className="pdf-reader-controls">
    <div className="pdf-page-controls"><button type="button" className="icon-button" disabled={turnBlocked||page===1} onClick={()=>turn(page-1)} aria-label={tr('Páxina anterior','Página anterior')}><MaterialIcon name="chevron_left"/></button>
-   <button type="button" className="text-button pdf-page-count" disabled={turnBlocked} aria-label={`${tr('Ir á páxina','Ir a la página')} · ${pageLabel}`} onClick={()=>{setGoText(String(page));setGoTo(true)}}><span role="status">{pageLabel}</span></button>
+   <button type="button" className="text-button pdf-page-count" disabled={turnBlocked} aria-label={`${tr('Ir á páxina','Ir a la página')} · ${pageLabel}`} onClick={()=>{setGoText(String(page));setGoTo(true)}}><span aria-hidden="true">{tr(`Páx. ${page} / ${pdf.numPages}`,`Pág. ${page} / ${pdf.numPages}`)}</span><span className="sr-only" role="status">{pageLabel}</span></button>
    <button type="button" className="icon-button" disabled={turnBlocked||page===pdf.numPages} onClick={()=>turn(page+1)} aria-label={tr('Páxina seguinte','Página siguiente')}><MaterialIcon name="chevron_right"/></button>
    </div><div className="pdf-zoom-controls"><button type="button" className="icon-button" disabled={zoom<=1} onClick={()=>setZoom(n=>Math.max(1,n-.5))} aria-label={tr('Reducir','Reducir')}><MaterialIcon name="zoom_out"/></button>
    <button type="button" className="icon-button" disabled={zoom>=3} onClick={()=>setZoom(n=>Math.min(3,n+.5))} aria-label={tr('Ampliar','Ampliar')}><MaterialIcon name="zoom_in"/></button>
