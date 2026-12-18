@@ -97,6 +97,9 @@ if (endpoint) {
   await mkdir(new URL('assets/',site),{recursive:true});
   await mkdir(new URL('fonts/',site),{recursive:true});
   const files = [];
+  // A vella axuda diferida segue dispoñible para xanelas que aínda executan a 0.6.172.
+  await copyFile(new URL('public/compat/c-6BLKMTOC.js',project),new URL('assets/c-6BLKMTOC.js',site));
+  files.push('./assets/c-6BLKMTOC.js');
   // The reader and its decoding resources are optional. The worker and its fonts never load at startup.
   const pdfPackage = new URL('node_modules/pdfjs-dist/', project);
   const {version:pdfVersion} = JSON.parse(await readFile(new URL('package.json',pdfPackage),'utf8'));
@@ -269,7 +272,8 @@ if (endpoint) {
   for (const path of new Set([...startup.slice(1),...kept])) fingerprint.update(path).update(await readFile(new URL(path,site)));
   const template = await readFile(new URL('./sw.template.js', import.meta.url), 'utf8');
   fingerprint.update(template);
-  const values = {GDP_VERSION:fingerprint.digest('hex').slice(0,12),GDP_STARTUP:startup,GDP_KEPT:kept.filter(p=>!startup.includes(p)),GDP_ESSENTIAL:['./assets/'+entryJs,...shared,...later,'./assets/'+entryCss,'./assets/'+transportName]};
+  const pdfPrefix='./'+pdfPath;
+  const values = {GDP_VERSION:fingerprint.digest('hex').slice(0,12),GDP_STARTUP:startup,GDP_PDF_PREFIX:pdfPrefix,GDP_KEPT:kept.filter(p=>!startup.includes(p)).map(path=>path.startsWith(pdfPrefix)?'@'+path.slice(pdfPrefix.length):path),GDP_ESSENTIAL:['./assets/'+entryJs,...shared,...later,'./assets/'+entryCss,'./assets/'+transportName]};
   const worker = template.replace(/= (GDP_\w+);/g, (_, name) => '= ' + JSON.stringify(values[name]) + ';').replace('prefix + GDP_VERSION', () => 'prefix + ' + JSON.stringify(values.GDP_VERSION));
   if (/= GDP_|\+ GDP_/.test(worker)) throw Error('sw.template.js: quedan valores sin poner.');
   await writeFile(new URL('sw.js',site), worker);

@@ -58,11 +58,10 @@ function OneDay({navigate}:{navigate:(r:Route)=>void}){
  const [issue,setIssue]=useState<Issue|undefined>(()=>kept()??pick());
  const [choosing,setChoosing]=useState(false),[chooseError,setChooseError]=useState(false);
  const request=useRef<AbortController|null>(null);
- const [src,setSrc]=useState<string>(),[loaded,setLoaded]=useState(false),[dateFallback,setDateFallback]=useState(false),failures=useRef(0),field=useRef<HTMLInputElement>(null);
+ const [src,setSrc]=useState<string>(),[loaded,setLoaded]=useState(false),[dateFallback,setDateFallback]=useState(false),[coverError,setCoverError]=useState(false),[coverAttempt,setCoverAttempt]=useState(0),field=useRef<HTMLInputElement>(null);
  const online=useOnline();
  // The same plate the viewer reads (direct, or through the gateway), so opening that number finds it ready.
- // A cover that does not come gives way to another day, twice at most: offline it does not keep asking.
- useEffect(()=>{if(!issue?.imageId)return;let live=true;setSrc(undefined);setLoaded(false);void loadPage(issue.path,1,issue.imageId).then(p=>{if(live){setSrc(p.url);failures.current=0}}).catch(()=>{if(live){if(++failures.current<=2&&navigator.onLine)another();else setChooseError(true)}});return()=>{live=false}},[issue]);
+ useEffect(()=>{if(!issue?.imageId)return;let live=true;setSrc(undefined);setLoaded(false);setCoverError(false);void loadPage(issue.path,1,issue.imageId).then(p=>{if(live)setSrc(p.url)}).catch(()=>{if(live)setCoverError(true)});return()=>{live=false}},[issue,coverAttempt]);
  const change=(i:Issue|undefined)=>{if(i)keep(i);setIssue(i)};
  const another=()=>{if(!navigator.onLine){const n=pick(issue);change(n);return}request.current?.abort();const controller=new AbortController();request.current=controller;setChoosing(true);setChooseError(false);const timer=window.setTimeout(()=>controller.abort(new DOMException('Timed out','TimeoutError')),8000);void randomIssue(issue,controller.signal).then(i=>{if(!controller.signal.aborted)change(i)}).catch(()=>{if(!controller.signal.aborted||controller.signal.reason?.name==='TimeoutError'){if(!issue)change(pick());setChooseError(true)}}).finally(()=>{clearTimeout(timer);if(!controller.signal.aborted||controller.signal.reason?.name==='TimeoutError')setChoosing(false)})};
  useEffect(()=>{if(issue&&!kept())keep(issue);return()=>request.current?.abort()},[]);
@@ -73,7 +72,7 @@ function OneDay({navigate}:{navigate:(r:Route)=>void}){
  const when=dateText(new Date(issue.day+'T12:00:00Z'),{year:true,utc:true}),num=numberOf(issue.label);
  return <section className="explore-day" aria-labelledby="explore-day-title">
   <button type="button" className={'explore-masthead'+(loaded?' loaded':'')+(loaded?'':' waiting')} disabled={!online} onClick={()=>go(issue.day)} aria-label={tr(`Ver o que saíu o ${when}`,`Ver lo que salió el ${when}`)}>
-   {src&&<img src={src} alt="" draggable={false} decoding="async" onLoad={()=>setLoaded(true)}/>}
+   {src&&<img src={src} alt="" draggable={false} decoding="async" onLoad={()=>setLoaded(true)} onError={()=>setCoverError(true)}/>}
   </button>
   <div className="explore-day-head"><h2 id="explore-day-title" className="explore-day-date">{when}</h2><button type="button" className="icon-button" onClick={choose} aria-label={tr('Escoller outra data','Elegir otra fecha')} title={tr('Escoller outra data','Elegir otra fecha')}><MaterialIcon name="calendar_month"/></button><input ref={field} className={dateFallback?"explore-day-field visible":"explore-day-field"} type="date" min={range.from} max={range.to} tabIndex={dateFallback?0:-1} aria-label={tr("Escoller outra data","Elegir otra fecha")} aria-hidden={dateFallback?undefined:true} onChange={e=>{if(e.target.value){go(e.target.value);setDateFallback(false)}}}/>{dateFallback&&<button type="button" className="text-button" onClick={()=>setDateFallback(false)}>{tr("Cancelar","Cancelar")}</button>}</div>
   <p className="explore-day-paper">{num?tr(`${issue.paper}, número ${num}`,`${issue.paper}, número ${num}`):issue.paper}</p>
@@ -82,6 +81,7 @@ function OneDay({navigate}:{navigate:(r:Route)=>void}){
    <button type="button" className="m3-filled-button inline" disabled={!online} onClick={()=>go(issue.day)}>{tr('Ver ese día','Ver ese día')}</button>
    <button type="button" className="text-button" disabled={choosing} onClick={another}><MaterialIcon name="refresh" size={20}/>{choosing?tr('Escollendo…','Eligiendo…'):tr('Outro día','Otro día')}</button>
   </div>
+  {coverError&&<p role="status">{tr('Non se puido cargar a portada.','No se pudo cargar la portada.')} <button type="button" className="text-button" onClick={()=>setCoverAttempt(n=>n+1)}>{'Reintentar'}</button></p>}
   {chooseError&&<p role="status">{tr('Non se atopou outro número. Téntao de novo.','No se encontró otro número. Inténtalo de nuevo.')}</p>}
  </section>;
 }

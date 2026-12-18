@@ -32,6 +32,17 @@ test('Filtros explica a busca en curso e recolle os temas sen perder opcións', 
   await expect(page.locator('.search-theme-chips button')).toHaveCount(8);
 });
 
+test('a mesma busca pendente volve a resultados sen facer outra petición', async ({page, context}) => {
+  const log=[];
+  await simulate(context, log, () => 1800, {resultados: () => results});
+  await page.goto(site.url + route);
+  await page.getByRole('button', {name:'Filtros'}).click();
+  await page.getByRole('button', {name:'Buscar de novo'}).click();
+  await expect(page.getByRole('heading', {name:'Resultados'})).toBeVisible();
+  await expect(page.locator('.hit')).toHaveCount(1);
+  expect(log.filter(item=>item==='buscarReferencia:canteiro')).toHaveLength(1);
+});
+
 test('o carrusel indica e anuncia a posición tras un desprazamento', async ({page, context}) => {
   const items = [2,3,4].map(position => ({path:'900001', position, imageId:String(7000+position), title:'El Pueblo Gallego', note:`Páxina ${position}`, zones:[]}));
   await simulate(context, [], () => 0, {recos:{items,publicado:1}});

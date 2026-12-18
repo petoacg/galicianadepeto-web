@@ -17,6 +17,13 @@ test('An unnumbered issue («Num. s.n.») is not shown as part of the title',()=
  assert.equal(t.date,'30/11/1966');
  assert.equal(t.issue,undefined);
 });
+test('a dated issue retains its month and year without inventing a day',()=>{
+ const issue=publicationIdentity('Cadernos de lingua: Número 8 - 1993 xullo');
+ assert.equal(issue.dateLabel,'julio de 1993');
+ assert.equal(issue.issue,'Número 8');
+ assert.equal(publicationIdentity('Cadernos de lingua: Número 8 - 1993 xullo 1').dateLabel,'1 de julio de 1993');
+ assert.equal(publicationIdentity('Cadernos de lingua: Número 8 - 1993').dateLabel,'1993');
+});
 
 test('a subtitle such as «órgano oficial…» is not part of the short title (9 dec)', () => {
   assert.equal(publicationIdentity('El agrario : órgano oficial del Centro Protección Agrícola de Salceda: Año I Número 3 - 1919 agosto 1').shortTitle, 'El Agrario');

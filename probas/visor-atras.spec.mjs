@@ -11,6 +11,25 @@ test.beforeAll(async () => { site = await serve(root); });
 test.afterAll(async () => { await site?.close(); });
 const resultados = '#screen=search&preset=' + encodeURIComponent(JSON.stringify({query: 'mestre canteiro', fullText: true}));
 
+test('indicadores de posición só durante o movemento táctil e repouso breve', async ({browser}) => {
+  const context = await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+  await simulate(context, []); const page=await context.newPage();
+  await page.goto(site.url+resultados); await page.locator('.thumb-button').first().click();
+  await expect(page.locator('.facsimile img.ready')).toBeVisible();
+  const view=page.locator('.viewer-viewport'), indicator=page.locator('.viewer-position');
+  await expect(indicator).not.toHaveAttribute('data-active');
+  const box=await view.boundingBox(), session=await context.newCDPSession(page);
+  const x=box.x+box.width/2,y=box.y+box.height/2;
+  await session.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});
+  await session.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:x-30,y:y-30}]});
+  await expect(indicator).toHaveAttribute('data-active','');
+  await session.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+  await expect(indicator).toHaveAttribute('data-active','');
+  await expect(indicator).not.toHaveAttribute('data-active',{timeout:1500});
+  await expect(indicator).toHaveAttribute('aria-hidden','true');
+  await session.detach(); await context.close();
+});
+
 for (const saida of ['Atrás', 'botón']) test(`lectura sen controis (${saida}): páxinas actuais e regreso sen pasos extra`, async ({browser}) => {
   const context = await browser.newContext({viewport: {width: 412, height: 860}, isMobile: true, hasTouch: true});
   await simulate(context, []); const page = await context.newPage();

@@ -137,6 +137,17 @@
    controls and rests in a frame centred on it, clear of the title bar. Hiding the
    controls fades them out; nothing is resized, so the page never moves. */
 .native-viewer .viewer-viewport{display:flex;flex-direction:column;background:var(--reader-stage);position:absolute;inset:0;z-index:0}
+@media (pointer:coarse){
+ .native-viewer .viewer-viewport{scrollbar-width:none}
+ .native-viewer .viewer-viewport::-webkit-scrollbar{display:none}
+ .viewer-position{position:absolute;inset:0;z-index:1;pointer-events:none;opacity:0;transition:opacity 150ms var(--ease-out)}
+ .viewer-position[data-active]{opacity:1;transition:none}
+ .viewer-position-horizontal,.viewer-position-vertical{position:absolute;background:var(--outline);border-radius:4px}
+ .viewer-position-horizontal{height:4px;left:0;bottom:2px}
+ .viewer-position-vertical{width:4px;right:2px;top:0}
+}
+@media (pointer:fine){.viewer-position{display:none}}
+@media (prefers-reduced-motion:reduce){.viewer-position{transition:none}}
 .native-viewer .facsimile-stage{box-sizing:border-box;min-width:100%;min-height:100%;width:max-content;display:flex;align-items:center;justify-content:center;padding:var(--frame-pad,64px) 0 var(--frame-bottom,var(--frame-pad,64px))}
 /* Enlarged pages need a resting place clear of the floating controls, including at the four corners. */
 .native-viewer:not(.cropping) .facsimile-stage.zoomed{flex:none;padding-left:16px;padding-right:16px;padding-bottom:max(var(--frame-bottom),calc(var(--guide-height) + 20px + var(--bottom-inset,0px)))}
@@ -1467,7 +1478,7 @@ button.house-rec{transition:transform 160ms var(--ease-out)}button.house-rec:act
 .native-viewer .guide-card{margin:0 4px;padding:14px 18px;border-bottom:1px solid var(--glass-rim);color:var(--ink);transition:opacity .2s var(--ease-out),transform .2s var(--ease-out)}
 @starting-style{.native-viewer .guide-card{opacity:0;transform:translateY(6px)}}
 @media (prefers-reduced-motion:reduce){@starting-style{.native-viewer .guide-card{transform:none}}}
-.native-viewer .guide-card-text{margin:0;max-height:28vh;overflow:auto;overscroll-behavior:contain;font:400 1.0625rem/1.5 var(--md-font);white-space:pre-line;text-wrap:pretty;color:var(--reco-voice)}
+.native-viewer .guide-card-text{margin:0;max-height:28vh;overflow:auto;overscroll-behavior:contain;font:400 calc(1.0625 * var(--sp-16,1rem))/1.5 var(--md-font);white-space:pre-line;text-wrap:pretty;color:var(--reco-voice)}
 /* Keyboard only: the hidden «close» shows itself when it takes the focus, so the focus is never invisible (audit, 30 nov). */
 .native-viewer .guide-card .sr-only:focus-visible{position:static;width:auto;height:auto;margin:10px 0 0;padding:6px 12px;clip-path:none;overflow:visible;border-radius:999px;background:none;color:var(--primary);font:var(--md-label-l);outline:2px solid var(--primary);outline-offset:2px}
 .native-viewer .zone-panel{display:grid;gap:6px;padding:8px 12px 10px 16px}
@@ -2110,6 +2121,11 @@ html body .m3-sheet.fixed .m3-sheet-body{flex:1}
 
 .native-continue strong,.native-continue small{min-height:2lh}
 .native-viewer .match-scope .match-scope-note{white-space:normal;overflow-wrap:anywhere;line-height:1.2}
+@media (max-width:380px){
+ .native-viewer .match-scope:not(.with-chips){flex-wrap:wrap;gap:0;padding:4px 12px}
+ .native-viewer .match-scope:not(.with-chips) .match-scope-note{flex-basis:100%;overflow-wrap:normal}
+ .native-viewer .match-scope:not(.with-chips)>.match-scan{margin-left:auto}
+}
 .search-screen .result-status.waiting{min-height:calc(24px + 3lh)}
 .collection-work[aria-hidden] > strong{width:80%}
 .collection-work[aria-hidden] .skeleton-line{display:block;width:100%;margin-top:4px}
@@ -2183,3 +2199,19 @@ html body .viewer-action-tiles{display:flex;gap:0;background:var(--surface-high)
 .search-screen .work>.work-parent{border:0;padding:0}
 .archive-saved .archive-work-head h2{color:var(--ink);font-weight:600}
 .house-recs-head p{font-weight:400}
+
+/* A narrow phone keeps the section's date range and update action readable. */
+.explore-part-head small{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}
+@media (max-width:380px){
+ .on-this-day-head{flex-wrap:wrap;gap:0 12px}
+ .on-this-day-head h2{flex:1 1 100%;min-width:0}
+ .on-this-day-head span{white-space:normal}
+ .house-rec-image{aspect-ratio:5/2}
+ .on-this-day{margin-top:16px;padding-top:12px}
+ .about-update{flex-wrap:wrap}
+ .about-update>span{flex:1 1 100%;min-width:0}
+ .about-update>button{margin-top:8px}
+}
+@media (max-width:380px) and (display-mode:browser){
+ html:not(:fullscreen) .house-rec-image{aspect-ratio:10/3}
+}

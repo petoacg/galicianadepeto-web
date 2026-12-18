@@ -154,7 +154,6 @@ if(!canSearch&&!yearError){focusSearchProblem(e.currentTarget as HTMLFormElement
 // the Apps Script transport rejects empty filter fields.
  const filtered=[draft.title,draft.author,draft.place,draft.yearFrom,draft.yearTo,draft.section].some(v=>typeof v==='string'&&v.trim());
  const next={...draft,advanced:filtered};
- if(loading&&JSON.stringify(next)===criteria){void run();return}
  onSubmit(next,form)};
  const [saveResult,setSaveResult]=useState<{key:string;error?:string}|null>(null);
  const savedHere=saveResult?.key===JSON.stringify(draft)?saveResult:null;

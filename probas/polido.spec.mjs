@@ -42,7 +42,7 @@ test('Explorar: ao volver segue o mesmo día e non pide outra plancha; «Outro d
   await page.setViewportSize({width: 412, height: 900});
   await page.goto(site.url + '#screen=explore');
   const date = page.locator('.explore-day');
-  // Once its plate is on screen the day is settled: a plate that fails gives way to another day, on purpose.
+  // Once its plate is on screen the day stays until the reader chooses another.
   await page.locator('.explore-masthead.loaded').waitFor({timeout: 60000});
   const first = await date.textContent();
   const plates = [];
@@ -55,6 +55,20 @@ test('Explorar: ao volver segue o mesmo día e non pide outra plancha; «Outro d
   await expect(date).toHaveText(first);
   await page.getByRole('button', {name: /Outro día/}).click();
   await expect(date).not.toHaveText(first);
+});
+
+test('se falla a portada, conserva o día e ofrece reintentar', async ({page}) => {
+  await page.route('**/imagen_id.do?*', route => route.abort());
+  await page.route('**/api/image*', route => route.abort());
+  await page.route('**/api/page*', route => route.abort());
+  await page.route('**/script.google.com/**', route => route.abort());
+  await page.goto(site.url + '#screen=explore');
+  const date = page.locator('.explore-day-date');
+  await expect(date).toBeVisible();
+  const first = await date.textContent();
+  await expect(page.getByText('Non se puido cargar a portada.')).toBeVisible({timeout:15000});
+  await expect(date).toHaveText(first);
+  await expect(page.getByRole('button',{name:'Reintentar'})).toBeVisible();
 });
 
 test('o sorteo de Explorar pode escoller anos afastados do mes de hoxe', async ({page}) => {

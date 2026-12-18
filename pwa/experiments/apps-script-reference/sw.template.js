@@ -3,7 +3,9 @@ const prefix = 'gdp-pages-';
 const key = prefix + GDP_VERSION;
 // Lo que hace falta para abrir, y lo que además puede llegar después (PDF).
 const startup = GDP_STARTUP;
-const kept = GDP_KEPT;
+const pdfPrefix = GDP_PDF_PREFIX;
+const compactKept = GDP_KEPT;
+const kept = compactKept.map(path => path.startsWith('@') ? pdfPrefix + path.slice(1) : path);
 // Sin cualquiera de estos la app no abre o abre sin diseño: la copia sólo vale si están todos.
 const essential = GDP_ESSENTIAL;
 const hashed = url => url.pathname.includes('/assets/') || url.pathname.includes('/fonts/');
@@ -26,10 +28,18 @@ async function repair172() {
   const cache = await caches.open(affected);
   const url = new URL('./assets/app-1BB87983.css', self.location.href).href;
   const response = await cache.match(url);
-  if (!response) return;
-  const css = await response.text();
-  const repair = '.house-rec{position:relative}';
-  if (!css.includes(repair)) await cache.put(url, new Response(css + '\n' + repair, {headers: {'Content-Type':'text/css; charset=utf-8','Cache-Control':'no-cache'}}));
+  if (response) {
+    const css = await response.text();
+    const repair = '.house-rec{position:relative}';
+    if (!css.includes(repair)) await cache.put(url, new Response(css + '\n' + repair, {headers: {'Content-Type':'text/css; charset=utf-8','Cache-Control':'no-cache'}}));
+  }
+  const gate = new URL('./assets/c-6BLKMTOC.js', self.location.href).href;
+  if (!(await cache.match(gate))) {
+    try {
+      const compatible = await fetch(new Request(gate, {cache:'reload'}));
+      if (compatible.ok) await cache.put(gate, compatible);
+    } catch { /* a folla aínda se pode reparar sen rede */ }
+  }
 }
 // Sólo lo esencial hace fallar la instalación: un icono o una fuente que no llega no debe impedir tener la app sin conexión.
 self.addEventListener('install', event => event.waitUntil(

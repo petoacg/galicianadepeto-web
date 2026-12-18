@@ -10,6 +10,10 @@ export function publicationIdentity(title: string, parentTitle?: string | null) 
   const date = fullTitle.match(new RegExp(`\\b\\d{4}\\s+(?:${months})\\s+\\d{1,2}\\b`, 'i'))?.[0]
     ?? fullTitle.match(/\b\d{1,2}[/-]\d{1,2}[/-]\d{4}\b|\b\d{4}-\d{2}-\d{2}\b/)?.[0];
   const issue = fullTitle.match(/(?:Número|N[uú]m\.?|N[º°])\s*\d+(?:[-/]\d+)?/i)?.[0];
+  const partialDate = issue && !date
+    ? fullTitle.match(new RegExp(`\\b\\d{4}\\s+(?:${months})\\b`, 'i'))?.[0]
+      ?? fullTitle.match(/(?:[-·]|\()\s*((?:1[5-9]|20)\d{2})\s*\)?\s*$/)?.[1]
+    : undefined;
   const shorten = (value: string) => value
     .replace(/\s*:\s*(?:rotativo|diario|semanario|periódico|revista|boletín|órgano|órgao|portavoz|voceiro|idearium|quincenario|quincenal|mensual|mensuario)\b.*/i, '')
     .replace(/\s*[:·-]?\s*(?:A[nñ]o\s+[IVXLCDM\d]+|N[uú]mero\s+\d|N[uú]m\.?\s+\d|N[uú](?:mero|m\.?)\s*s\.?\s*n\.?(?![\p{L}])).*$/iu, '')
@@ -20,11 +24,16 @@ export function publicationIdentity(title: string, parentTitle?: string | null) 
   // F11 (12 dec): only a newspaper issue is written as a name («El Pueblo Gallego»); a book or a work
   // without date or number keeps the catalogue's own capitals, the same on every screen.
   const periodical = !!(date || issue || (parentTitle && /^\s*(?:N[uú]mero|N[uú]m\.?|N[º°])/i.test(fullTitle)));
-  return {fullTitle, shortTitle: periodical ? paperName(shortTitle) : shortTitle, date, dateLabel: longDate(date), issue: issueText(issue)};
+  return {fullTitle, shortTitle: periodical ? paperName(shortTitle) : shortTitle, date: date ?? partialDate, dateLabel: longDate(date ?? partialDate), issue: issueText(issue)};
 }
 
 /** Galiciana writes dates three ways («1974 abril 2», «06/12/1926», ISO): the app shows one, «6 de decembro de 1926». */
 export function longDate(raw?: string) {
+  const partial = raw?.match(/^(\d{4})\s+(\p{L}+)$/u);
+  if (partial) {
+    const month = MONTHS.findIndex(n => n.split('|').includes(partial[2].toLowerCase()));
+    if (month >= 0) return dateText(new Date(Date.UTC(+partial[1], month, 1, 12)), {year: true, utc: true}).replace(/^\d+\s+de\s+/i, '');
+  }
   const g = raw?.match(/^(\d{4})\s+(\p{L}+)\s+(\d{1,2})$|^(\d{4})-(\d\d)-(\d\d)$|^(\d{1,2})[/-](\d{1,2})[/-](\d{4})$/u);
   if (!g) return raw || '';
   const m = g[2] ? MONTHS.findIndex(n => n.split('|').includes(g[2].toLowerCase())) : +(g[5] || g[8]) - 1;

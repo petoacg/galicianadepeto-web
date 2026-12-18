@@ -113,12 +113,18 @@ test('a actualización repara a folla da 0.6.172 mesmo se outra xanela atrasa a 
     site.state.change=newer;
     await page.evaluate(async()=>{const reg=await navigator.serviceWorker.getRegistration();await reg.update()});
     await page.waitForFunction(async()=>!!(await navigator.serviceWorker.getRegistration()).waiting);
-    const repaired=await page.evaluate(async()=>{
+    const repaired=()=>page.evaluate(async()=>{
       const cache=await caches.open('gdp-pages-c9af3e64ffc9');
       const response=await cache.match(new URL('./assets/app-1BB87983.css',location.href));
       return response?.text();
     });
-    expect(repaired).toContain('.house-rec{position:relative}');
+    await expect.poll(repaired).toContain('.house-rec{position:relative}');
+    const gate=()=>page.evaluate(async()=>{
+      const cache=await caches.open('gdp-pages-c9af3e64ffc9');
+      const response=await cache.match(new URL('./assets/c-6BLKMTOC.js',location.href));
+      return response?.status;
+    });
+    await expect.poll(gate).toBe(200);
     expect(await page.evaluate(()=>localStorage.getItem('test-recovery-preserves'))).toBe('yes');
     expect((await page.request.get(site.url+'abrir.html')).ok()).toBe(true);
   }finally{await other.close()}
@@ -607,7 +613,10 @@ test('una página guardada sin conexión ofrece su nota, no «Abrir Gardados»',
 });
 test('todo lo que nombra el service worker existe', async ({site, request}) => {
   const worker = await (await request.get(site.url + 'sw.js')).text();
-  for (const [, path] of worker.matchAll(/"(\.\/[^"]*)"/g)) expect((await request.get(new URL(path, site.url).href)).status(), path).toBe(200);
+  const read = name => JSON.parse(worker.match(new RegExp(`const ${name} = ([^;]+);`))[1]);
+  const pdfPrefix = read('pdfPrefix');
+  const paths = [...new Set([...read('startup'), ...read('compactKept').map(path => path.startsWith('@') ? pdfPrefix + path.slice(1) : path), ...read('essential')])];
+  for (const path of paths) expect((await request.get(new URL(path, site.url).href)).status(), path).toBe(200);
 });
 // La app instalada vuelve del segundo plano sin recargar: al volver tiene que mirar si hay versión nueva.
 test('al volver a Inicio se busca y aplica una versión nueva si la app está libre', async ({app}) => {

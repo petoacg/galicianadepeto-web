@@ -330,7 +330,7 @@ test('compartir hacia la app busca; compartir una página usa el menú del siste
   await page.getByRole('button', {name: /Compartir páxina/}).click();
   await expect.poll(() => page.evaluate(() => window.shared.length)).toBe(1);
   const [data] = await page.evaluate(() => window.shared);
-  expect(data.title).toBe(`${obra.title}, páx. 2`);
+  expect(data.title).toBe(`${obra.title}, Páxina 2`);
   expect(data.url).toContain('#screen=viewer'); expect(data.url).not.toContain('quiet');
   expect(data.text).toContain('galiciana.gal');
   // A fresh load, not a reload: with the sheet just closed, a slow machine may rewrite the address first.
@@ -339,6 +339,39 @@ test('compartir hacia la app busca; compartir una página usa el menú del siste
   await open('?text=' + encodeURIComponent('mestre canteiro https://exemplo.gal/artigo') + '&title=Artigo');
   await expect(page).toHaveTitle('Resultados: mestre canteiro · Galiciana de Peto');
   expect(new URL(page.url()).searchParams.has('text')).toBe(false);
+});
+
+test('a referencia compartida conserva o folio e permite recuperarse dun erro', async ({web: {page, open}}) => {
+  await page.addInitScript(() => {
+    window.shared = [];
+    window.copiedReference = '';
+    navigator.share = async data => { window.shared.push(data); throw new Error('share failed'); };
+    Object.defineProperty(navigator, 'clipboard', {value: {writeText: async text => { window.copiedReference = text; }}, configurable: true});
+  });
+  await open(visor + '&label=1');
+  await page.getByRole('button', {name: 'Accións desta páxina'}).click();
+  await page.getByRole('button', {name: 'Compartir páxina'}).click();
+  await expect.poll(() => page.evaluate(() => window.copiedReference)).toContain('Páxina 1 · imaxe 2');
+  expect((await page.evaluate(() => window.shared[0])).title).toContain('Páxina 1 · imaxe 2');
+  await expect(page.getByText('Non se puido compartir. Ligazón e referencia copiadas.')).toBeVisible();
+  await page.getByRole('button', {name: 'Seguinte', exact: true}).click();
+  await expect(page).toHaveURL(/page=3/);
+  await page.getByRole('button', {name: 'Accións desta páxina'}).click();
+  await page.getByRole('button', {name: 'Compartir páxina'}).click();
+  await expect.poll(() => page.evaluate(() => window.shared[1]?.title)).toContain('Páxina 3');
+});
+
+test('se falla copiar, a referencia completa segue seleccionable sen perder a nota', async ({web: {page, open}}) => {
+  await page.addInitScript(() => Object.defineProperty(navigator, 'clipboard', {value: {writeText: async () => { throw new Error('denied'); }}, configurable: true}));
+  await open(visor + '&label=1');
+  await page.getByRole('button', {name: 'Accións desta páxina'}).click();
+  await page.getByRole('button', {name: 'Nota de referencia'}).click();
+  await page.locator('#reference-note').fill('Pista que non debe perderse');
+  await page.getByRole('button', {name: 'Copiar referencia'}).click();
+  const reference = page.getByLabel('Referencia para copiar');
+  await expect(reference).toHaveValue(/Páxina 1 · imaxe 2/);
+  await expect(reference).toHaveValue(/Numeración proporcionada por Galiciana/);
+  await expect(page.locator('#reference-note')).toHaveValue('Pista que non debe perderse');
 });
 
 test('desde la búsqueda, las páginas sin número abren con su número y se pasan', async ({web: {page, open}}) => {
