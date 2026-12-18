@@ -1424,7 +1424,7 @@ button.archive-tree-toggle[aria-expanded="true"]>*{transform:rotate(180deg)}
 .house-recs-head p{margin:4px 0 0;max-width:46ch;font:var(--md-body-m);color:var(--muted);text-wrap:pretty}
 .house-recs-row{display:flex;gap:14px;overflow-x:auto;margin:0 -20px;padding:16px 20px 4px;scroll-snap-type:x mandatory;scroll-padding-inline:20px;scrollbar-width:none;overscroll-behavior-x:contain}
 .house-recs-row::-webkit-scrollbar{display:none}
-.house-rec{flex:0 0 min(300px,calc(100vw - 72px));display:flex;flex-direction:column;gap:8px;min-width:0;padding:0;border:0;background:none;color:var(--ink);text-align:left;font:inherit;scroll-snap-align:start;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.house-rec{position:relative;flex:0 0 min(300px,calc(100vw - 72px));display:flex;flex-direction:column;gap:8px;min-width:0;padding:0;border:0;background:none;color:var(--ink);text-align:left;font:inherit;scroll-snap-align:start;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .house-recs-row.single .house-rec{flex-basis:100%}
 .house-rec-image{position:relative;display:block;aspect-ratio:4/3;overflow:hidden;border-radius:6px;background:var(--paper)}
 .house-rec-image img,.house-rec-image .thumbnail{display:block;width:100%;height:100%;object-fit:cover;object-position:top;border-radius:0}

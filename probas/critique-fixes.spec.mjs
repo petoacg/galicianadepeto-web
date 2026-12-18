@@ -43,3 +43,35 @@ test('o carrusel indica e anuncia a posición tras un desprazamento', async ({pa
   await row.evaluate(el => {el.scrollLeft = el.scrollWidth - el.clientWidth;});
   await expect(position).toHaveText('3/3');
 });
+
+test('o carrusel de oito recomendacións non despraza a páxina nin impide instalala', async ({page, context}) => {
+  await page.setViewportSize({width:390,height:844});
+  const items = Array.from({length:8}, (_, i) => ({path:String(900001+i),position:1,imageId:String(7001+i),title:'El Pueblo Gallego',note:`Páxina ${i+1}`,zones:[]}));
+  await simulate(context, [], () => 0, {recos:{items,publicado:1}});
+  await page.goto(site.url);
+  const row=page.locator('.house-recs-row');
+  await expect(row.locator('.house-rec')).toHaveCount(8);
+  const dimensions=()=>page.evaluate(()=>({window:innerWidth,screen:visualViewport.width,document:document.documentElement.scrollWidth,x:scrollX}));
+  const expected={window:390,screen:390,document:390,x:0};
+  await expect.poll(dimensions).toEqual(expected);
+  await row.evaluate(el=>{el.scrollLeft=el.scrollWidth-el.clientWidth});
+  await expect(page.locator('.house-recs-position')).toHaveText('8/8');
+  await page.evaluate(()=>window.scrollTo(9999,0));
+  expect(await dimensions()).toEqual(expected);
+  const nav=page.locator('.bottom-nav');
+  for(const name of ['Buscar','Explorar','Gardados']) await expect(nav.getByRole('button',{name,exact:true})).toBeInViewport();
+  await page.locator('.update-banner').getByRole('button',{name:'Instalar'}).click();
+  const dialog=page.getByRole('alertdialog');
+  await expect(dialog).toBeInViewport({ratio:1});
+  await dialog.getByRole('button',{name:'Instalar'}).click();
+  await expect(page.locator('.install-gate')).toBeVisible();
+  await page.evaluate(()=>{
+    const event=new Event('beforeinstallprompt',{cancelable:true});
+    event.prompt=async()=>{window.gdpInstallPromptCalled=true};
+    event.userChoice=Promise.resolve({outcome:'accepted'});
+    window.dispatchEvent(event);
+  });
+  await page.getByRole('button',{name:'Instalar a app',exact:true}).click();
+  await expect(page.locator('.install-gate-actions').getByRole('status')).toContainText('Pediches instalar a app');
+  expect(await page.evaluate(()=>window.gdpInstallPromptCalled)).toBe(true);
+});
