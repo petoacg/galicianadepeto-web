@@ -46,7 +46,7 @@ test('sen número impreso, a cápsula conta só imaxes', async ({browser}) => {
   try {
     const contador = tab.locator('.viewer-page-count');
     await expect(contador).toHaveText('Imaxe 2');
-    await expect(contador).toHaveAccessibleName('Páx. 2 / 6, ir á páxina');
+    await expect(contador).toHaveAccessibleName('Imaxe 2 de 6, ir á páxina');
   } finally { await context.close(); }
 });
 
