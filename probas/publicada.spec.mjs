@@ -55,7 +55,7 @@ test('la primera carga no trae las piezas del PDF', async ({app}) => {
   expect(app.site.state.requests.filter(path => /NotoSans|\/pdf-/.test(path))).toEqual([]);
   const scripts = app.site.state.requests.filter(path => path.endsWith('.js'));
   const sizes = await Promise.all([...new Set(scripts)].map(async path => (await stat(root + path.slice(scope.length))).size));
-  expect(sizes.reduce((a, b) => a + b, 0)).toBeLessThan(786_000); // 785,4 KB (19 dec): includes the separately loaded pinch-preview module and the «Última copia» reminder (2,1 KB) in the install cache.
+  expect(sizes.reduce((a, b) => a + b, 0)).toBeLessThan(789_000); // 788,4 KB (19 dec): includes the separately loaded pinch-preview module, the «Última copia» reminder (2,1 KB) and the error report (3,3 KB; the report loads only on pressing its button) in the install cache.
 });
 test('abre sin conexión', async ({app, context}) => {
   await app.page.goto(app.site.url); await app.ready(); await app.controlled();
@@ -763,4 +763,20 @@ test('Estoxo PDF permite revisar a cita e recortar cunha ligazón', async ({app,
   await page.getByRole('switch',{name:'Engadir ligazón'}).click();
   await page.getByRole('button',{name:'Recortar',exact:true}).click();
   await expect(page.locator('.clip-box img')).toBeVisible();
+});
+test('Acerca de copia un informe de erro coa versión e os últimos erros, sen a busca', async ({app, context}) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write'], {origin: new URL(app.site.url).origin});
+  await app.page.goto(app.site.url + '#screen=search&q=avoa+secreta'); await app.page.waitForLoadState('load');
+  await app.page.evaluate(() => { setTimeout(() => { Promise.reject(new Error('proba sen gestionar https://exemplo.test/x?q=avoa')); }); });
+  await expect.poll(() => app.page.evaluate(() => localStorage.getItem('gdp_error_log') || '')).toContain('proba sen gestionar');
+  await app.page.goto(app.site.url + '#screen=about');
+  await app.page.locator('summary').filter({hasText: /^Acerca de$/}).click();
+  await app.page.getByRole('button', {name: 'Copiar informe de erro'}).click();
+  await expect(app.page.getByText('Informe copiado. Pégao nunha mensaxe.')).toBeVisible();
+  const text = await app.page.evaluate(() => navigator.clipboard.readText());
+  const version = (await readFile(new URL('../pwa/src/version.ts', import.meta.url), 'utf8')).match(/APP_VERSION = '(.*)'/)[1];
+  expect(text).toContain(`Versión: ${version}`);
+  expect(text).toMatch(/search · promesa: Error: proba sen gestionar https:\/\/exemplo\.test\/x/);
+  expect(text).not.toMatch(/avoa|secreta/);
+  app.errors.length = 0; // o erro provocado é o que se quería rexistrar
 });

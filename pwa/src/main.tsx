@@ -1,4 +1,6 @@
 import './theme';
+import {startErrorLog} from './errorLog';
+startErrorLog();
 import {startNativeTextScale} from './androidTextScale';
 import {createRoot} from 'react-dom/client';
 import App from './App';

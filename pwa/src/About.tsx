@@ -37,6 +37,17 @@ function useBackupStatus():BackupStatus{
   useEffect(()=>{let live=true;const read=()=>{void store.preferences().then(p=>{if(live)setStatus(backupStatus(p))}).catch(()=>{/* without the data, no reminder */})};read();const off=store.subscribe(read);return()=>{live=false;off()}},[]);
   return status;
 }
+/** Copies a short report (version, browser, recent errors) that someone can paste into a message. */
+function ErrorReportRow() {
+  const [status,setStatus]=useState('');
+  const copy=async()=>{
+    const {copyText,errorReport}=await import('./errorReport');
+    const report=errorReport({lang:lang(),theme:theme(),installed:installedApp(),history:historyOn(),fontSize:getComputedStyle(document.documentElement).fontSize});
+    setStatus(await copyText(report)?tr('Informe copiado. Pégao nunha mensaxe.','Informe copiado. Pégalo en un mensaje.'):tr('Non se puido copiar. Téntao de novo.','No se pudo copiar. Vuelve a intentarlo.'));
+  };
+  return <div className="about-row about-update"><span><strong>{tr('Informe de erro','Informe de error')}</strong><small role="status">{status||tr('Versión, navegador e últimos erros. Non leva os teus gardados nin as túas buscas.','Versión, navegador y últimos errores. No lleva tus guardados ni tus búsquedas.')}</small></span>
+    <button className="m3-outlined-button" onClick={()=>void copy()}>{tr('Copiar informe de erro','Copiar informe de error')}</button></div>;
+}
 export function About({onBack,onLegal,onHistory,onBackup,onSearchHelp}:{onBack:()=>void;onLegal:()=>void;onHistory:()=>void;onBackup:()=>void;onSearchHelp:()=>void}) {
   const [isFull,setIsFull]=useState(()=>!!document.fullscreenElement);
   const admin=useAdminTaps();
@@ -86,6 +97,7 @@ export function About({onBack,onLegal,onHistory,onBackup,onSearchHelp}:{onBack:(
     <section className="about-identity"><p className="about-name">Galiciana de Peto</p><p className="about-tagline">{tr('Galiciana, de peto.','Galiciana, de bolsillo.')}</p>
     <p>{tr('Unha aplicación independente para consultar documentos e organizar os teus achados. Non é unha aplicación oficial da Xunta de Galicia.','Una aplicación independiente para consultar documentos y organizar tus hallazgos. No es una aplicación oficial de la Xunta de Galicia.')}</p></section>
     <button className="about-row about-link" onClick={onLegal}><strong>{tr('Aviso legal e licenza','Aviso legal y licencia')}</strong><MaterialIcon name="chevron_right"/></button>
+    <ErrorReportRow/>
     <section className="about-group"><h2>{tr('Fontes dos documentos e datos','Fuentes de los documentos y datos')}</h2>
     <Source title="Biblioteca Dixital de Galicia" url="https://biblioteca.galiciana.gal"/>
     <Source title="Galiciana Patrimonio Dixital" url="https://www.galiciana.gal/arpadhub/es/inicio/inicio.do"/>
