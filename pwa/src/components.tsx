@@ -235,8 +235,11 @@ export function useContentArrival(ready:boolean,selector:string){
 
 /** A designed wait: a fine bar and rows with the shape of what is coming, never a loose spinner. */
 export function ListSkeleton({rows=4,thumbs=false,bar=true,label='Consultando Galiciana…'}:{rows?:number;thumbs?:boolean;bar?:boolean;label?:string}){
+ const [slow,setSlow]=useState(false);
+ useEffect(()=>{if(!bar)return;const t=setTimeout(()=>setSlow(true),3000);return()=>clearTimeout(t)},[bar]);
  return <div className="list-skeleton" role={bar?"status":undefined} aria-hidden={!bar||undefined} aria-label={bar?label:undefined}>
   {bar&&<div className="m3-linear-progress"/>}
+  {bar&&slow&&<p className="skeleton-wait small muted" aria-hidden="true">{tr('Galiciana está tardando máis do habitual…','Galiciana está tardando más de lo habitual…')}</p>}
   {Array.from({length:rows},(_,i)=><div className={'skeleton-row'+(thumbs?' with-thumb':'')} key={i}>{thumbs&&<span className="skeleton-thumb"/>}<span className="skeleton-lines"><span className="skeleton-line" style={{width:`${[78,64,86,58][i%4]}%`}}/><span className="skeleton-line short" style={{width:`${[44,36,50,30][i%4]}%`}}/></span></div>)}
  </div>
 }
