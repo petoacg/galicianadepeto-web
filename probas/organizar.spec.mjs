@@ -71,6 +71,42 @@ test('o marco do recorte nace lonxe dos bordos de xestos', async ({browser}) => 
   await context.close();
 });
 
+test('arrastrar o recorte só despraza: nin disposición nova nin cambio de tamaño', async ({browser}) => {
+  const {context, page} = await abrir(browser);
+  await page.getByRole('button', {name: 'Estoxo'}).click();
+  await page.getByRole('button', {name: /Recortar fragmento/}).click();
+  await page.waitForTimeout(600);
+  const se = await page.locator('.crop-handle.se').boundingBox();
+  await page.mouse.move(se.x + se.width / 2, se.y + se.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(se.x - 80, se.y - 120, {steps: 8});
+  await page.mouse.up();
+  await page.waitForTimeout(300);
+  const frame = page.locator('.crop-frame');
+  const before = await frame.boundingBox();
+  const size = () => frame.evaluate(n => n.style.width + ' ' + n.style.height);
+  const sizeBefore = await size();
+  const cdp = await context.newCDPSession(page);
+  await cdp.send('Performance.enable');
+  const layouts = async () => (await cdp.send('Performance.getMetrics')).metrics.find(m => m.name === 'LayoutCount').value;
+  const start = await layouts();
+  await page.mouse.move(before.x + before.width / 2, before.y + before.height / 2);
+  await page.mouse.down();
+  for (let i = 1; i <= 20; i++) await page.mouse.move(before.x + before.width / 2 + i * 2, before.y + before.height / 2 + i * 2);
+  const moved = await layouts() - start;
+  await page.mouse.up();
+  expect(moved).toBe(0);
+  expect(await size()).toBe(sizeBefore);
+  const after = await frame.boundingBox();
+  expect(after.x).toBeGreaterThan(before.x + 20);
+  expect(after.y).toBeGreaterThan(before.y + 20);
+  expect(after.width).toBeCloseTo(before.width, 1);
+  // O veo segue a deixar o oco exactamente baixo o marco.
+  const hole = await page.locator('.crop-dim').evaluate(n => n.style.clipPath);
+  expect(hole).toContain('evenodd');
+  await context.close();
+});
+
 test('os bordos do recorte axústanse con toques e teclado sen arrastrar', async ({browser}) => {
   const {context, page} = await abrir(browser);
   await page.getByRole('button', {name: 'Estoxo'}).click();

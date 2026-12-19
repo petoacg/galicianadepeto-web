@@ -1589,8 +1589,8 @@ html[data-input=keyboard] body .native-viewer .guide-card{animation:none!importa
 .native-viewer.cropping .facsimile-stage{padding-bottom:var(--crop-clearance,var(--frame-bottom))}
 .native-viewer.cropping .facsimile-stage.zoomed{flex:none;padding-left:28px;padding-right:28px}
 .crop-layer{position:absolute;left:0;right:0;bottom:var(--bottom-inset,0px);z-index:6;overflow:hidden;touch-action:none}
-.crop-dim{position:absolute;background:rgba(28,26,23,.55)}
-.crop-frame{position:absolute;box-sizing:border-box;border:3px solid var(--md-primary);cursor:move;touch-action:none;outline:1px solid var(--paper-ink)}
+.crop-dim{position:absolute;left:0;top:0;background:rgba(28,26,23,.55)}
+.crop-frame{position:absolute;left:0;top:0;box-sizing:border-box;border:3px solid var(--md-primary);cursor:move;touch-action:none;outline:1px solid var(--paper-ink)}
 
 .crop-handle.nw{left:0;top:0}
 .crop-handle.nw::before{left:0;top:0}

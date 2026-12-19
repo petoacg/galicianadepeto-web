@@ -10,6 +10,23 @@ export interface CropPinch {phase:'start'|'move'|'end';distance:number;x:number;
 type Handle='nw'|'ne'|'sw'|'se'|'n'|'e'|'s'|'w';
 
 const clamp=(value:number,min:number,max:number)=>Math.min(max,Math.max(min,value));
+type Look={transform:string;width:string;height:string;clipPath?:string};
+/** Frame and veil drawn with transform and clip-path: dragging the frame never asks the page for a new layout. Its size only changes while an edge is pulled. */
+function cropLook(place:{x:number;y:number;w:number;h:number},norm:CropNorm):{frame:Look;dim:Look}{
+ const left=place.x+norm.x*place.w,top=place.y+norm.y*place.h,width=norm.w*place.w,height=norm.h*place.h;
+ // The veil overlaps the page by a pixel on every side, so its edges never leave a bright hairline of paper uncovered.
+ const x=place.x-1,y=place.y-1;
+ const l=left-x,t=top-y,r=l+width,b=t+height;
+ return {
+  frame:{transform:`translate(${left}px,${top}px)`,width:`${width}px`,height:`${height}px`},
+  dim:{transform:`translate(${x}px,${y}px)`,width:`${place.w+2}px`,height:`${place.h+2}px`,clipPath:`polygon(evenodd,0 0,100% 0,100% 100%,0 100%,0 0,${l}px ${t}px,${r}px ${t}px,${r}px ${b}px,${l}px ${b}px,${l}px ${t}px)`},
+ };
+}
+/** Only what changed: moving the frame leaves width and height untouched. */
+function write(el:HTMLElement|null,look:Look){
+ if(!el)return;
+ for(const key of ['transform','width','height','clipPath'] as const){const value=look[key];if(value!==undefined&&el.style[key]!==value)el.style[key]=value}
+}
 /** The rectangle the reader adjusts. The caption is not drawn here; it is added under the file. */
 export function CropFrame({imageRef,top,norm,busy,barRef,cite,onChange,onCancel,onDownload,onPinch,onZoomAt,onWheelZoom}:{
  imageRef:React.RefObject<HTMLImageElement|HTMLCanvasElement|null>
@@ -25,7 +42,7 @@ export function CropFrame({imageRef,top,norm,busy,barRef,cite,onChange,onCancel,
  onZoomAt?:(x:number,y:number)=>void
  onWheelZoom?:(x:number,y:number,deltaY:number)=>void
 }){
- const layer=useRef<HTMLDivElement>(null),frameRef=useRef<HTMLDivElement>(null),dimRefs=useRef<Array<HTMLDivElement|null>>([]),liveNorm=useRef(norm),drag=useRef<{handle?:Handle;pointer:number;x:number;y:number;lastX:number;lastY:number;imageLeft:number;imageTop:number;start:CropNorm}|null>(null);
+ const layer=useRef<HTMLDivElement>(null),frameRef=useRef<HTMLDivElement>(null),dimRef=useRef<HTMLDivElement>(null),liveNorm=useRef(norm),drag=useRef<{handle?:Handle;pointer:number;x:number;y:number;lastX:number;lastY:number;imageLeft:number;imageTop:number;start:CropNorm}|null>(null);
  useBackDismiss(()=>{if(!busy)onCancel()})
  const points=useRef(new Map<number,{x:number;y:number}>()),pinching=useRef(false);
  const pan=useRef<{pointer:number;x:number;y:number;left:number;top:number;samples:{x:number;y:number;t:number}[]}|null>(null);
@@ -39,17 +56,8 @@ export function CropFrame({imageRef,top,norm,busy,barRef,cite,onChange,onCancel,
  function paint(next:CropNorm){
   const band=layer.current?.getBoundingClientRect(),shown=imageRef.current?.getBoundingClientRect();
   if(!band||!shown||!shown.width||!shown.height)return;
-  const x=shown.left-band.left,y=shown.top-band.top,w=shown.width,h=shown.height;
-  const left=x+next.x*w,top=y+next.y*h,width=next.w*w,height=next.h*h;
-  const frame=frameRef.current;
-  if(frame){frame.style.left=`${left}px`;frame.style.top=`${top}px`;frame.style.width=`${width}px`;frame.style.height=`${height}px`}
-  const values=[
-   {left:x,top:y,width:w,height:Math.max(0,top-y)},
-   {left:x,top:top+height,width:w,height:Math.max(0,y+h-(top+height))},
-   {left:x,top,width:Math.max(0,left-x),height},
-   {left:left+width,top,width:Math.max(0,x+w-(left+width)),height},
-  ];
-  values.forEach((value,index)=>{const el=dimRefs.current[index];if(el){el.style.left=`${value.left}px`;el.style.top=`${value.top}px`;el.style.width=`${value.width}px`;el.style.height=`${value.height}px`}});
+  const look=cropLook({x:shown.left-band.left,y:shown.top-band.top,w:shown.width,h:shown.height},next);
+  write(frameRef.current,look.frame);write(dimRef.current,look.dim);
  }
  useLayoutEffect(()=>{
   const img=imageRef.current,view=img?.closest('.viewer-viewport,.pdf-reader-pages');
@@ -66,7 +74,7 @@ export function CropFrame({imageRef,top,norm,busy,barRef,cite,onChange,onCancel,
  const place=box&&image&&image.width>0&&image.height>0?{
   x:image.left-box.left,y:image.top-box.top,w:image.width,h:image.height,
  }:{x:0,y:0,w:0,h:0};
- const frame={x:place.x+norm.x*place.w,y:place.y+norm.y*place.h,w:norm.w*place.w,h:norm.h*place.h};
+ const look=cropLook(place,norm);
  function limits(){
   const current=imageRef.current,shown=current?.getBoundingClientRect();
   if(!current||!shown||!shown.width||!shown.height)return {minW:1,minH:1};
@@ -319,11 +327,8 @@ export function CropFrame({imageRef,top,norm,busy,barRef,cite,onChange,onCancel,
  return <>
   <div className="crop-layer" ref={layer} style={{top}} onPointerDownCapture={watch} onPointerMoveCapture={watch} onPointerUpCapture={watch} onPointerCancelCapture={watch} onDoubleClick={e=>{if(busy||(e.target as HTMLElement).closest('.crop-frame'))return;onZoomAt?.(e.clientX,e.clientY)}} onWheel={e=>{const view=page();if(e.ctrlKey){e.preventDefault();onWheelZoom?.(e.clientX,e.clientY,e.deltaY);return}if(!view)return;e.preventDefault();stopCoast();view.scrollLeft+=e.deltaX;view.scrollTop+=e.deltaY}}>
    {place.w>0&&<>
-    <div className="crop-dim" ref={el=>{dimRefs.current[0]=el}} style={{left:place.x,top:place.y,width:place.w,height:Math.max(0,frame.y-place.y)}}/>
-    <div className="crop-dim" ref={el=>{dimRefs.current[1]=el}} style={{left:place.x,top:frame.y+frame.h,width:place.w,height:Math.max(0,place.y+place.h-(frame.y+frame.h))}}/>
-    <div className="crop-dim" ref={el=>{dimRefs.current[2]=el}} style={{left:place.x,top:frame.y,width:Math.max(0,frame.x-place.x),height:frame.h}}/>
-    <div className="crop-dim" ref={el=>{dimRefs.current[3]=el}} style={{left:frame.x+frame.w,top:frame.y,width:Math.max(0,place.x+place.w-(frame.x+frame.w)),height:frame.h}}/>
-    <div className="crop-frame" ref={frameRef} role="group" aria-label={tr('Fragmento a recortar. Un dedo move o recadro; as asas axustan; dous dedos achegan e moven a páxina.','Fragmento a recortar. Un dedo mueve el recuadro; las asas ajustan; dos dedos acercan y mueven la página.')} style={{left:frame.x,top:frame.y,width:frame.w,height:frame.h}} onPointerDown={e=>begin(e)}>
+    <div className="crop-dim" ref={dimRef} style={look.dim}/>
+    <div className="crop-frame" ref={frameRef} role="group" aria-label={tr('Fragmento a recortar. Un dedo move o recadro; as asas axustan; dous dedos achegan e moven a páxina.','Fragmento a recortar. Un dedo mueve el recuadro; las asas ajustan; dos dedos acercan y mueven la página.')} style={look.frame} onPointerDown={e=>begin(e)}>
      {[...edges,...corners].map(handle=><button key={handle.id} type="button" className={'crop-handle '+handle.id} aria-label={handle.label} aria-keyshortcuts={shortcuts[handle.id]} onKeyDown={e=>handleKey(e,handle.id)} onPointerDown={e=>begin(e,handle.id)}/>)}
     </div>
    </>}
