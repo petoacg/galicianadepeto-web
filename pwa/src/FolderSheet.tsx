@@ -24,6 +24,8 @@ const motionDuration=(token:string,fallback:number)=>{const value=parseFloat(get
 export function BottomSheet({label,onClose,onReopen,beforeClose,children,tall=false,fixed=false}:{label:string;onClose:()=>void;onReopen?:()=>void;beforeClose?:()=>boolean|Promise<boolean>;children:(close:()=>void)=>ReactNode;tall?:boolean;/** One height whatever the list holds: the sheet never climbs as cartafoles are added; its list scrolls inside (14 dec). */fixed?:boolean}){
  const [leaving,setLeaving]=useState(false),[flung,setFlung]=useState(false),sheet=useRef<HTMLElement>(null),body=useRef<HTMLDivElement>(null),veil=useRef<HTMLDivElement>(null);
  const drag=useRef<{y:number;y0:number;dy:number;samples:{y:number;t:number}[]}|null>(null);
+ const suppressCloseClick=useRef(false);
+ const suppressClickTimer=useRef<number|undefined>(undefined);
  const closeRef=useRef(onClose);closeRef.current=onClose;
  const timer=useRef<number|undefined>(undefined),preparing=useRef(false),mounted=useRef(true);
  // A pending write must complete before a sheet can leave.
@@ -36,12 +38,13 @@ export function BottomSheet({label,onClose,onReopen,beforeClose,children,tall=fa
   void result.then(ok=>{if(!mounted.current)return;body.current?.removeAttribute('inert');preparing.current=false;if(ok)commit();else body.current?.querySelector<HTMLElement>('input:not([type=checkbox])')?.focus()}).catch(()=>{if(!mounted.current)return;body.current?.removeAttribute('inert');preparing.current=false});
  }
  const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
- // Closed while it is still rising: it turns back from where it is, not from fully open.
- // 15 dec (interrupt test): it turned back at full speed in one frame (~200 px); now a spring takes the rise's own speed and carries it down.
- const close=()=>{if(leaving||preparing.current)return;requestClose(closeReady)};
- const closeReady=()=>{const el=sheet.current,entry=el&&!reduced()&&!keyboardInput()?el.getAnimations().find(a=>(a as CSSAnimation).animationName==='m3-sheet-in'&&a.playState==='running'):undefined;
+ // The sheet starts with a CSS transition, so the finger can catch its live position and velocity.
+ useLayoutEffect(()=>{const el=sheet.current,v=veil.current;if(!el||!v||reduced()||keyboardInput())return;el.dataset.entering='';v.dataset.entering='';el.getBoundingClientRect();const frame=requestAnimationFrame(()=>{delete el.dataset.entering;delete v.dataset.entering});return()=>cancelAnimationFrame(frame)},[]);
+ // Closed while it is still moving: reverse from its live position, preserving the transition's velocity.
+ const close=()=>{if(suppressCloseClick.current){suppressCloseClick.current=false;clearTimeout(suppressClickTimer.current);suppressClickTimer.current=undefined;return}if(leaving||preparing.current)return;requestClose(closeReady)};
+ const closeReady=()=>{const el=sheet.current,entry=el&&!reduced()&&!keyboardInput()?el.getAnimations().find(a=>a.playState==='running'&&(a as CSSTransition).transitionProperty==='transform'):undefined;
   if(el&&entry){const v=speedOf(el,entry);freeze();const ms=fall(v);timer.current=window.setTimeout(()=>closeRef.current(),ms);return}
-  setLeaving(true);timer.current=window.setTimeout(()=>closeRef.current(),reduced()||keyboardInput()?0:motionDuration('--motion-sheet-exit',220))};
+  const ms=reduced()||keyboardInput()?0:motionDuration('--motion-sheet-exit',220);if(ms)leave(ms,'var(--ease-drawer)');else setLeaving(true);timer.current=window.setTimeout(()=>closeRef.current(),ms)};
  /** How fast the entrance is moving the sheet right now, in px/ms (negative: rising). */
  function speedOf(el:HTMLElement,a:Animation){const t=Number(a.currentTime)||0;if(t<2)return 0;const y=()=>new DOMMatrixReadOnly(getComputedStyle(el).transform).m42;
   const dt=Math.min(8,t);a.currentTime=t-dt;const y0=y();a.currentTime=t;return (y()-y0)/dt}
@@ -73,14 +76,14 @@ export function BottomSheet({label,onClose,onReopen,beforeClose,children,tall=fa
  useEffect(()=>{if(!leaving)return;const back=layerOpener(sheet.current);if(!back)return;
   const again=(e:Event)=>{if(!(e.target instanceof Node)||!back.contains(e.target))return;e.preventDefault();e.stopPropagation();clearTimeout(timer.current);onReopen?.();rise()};
   document.addEventListener('click',again,true);return()=>document.removeEventListener('click',again,true)},[leaving]);
- useEffect(()=>{mounted.current=true;return()=>{mounted.current=false;clearTimeout(timer.current)}},[]);
+ useEffect(()=>{mounted.current=true;return()=>{mounted.current=false;clearTimeout(timer.current);clearTimeout(suppressClickTimer.current)}},[]);
  const closeNow=useRef(close);closeNow.current=close;
  useBackDismiss(()=>closeNow.current());
  useLayer(sheet,()=>closeNow.current(),{leaving});useScrollLock();
  // While the finger is down the sheet is the finger. On release it closes if the flick would carry it
  // far enough (see release), and it leaves or returns from where it was let go, at the finger's speed.
- const begin=(y:number)=>{if(leaving||preparing.current)return;freeze();const from=Math.max(0,offset());drag.current={y:y-from,y0:y,dy:from,samples:[{y,t:performance.now()}]};shade(from)};
- const follow=(y:number)=>{const d=drag.current,el=sheet.current;if(!d||!el)return;const raw=y-d.y;d.dy=Math.max(0,raw);const t=performance.now();d.samples=[...d.samples.filter(p=>t-p.t<100),{y,t}];
+ const begin=(y:number)=>{if(preparing.current)return;if(leaving){clearTimeout(timer.current);timer.current=undefined;setLeaving(false);setFlung(false)}freeze();const from=Math.max(0,offset());suppressCloseClick.current=false;clearTimeout(suppressClickTimer.current);drag.current={y:y-from,y0:y,dy:from,samples:[{y,t:performance.now()}]};shade(from)};
+ const follow=(y:number)=>{const d=drag.current,el=sheet.current;if(!d||!el)return;const raw=y-d.y;d.dy=Math.max(0,raw);if(Math.abs(y-d.y0)>6){suppressCloseClick.current=true;clearTimeout(suppressClickTimer.current);suppressClickTimer.current=window.setTimeout(()=>{suppressCloseClick.current=false},400)}const t=performance.now();d.samples=[...d.samples.filter(p=>t-p.t<100),{y,t}];
   // Upwards there is nothing further: it gives a little, less the more you pull, instead of a hard stop.
   el.style.transform=`translateY(${raw<0?-rubberband(-raw,el.offsetHeight):raw}px)`;shade(d.dy)};
  const release=(cancelled=false)=>{const d=drag.current,el=sheet.current;drag.current=null;if(!d||!el)return;
@@ -91,13 +94,14 @@ export function BottomSheet({label,onClose,onReopen,beforeClose,children,tall=fa
   // momentum projection; a slow drag stops where the finger stops).
   const away=!cancelled&&d.dy>0&&last.y-d.y0>4&&d.dy+project(Math.max(0,velocity))>Math.min(el.offsetHeight/2,180);
   const v=veil.current;
-  if(reduced()){el.style.transition='';el.style.transform='';if(v){v.style.transition='';v.style.opacity=''}if(away)close();return}
+  if(reduced()){el.style.transition='';el.style.transform='';if(v){v.style.transition='';v.style.opacity=''}if(away)requestClose(closeReady);return}
   // A flick leaves at the finger's speed: the time is what is left of the way at that speed (120–250 ms).
   if(away){const ms=Math.round(Math.max(120,Math.min(250,velocity>0?(el.offsetHeight-d.dy)/velocity:200)));requestClose(()=>{if(beforeClose)freeze();leave(ms);timer.current=window.setTimeout(()=>closeRef.current(),ms)},rise);return}
   // It returns on a spring that starts at the finger's speed, so letting go has no seam.
   const h=el.offsetHeight||1,{values,duration}=springFrames(offset(),0,velocity);
   el.style.transition='';el.style.transform='';el.animate(values.map(y=>({transform:`translateY(${y}px)`})),{duration,easing:'linear'});
-  if(v){v.style.transition='';v.style.opacity='';v.animate(values.map(y=>({opacity:Math.max(0,Math.min(1,1-y/h))})),{duration,easing:'linear'})}};
+  if(v){v.style.transition='';v.style.opacity='';v.animate(values.map(y=>({opacity:Math.max(0,Math.min(1,1-y/h))})),{duration,easing:'linear'})}
+ };
  const releaseRef=useRef(release);releaseRef.current=release;
  // Android drags the sheet from its content too, once that content is scrolled to the top.
  useEffect(()=>{const area=body.current;if(!area)return;let start:{x:number;y:number;top:boolean}|null=null,dragging=false;

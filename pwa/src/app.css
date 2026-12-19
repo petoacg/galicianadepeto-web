@@ -474,19 +474,15 @@ html body .tab-root-menu{position:relative;display:inline-flex}
    Measured on the Pixel: sheet from y 554, handle strip 48, content 20 dp from the sides. */
 /* The shade fades by opacity on its own layer: no full-screen repaint per frame. */
 html body .m3-sheet-scrim{position:fixed;inset:0;z-index:80;background:transparent;display:flex;align-items:flex-end;justify-content:center}
-html body .m3-sheet-veil{position:absolute;inset:0;z-index:-1;background:var(--scrim);animation:m3-scrim-in var(--motion-sheet) var(--ease-drawer)}
-html body .m3-sheet-scrim.leaving>.m3-sheet-veil{animation:m3-scrim-out var(--motion-sheet-exit) var(--ease-drawer) forwards}
-
-html body .m3-sheet.leaving{animation:m3-sheet-out var(--motion-sheet-exit) var(--ease-drawer) forwards}
-/* Let go past the threshold: it leaves from where the finger left it (inline transition). */
-html body .m3-sheet.leaving.flung,html body .m3-sheet-scrim.flung>.m3-sheet-veil{animation:none}
+html body .m3-sheet-veil{position:absolute;inset:0;z-index:-1;background:var(--scrim);opacity:1;transition:opacity var(--motion-sheet) var(--ease-drawer)}
+/* A drag or a close-button exit writes its current position and transition directly. */
+html body .m3-sheet-scrim.leaving>.m3-sheet-veil{pointer-events:none}
 /* Pulled up past the top, the sheet shows its own surface below, not a gap. */
-html body .m3-sheet{width:100%;max-width:640px;max-height:calc(100dvh - 72px);display:flex;flex-direction:column;background:var(--surface);color:var(--ink);border-radius:28px 28px 0 0;padding-bottom:var(--bottom-inset,env(safe-area-inset-bottom));outline:0;animation:m3-sheet-in var(--motion-sheet) var(--ease-drawer);transition:transform .2s var(--ease-out);touch-action:pan-y;position:relative}html body .m3-sheet::after{content:'';position:absolute;left:0;right:0;top:100%;height:60%;background:var(--surface);pointer-events:none}
-@keyframes m3-sheet-in{from{transform:translateY(100%)}to{transform:none}}
-@keyframes m3-sheet-out{from{transform:none}to{transform:translateY(100%)}}
+html body .m3-sheet{width:100%;max-width:640px;max-height:calc(100dvh - 72px);display:flex;flex-direction:column;background:var(--surface);color:var(--ink);border-radius:28px 28px 0 0;padding-bottom:var(--bottom-inset,env(safe-area-inset-bottom));outline:0;transform:translateY(0);transition:transform var(--motion-sheet) var(--ease-drawer);touch-action:pan-y;position:relative}html body .m3-sheet::after{content:'';position:absolute;left:0;right:0;top:100%;height:60%;background:var(--surface);pointer-events:none}
+html body .m3-sheet[data-entering]{transform:translateY(100%);transition:none}
+html body .m3-sheet-veil[data-entering]{opacity:0;transition:none}
 @keyframes m3-scrim-in{from{opacity:0}}
-@keyframes m3-scrim-out{to{opacity:0}}
-@media (prefers-reduced-motion:reduce){html body .m3-sheet{animation:m3-scrim-in .15s linear;transition:none}html body .m3-sheet-veil{animation:m3-scrim-in .15s linear}html body .m3-sheet.leaving,html body .m3-sheet-scrim.leaving>.m3-sheet-veil{animation:none}}
+@media (prefers-reduced-motion:reduce){html body .m3-sheet{transition:none}html body .m3-sheet-veil{transition:opacity .15s linear}}
 html body .m3-sheet-handle{flex:none;height:48px;display:flex;justify-content:center;touch-action:none;cursor:grab}
 html body .m3-sheet-handle button{width:48px;height:48px;padding:0;border:0;background:none;display:flex;align-items:center;justify-content:center}
 html body .m3-sheet-handle span{display:block;width:32px;height:4px;border-radius:2px;background:var(--muted)}
