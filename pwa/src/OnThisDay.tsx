@@ -188,7 +188,9 @@ function useCover(path:string){
  // 17 dec (critique F4): until the cover is asked and answered the card waits; only a cover that cannot come says «Sen miniatura».
  const [settled,setSettled]=useState(()=>!!imageId||holdBackground());
  useEffect(()=>{if(imageId||!ref.current)return;let live=true;const io=new IntersectionObserver(([e])=>{if(!e.isIntersecting)return;io.disconnect();
-  coverQueue.push(async()=>{if(!live)return;try{const w=await api<{pages?:{imageId?:string}[]}>('work?path='+encodeURIComponent(path));const id=w?.pages?.[0]?.imageId;if(id){try{localStorage.setItem(COVER+path,id)}catch{/* only the cache is lost */}if(live)setImageId(id)}}catch{/* the card stays without its picture */}finally{if(live)setSettled(true)}});nextCover()},{rootMargin:'200px'});
+  // 19 dec (critique F1): one failed answer from Galiciana no longer leaves «Sen miniatura» for good; the card keeps waiting and asks again twice (2.5 s, 6 s) before it settles.
+  const ask=async(attempt:number)=>{if(!live)return;try{const w=await api<{pages?:{imageId?:string}[]}>('work?path='+encodeURIComponent(path));const id=w?.pages?.[0]?.imageId;if(id){try{localStorage.setItem(COVER+path,id)}catch{/* only the cache is lost */}if(live)setImageId(id)}if(live)setSettled(true)}catch{if(attempt<2&&live)setTimeout(()=>{if(!live)return;coverQueue.push(()=>ask(attempt+1));nextCover()},attempt?6000:2500);else if(live)setSettled(true)}};
+  coverQueue.push(()=>ask(0));nextCover()},{rootMargin:'200px'});
   io.observe(ref.current);return()=>{live=false;io.disconnect()}},[path,imageId]);
  return [ref,imageId,settled] as const;
 }
