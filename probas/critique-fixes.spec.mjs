@@ -10,6 +10,45 @@ test.afterAll(async () => {await site?.close();});
 const results = '<html><body><div class="navegacion_resultados">1 al 1 de 1</div><div class="nav_registros"><div class="nav_registro"><span class="titulo">El Pueblo Gallego</span><div class="unidad_textual"><a href="grupo.do?path=900001&amp;posicion=2&amp;idImagen=7002">Páxina 2</a><ul class="texto_ocurrencias"><li>O primeiro canteiro</li><li>Outro canteiro na páxina</li></ul></div></div></div></body></html>';
 const route = '#screen=search&preset=' + encodeURIComponent(JSON.stringify({query: 'canteiro'}));
 
+test('Inicio prioriza retomar lectura, axuda e atallos de navegación están descubribles', async ({page,context}) => {
+  await simulate(context, [], undefined, {recos:{items:[{path:'900002',position:1,imageId:'8002',title:'El Pueblo Gallego',parentTitle:'El Pueblo Gallego 1975 maio 13',note:'Unha proba.',zones:[]}],publicado:Date.now()}});
+  await page.setViewportSize({width: 390, height: 844});
+  await page.goto(site.url + '?captura#screen=home');
+  await page.evaluate(() => new Promise((resolve, reject) => {
+    const request = indexedDB.open('galiciana-de-peto', 1);
+    request.onupgradeneeded = () => request.result.createObjectStore('state');
+    request.onerror = () => reject(request.error);
+    request.onsuccess = () => {
+      const tx = request.result.transaction('state', 'readwrite');
+      tx.objectStore('state').put({last_reading: {type: 'STRING', values: [JSON.stringify({path: '900001', title: 'El Pueblo Gallego', parentTitle: 'El Pueblo Gallego 1975 outubro 22', imageId: '7002', pos: 2})]}}, 'preferences');
+      tx.oncomplete = () => {request.result.close(); resolve(true)};
+      tx.onerror = () => reject(tx.error);
+    };
+  }));
+  await page.reload();
+  await expect(page.getByRole('heading', {name: 'Continuar lendo'})).toBeVisible();
+  const readingOrder = await page.evaluate(() => ({
+    reading: document.querySelector('.native-reading')?.getBoundingClientRect().top,
+    recommendations: document.querySelector('.house-recs')?.getBoundingClientRect().top,
+  }));
+  expect(readingOrder.reading).toBeDefined();
+  expect(readingOrder.recommendations).toBeDefined();
+  expect(readingOrder.reading).toBeLessThan(readingOrder.recommendations);
+  await page.keyboard.press('Alt+2');
+  await expect(page.getByRole('navigation', {name: 'Navegación principal'}).getByRole('button', {name: 'Explorar', exact: true})).toHaveAttribute('aria-current', 'page');
+  await page.keyboard.press('Alt+3');
+  await expect(page.getByRole('navigation', {name: 'Navegación principal'}).getByRole('button', {name: 'Gardados', exact: true})).toHaveAttribute('aria-current', 'page');
+  await page.keyboard.press('Alt+1');
+  await expect(page.getByRole('navigation', {name: 'Navegación principal'}).getByRole('button', {name: 'Buscar', exact: true})).toHaveAttribute('aria-current', 'page');
+  await expect(page.locator('.native-home-search input')).toBeFocused();
+  await page.getByRole('button', {name: 'Axustes'}).click();
+  await page.locator('.about-preference summary').filter({hasText:/Axuda e navegación|Ayuda y navegación/}).click();
+  await expect(page.getByText(/Busca texto reconocido|Busca texto recoñecido/, {exact: false})).toBeVisible();
+  await expect(page.getByText(/Alt\+1 Buscar · Alt\+2 Explorar · Alt\+3 Gardados/)).toBeVisible();
+  await page.getByRole('button', {name: /Como funciona a busca|Cómo funciona la búsqueda/}).click();
+  await expect(page.getByRole('heading', {name: /Como buscar|Cómo buscar/})).toBeVisible();
+});
+
 for (const fraction of [.3,.7]) test(`Organizar abre a Nota opaca durante a transición (${fraction})`, async ({page,context}) => {
   await simulate(context, []);
   await page.goto(site.url + route);

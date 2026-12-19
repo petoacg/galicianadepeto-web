@@ -29,7 +29,7 @@ function UpdateRow({onVersion}:{onVersion:()=>void}) {
   return <div className="about-row about-update"><span><strong>{tr('Actualizacións','Actualizaciones')}</strong><button className="about-version" onClick={onVersion}>Versión web instalable {APP_VERSION}</button><small role="status">{status}</small></span>
     <button className="m3-outlined-button" aria-busy={state==='checking'} onClick={()=>void checkForUpdate(true)}>Comprobar</button></div>;
 }
-export function About({onBack,onLegal,onHistory,onBackup}:{onBack:()=>void;onLegal:()=>void;onHistory:()=>void;onBackup:()=>void}) {
+export function About({onBack,onLegal,onHistory,onBackup,onSearchHelp}:{onBack:()=>void;onLegal:()=>void;onHistory:()=>void;onBackup:()=>void;onSearchHelp:()=>void}) {
   const [isFull,setIsFull]=useState(()=>!!document.fullscreenElement);
   const admin=useAdminTaps();
   useEffect(()=>{const on=()=>setIsFull(!!document.fullscreenElement);document.addEventListener('fullscreenchange',on);return()=>document.removeEventListener('fullscreenchange',on)},[]);
@@ -49,6 +49,11 @@ export function About({onBack,onLegal,onHistory,onBackup}:{onBack:()=>void;onLeg
       <button className="about-row about-link" onClick={onBackup}><span><strong>{tr('Copia dos teus datos','Copia de tus datos')}</strong><small>{tr('Garda un ZIP coas túas páxinas, cartafoles e notas, ou restáurao. Os datos só viven neste navegador.','Guarda un ZIP con tus páginas, carpetas y notas, o restáuralo. Los datos solo viven en este navegador.')}</small></span><MaterialIcon name="chevron_right"/></button>
     </section>
     <section className="about-group"><h2>Aplicación</h2>
+    <details className="about-preference"><summary>{tr('Axuda e navegación','Ayuda y navegación')}<small>{tr('Buscar, explorar, ler e gardar','Buscar, explorar, leer y guardar')}</small></summary><div className="about-disclosure"><div className="about-disclosure-inner">
+      <p className="about-note">{tr('Busca texto recoñecido; en Explorar percorres publicacións; Gardados reúne as túas páxinas, notas e cartafoles. No visor, a Mesa de traballo actúa sobre a páxina aberta.','Busca texto reconocido; en Explorar recorres publicaciones; Guardados reúne tus páginas, notas y carpetas. En el visor, la Mesa de trabajo actúa sobre la página abierta.')}</p>
+      <p className="about-note">{tr('Co teclado: Alt+1 Buscar · Alt+2 Explorar · Alt+3 Gardados.','Con teclado: Alt+1 Buscar · Alt+2 Explorar · Alt+3 Guardados.')}</p>
+      <button type="button" className="text-button" onClick={onSearchHelp}>{tr('Como funciona a busca','Cómo funciona la búsqueda')}</button>
+    </div></div></details>
     <UpdateRow onVersion={admin.tap}/>
     <details className="about-shortcuts"><summary>{tr('Atallos de teclado','Atajos de teclado')}</summary><small className="about-shortcuts-note">{tr('No visor. Pasar de páxina só co zoom no mínimo.','En el visor. Pasar de página solo con el zoom al mínimo.')}</small>
       <div className="about-row"><span><strong>{tr('Pasar de páxina','Pasar de página')}</strong></span><span className="about-keys"><kbd>←</kbd><kbd>→</kbd></span></div>

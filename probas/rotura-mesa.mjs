@@ -83,6 +83,10 @@ async function check(label){
   for(let i=0;i<actions.length;i++)for(let j=i+1;j<actions.length;j++){
    const a=actions[i],b=actions[j];if(Math.min(a.right,b.right)-Math.max(a.left,b.left)>1&&Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)>1)issues.push('dialog actions overlap');
   }
+  const toolLabels=[...document.querySelectorAll('.research-tools button span:not(.material-icon)')].filter(e=>{const r=e.getBoundingClientRect(),s=getComputedStyle(e);return r.width>0&&r.height>0&&s.visibility!=='hidden'}).map(e=>({label:e.textContent?.trim(),r:e.getBoundingClientRect()}));
+  for(let i=0;i<toolLabels.length;i++)for(let j=i+1;j<toolLabels.length;j++){
+   const a=toolLabels[i].r,b=toolLabels[j].r;if(Math.min(a.right,b.right)-Math.max(a.left,b.left)>1&&Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)>1)issues.push(`viewer tool labels overlap: ${toolLabels[i].label} / ${toolLabels[j].label}`);
+  }
   return [...new Set(issues)];
  });
  for(const issue of found)issues.push(`${label}: ${issue}`);

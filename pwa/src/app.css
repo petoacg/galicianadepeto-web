@@ -2392,6 +2392,12 @@ html body .m3-sheet-body:has(.estoxo){padding:0 12px max(8px,var(--bottom-inset,
  .native-viewer .viewer-bottom:has(.desk-nav){left:6px;right:6px}
  .native-viewer .viewer-bottom .research-tools{gap:2px;padding:0}
  .native-viewer .viewer-bottom .research-tools .icon-button{padding-inline:3px;min-width:50px}
+ /* Keep the tool labels in their own full-width row on narrow phones. When
+    the page counter, local search and both tools share one flex line, their
+    labels collide at enlarged text sizes. */
+ .native-viewer .viewer-footer:has(.desk-nav) .research-tools{display:grid;grid-template-columns:repeat(2,minmax(0,112px));gap:8px;flex:1 0 100%;justify-content:center;min-width:0}
+ .native-viewer .viewer-footer:has(.desk-nav) .research-tools .icon-button{min-width:0;max-width:none}
+ .native-viewer .viewer-footer:has(.desk-nav) .research-tools span:not(.material-icon){white-space:normal;overflow-wrap:anywhere;text-align:center}
  .native-viewer .viewer-footer:has(.page-find) .research-tools .icon-button{padding-inline:1px;min-width:48px}
  .native-viewer .desk-nav{flex-basis:max(132px, 8rem)}
  .native-viewer .desk-nav .viewer-page-count{font-size:var(--sp-14,.875rem)}

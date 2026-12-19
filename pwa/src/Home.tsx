@@ -72,14 +72,7 @@ export default function Home({initialArchive, initialReading, onOpen, onOpenReco
           <button className="text-button" onClick={() => navigate({screen: 'search', preset: {...emptyPreset, query: query.trim(), advanced: true}, form: true})}><MaterialIcon name="tune" size={18}/>{'Buscar con filtros'}</button>
         </div>
       </section>
-      {/* What the house recommends comes first, after the search: chosen by hand, Tal día follows. */}
-      <HouseRecs onOpen={onOpenReco}/>
-      <TodayInHistory onDay={date=>navigate({screen:'day',date,edition:'covers'})} onOpen={onOpen}/>
-      <Status error={error}/>
-      <Status error={dataError ? tr('Non se puideron ler as túas lecturas e páxinas gardadas neste navegador.','No se pudieron leer tus lecturas y páginas guardadas en este navegador.') : ''} retry={() => void refresh()}/>
-      {/* Before anything is saved, Gardados already shows its shape: the same box, the same size, an icon
-       * and one line on what will appear there. Not a button: nothing to press yet. */}
-      {/* 13 dec night F12 (Pedro: decisions included): with nothing read yet the section waits; Gardados keeps the one teaching card. */}
+      {/* Returning readers resume immediately after search; discovery shelves follow their active task. */}
       {reading && <section className="native-reading">
         <h2>{tr('Continuar lendo','Continuar leyendo')}</h2>
         <button className="native-continue" onClick={() => onOpen(reading)}>
@@ -89,6 +82,13 @@ export default function Home({initialArchive, initialReading, onOpen, onOpenReco
           <MaterialIcon name="arrow_forward"/>
         </button>
       </section>}
+      <HouseRecs onOpen={onOpenReco}/>
+      <TodayInHistory onDay={date=>navigate({screen:'day',date,edition:'covers'})} onOpen={onOpen}/>
+      <Status error={error}/>
+      <Status error={dataError ? tr('Non se puideron ler as túas lecturas e páxinas gardadas neste navegador.','No se pudieron leer tus lecturas y páginas guardadas en este navegador.') : ''} retry={() => void refresh()}/>
+      {/* Before anything is saved, Gardados already shows its shape: the same box, the same size, an icon
+       * and one line on what will appear there. Not a button: nothing to press yet. */}
+      {/* 13 dec night F12 (Pedro: decisions included): with nothing read yet the section waits; Gardados keeps the one teaching card. */}
       {data && <section className="native-saved">
         <div className="native-saved-heading">
           <h2>{tr('Gardado hai pouco','Guardado hace poco')}</h2>
