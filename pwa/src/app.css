@@ -319,7 +319,7 @@
    repeated above the button. */
 .search-form .search-active-filters{margin:8px 0 0}
 /* Saving several results at once: tick the pages, then Gardar in the bar below. */
-.search-screen .hit{position:relative}
+.search-screen .hit{position:relative;content-visibility:auto;contain-intrinsic-size:auto 150px}
 .search-screen .hit.picked{outline:2px solid var(--primary);outline-offset:4px;border-radius:8px}
 .pick-bar{position:fixed;left:0;right:0;bottom:calc(64px + env(safe-area-inset-bottom));z-index:var(--z-pick);display:flex;align-items:center;gap:8px;padding:8px 16px;background:var(--surface);border-top:1px solid var(--outline);font-size:var(--sp-14,.875rem)}
 .pick-bar>span{flex:1;min-width:0}
@@ -2129,6 +2129,8 @@ html[data-input=keyboard] body .native-search-field:focus-within:not(:has(input:
 /* Móbil: a páxina, a nota e a referencia comparten unha soa fila de lectura. */
 .archive-saved .archive-work{margin:0;padding:0;border:0;border-radius:0;background:transparent}
 .archive-saved .archive-work+.archive-work{border-top:1px solid var(--outline)}
+/* Long lists: rows off screen are not laid out until near; `auto` remembers each row's real height once seen. */
+.archive-saved .archive-work{content-visibility:auto;contain-intrinsic-size:auto 150px}
 .archive-saved .archive-work-head{border:0}
 .archive-saved .archive-native-hit.picked{outline:2px solid var(--primary);outline-offset:-2px;background:var(--selection)}
 .archive-saved .archive-native-note{display:flex;align-items:baseline;gap:8px;min-height:48px;margin:0;padding:12px 0;background:transparent}
