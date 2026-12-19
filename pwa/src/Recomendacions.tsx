@@ -148,8 +148,11 @@ export function HouseRecs({onOpen}: {onOpen: (hit: Hit, guide: string) => void})
     const observer = new ResizeObserver(update);
     observer.observe(el);
     observer.observe(cards[0]);
-    el.addEventListener('scroll', update, {passive: true});
-    return () => { observer.disconnect(); el.removeEventListener('scroll', update); };
+    // One measurement per frame, as Timeline does.
+    let frame = 0;
+    const onScroll = () => { if (frame) return; frame = requestAnimationFrame(() => { frame = 0; update(); }); };
+    el.addEventListener('scroll', onScroll, {passive: true});
+    return () => { cancelAnimationFrame(frame); observer.disconnect(); el.removeEventListener('scroll', onScroll); };
   }, [items.length]);
   // An empty successful publication stays hidden. A failed first request keeps its reserved place
   // and a compact retry, so Inicio does not jump when Tal día moves up into the skeleton's space.

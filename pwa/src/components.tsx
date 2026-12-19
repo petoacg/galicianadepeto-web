@@ -201,8 +201,8 @@ export function DropdownMenu({anchor,label,items,radio=false,align='start',onClo
    // It grows out of its button: from the button's side (even when the screen edge pushes the menu over)
    // and from the edge that touches it. On a phone it stops above the tab bar.
    el.style.transformOrigin=`${Math.round(Math.max(0,Math.min(w,side-left)))}px ${below?'top':'bottom'}`};
-  place();addEventListener('resize',place);addEventListener('scroll',place,true);
-  return()=>{removeEventListener('resize',place);removeEventListener('scroll',place,true)};
+  place();let frame=0;const onScroll=()=>{if(frame)return;frame=requestAnimationFrame(()=>{frame=0;place()})};addEventListener('resize',place);addEventListener('scroll',onScroll,true);
+  return()=>{cancelAnimationFrame(frame);removeEventListener('resize',place);removeEventListener('scroll',onScroll,true)};
  },[]);
  return createPortal(<div className="m3-menu-scrim" onClick={e=>{if(e.target===e.currentTarget)close.current()}}>
   <div className="m3-menu" role="menu" aria-label={label} ref={box} tabIndex={-1}>{items.map(item=><button type="button" role={radio?'menuitemradio':'menuitem'} aria-checked={radio?!!item.active:undefined} tabIndex={-1} key={item.label} disabled={item.disabled} className={item.danger?'danger':undefined} onClick={()=>{close.current();item.onClick()}}><span>{item.active&&item.detail?`${item.label} · ${item.detail}`:item.label}</span>{item.active&&<MaterialIcon name="check"/>}</button>)}</div>
