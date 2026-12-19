@@ -1,0 +1,13 @@
+/* The contextual actions become available immediately; their short entrance
+   connects them to the selection without moving the page or delaying input. */
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-input=keyboard]) .passages.editing .research-context {
+    transition: opacity 160ms var(--ease-out), transform 160ms var(--ease-out);
+  }
+  @starting-style {
+    html:not([data-input=keyboard]) .passages.editing .research-context {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+  }
+}

@@ -1,0 +1,14 @@
+/* One moving surface carries its contents; the note remains usable on entry. */
+/* On phones the editor fills the viewport. The outgoing sheet already dims
+   the page during the handoff, so a second backdrop would briefly double it. */
+@media (max-width: 760px) {
+  .note-editor::backdrop { background: transparent; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-input=keyboard]) .note-editor[open] {
+    transition: opacity 200ms var(--ease-out), transform 200ms var(--ease-out);
+    opacity: 1;
+    transform: translateY(0);
+    @starting-style { opacity: 0; transform: translateY(12px); }
+  }
+}

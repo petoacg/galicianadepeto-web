@@ -10,6 +10,106 @@ test.afterAll(async () => {await site?.close();});
 const results = '<html><body><div class="navegacion_resultados">1 al 1 de 1</div><div class="nav_registros"><div class="nav_registro"><span class="titulo">El Pueblo Gallego</span><div class="unidad_textual"><a href="grupo.do?path=900001&amp;posicion=2&amp;idImagen=7002">Páxina 2</a><ul class="texto_ocurrencias"><li>O primeiro canteiro</li><li>Outro canteiro na páxina</li></ul></div></div></div></body></html>';
 const route = '#screen=search&preset=' + encodeURIComponent(JSON.stringify({query: 'canteiro'}));
 
+for (const reducedMotion of ['no-preference','reduce']) test(`Nota: cerrar durante la entrada libera la Mesa y permite volver a abrir (${reducedMotion})`, async ({page,context}) => {
+  await page.emulateMedia({reducedMotion});
+  await simulate(context, []);
+  await page.goto(site.url + route);
+  await page.locator('.hit').first().click();
+  await page.locator('.facsimile img.ready').first().waitFor();
+  const kit=page.getByRole('button',{name:'Estoxo'});
+  await kit.click();
+  const handoff=await page.getByRole('button',{name:'Nota de referencia'}).evaluate(el=>{
+    el.click();const copy=document.querySelector('[data-kit-handoff]');
+    return copy?{hidden:copy.getAttribute('aria-hidden'),inert:copy.hasAttribute('inert'),pointer:getComputedStyle(copy).pointerEvents}:null;
+  });
+  if(reducedMotion==='reduce')expect(handoff).toBeNull();
+  else expect(handoff).toEqual({hidden:'true',inert:true,pointer:'none'});
+  const note=page.locator('dialog.note-editor:not([data-note-exit])');
+  await expect(note).toBeVisible();
+  if(reducedMotion==='no-preference'){
+    const positions=await note.evaluate(el=>{
+      el.style.transition='none';el.style.transform='translateY(12px)';
+      const before=el.getBoundingClientRect().top;
+      el.querySelector('button').click();
+      const ghost=document.querySelector('[data-note-exit]');
+      return {before,after:ghost?.getBoundingClientRect().top};
+    });
+    expect(positions.after).toBeDefined();
+    expect(Math.abs(positions.after-positions.before)).toBeLessThan(1);
+  }else await note.getByRole('button',{name:'Pechar nota de referencia'}).click();
+  await expect(note).toHaveCount(0);
+  await expect(page.locator('dialog:modal')).toHaveCount(0);
+  await kit.click({timeout:1000});
+  await page.getByRole('button',{name:'Nota de referencia'}).click();
+  await expect(note).toBeVisible();
+  await expect(page.locator('[data-note-exit]')).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  await expect(note).toHaveCount(0);
+});
+
+test('Nota: descartar e un fallo da animación non bloquean a saída', async ({page,context}) => {
+  await simulate(context, []);
+  await page.goto(site.url + route);
+  await page.locator('.hit').first().click();
+  await page.locator('.facsimile img.ready').first().waitFor();
+  const kit=page.getByRole('button',{name:'Estoxo'});
+  await kit.click();
+  await page.getByRole('button',{name:'Nota de referencia'}).click();
+  await page.locator('#reference-note').fill('Texto provisional');
+  await page.getByRole('button',{name:'Pechar nota de referencia'}).click();
+  await page.getByRole('button',{name:'Descartar cambios'}).click();
+  await expect(page.locator('[data-note-exit] .m3-dialog-scrim')).toHaveCount(0);
+  await expect(page.locator('dialog:modal')).toHaveCount(0);
+  await kit.click();
+  await page.getByRole('button',{name:'Nota de referencia'}).click();
+  await page.evaluate(()=>{
+    const original=Element.prototype.animate;
+    Element.prototype.animate=function(...args){if(this.hasAttribute('data-note-exit')) throw new Error('test animation failure');return original.apply(this,args)};
+  });
+  await page.getByRole('button',{name:'Pechar nota de referencia'}).click();
+  await expect(page.locator('dialog:modal')).toHaveCount(0);
+  await expect(page.locator('[data-note-exit]')).toHaveCount(0);
+  await expect(kit).toBeVisible();
+  await kit.click();
+  await page.getByRole('button',{name:'Nota de referencia'}).click();
+  await page.locator('#reference-note').fill('Nota gardada malia fallar a animación');
+  await page.locator('.note-editor>.toolbar').getByRole('button',{name:'Gardar',exact:true}).click();
+  await expect(page.locator('dialog:modal')).toHaveCount(0);
+  await kit.click();
+  await page.getByRole('button',{name:'Nota de referencia'}).click();
+  await expect(page.locator('#reference-note')).toHaveValue('Nota gardada malia fallar a animación');
+});
+
+for (const name of [/^Cartafol/,/^Ler e copiar texto/]) test(`Estoxo entrega ${name} á nova folla sen bloquear o destino`, async ({page,context}) => {
+  await simulate(context, []);
+  await page.goto(site.url + route);
+  await page.locator('.hit').first().click();
+  await page.locator('.facsimile img.ready').first().waitFor();
+  await page.getByRole('button',{name:'Estoxo'}).click();
+  const ghost=await page.getByRole('button',{name}).evaluate(el=>{
+    el.click();const copy=document.querySelector('[data-kit-handoff]');
+    return copy?{hidden:copy.getAttribute('aria-hidden'),inert:copy.hasAttribute('inert'),z:getComputedStyle(copy).zIndex}:null;
+  });
+  expect(ghost).toEqual({hidden:'true',inert:true,z:'79'});
+  const destination=page.getByRole('dialog');
+  await expect(destination).toBeVisible();
+  await expect(destination.locator('button').first()).toBeEnabled();
+  await page.keyboard.press('Escape');
+  await expect(destination).toHaveCount(0);
+});
+
+test('Estoxo abre a Nota aínda que falle o relevo visual', async ({page,context}) => {
+  await simulate(context, []);
+  await page.goto(site.url + route);
+  await page.locator('.hit').first().click();
+  await page.locator('.facsimile img.ready').first().waitFor();
+  await page.getByRole('button',{name:'Estoxo'}).click();
+  await page.evaluate(()=>{const original=Element.prototype.animate;Element.prototype.animate=function(...args){if(this.hasAttribute('data-kit-handoff'))throw new Error('test animation failure');return original.apply(this,args)}});
+  await page.getByRole('button',{name:'Nota de referencia'}).click();
+  await expect(page.locator('dialog.note-editor')).toBeVisible();
+  await expect(page.locator('[data-kit-handoff]')).toHaveCount(0);
+});
+
 test('Resultados amosa un extracto por defecto e conserva o resto despregable', async ({page, context}) => {
   await simulate(context, [], () => 0, {resultados: () => results});
   await page.goto(site.url + route);
@@ -313,6 +413,12 @@ test('Estoxo conserva o encadre e permite revisar unha cita antes de gardar',asy
   await page.locator('.research-quote').getByText('Descartar').click();
   await expect(page.locator('.research-quote textarea')).toHaveValue('mestre canteiro');
   await page.getByText('Volver ao subliñador').click();
+  await page.locator('.research-context').getByText('Engadir nota').click();
+  await page.locator('#reference-note').fill('Pista ligada ao subliñado');
+  await page.locator('.note-editor>.toolbar').getByRole('button',{name:'Gardar',exact:true}).click();
+  await expect(page.locator('dialog.note-editor:not([data-note-exit])')).toHaveCount(0);
+  await expect(page.locator('.passages.editing')).toBeVisible();
+  await expect(page.locator('.passage-layer.editing i')).toHaveCount(1);
   await page.locator('.passage-save').click();
   await expect(page.getByRole('button',{name:'Quitar de Gardados'})).toBeVisible();
 });

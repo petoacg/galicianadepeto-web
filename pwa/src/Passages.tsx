@@ -1,4 +1,5 @@
 import {Quote,draftKey,type Reader} from './Quote'
+import './Passages.css'
 import {NoteEditor} from './NoteEditor'
 import {useEffect,useLayoutEffect,useRef,useState} from 'react'
 import {createPortal} from 'react-dom'

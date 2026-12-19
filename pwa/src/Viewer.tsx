@@ -618,6 +618,22 @@ export default function Viewer({onDay,archiveRef,hit,onBack,onChange,quiet=false
  const sourceHit={...fullHit,label:pdfOnly?fullHit.label:printedOf(hit.position)??printedLabel(hit.label)}
  const canInk=pdfOnly?pdfReady:imgReady&&!imageError
  const hasInk=!!savedRow?.passages?.length
+ function clearKitHandoff(){document.querySelectorAll('[data-kit-handoff]').forEach(el=>el.remove())}
+ function kitHandoff(button:HTMLElement){
+  if(keyboardInput()||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  let copy:HTMLElement|undefined;
+  try{
+   const scrim=button.closest<HTMLElement>('.m3-sheet-scrim');if(!scrim)return;
+   const sheet=scrim.querySelector<HTMLElement>('.m3-sheet'),veil=scrim.querySelector<HTMLElement>('.m3-sheet-veil');
+   copy=scrim.cloneNode(true) as HTMLElement;copy.dataset.kitHandoff='';copy.setAttribute('aria-hidden','true');copy.setAttribute('inert','');
+   copy.querySelectorAll('[id]').forEach(el=>el.removeAttribute('id'));
+   const copySheet=copy.querySelector<HTMLElement>('.m3-sheet'),copyVeil=copy.querySelector<HTMLElement>('.m3-sheet-veil');
+   if(copySheet&&sheet){const style=getComputedStyle(sheet);Object.assign(copySheet.style,{animation:'none',transition:'none',transform:style.transform,opacity:style.opacity})}
+   if(copyVeil&&veil){Object.assign(copyVeil.style,{animation:'none',transition:'none',opacity:getComputedStyle(veil).opacity})}
+   Object.assign(copy.style,{pointerEvents:'none',zIndex:'79'});scrim.parentElement?.append(copy);
+   const ghost=copy;copy.animate([{opacity:1},{opacity:0}],{duration:160,easing:'cubic-bezier(.23,1,.32,1)',fill:'forwards'}).finished.then(()=>ghost.remove(),()=>ghost.remove());
+  }catch{copy?.remove()}
+ }
  function highlight(){setKit(false);editPassages(true)}
  function copySource(){setKit(false);setActions(false);void copyReference(sourceHit,notify,setManual)}
  async function copyText(value:string){
@@ -627,7 +643,7 @@ export default function Viewer({onDay,archiveRef,hit,onBack,onChange,quiet=false
  const localButton=!applied&&<button className="icon-button page-find" aria-label={tr('Buscar na páxina','Buscar en la página')} onClick={findHere}>{pageIcon}</button>
  const tools=<div className="research-tools">
  <button className={'icon-button'+(hasInk?' ink':'')} disabled={!canInk} onClick={highlight} aria-label={penName} title={penName}>{actionIcon('edit',false)}{!pdfOnly&&<span>{penName}</span>}</button>
- <button className="icon-button open-kit" aria-haspopup="dialog" aria-expanded={kit} aria-label={kitName} title={kitName} onClick={()=>{setKit(true);dismissZoomHint()}}>
+ <button className="icon-button open-kit" aria-haspopup="dialog" aria-expanded={kit} aria-label={kitName} title={kitName} onClick={()=>{clearKitHandoff();setKit(true);dismissZoomHint()}}>
  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><rect x="2.5" y="6" width="19" height="13" rx="3"/><path d="M3 11h18m-12 0v3M8 6V5q0-2 2-2h4q2 0 2 2v1"/></svg>{!pdfOnly&&<span>{kitName}</span>}
  </button></div>
  function cropZone(z:import('./types').Passage){startCrop();setCrop({...z})}
@@ -688,10 +704,10 @@ export default function Viewer({onDay,archiveRef,hit,onBack,onChange,quiet=false
  <div className="estoxo-head"><h2>{kitName}</h2><button className="icon-button" aria-label={tr('Pechar','Cerrar')} onClick={close}>{actionIcon('close')}</button></div>
  <div className="estoxo-grid">
  <button className={'viewer-action-tile'+(hasInk?' ink':'')} disabled={!canInk} onClick={highlight}>{actionIcon('edit',false)}<span>{penName}</span></button>
- <button type="button" className={'viewer-action-tile'+(savedNote?' on':'')} onClick={()=>{setKit(false);setNote(true)}} aria-label={'Nota de referencia'}>{/* 13 dec F13: the same Nota icon as in the results. */actionIcon('notes',false)}<span>{'Nota'}</span></button><button type="button" className={'viewer-action-tile'+(inFolders?' on':'')} onClick={()=>{setKit(false);setFolders(fullHit)}} aria-label={inFolders?tr('Cartafol: organizar (xa está nun cartafol)','Carpeta: organizar (ya está en una carpeta)'):tr('Cartafol: organizar en cartafoles','Carpeta: organizar en carpetas')}>{actionIcon('folder',inFolders)/* 9 dec: the state is the filled folder too, not only the tile colour */}<span>{tr('Cartafol','Carpeta')}</span></button>
+ <button type="button" className={'viewer-action-tile'+(savedNote?' on':'')} onClick={e=>{kitHandoff(e.currentTarget);setKit(false);setNote(true)}} aria-label={'Nota de referencia'}>{/* 13 dec F13: the same Nota icon as in the results. */actionIcon('notes',false)}<span>{'Nota'}</span></button><button type="button" className={'viewer-action-tile'+(inFolders?' on':'')} onClick={e=>{kitHandoff(e.currentTarget);setKit(false);setFolders(fullHit)}} aria-label={inFolders?tr('Cartafol: organizar (xa está nun cartafol)','Carpeta: organizar (ya está en una carpeta)'):tr('Cartafol: organizar en cartafoles','Carpeta: organizar en carpetas')}>{actionIcon('folder',inFolders)/* 9 dec: the state is the filled folder too, not only the tile colour */}<span>{tr('Cartafol','Carpeta')}</span></button>
  <button className="viewer-action-tile" aria-label="Recortar fragmento" disabled={!canInk} onClick={()=>{setKit(false);startCrop()}}>{actionIcon('crop')}<span>Recortar</span></button>
  <button className="viewer-action-tile" onClick={copySource}>{actionIcon('content_copy')}<span>Copiar referencia</span></button>
- <button className="viewer-action-tile" aria-label={tr('Ler e copiar texto','Leer y copiar texto')} onClick={()=>{setKit(false);setText(true)}}>{actionIcon('text_snippet')}<span>Copiar texto</span></button>
+ <button className="viewer-action-tile" aria-label={tr('Ler e copiar texto','Leer y copiar texto')} onClick={e=>{kitHandoff(e.currentTarget);setKit(false);setText(true)}}>{actionIcon('text_snippet')}<span>Copiar texto</span></button>
  <button className="viewer-action-tile" disabled={busy||!canInk} aria-label={tr('Descargar páxina','Descargar página')} onClick={()=>{setKit(false);if(pdfOnly)void runDownload('PDF');else setDownload(true)}}>{actionIcon('download')}<span>Descargar</span></button>
  <button type="button" className="viewer-action-tile" onClick={()=>{setKit(false);if(!navigator.share){void copyText(appLink());return}void navigator.share({title:`${hit.title}, ${pageName({...fullHit,label:pdfOnly?fullHit.label:printedOf(hit.position)??printedLabel(hit.label)})}`,text:reference(sourceHit),url:appLink()}).catch(error=>{if(error?.name==='AbortError')return;void Promise.resolve().then(()=>navigator.clipboard.writeText(`${reference(sourceHit)}\n${appLink()}`)).then(()=>notify(tr('Non se puido compartir. Ligazón e referencia copiadas.','No se pudo compartir. Enlace y referencia copiados.'))).catch(()=>notify(tr('Non se puido compartir. Podes copiar a referencia desde a nota.','No se pudo compartir. Puedes copiar la referencia desde la nota.')))})}} aria-label={tr('Compartir páxina','Compartir página')} aria-description={typeof navigator.share!=='function'?tr('Copia a ligazón','Copia el enlace'):undefined}>{actionIcon('share')}<span>{'Compartir'}</span></button>
  <button className="viewer-action-tile" disabled={!canInk} onClick={()=>{setKit(false);if(pdfOnly)setFit(n=>n+1);else zoomTo(1)}}>{actionIcon('crop_free',false)}<span>{tr('Axustar','Ajustar')}</span></button>
