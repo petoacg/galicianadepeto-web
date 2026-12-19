@@ -1,4 +1,5 @@
 import {useLayoutEffect, useEffect, useRef, useState} from 'react';
+import {CloudOff, LoaderCircle} from 'lucide-react';
 import {tr} from './i18n';
 import {errorText, thumb} from './api';
 import {MaterialIcon, RowArrows, Thumbnail, useRowPlace} from './components';
@@ -105,14 +106,21 @@ function RecoCard({reco, onOpen, eager, place}: {reco: Reco; onOpen?: () => void
 
 export function HouseRecs({onOpen}: {onOpen: (hit: Hit, guide: string) => void}) {
   const [data, setData] = useState(() => cachedRecos());
-  const [asked, setAsked] = useState(false);
+  const [loadError, setLoadError] = useState('');
+  const [retrying, setRetrying] = useState(false);
+  const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     const controller = new AbortController();
-    void loadRecos(controller.signal).then(setData).catch(() => {/* the copy on the phone stays */}).finally(() => {if (!controller.signal.aborted) setAsked(true);});
+    void loadRecos(controller.signal).then(value => {
+      setData(value);
+      setLoadError('');
+    }).catch(error => {
+      if (!controller.signal.aborted && !cachedRecos()?.items.length) setLoadError(errorText(error));
+    }).finally(() => {if (!controller.signal.aborted) setRetrying(false);});
     const changed = () => setData(cachedRecos());
     window.addEventListener('gdpeto-recos', changed);
     return () => {controller.abort(); window.removeEventListener('gdpeto-recos', changed);};
-  }, []);
+  }, [attempt]);
   const items = data?.items ?? [];
   const row = useRowPlace('recos', items.length > 0);
   const [place, setPlace] = useState('');
@@ -143,17 +151,19 @@ export function HouseRecs({onOpen}: {onOpen: (hit: Hit, guide: string) => void})
     el.addEventListener('scroll', update, {passive: true});
     return () => { observer.disconnect(); el.removeEventListener('scroll', update); };
   }, [items.length]);
-  // Never an empty box: with nothing published the section is not there. Only the very first visit
-  // (no copy on the phone yet) keeps its place while asking, so Tal día does not jump down later.
-  if (!items.length && (data || asked)) return null;
-  return <section className="house-recs" aria-labelledby="house-recs-title" aria-busy={!data}>
+  // An empty successful publication stays hidden. A failed first request keeps its reserved place
+  // and a compact retry, so Inicio does not jump when Tal día moves up into the skeleton's space.
+  if (!items.length && data) return null;
+  return <section className="house-recs" aria-labelledby="house-recs-title" aria-busy={!data && (!loadError || retrying)}>
     <div className="house-recs-head">
       <div className="house-recs-heading"><h2 id="house-recs-title">{tr('Recomendacións da casa','Recomendaciones de la casa')}</h2>{items.length>1&&place&&<span className="house-recs-position" role="status" aria-live="polite">{place}</span>}</div>
       <p>{tr('O admin ensínache, ilusionado, a última parvada que atopou e insiste en que a vexas.','El admin te enseña ilusionado la última tontería que encontró e insiste en que la veas.')}</p>
     </div>
     <div ref={row} className={'house-recs-row' + (items.length === 1 ? ' single' : '')} role="group" aria-label={tr('Recomendacións da casa','Recomendaciones de la casa')}>
       {items.length ? items.map((r, i) => <RecoCard key={recoKey(r)} reco={r} eager={i === 0} place={tr(`Recomendación ${i+1} de ${items.length}`,`Recomendación ${i+1} de ${items.length}`)} onOpen={() => onOpen(recoHit(r), recoKey(r))}/>)
-        : <span className="house-rec house-rec-placeholder" aria-hidden="true"><span className="house-rec-image"/><span className="house-rec-note">&nbsp;</span><span className="house-rec-source"><strong>&nbsp;</strong><small>&nbsp;</small></span></span>}
+        : loadError
+          ? <div className="house-rec house-rec-placeholder house-rec-unavailable" role="status"><span className="house-rec-image"><CloudOff size={24} aria-hidden="true"/><button type="button" className="text-button" disabled={retrying} onClick={() => {setRetrying(true); setAttempt(value => value + 1);}}>{retrying && <LoaderCircle size={18} className="spin" aria-hidden="true"/>}{tr('Tentar de novo','Reintentar')}</button></span><span className="house-rec-note">{loadError}</span><span className="house-rec-source" aria-hidden="true"><strong>&nbsp;</strong><small>&nbsp;</small></span></div>
+          : <span className="house-rec house-rec-placeholder" aria-hidden="true"><span className="house-rec-image"/><span className="house-rec-note">&nbsp;</span><span className="house-rec-source"><strong>&nbsp;</strong><small>&nbsp;</small></span></span>}
     </div>
     <RowArrows row={row} label={tr('Recomendacións','Recomendaciones')}/>
   </section>;

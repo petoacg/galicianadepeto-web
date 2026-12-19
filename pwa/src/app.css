@@ -1435,6 +1435,7 @@ button.archive-tree-toggle[aria-expanded="true"]>*{transform:rotate(180deg)}
 .house-rec-image img.house-rec-frame{position:absolute;left:0;top:0;width:100%;height:auto;max-width:none;object-fit:fill;opacity:0;transition:opacity .2s var(--ease-out)}
 .house-rec-image img.house-rec-frame.framed{opacity:1}
 .house-rec-placeholder{cursor:default}.house-rec-placeholder .house-rec-note{min-height:3.675rem;min-height:3lh}.house-rec-placeholder .house-rec-image{background:var(--md-surface-container-high)}
+.house-rec-unavailable .house-rec-image{display:grid;place-items:center;color:var(--muted)}.house-rec-unavailable .house-rec-image .text-button{position:absolute;left:50%;bottom:6px;min-height:44px;padding-inline:12px;border-radius:22px;background:var(--surface);transform:translateX(-50%);white-space:nowrap;box-shadow:0 1px 4px color-mix(in srgb,var(--ink) 18%,transparent)}.house-rec-unavailable .spin{animation:house-rec-spin 1s linear infinite}@keyframes house-rec-spin{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){.house-rec-unavailable .spin{animation:none}}
 /* The editor stacks metadata. Home wraps the date below long titles. */
 .house-rec-source{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:0}
 .house-rec-source strong{font:var(--md-title-s);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}

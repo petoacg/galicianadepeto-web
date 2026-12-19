@@ -175,6 +175,33 @@ test('sen nada publicado, Inicio non garda sitio nin mostra unha caixa baleira',
   await expect(app.page.getByText('Obras destacadas')).toHaveCount(0);
 });
 
+test.describe('erro ao cargar recomendacións', () => {
+  test.use({options: {recosError: 'Failed to fetch', recosDelay: 500}});
+  test('mantén o espazo reservado e permite reintentar', async ({app}) => {
+    const {page, options} = app;
+    await page.setViewportSize({width: 320, height: 780});
+    await page.goto(app.site.url);
+    const section = page.getByRole('region', {name: 'Recomendacións da casa'});
+    await expect(section).toHaveAttribute('aria-busy', 'true');
+    const before = await page.locator('.on-this-day').evaluate(el => {const r = el.getBoundingClientRect(); return {top: r.top, height: r.height};});
+    await expect(section.getByRole('status')).toContainText('Non hai conexión con Galiciana. Comproba a rede e téntao de novo.');
+    await expect(section).toHaveAttribute('aria-busy', 'false');
+    const after = await page.locator('.on-this-day').evaluate(el => {const r = el.getBoundingClientRect(); return {top: r.top, height: r.height};});
+    expect(after.top).toBeCloseTo(before.top, 0);
+    expect(after.height).toBeCloseTo(before.height, 0);
+
+    options.recosError = undefined;
+    options.recosDelay = 200;
+    options.recos = publicada;
+    await section.getByRole('button', {name: 'Tentar de novo'}).click();
+    await expect(section).toHaveAttribute('aria-busy', 'true');
+    await expect(section.getByRole('button', {name: 'Tentar de novo'})).toBeDisabled();
+    await expect(section.getByRole('button', {name: /Recomendación 1 de 1/})).toBeVisible();
+    await expect(section).toHaveAttribute('aria-busy', 'false');
+    await expect(section.getByRole('status')).toHaveCount(0);
+  });
+});
+
 test('o admin activa o modo con sete toques, sinala unha zona e publica', async ({app}) => {
   const {page} = app;
   await page.goto(app.site.url + '#screen=about');

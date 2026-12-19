@@ -37,7 +37,7 @@ export async function simulate(context, log, slow = () => 0, options = {}) {
         // «Tal día como hoxe» on Inicio asks for the year lists of the dailies: an empty year, not logged, unless a test gives one.
         if (name === 'catalogoReferencia' && /numeros_por_mes/.test(args[0])) return {ok: true, value: options.ano?.(args[0]) ?? '<html><body><p>Sen números</p></body></html>'};
         // «Recomendacións da casa»: what the test publishes, or nothing; publishing needs the test key.
-        if (name === 'leerRecomendaciones') return {ok: true, value: options.recos ?? {items: [], publicado: 0}};
+        if (name === 'leerRecomendaciones') { if (options.recosDelay) await new Promise(resolve => setTimeout(resolve, options.recosDelay)); return options.recosError ? {ok: false, error: options.recosError} : {ok: true, value: options.recos ?? {items: [], publicado: 0}}; }
         if (name === 'publicarRecomendaciones') { log.push('publicar:' + args[0]); const ok = args[0] === 'clave-de-proba'; if (ok) options.recos = {items: args[1], publicado: 2};
           return ok ? {ok: true, value: {publicado: 2}} : {ok: false, error: 'Clave de admin incorrecta.'}; }
         if (name === 'imagenReferencia' && /imagen_id/.test(args[0])) return {ok: true, value: {mime: 'image/jpeg', base64: paxinaJpeg}};
