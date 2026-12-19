@@ -20,42 +20,6 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - name: Restaurar el visor si llegó vacío
-        run: |
-          set -eu
-          if grep -q 'export default function Viewer' pwa/src/Viewer.tsx; then
-            exit 0
-          fi
-          git show 8d72d5a0d0d76a18653a55ce13ea843a2a0fbef7:pwa/src/Viewer.tsx > pwa/src/Viewer.tsx
-          python3 - << 'PY'
-          from pathlib import Path
-          p = Path('pwa/src/Viewer.tsx')
-          t = p.read_text()
-          lines = t.splitlines(keepends=True)
-          hit = [i for i, line in enumerate(lines) if 'im.src=thumb({imageId' in line]
-          if len(hit) != 1:
-              raise SystemExit(f'preload {len(hit)}')
-          del lines[hit[0]]
-          t = ''.join(lines)
-          swaps = [
-            ('proxy,thumb}', 'proxy}'),
-            ("+(imageId?' with-standin':'')", ''),
-            ('{imageId&&<img className="page-standin" src={thumb({imageId})} alt="" draggable={false}/>}', ''),
-          ]
-          for old, new in swaps:
-              n = t.count(old)
-              if n != 1:
-                  raise SystemExit(f'esperaba 1 vez y hay {n}: {old[:60]}')
-              t = t.replace(old, new, 1)
-          if 'thumb(' in t or 'page-standin' in t or 'export default function Viewer' not in t:
-              raise SystemExit('el visor no quedo entero')
-          p.write_text(t)
-          print('visor restaurado')
-          PY
-      - name: Ritmo de pestañas, páginas y menús
-        run: |
-          # Layout, then polish: empty result and the zoom hint. Both idempotent.
-          python3 .github/layout_apply.py
       - name: Subir el número de Axustes
         working-directory: pwa
         env:
@@ -74,6 +38,9 @@ jobs:
           cache-dependency-path: pwa/package-lock.json
       - run: npm ci --no-audit --no-fund
         working-directory: pwa
+      - name: Probar
+        working-directory: pwa
+        run: npm test
       - name: Compilar
         working-directory: pwa
         env:
@@ -105,7 +72,7 @@ jobs:
           set -eu
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A -- index.html abrir.html sw.js .nojekyll README.md manifest.webmanifest icon.svg icon-192.png icon-512.png apple-touch-icon.png install-badge.svg compartir.jpg assets fonts hoxe dias screenshots pwa/src/Viewer.tsx pwa/src/app.css pwa/src/components.tsx pwa/src/version.ts pwa/package.json pwa/package-lock.json
+          git add -A -- index.html abrir.html sw.js .nojekyll README.md manifest.webmanifest icon.svg icon-192.png icon-512.png apple-touch-icon.png install-badge.svg compartir.jpg assets fonts hoxe dias screenshots pwa/src/version.ts pwa/package.json pwa/package-lock.json
           if git diff --cached --quiet; then
             echo "La web compilada no cambia."
             exit 0

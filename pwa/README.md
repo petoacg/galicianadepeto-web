@@ -11,7 +11,7 @@ npm test
 GDP_APPS_SCRIPT_URL='https://script.google.com/macros/s/ID_DEL_DESPLIEGUE/exec' node experiments/apps-script-reference/build.mjs
 ```
 
-La web generada queda en `experiments/apps-script-reference/build/pages/`. Comprueba los cambios antes de copiarla a la raíz del repositorio para publicarla. Usa la URL del despliegue existente de la pasarela, no la URL de edición del proyecto.
+La web generada queda en `experiments/apps-script-reference/build/pages/`. No se copia a mano: al subir a `main` un cambio en `pwa/**`, el flujo Publicar prueba, compila, sube la versión y publica la raíz. Usa la URL del despliegue existente de la pasarela, no la URL de edición del proyecto.
 
 La búsqueda muestra las páginas sin número en cuanto llega el HTML; su posición se resuelve en segundo plano desde el METS. Si se abre o guarda una de ellas antes de terminar, la acción espera el índice y señala cualquier error.
 

@@ -1,0 +1,30 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+
+// O que antes repoñía .github/layout_apply.py en cada publicación xa vive na fonte.
+// Estas probas impiden que volva atrás sen que se note.
+const read = (file: string) => readFileSync(new URL(`../src/${file}`, import.meta.url), 'utf8');
+const css = read('app.css'), components = read('components.tsx'), viewer = read('Viewer.tsx');
+
+test('o ritmo de pestanas e páxinas segue na folla de estilos', () => {
+  assert.ok(css.includes('1 dic 2026, layout.'));
+  assert.ok(css.includes('1 dic 2026, layout 2.'));
+  assert.ok(!css.includes('html body \nhtml body \n'), 'sen liñas «html body» soltas');
+});
+
+test('a frase de achegar vai na cápsula e non volve o crema', () => {
+  assert.ok(!css.includes('#f4efe6'));
+  assert.match(css, /\.viewer-bottom>\.viewer-zoom-hint[,{]/);
+  assert.equal(css.split('page-standin').length - 1, 3, 'a miniatura de espera ten tres regras');
+  assert.match(viewer, /<div className="viewer-bottom" ref=\{bottomRef\}>\{turnStatus&&/);
+});
+
+test('os menús paran enriba da barra de pestanas', () => {
+  assert.ok(components.includes('roomBelow'));
+  assert.ok(components.includes(".app:not(.reading) .bottom-nav"));
+});
+
+test('o visor está enteiro', () => {
+  assert.ok(viewer.includes('export default function Viewer'));
+});
