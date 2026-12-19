@@ -1117,6 +1117,7 @@ html.apple body *{letter-spacing:normal!important}
 .about-row>span:not(.material-icon){flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}
 .about-row strong{font:var(--md-body-l);font-weight:500;color:var(--ink)}
 .about-row small{font:var(--md-body-m);color:var(--muted)}
+.about-row small.about-backup-pending{color:var(--ink)}
 .about-link{width:100%;background:none;border:0;border-bottom:1px solid var(--md-outline-variant);justify-content:space-between;text-align:left;cursor:pointer;color:var(--ink)}
 /* Axustes: the second part, «Acerca de», and the reading history. */
 .native-about .about-part{margin:32px 0 8px;padding-top:24px;border-top:1px solid var(--md-outline-variant,#363A3B);font-size:1.375rem;font-weight:600;color:var(--ink)}

@@ -148,6 +148,27 @@ test('Axustes ofrece «Copia dos teus datos» e Volver regresa a Axustes', async
   await expect(page.getByRole('heading', {name: 'Axustes'})).toBeVisible();
 });
 
+// Auditoría do 19 dic, proposta 2: Axustes lembra a última copia e avisa, discreto, dos gardados que aínda non están en ningunha.
+test('Axustes amosa a última copia e avisa dos gardados sen copiar', async ({page, context}) => {
+  await simulate(context, []);
+  await page.goto(site.url + '#screen=about');
+  const fila = page.getByRole('button', {name: /^Copia dos teus datos/});
+  await expect(fila).toBeVisible();
+  await expect(fila.locator('.about-backup-pending')).toHaveCount(0);
+  await expect(fila.locator('.about-backup-last')).toHaveCount(0);
+  await page.goto(site.url + '#screen=search&preset=' + encodeURIComponent(JSON.stringify({query: 'mestre canteiro', fullText: true})));
+  await page.getByRole('button', {name: /^Gardar páxina/}).first().click();
+  await expect(page.getByRole('button', {name: /^Quitar de Gardados/}).first()).toBeVisible();
+  await page.goto(site.url + '#screen=about');
+  await expect(fila.locator('.about-backup-pending')).toHaveText('Os teus gardados aínda non están en ningunha copia.');
+  await fila.click();
+  await Promise.all([page.waitForEvent('download'), page.getByRole('button', {name: 'Gardar o ZIP'}).click()]);
+  await expect(page.getByText(/^Copia gardada: /)).toBeVisible();
+  await page.getByRole('button', {name: 'Volver'}).click();
+  await expect(fila.locator('.about-backup-last')).toHaveText('Última copia: hoxe');
+  await expect(fila.locator('.about-backup-pending')).toHaveCount(0);
+});
+
 test('quitar unha páxina con nota desde Gardados ofrece «Desfacer» e devolve a páxina coa súa nota', async ({page, context}) => {
   await simulate(context, []);
   await page.goto(site.url + '#screen=search&preset=' + encodeURIComponent(JSON.stringify({query: 'mestre canteiro', fullText: true})));

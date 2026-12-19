@@ -1,4 +1,6 @@
 import {APP_VERSION} from './version';
+import {store} from './storage';
+import {backupStatus,type BackupStatus} from './backupReminder';
 import {tr} from './i18n';
 import {useEffect,useState} from 'react';
 import {MaterialIcon, Modal, PageTitle} from './components';
@@ -29,11 +31,18 @@ function UpdateRow({onVersion}:{onVersion:()=>void}) {
   return <div className="about-row about-update"><span><strong>{tr('Actualizacións','Actualizaciones')}</strong><button className="about-version" onClick={onVersion}>Versión web instalable {APP_VERSION}</button><small role="status">{status}</small></span>
     <button className="m3-outlined-button" aria-busy={state==='checking'} onClick={()=>void checkForUpdate(true)}>Comprobar</button></div>;
 }
+/** «Última copia» and, discreetly, whether saved items are missing from every copy. Read from the stored data; nothing is written. */
+function useBackupStatus():BackupStatus{
+  const [status,setStatus]=useState<BackupStatus>({last:null,pending:null});
+  useEffect(()=>{let live=true;const read=()=>{void store.preferences().then(p=>{if(live)setStatus(backupStatus(p))}).catch(()=>{/* without the data, no reminder */})};read();const off=store.subscribe(read);return()=>{live=false;off()}},[]);
+  return status;
+}
 export function About({onBack,onLegal,onHistory,onBackup,onSearchHelp}:{onBack:()=>void;onLegal:()=>void;onHistory:()=>void;onBackup:()=>void;onSearchHelp:()=>void}) {
   const [isFull,setIsFull]=useState(()=>!!document.fullscreenElement);
   const admin=useAdminTaps();
   useEffect(()=>{const on=()=>setIsFull(!!document.fullscreenElement);document.addEventListener('fullscreenchange',on);return()=>document.removeEventListener('fullscreenchange',on)},[]);
   const [other,setOther]=useState(false),[fullscreenError,setFullscreenError]=useState(''),[offerOn,setOfferOn]=useState(fullscreenOfferOn),[installOn,setInstallOn]=useState(installOfferOn),[current,setCurrent]=useState<Theme>(theme),[keepHistory,setKeepHistory]=useState(historyOn);
+  const backup=useBackupStatus();
   const blocked=()=>setFullscreenError(tr('O navegador non permitiu activala.','El navegador no permitió activarla.'));
   return <><PageTitle title={tr('Axustes','Ajustes')} onBack={onBack}/><div className="native-about">
     <section className="about-group"><h2>Preferencias</h2>
@@ -46,7 +55,7 @@ export function About({onBack,onLegal,onHistory,onBackup,onSearchHelp}:{onBack:(
     <section className="about-group"><h2>{tr('Os teus datos','Tus datos')}</h2>
       <label className="m3-switch-row about-row"><span><strong>{tr('Anotar as obras que abro','Anotar las obras que abro')}</strong><small>{tr('Xunto ás túas buscas, só neste navegador. Non entra na copia dos teus datos.','Junto a tus búsquedas, solo en este navegador. No entra en la copia de tus datos.')}</small></span><input type="checkbox" role="switch" className="m3-switch" checked={keepHistory} onChange={e=>{setHistoryOn(e.target.checked);setKeepHistory(e.target.checked)}}/></label>
       <button className="about-row about-link" onClick={onHistory}><span><strong>{tr('Ver o historial','Ver el historial')}</strong></span><MaterialIcon name="chevron_right"/></button>
-      <button className="about-row about-link" onClick={onBackup}><span><strong>{tr('Copia dos teus datos','Copia de tus datos')}</strong><small>{tr('Garda un ZIP coas túas páxinas, cartafoles e notas, ou restáurao. Os datos só viven neste navegador.','Guarda un ZIP con tus páginas, carpetas y notas, o restáuralo. Los datos solo viven en este navegador.')}</small></span><MaterialIcon name="chevron_right"/></button>
+      <button className="about-row about-link" onClick={onBackup}><span><strong>{tr('Copia dos teus datos','Copia de tus datos')}</strong><small>{tr('Garda un ZIP coas túas páxinas, cartafoles e notas, ou restáurao. Os datos só viven neste navegador.','Guarda un ZIP con tus páginas, carpetas y notas, o restáuralo. Los datos solo viven en este navegador.')}</small>{backup.last&&<small className="about-backup-last">{backup.last}</small>}{backup.pending&&<small className="about-backup-pending">{backup.pending}</small>}</span><MaterialIcon name="chevron_right"/></button>
     </section>
     <section className="about-group"><h2>Aplicación</h2>
     <details className="about-preference"><summary>{tr('Axuda e navegación','Ayuda y navegación')}<small>{tr('Buscar, explorar, ler e gardar','Buscar, explorar, leer y guardar')}</small></summary><div className="about-disclosure"><div className="about-disclosure-inner">
