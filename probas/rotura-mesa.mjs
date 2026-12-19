@@ -11,6 +11,7 @@ const width = Number(process.argv[3] || 320);
 const scheme = process.argv[4] || 'dark';
 const scale = Number(process.argv[5] || 1);
 const inspect = process.argv.includes('--inspect');
+const direction = process.argv[6] || 'ltr';
 const out = '/tmp/gdp-rotura-mesa';
 mkdirSync(out, {recursive:true});
 const title = 'Boletín oficial de la provincia de Pontevedra : periódico oficial de la provincia, con las disposiciones, órdenes y anuncios de las autoridades civiles, militares, judiciales y eclesiásticas de la misma';
@@ -54,6 +55,7 @@ async function switchTo(which){
  await seed(which);
  await page.goto(site.url+`?data=${which}`+viewerHash(which));
  await page.locator('.native-viewer').waitFor();
+ if(direction==='rtl')await page.evaluate(()=>document.documentElement.dir='rtl');
  if(scale!==1)await page.evaluate(s=>{for(const sh of document.styleSheets){try{const names=new Set([...sh.cssRules].map(r=>r.cssText).join('').matchAll(/--sp-(\d+(?:_\d+)?)/g).map(m=>m[1]));for(const n of names)document.documentElement.style.setProperty('--sp-'+n,(parseFloat(n.replace('_','.'))*s)+'px')}catch{}}document.documentElement.style.setProperty('--native-lh-proportional','1');document.documentElement.style.setProperty('--native-lh-independent','0')},scale);
  await overlay();
  await page.locator('.viewer-viewport img.ready').waitFor({timeout:15000}).catch(()=>{});
@@ -105,7 +107,7 @@ if(state!=='empty'){
  }else limitations.push('Image fixture did not become ready; skipped image-dependent controls');
  await page.getByRole('button',{name:'Accións desta páxina'}).click();await check('zoom-e-fonte');
 }
-console.log(JSON.stringify({state,width,scheme,scale,issues,errors,limitations,screenshots:out},null,2));
+console.log(JSON.stringify({state,width,scheme,scale,direction,issues,errors,limitations,screenshots:out},null,2));
 if(inspect)await new Promise(resolve=>process.once('SIGINT',resolve));
 await context.close();await browser.close();await site.close();
 if(errors.length||issues.length)process.exitCode=1;
