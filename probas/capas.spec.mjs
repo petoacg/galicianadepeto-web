@@ -307,9 +307,9 @@ test('con reducir movimiento los cargadores quedan estáticos y la hoja aparece 
     const style = getComputedStyle(bar, '::after'), result = {animation: style.animationName, transform: style.transform,width:parseFloat(style.width)/bar.getBoundingClientRect().width}; bar.remove(); return result; });
   expect(progress.animation).toBe('none'); expect(progress.transform).toBe('none'); expect(progress.width).toBeCloseTo(.4,2);
   await page.getByRole('button', {name: /Accións desta páxina/}).click();
-  const sheet = page.locator('.m3-sheet'); await expect(sheet).toBeVisible();
-  expect(await sheet.evaluate(el => getComputedStyle(el).animationName)).toBe('m3-scrim-in');
+  const sheet = page.locator('.m3-sheet'),veil=page.locator('.m3-sheet-veil'); await expect(sheet).toBeVisible();
   expect(await sheet.evaluate(el => getComputedStyle(el).transitionDuration)).toBe('0s');
+  expect(await veil.evaluate(el => getComputedStyle(el).transitionDuration)).toBe('0.15s');
 });
 
 test('Axustes enlaza a apertura das preferencias e deixa as accións de teclado instantáneas',async({web:{page,open}})=>{

@@ -148,9 +148,15 @@ test('o recorte ampliado deixa mover o papel con dous dedos e estender o marco n
   const cdp = await context.newCDPSession(page);
   const touch = (type, points) => cdp.send('Input.dispatchTouchEvent', {type, touchPoints: points.map(([id,x,y]) => ({id,x,y}))});
   const before = await view.evaluate(n => ({x:n.scrollLeft,y:n.scrollTop}));
+  const widthBeforePinch=await page.locator('.facsimile').evaluate(n=>n.style.width);
   await touch('touchStart', [[1,165,450],[2,245,450]]);
-  for (let step=1;step<=5;step++) await touch('touchMove', [[1,165-step*14,450-step*12],[2,245-step*14,450-step*12]]);
+  await touch('touchMove', [[1,151,438],[2,231,438]]);
+  await page.waitForTimeout(32);
+  expect(await page.locator('.facsimile').evaluate(n=>n.style.width)).toBe(widthBeforePinch);
+  expect(await page.locator('.facsimile').evaluate(n=>n.style.transform)).not.toBe('');
+  for (let step=2;step<=5;step++) await touch('touchMove', [[1,165-step*14,450-step*12],[2,245-step*14,450-step*12]]);
   await touch('touchEnd', []);
+  await expect(page.locator('.facsimile')).toHaveCSS('transform','none');
   await expect.poll(() => view.evaluate(n => n.scrollLeft)).toBeGreaterThan(before.x + 30);
   await expect.poll(() => view.evaluate(n => n.scrollTop)).toBeGreaterThan(before.y + 20);
   await expect(page.locator('.crop-frame')).toBeVisible();

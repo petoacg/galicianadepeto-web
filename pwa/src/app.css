@@ -937,7 +937,7 @@ html body .m3-dialog{animation:m3-dialog-in var(--motion-dialog) var(--ease-out)
 @media (prefers-reduced-motion:reduce){html body .m3-menu{animation:m3-fade-in .1s linear}html body :is(.m3-dialog,.modal,.m3-dialog-scrim,.modal-backdrop){animation:m3-fade-in .15s linear}}
 /* Press feedback, only with motion on. Results appear together: the list is opened many times a day. */
 @media (prefers-reduced-motion:no-preference){
-:is(.m3-filled-button,.m3-outlined-button,.m3-text-button,.text-button,.icon-button,.select-chip,.catalogue-chip,.button,.load-more,.match-query){transition:transform .16s var(--ease-out),background .15s,border-color .15s}
+:is(.m3-filled-button,.m3-outlined-button,.m3-text-button,.text-button,.icon-button,.select-chip,.catalogue-chip,.button,.load-more,.match-query){transition:transform .16s var(--ease-out),background-color .15s,border-color .15s}
 :is(.m3-filled-button,.m3-outlined-button,.m3-text-button,.text-button,.icon-button,.select-chip,.catalogue-chip,.button,.load-more,.match-query):active:not(:disabled){transform:scale(.97)}
 /* Cards that open something sink a touch less: a big surface moving 3 % reads as a lurch. Rows that fill
    the width (results, lists, menus, the bottom bar) only light up: they are pressed many times in a row. */

@@ -18,6 +18,7 @@ import {imageBytes,jpegDownload,fragmentJpeg,fragmentName,pdfDownload} from './d
 
 import {CROP_GUTTER} from './viewerGeometry';
 import type {CropNorm} from './CropFrame';
+import type {PinchPreview} from './pinchPreview';
 import {anchoredScroll, imageAnchor, clampZoom} from './viewerGeometry';
 import {hintedPages} from './pageHints';
 import {DocumentSearch,SearchBack} from './DocumentSearch';
@@ -95,9 +96,11 @@ export default function Viewer({onDay,archiveRef,hit,onBack,onChange,quiet=false
  const [CropFrame,setFrame]=useState<typeof import('./CropFrame').CropFrame>()
  const [kit,setKit]=useState(false),[manual,setManual]=useState(''),[fit,setFit]=useState(0)
  const [clip,setClip]=useState<{blob:Blob;from:DOMRect|null}|null>(null),[cropping,setCropping]=useState(false),[crop,setCrop]=useState<CropNorm|null>(null),[retryCrop,setRetryCrop]=useState(false);const [work,setWork]=useState<any>(),[pageData,setPage]=useState<(Page&{identity:string})>(),[error,setError]=useState(''),[loading,setLoading]=useState(true),[slow,setSlow]=useState(false),[query,setQuery]=useState(hit.savedQuery||''),[applied,setApplied]=useState(hit.offerQuery?'':hit.savedQuery||''),[editor,setEditor]=useState<'document'|'page'>(),[actions,setActions]=useState(false),[note,setNote]=useState(false),[folders,setFolders]=useState<Hit|null>(null),[text,setText]=useState(false),[info,setInfo]=useState(false),[download,setDownload]=useState(false),[busy,setBusy]=useState(false),[message,setMessage]=useState(''),[offer,setOffer]=useState(false),[goTo,setGoTo]=useState(false),[retryDownload,setRetryDownload]=useState<'JPEG'|'PDF'>(),[goText,setGoText]=useState(''),[snackId,setSnackId]=useState(0),[zoom,setZoom]=useState(1),[natural,setNatural]=useState<[number,number]>(()=>ratioHint(hit.path,hit.imageId||undefined)||[1,1]),[selected,setSelected]=useState(0),[marks,setMarks]=useState(true),[snapshot,setSnapshot]=useState<ArchiveSnapshot>(),[workRetry,setWorkRetry]=useState(0),[workError,setWorkError]=useState(''),[pageError,setPageError]=useState(''),[imageError,setImageError]=useState('');
- const viewport=useRef<HTMLDivElement>(null),cropBarRef=useRef<HTMLDivElement>(null),pointers=useRef(new Map<number,{x:number;y:number}>()),gesture=useRef<{x:number;y:number;left:number;top:number;distance?:number;zoom:number;anchor?:{x:number;y:number};moved?:boolean;multi?:boolean}>({x:0,y:0,left:0,top:0,zoom:1});
+ const viewport=useRef<HTMLDivElement>(null),cropBarRef=useRef<HTMLDivElement>(null),pointers=useRef(new Map<number,{x:number;y:number}>()),gesture=useRef<{x:number;y:number;left:number;top:number;distance?:number;zoom:number;anchor?:{x:number;y:number};viewLeft?:number;viewTop?:number;moved?:boolean;multi?:boolean}>({x:0,y:0,left:0,top:0,zoom:1});
  // The zoom a pinch is at right now; it reaches state when the pinch ends.
  const zoomLive=useRef(1);
+ const pinchPreview=useRef<PinchPreview|null>(null),pinchPreviewApi=useRef<typeof import('./pinchPreview')|null>(null);
+ useEffect(()=>{let live=true;void import('./pinchPreview').then(api=>{if(live)pinchPreviewApi.current=api});return()=>{live=false;pinchPreviewApi.current=null}},[]);
  // A zoom animates once React has laid out the new zoom (its frame padding changes with it): measuring before that made the page drop ~90 px first, then jump (Pedro's video, 30 nov).
  const pendingSettle=useRef<{before:DOMRect;place:()=>void;gentle?:boolean}|null>(null);
  useLayoutEffect(()=>{const p=pendingSettle.current;if(!p)return;pendingSettle.current=null;const el=viewport.current?.querySelector<HTMLElement>('.facsimile');if(!el)return;p.place();settleZoom(el,p.before,p.gentle)},[zoom]);useEffect(()=>{zoomLive.current=zoom},[zoom]);
@@ -428,13 +431,22 @@ export default function Viewer({onDay,archiveRef,hit,onBack,onChange,quiet=false
  const focusLatest=useRef(focusZone);focusLatest.current=focusZone;const guideTimer=useRef<()=>void>(()=>{});useEffect(()=>()=>guideTimer.current(),[]);
  useEffect(()=>{if(!recoHere||guided.current||!imgReady||!fitWidth||natural[0]<=1)return;guided.current=true;if(!reco!.zones.length)return;const area=viewport.current;let timer=0;const stop=()=>{clearTimeout(timer);area?.removeEventListener('pointerdown',stop)};timer=window.setTimeout(()=>{area?.removeEventListener('pointerdown',stop);focusLatest.current(0)},550);area?.addEventListener('pointerdown',stop);guideTimer.current=stop},[recoHere,imgReady,fitWidth,natural[0]]);
  // OCR arriving or changing never takes control of the reader's zoom/position.
+ function commitPinchPreview(){
+  const preview=pinchPreview.current;if(!preview)return;
+  pinchPreview.current=null;
+  pinchPreviewApi.current?.finish(preview,(value,anchor,point)=>applyZoom(value,anchor,point,false));
+ }
  function applyZoom(value:number,anchor:{x:number;y:number},point:{x:number;y:number},commit=true){
   const area=viewport.current,element=area?.querySelector<HTMLElement>('.facsimile');if(!area||!element||!fitWidth)return;
   const next=clampZoom(value),width=fitWidth*next,height=width*natural[1]/natural[0];
-  // Apply size and scroll together, before paint; React retains the same width on render.
+  const viewportSize={width:area.clientWidth,height:area.clientHeight};
+  // The new alignment is needed to capture the image origin; the new width is needed for the real scroll range.
+  // Both measurements happen only at the end of a pinch, never while the fingers are moving.
   element.parentElement?.classList.toggle('zoomed',next>1.02);
+  const origin={x:element.offsetLeft,y:element.offsetTop};
   element.style.width=`${width}px`;
-  const scroll=anchoredScroll(anchor,point,{width:area.clientWidth,height:area.clientHeight},{width,height},{x:element.offsetLeft,y:element.offsetTop},{width:area.scrollWidth,height:area.scrollHeight});
+  const extent={width:area.scrollWidth,height:area.scrollHeight};
+  const scroll=anchoredScroll(anchor,point,viewportSize,{width,height},origin,extent);
   area.scrollTo(scroll.x,scroll.y);zoomLive.current=next;if(commit)setZoom(next);
  }
  function zoomTo(value:number,client?:{x:number;y:number}){
@@ -463,8 +475,9 @@ export default function Viewer({onDay,archiveRef,hit,onBack,onChange,quiet=false
   const values=[...pointers.current.values()],first=values[0];if(!first)return;
   const previous=gesture.current,element=area.querySelector<HTMLElement>('.facsimile');element?.getAnimations({subtree:true}).forEach(a=>a.finish());
   if(values.length>=2&&(swiping.current||turn)){swiping.current=false;catchPage();setTurn(null);setDragX(0)}
-  const midpoint=values.length>=2?{x:(values[0].x+values[1].x)/2,y:(values[0].y+values[1].y)/2}:first;
-  gesture.current={x:first.x,y:first.y,left:area.scrollLeft,top:area.scrollTop,zoom:clampZoom(element&&fitWidth?element.offsetWidth/fitWidth:zoom),distance:values.length>=2?Math.hypot(values[0].x-values[1].x,values[0].y-values[1].y):undefined,anchor:element?imageAnchor(midpoint,element.getBoundingClientRect()):undefined,moved:values.length>=2||previous.moved,multi:values.length>=2||previous.multi};
+  const midpoint=values.length>=2?{x:(values[0].x+values[1].x)/2,y:(values[0].y+values[1].y)/2}:first,view=area.getBoundingClientRect(),currentZoom=clampZoom(element&&fitWidth?element.offsetWidth/fitWidth:zoom),anchor=element?imageAnchor(midpoint,element.getBoundingClientRect()):undefined;
+  gesture.current={x:first.x,y:first.y,left:area.scrollLeft,top:area.scrollTop,zoom:currentZoom,distance:values.length>=2?Math.hypot(values[0].x-values[1].x,values[0].y-values[1].y):undefined,anchor,viewLeft:view.left,viewTop:view.top,moved:values.length>=2||previous.moved,multi:values.length>=2||previous.multi};
+  if(values.length>=2&&anchor&&pinchPreviewApi.current)pinchPreview.current=pinchPreviewApi.current.begin(area,midpoint,anchor,currentZoom,cropping?document.querySelector<HTMLElement>('.crop-layer'):null)??null;
  }
  function settlePage(velocity:number){
   if(reduceMotion){setDragX(0);return}
@@ -489,6 +502,7 @@ export default function Viewer({onDay,archiveRef,hit,onBack,onChange,quiet=false
   if(pointers.current.size===1&&dragRef.current&&!turn)settlePage(0);
   if(!cancelled&&pointers.current.size===1&&!g.moved&&Math.hypot(point.x-g.x,point.y-g.y)<6){clearTimeout(tapTimer.current);tapTimer.current=setTimeout(()=>onQuiet(!quiet),300)}
   pointers.current.delete(id);
+  if(pointers.current.size<2)commitPinchPreview();
   // The pinch settles into state once, when it ends.
   if(pointers.current.size<2&&zoomLive.current!==zoom)setZoom(zoomLive.current);
   if(pointers.current.size)startGesture(area);else gesture.current={x:0,y:0,left:0,top:0,zoom:1};
@@ -587,7 +601,7 @@ export default function Viewer({onDay,archiveRef,hit,onBack,onChange,quiet=false
   :tr(`Páx. ${hit.position} / ${pageTotal}`,`Pág. ${hit.position} / ${pageTotal}`);
  // 17 dec (critique F1): «Ir á páxina» takes the printed number when the work has it; otherwise the image's.
  const printedHit=goText?pages.find((p:any)=>printedLabel(p.label)===goText)?.position:undefined,wanted=printedHit??Number(goText),goValid=!!goText&&Number.isInteger(wanted)&&wanted>=1&&wanted<=pages.length,anyPrinted=pages.some((p:any)=>printedLabel(p.label)&&printedLabel(p.label)!==String(p.position));
- const cropPinch=useRef<{distance:number;zoom:number;anchor:{x:number;y:number}}|null>(null);
+ const cropPinch=useRef<{distance:number;zoom:number;anchor:{x:number;y:number};viewLeft:number;viewTop:number}|null>(null);
  function cropFocus(){
   const area=viewport.current,img=imgRef.current;
   if(!area||!img||!crop)return;
@@ -603,12 +617,14 @@ export default function Viewer({onDay,archiveRef,hit,onBack,onChange,quiet=false
   const area=viewport.current,img=imgRef.current;if(!area||!img||!fitWidth)return;
   const view=area.getBoundingClientRect();
   if(gesture.phase==='start'){
-   cropPinch.current={distance:Math.max(1,gesture.distance),zoom:zoomLive.current,anchor:imageAnchor({x:gesture.x,y:gesture.y},img.getBoundingClientRect())};
+   const image=img.getBoundingClientRect();cropPinch.current={distance:Math.max(1,gesture.distance),zoom:zoomLive.current,anchor:imageAnchor({x:gesture.x,y:gesture.y},image),viewLeft:view.left,viewTop:view.top};
+   if(pinchPreviewApi.current)pinchPreview.current=pinchPreviewApi.current.begin(area,{x:gesture.x,y:gesture.y},cropPinch.current.anchor,zoomLive.current,document.querySelector<HTMLElement>('.crop-layer'))??null;
    return;
   }
-  if(gesture.phase==='end'){cropPinch.current=null;if(zoomLive.current!==zoom)setZoom(zoomLive.current);return}
+  if(gesture.phase==='end'){cropPinch.current=null;commitPinchPreview();if(zoomLive.current!==zoom)setZoom(zoomLive.current);return}
   const g=cropPinch.current;if(!g)return;
-  applyZoom(g.zoom*gesture.distance/g.distance,g.anchor,{x:gesture.x-view.left,y:gesture.y-view.top},false);
+  const next=g.zoom*gesture.distance/g.distance,point={x:gesture.x-g.viewLeft,y:gesture.y-g.viewTop};
+  if(pinchPreview.current)pinchPreviewApi.current?.update(pinchPreview.current,next,point);else applyZoom(next,g.anchor,point,false);
  }
  function onCropZoomAt(){const focus=cropFocus();if(focus)applyZoom(zoomLive.current>1?1:2.5,focus.anchor,focus.point)}
  function onCropWheel(_x:number,_y:number,deltaY:number){const focus=cropFocus();if(focus)applyZoom(zoom*Math.exp(-deltaY*.01),focus.anchor,focus.point)}
@@ -662,10 +678,10 @@ export default function Viewer({onDay,archiveRef,hit,onBack,onChange,quiet=false
    holdStill.current=false;track.current=[{x:g.x,t:performance.now()}]}
   const values=[...pointers.current.values()],g=gesture.current,area=e.currentTarget;
   if(values.length>=2&&g.distance&&g.anchor&&imgReady){dismissZoomHint();
-   const rect=area.getBoundingClientRect(),distance=Math.hypot(values[0].x-values[1].x,values[0].y-values[1].y);
-   // At most one resize per frame, whatever the touch rate: each one re-lays-out the page.
-   const next=g.zoom*distance/g.distance,anchor=g.anchor,point={x:(values[0].x+values[1].x)/2-rect.left,y:(values[0].y+values[1].y)/2-rect.top};
-   pinchPending.current=()=>applyZoom(next,anchor,point,false);if(!pinchFrame.current)pinchFrame.current=requestAnimationFrame(flushPinch);
+   const distance=Math.hypot(values[0].x-values[1].x,values[0].y-values[1].y);
+   // Preview with a compositor transform. The page's real layout and scroll range update once on release.
+   const next=g.zoom*distance/g.distance,anchor=g.anchor,point={x:(values[0].x+values[1].x)/2-(g.viewLeft??area.getBoundingClientRect().left),y:(values[0].y+values[1].y)/2-(g.viewTop??area.getBoundingClientRect().top)};
+   pinchPending.current=()=>{if(pinchPreview.current)pinchPreviewApi.current?.update(pinchPreview.current,next,point);else applyZoom(next,anchor,point,false)};if(!pinchFrame.current)pinchFrame.current=requestAnimationFrame(flushPinch);
   }else if(values.length===1){const dx=e.clientX-g.x,dy=e.clientY-g.y;if(Math.hypot(dx,dy)>=6)g.moved=true;
    if(zoomLive.current<=1.02&&(swiping.current||(Math.abs(dx)>8&&Math.abs(dx)>Math.abs(dy)))){if(!swiping.current){swipeBase.current=catchPage();setTurn(null)}swiping.current=true;const now=performance.now();track.current=[...track.current.filter(p=>now-p.t<100),{x:e.clientX,t:now}];const side=dx<0?1:-1,x=swipeBase.current+(canTurn(side)||canQueue(side)?dx:Math.sign(dx)*rubberband(Math.abs(dx),area.clientWidth));
    // The finger produces this motion, so it follows even with reduced motion; only the release is instant.

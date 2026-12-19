@@ -30,7 +30,7 @@ export function Clipping({blob,name,from,cite,onClose,onSaved}:{blob:Blob;name:s
   if(!from||!to.width||!from.width){el.animate([{opacity:0,transform:'translateY(16px) rotate(var(--clip-tilt))'},{opacity:1,transform:'rotate(var(--clip-tilt))'}],{duration:220,easing:'cubic-bezier(.23,1,.32,1)'});return}
   const s=from.width/to.width,dx=from.left-to.left,dy=from.top-to.top;
   const {values,duration}=springFrames(0,1,0,{damping:.78,response:.42});
-  el.animate(values.map(p=>{const k=s+(1-s)*p;return {transform:`translate(${dx*(1-p)}px,${dy*(1-p)}px) scale(${k}) rotate(calc(var(--clip-tilt) * ${p}))`,boxShadow:`0 ${2+14*p}px ${4+36*p}px rgb(0 0 0 / ${.18+.27*Math.min(1,p)})`}}),{duration,easing:'linear'});
+  el.animate(values.map(p=>{const k=s+(1-s)*p;return {transform:`translate(${dx*(1-p)}px,${dy*(1-p)}px) scale(${k}) rotate(calc(var(--clip-tilt) * ${p}))`}}),{duration,easing:'linear'});
  };
  const img=useRef<HTMLImageElement>(null);
  useLayoutEffect(()=>{const el=img.current;if(!el)return;const go=()=>{setReady(true);requestAnimationFrame(lift)};if(el.complete&&el.naturalWidth)go();else el.addEventListener('load',go,{once:true})},[url]);

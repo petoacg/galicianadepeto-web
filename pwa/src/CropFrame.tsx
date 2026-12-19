@@ -25,7 +25,7 @@ export function CropFrame({imageRef,top,norm,busy,barRef,cite,onChange,onCancel,
  onZoomAt?:(x:number,y:number)=>void
  onWheelZoom?:(x:number,y:number,deltaY:number)=>void
 }){
- const layer=useRef<HTMLDivElement>(null),drag=useRef<{handle?:Handle;pointer:number;x:number;y:number;lastX:number;lastY:number;imageLeft:number;imageTop:number;start:CropNorm}|null>(null);
+ const layer=useRef<HTMLDivElement>(null),frameRef=useRef<HTMLDivElement>(null),dimRefs=useRef<Array<HTMLDivElement|null>>([]),liveNorm=useRef(norm),drag=useRef<{handle?:Handle;pointer:number;x:number;y:number;lastX:number;lastY:number;imageLeft:number;imageTop:number;start:CropNorm}|null>(null);
  useBackDismiss(()=>{if(!busy)onCancel()})
  const points=useRef(new Map<number,{x:number;y:number}>()),pinching=useRef(false);
  const pan=useRef<{pointer:number;x:number;y:number;left:number;top:number;samples:{x:number;y:number;t:number}[]}|null>(null);
@@ -35,16 +35,32 @@ export function CropFrame({imageRef,top,norm,busy,barRef,cite,onChange,onCancel,
  const [caption,setCaption]=useState(true),[link,setLink]=useState(false);
  const [stepsOpen,setStepsOpen]=useState(false),[side,setSide]=useState<'n'|'e'|'s'|'w'>('n');
  const [announcement,setAnnouncement]=useState('');
- const [,setTick]=useState(0);
+ useLayoutEffect(()=>{if(!drag.current)liveNorm.current=norm},[norm]);
+ function paint(next:CropNorm){
+  const band=layer.current?.getBoundingClientRect(),shown=imageRef.current?.getBoundingClientRect();
+  if(!band||!shown||!shown.width||!shown.height)return;
+  const x=shown.left-band.left,y=shown.top-band.top,w=shown.width,h=shown.height;
+  const left=x+next.x*w,top=y+next.y*h,width=next.w*w,height=next.h*h;
+  const frame=frameRef.current;
+  if(frame){frame.style.left=`${left}px`;frame.style.top=`${top}px`;frame.style.width=`${width}px`;frame.style.height=`${height}px`}
+  const values=[
+   {left:x,top:y,width:w,height:Math.max(0,top-y)},
+   {left:x,top:top+height,width:w,height:Math.max(0,y+h-(top+height))},
+   {left:x,top,width:Math.max(0,left-x),height},
+   {left:left+width,top,width:Math.max(0,x+w-(left+width)),height},
+  ];
+  values.forEach((value,index)=>{const el=dimRefs.current[index];if(el){el.style.left=`${value.left}px`;el.style.top=`${value.top}px`;el.style.width=`${value.width}px`;el.style.height=`${value.height}px`}});
+ }
  useLayoutEffect(()=>{
   const img=imageRef.current,view=img?.closest('.viewer-viewport,.pdf-reader-pages');
   if(!img)return;
-  const bump=()=>setTick(n=>n+1);
-  const observer=new ResizeObserver(bump);
+  const refresh=()=>paint(liveNorm.current);
+  const observer=new ResizeObserver(refresh);
   observer.observe(img);
-  view?.addEventListener('scroll',bump,{passive:true});
-  window.addEventListener('resize',bump);
-  return()=>{observer.disconnect();view?.removeEventListener('scroll',bump);window.removeEventListener('resize',bump)};
+  view?.addEventListener('scroll',refresh,{passive:true});
+  window.addEventListener('resize',refresh);
+  refresh();
+  return()=>{observer.disconnect();view?.removeEventListener('scroll',refresh);window.removeEventListener('resize',refresh)};
  },[imageRef]);
  const img=imageRef.current,box=layer.current?.getBoundingClientRect(),image=img?.getBoundingClientRect();
  const place=box&&image&&image.width>0&&image.height>0?{
@@ -88,7 +104,7 @@ export function CropFrame({imageRef,top,norm,busy,barRef,cite,onChange,onCancel,
  }
  function apply(next:CropNorm,activeHandle?:Handle){
   const fitted=fit(next,activeHandle);
-  if(!same(fitted,norm))onChange(fitted);
+  if(!same(fitted,liveNorm.current)){liveNorm.current=fitted;paint(fitted)}
  }
  /** A tap or key press moves one edge in image coordinates, independently of zoom. */
  function stepEdge(edge:'n'|'e'|'s'|'w',outward:boolean,large=false){
@@ -100,7 +116,7 @@ export function CropFrame({imageRef,top,norm,busy,barRef,cite,onChange,onCancel,
   if(edge==='w'){next.x-=d;next.w+=d}
   if(edge==='e')next.w+=d;
   const fitted=fit(next,edge);
-  if(!same(fitted,norm))onChange(fitted);
+  if(!same(fitted,liveNorm.current)){liveNorm.current=fitted;paint(fitted);onChange(fitted)}
   const name={n:tr('Bordo superior','Borde superior'),e:tr('Bordo dereito','Borde derecho'),s:tr('Bordo inferior','Borde inferior'),w:tr('Bordo esquerdo','Borde izquierdo')}[edge];
   const value=edge==='n'?fitted.y:edge==='e'?fitted.x+fitted.w:edge==='s'?fitted.y+fitted.h:fitted.x;
   setAnnouncement(`${name}: ${Math.round(value*100)} %`);
@@ -197,7 +213,6 @@ export function CropFrame({imageRef,top,norm,busy,barRef,cite,onChange,onCancel,
    move({pointerId:g.pointer,clientX:g.lastX,clientY:g.lastY});
   }
  }
- function end(e:React.PointerEvent){if(drag.current?.pointer===e.pointerId){drag.current=null;stopEdgePan()}}
  function page(){return layer.current?.closest('.native-viewer')?.querySelector<HTMLElement>('.viewer-viewport')??null}
  function stopCoast(){cancelAnimationFrame(coast.current);coast.current=0}
  useEffect(()=>()=>{cancelAnimationFrame(coast.current);cancelAnimationFrame(edgePan.current)},[]);
@@ -275,7 +290,7 @@ export function CropFrame({imageRef,top,norm,busy,barRef,cite,onChange,onCancel,
     const left=[...points.current][0],view=page();
     if(left&&view&&!onFrame(e.target))pan.current={pointer:left[0],x:left[1].x,y:left[1].y,left:view.scrollLeft,top:view.scrollTop,samples:[{x:left[1].x,y:left[1].y,t:performance.now()}]};
    }
-   if(drag.current?.pointer===e.pointerId){drag.current=null;stopEdgePan()}
+   if(drag.current?.pointer===e.pointerId){onChange(liveNorm.current);drag.current=null;stopEdgePan()}
    endPan(e,cancelled);
   }
  }
@@ -285,6 +300,7 @@ export function CropFrame({imageRef,top,norm,busy,barRef,cite,onChange,onCancel,
   stopCoast();pan.current=null;
   e.currentTarget.setPointerCapture(e.pointerId);
   const shown=imageRef.current?.getBoundingClientRect();
+  liveNorm.current=norm;
   drag.current={handle,pointer:e.pointerId,x:e.clientX,y:e.clientY,lastX:e.clientX,lastY:e.clientY,imageLeft:shown?.left??0,imageTop:shown?.top??0,start:norm};
  }
  const edges:{id:Handle;label:string}[]=[
@@ -303,12 +319,12 @@ export function CropFrame({imageRef,top,norm,busy,barRef,cite,onChange,onCancel,
  return <>
   <div className="crop-layer" ref={layer} style={{top}} onPointerDownCapture={watch} onPointerMoveCapture={watch} onPointerUpCapture={watch} onPointerCancelCapture={watch} onDoubleClick={e=>{if(busy||(e.target as HTMLElement).closest('.crop-frame'))return;onZoomAt?.(e.clientX,e.clientY)}} onWheel={e=>{const view=page();if(e.ctrlKey){e.preventDefault();onWheelZoom?.(e.clientX,e.clientY,e.deltaY);return}if(!view)return;e.preventDefault();stopCoast();view.scrollLeft+=e.deltaX;view.scrollTop+=e.deltaY}}>
    {place.w>0&&<>
-    <div className="crop-dim" style={{left:place.x,top:place.y,width:place.w,height:Math.max(0,frame.y-place.y)}}/>
-    <div className="crop-dim" style={{left:place.x,top:frame.y+frame.h,width:place.w,height:Math.max(0,place.y+place.h-(frame.y+frame.h))}}/>
-    <div className="crop-dim" style={{left:place.x,top:frame.y,width:Math.max(0,frame.x-place.x),height:frame.h}}/>
-    <div className="crop-dim" style={{left:frame.x+frame.w,top:frame.y,width:Math.max(0,place.x+place.w-(frame.x+frame.w)),height:frame.h}}/>
-    <div className="crop-frame" role="group" aria-label={tr('Fragmento a recortar. Un dedo move o recadro; as asas axustan; dous dedos achegan e moven a páxina.','Fragmento a recortar. Un dedo mueve el recuadro; las asas ajustan; dos dedos acercan y mueven la página.')} style={{left:frame.x,top:frame.y,width:frame.w,height:frame.h}} onPointerDown={e=>begin(e)}>
-     {[...edges,...corners].map(handle=><button key={handle.id} type="button" className={'crop-handle '+handle.id} aria-label={handle.label} aria-keyshortcuts={shortcuts[handle.id]} onKeyDown={e=>handleKey(e,handle.id)} onPointerDown={e=>begin(e,handle.id)} onPointerMove={move} onPointerUp={end} onPointerCancel={end}/>)}
+    <div className="crop-dim" ref={el=>{dimRefs.current[0]=el}} style={{left:place.x,top:place.y,width:place.w,height:Math.max(0,frame.y-place.y)}}/>
+    <div className="crop-dim" ref={el=>{dimRefs.current[1]=el}} style={{left:place.x,top:frame.y+frame.h,width:place.w,height:Math.max(0,place.y+place.h-(frame.y+frame.h))}}/>
+    <div className="crop-dim" ref={el=>{dimRefs.current[2]=el}} style={{left:place.x,top:frame.y,width:Math.max(0,frame.x-place.x),height:frame.h}}/>
+    <div className="crop-dim" ref={el=>{dimRefs.current[3]=el}} style={{left:frame.x+frame.w,top:frame.y,width:Math.max(0,place.x+place.w-(frame.x+frame.w)),height:frame.h}}/>
+    <div className="crop-frame" ref={frameRef} role="group" aria-label={tr('Fragmento a recortar. Un dedo move o recadro; as asas axustan; dous dedos achegan e moven a páxina.','Fragmento a recortar. Un dedo mueve el recuadro; las asas ajustan; dos dedos acercan y mueven la página.')} style={{left:frame.x,top:frame.y,width:frame.w,height:frame.h}} onPointerDown={e=>begin(e)}>
+     {[...edges,...corners].map(handle=><button key={handle.id} type="button" className={'crop-handle '+handle.id} aria-label={handle.label} aria-keyshortcuts={shortcuts[handle.id]} onKeyDown={e=>handleKey(e,handle.id)} onPointerDown={e=>begin(e,handle.id)}/>)}
     </div>
    </>}
   </div>
