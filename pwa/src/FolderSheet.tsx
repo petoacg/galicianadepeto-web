@@ -1,4 +1,5 @@
 import {tr} from './i18n';
+import {motionDuration} from './motion';
 import {useEffect,useLayoutEffect,useRef,useState,type ReactNode} from 'react';
 import {store} from './storage';
 import {hitKey} from './keys';
@@ -15,7 +16,6 @@ import {NoteEditor} from './NoteEditor';
 import {AlertDialog,Snackbar,NoticeSnackbar,useSnackbarBottom,type Notice} from './Dialogs';
 export {AlertDialog,Snackbar,NoticeSnackbar,useSnackbarBottom,type Notice};
 /** The iOS drawer curve: fast from the first frame, long gentle finish. Matches app.css. */
-const motionDuration=(token:string,fallback:number)=>{const value=parseFloat(getComputedStyle(document.documentElement).getPropertyValue(token));return Number.isFinite(value)?value:fallback};
 
 /**
  * Material 3 ModalBottomSheet as Android draws it: scrim at 32 %, surface #15222D with 28 dp

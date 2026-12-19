@@ -1,4 +1,5 @@
 import {copyReference,reference} from './citation'
+import {motionDuration} from './motion';
 import {fullscreenSupported,enterFullscreen,exitFullscreen} from './Fullscreen'
 import {ViewerPosition} from './ViewerPosition';
 import {keyboardInput} from './layers';
@@ -87,7 +88,6 @@ export function primeOpen(hit:Hit,query:string){
  if(hit.imageId)preloadPage(hit.path,hit.position,hit.imageId).catch(()=>{});
 }
 const Passages=lazy(()=>import('./Passages'))
-const motionDuration=(token:string,fallback:number)=>{const value=parseFloat(getComputedStyle(document.documentElement).getPropertyValue(token));return Number.isFinite(value)?value:fallback};
 export default function Viewer({onDay,archiveRef,hit,onBack,onChange,quiet=false,onQuiet=()=>{},guide,onShowFolder}:{onDay:(date:string)=>void;archiveRef:React.RefObject<ArchiveSnapshot|undefined>;onShowFolder?:(folder:string)=>void;hit:Hit;onBack:()=>void;onChange:(hit:Hit)=>void;quiet?:boolean;onQuiet?:(quiet:boolean)=>void;guide?:string}){
  // The page the viewer was opened on, with the extracts its result showed; another document starts again.
  const origin=useRef({path:hit.path,position:hit.position,imageId:hit.imageId,snippets:hit.snippets});

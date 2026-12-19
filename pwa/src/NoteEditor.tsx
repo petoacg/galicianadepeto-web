@@ -1,4 +1,5 @@
 import {reference} from './citation';
+import {motionDuration} from './motion';
 import {useEffect,useRef,useState} from 'react';
 import {tr} from './i18n';
 import type {Hit} from './types';
@@ -9,7 +10,6 @@ import {AlertDialog} from './Dialogs';
 import {keyboardInput,useLayer} from './layers';
 import './NoteEditor.css';
 
-const motionDuration=(token:string,fallback:number)=>{const value=parseFloat(getComputedStyle(document.documentElement).getPropertyValue(token));return Number.isFinite(value)?value:fallback};
 /** The Nota de referencia editor. Lives apart from Gardados so that Resultados and the viewer do not load the whole Archive screen for it. */
 export function NoteEditor({hit,onClose,onSaved}:{hit:Hit;onClose:()=>void;onSaved?:(hit:Hit)=>void}){
  const ref=useRef<HTMLDialogElement>(null),[draft,setDraft]=useState(hit.note??''),[original,setOriginal]=useState(hit.note??''),[error,setError]=useState(''),[busy,setBusy]=useState(false),[copied,setCopied]=useState(false),[manualCopy,setManualCopy]=useState(false),[ready,setReady]=useState(false),[savedPage,setSavedPage]=useState(false),[confirmDrop,setConfirmDrop]=useState(false),[confirmDelete,setConfirmDelete]=useState(false)
