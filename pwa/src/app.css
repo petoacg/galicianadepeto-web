@@ -432,17 +432,18 @@ html:fullscreen .app.reading .viewer{height:calc(var(--visible-height,100dvh) - 
 html:fullscreen .native-home{overflow-x:clip}
 
 /* ==== parity.css ==== */
-/* Parity with Android 0.4.5 (2026-11-19). Loaded last. Only the rules for layers drawn over a screen (dialogs, sheets,
-   menus, notices) and two controls keep the raised specificity (html body …); 6 dec 2026. Values are the
-   Compose dp of the app; at the Pixel's density 1 dp = 1 CSS px. */
+/* Parity with Android 0.4.5 (2026-11-19). Loaded last. Values are the
+   Compose dp of the app; at the Pixel's density 1 dp = 1 CSS px.
+   The few rules still written «html body …» need it to win over another rule; the rest dropped it on
+   19 dec 2026 with no visual change. */
 
 /* The one header of the three tab roots: 64 dp, vieira in a 48 box 8 dp from the edge,
    title 22/600 in the light ink. */
-html body .tab-root-bar{display:flex;align-items:center;min-height:64px;padding:0 8px;background:var(--surface)}
+.tab-root-bar{display:flex;align-items:center;min-height:64px;padding:0 8px;background:var(--surface)}
 .tab-root-mark{display:inline-flex;align-items:center;justify-content:center;width:48px;height:48px;flex:none}
 .tab-root-bar h1,.tab-root-bar .tab-root-title{flex:1;min-width:0;margin:0;padding:0 8px 0 4px;font-size:var(--sp-22,1.375rem);line-height:var(--sp-28,1.75rem);font-weight:600;letter-spacing:0;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tab-root-bar .icon-button{width:48px;height:48px;min-width:48px;min-height:48px;padding:12px;color:var(--muted)}
-html body .tab-root-menu{position:relative;display:inline-flex}
+.tab-root-menu{position:relative;display:inline-flex}
 .content.explore{padding-left:20px;padding-right:20px}
 
 /* Section bars (Resultados, Hemeroteca, Copia…) are 64 dp as Android's TopAppBar. */
@@ -473,23 +474,23 @@ html body .tab-root-menu{position:relative;display:inline-flex}
 /* Gardar en (FolderPickSheet.kt) and its M3 sheet, dialog, checkbox, field and snackbar.
    Measured on the Pixel: sheet from y 554, handle strip 48, content 20 dp from the sides. */
 /* The shade fades by opacity on its own layer: no full-screen repaint per frame. */
-html body .m3-sheet-scrim{position:fixed;inset:0;z-index:80;background:transparent;display:flex;align-items:flex-end;justify-content:center}
-html body .m3-sheet-veil{position:absolute;inset:0;z-index:-1;background:var(--scrim);opacity:1;transition:opacity var(--motion-sheet) var(--ease-drawer)}
+.m3-sheet-scrim{position:fixed;inset:0;z-index:80;background:transparent;display:flex;align-items:flex-end;justify-content:center}
+.m3-sheet-veil{position:absolute;inset:0;z-index:-1;background:var(--scrim);opacity:1;transition:opacity var(--motion-sheet) var(--ease-drawer)}
 /* A drag or a close-button exit writes its current position and transition directly. */
-html body .m3-sheet-scrim.leaving>.m3-sheet-veil{pointer-events:none}
+.m3-sheet-scrim.leaving>.m3-sheet-veil{pointer-events:none}
 /* Pulled up past the top, the sheet shows its own surface below, not a gap. */
-html body .m3-sheet{width:100%;max-width:640px;max-height:calc(100dvh - 72px);display:flex;flex-direction:column;background:var(--surface);color:var(--ink);border-radius:28px 28px 0 0;padding-bottom:var(--bottom-inset,env(safe-area-inset-bottom));outline:0;transform:translateY(0);transition:transform var(--motion-sheet) var(--ease-drawer);touch-action:pan-y;position:relative}html body .m3-sheet::after{content:'';position:absolute;left:0;right:0;top:100%;height:60%;background:var(--surface);pointer-events:none}
-html body .m3-sheet[data-entering]{transform:translateY(100%);transition:none}
-html body .m3-sheet-veil[data-entering]{opacity:0;transition:none}
+.m3-sheet{width:100%;max-width:640px;max-height:calc(100dvh - 72px);display:flex;flex-direction:column;background:var(--surface);color:var(--ink);border-radius:28px 28px 0 0;padding-bottom:var(--bottom-inset,env(safe-area-inset-bottom));outline:0;transform:translateY(0);transition:transform var(--motion-sheet) var(--ease-drawer);touch-action:pan-y;position:relative}.m3-sheet::after{content:'';position:absolute;left:0;right:0;top:100%;height:60%;background:var(--surface);pointer-events:none}
+.m3-sheet[data-entering]{transform:translateY(100%);transition:none}
+.m3-sheet-veil[data-entering]{opacity:0;transition:none}
 @keyframes m3-scrim-in{from{opacity:0}}
-@media (prefers-reduced-motion:reduce){html body .m3-sheet{transition:none}html body .m3-sheet-veil{transition:opacity .15s linear}}
-html body .m3-sheet-handle{flex:none;height:48px;display:flex;justify-content:center;touch-action:none;cursor:grab}
-html body .m3-sheet-handle button{width:48px;height:48px;padding:0;border:0;background:none;display:flex;align-items:center;justify-content:center}
-html body .m3-sheet-handle span{display:block;width:32px;height:4px;border-radius:2px;background:var(--muted)}
-html body .m3-sheet-body{overflow:auto;padding:0 20px 16px;overscroll-behavior:contain}
+@media (prefers-reduced-motion:reduce){.m3-sheet{transition:none}.m3-sheet-veil{transition:opacity .15s linear}}
+.m3-sheet-handle{flex:none;height:48px;display:flex;justify-content:center;touch-action:none;cursor:grab}
+.m3-sheet-handle button{width:48px;height:48px;padding:0;border:0;background:none;display:flex;align-items:center;justify-content:center}
+.m3-sheet-handle span{display:block;width:32px;height:4px;border-radius:2px;background:var(--muted)}
+.m3-sheet-body{overflow:auto;padding:0 20px 16px;overscroll-behavior:contain}
 /* A heading for the field below, not a link: ink, not primary, and tapping it focuses the field.
    The list and the new-folder group are separated (24); the heading sits close to its field (8). */
-html body .folder-sheet-error{color:var(--danger);font-size:var(--sp-14,.875rem);margin:8px 0 0}
+.folder-sheet-error{color:var(--danger);font-size:var(--sp-14,.875rem);margin:8px 0 0}
 /* Checkbox: an 18 dp box with 2 dp corners, outlined var(--muted), filled var(--primary) with the tick in var(--on-primary). */
 .m3-checkbox{appearance:none;-webkit-appearance:none;width:18px;height:18px;margin:3px;flex:none;border:2px solid var(--muted);border-radius:2px;background:transparent;display:grid;place-content:center;cursor:pointer}
 .m3-checkbox:checked{background:var(--primary);border-color:var(--primary)}
@@ -503,45 +504,45 @@ html body .folder-sheet-error{color:var(--danger);font-size:var(--sp-14,.875rem)
 .m3-filled-button.inline{display:inline-flex;align-items:center;justify-content:center;gap:8px;flex:none;width:auto;min-width:0;margin:0;min-height:48px;padding:0 24px;border-radius:24px}
 .m3-filled-button:active,.m3-text-button:active{filter:brightness(1.1)}
 /* AlertDialog. */
-html body .m3-dialog-scrim{position:fixed;inset:0;z-index:90;background:var(--scrim);display:flex;align-items:safe center;justify-content:center;padding:24px;overflow-y:auto}
-html body .m3-dialog:focus{outline:none}
-html body .m3-dialog{width:min(100%,560px);min-width:280px;max-height:calc(100dvh - 48px);overflow-y:auto;background:var(--surface-high);color:var(--ink);border-radius:28px;padding:24px 24px 18px}
-html body .m3-dialog h2{margin:0 0 16px;font-size:var(--sp-24,1.5rem);line-height:var(--sp-32,2rem);font-weight:400}
-html body .m3-dialog p{margin:0 0 24px;color:var(--muted);font-size:var(--sp-14,.875rem);line-height:var(--sp-20,1.25rem);letter-spacing:var(--sp-0_25,.015625rem)}
-html body .m3-dialog-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px}
+.m3-dialog-scrim{position:fixed;inset:0;z-index:90;background:var(--scrim);display:flex;align-items:safe center;justify-content:center;padding:24px;overflow-y:auto}
+.m3-dialog:focus{outline:none}
+.m3-dialog{width:min(100%,560px);min-width:280px;max-height:calc(100dvh - 48px);overflow-y:auto;background:var(--surface-high);color:var(--ink);border-radius:28px;padding:24px 24px 18px}
+.m3-dialog h2{margin:0 0 16px;font-size:var(--sp-24,1.5rem);line-height:var(--sp-32,2rem);font-weight:400}
+.m3-dialog p{margin:0 0 24px;color:var(--muted);font-size:var(--sp-14,.875rem);line-height:var(--sp-20,1.25rem);letter-spacing:var(--sp-0_25,.015625rem)}
+.m3-dialog-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px}
 /* Snackbar. */
-html body .m3-snackbar{position:fixed;left:12px;right:12px;z-index:60;max-width:600px;margin:0 auto;min-height:48px;display:flex;align-items:center;gap:8px;padding:0 8px 0 16px;border-radius:4px;background:var(--ink);color:var(--surface);box-shadow:0 3px 5px rgba(0,0,0,.2),0 6px 10px rgba(0,0,0,.14);font-size:var(--sp-14,.875rem);line-height:var(--sp-20,1.25rem);letter-spacing:var(--sp-0_25,.015625rem);transition:opacity .22s var(--ease-out),transform .22s var(--ease-out)}
-html body .m3-snackbar span{flex:1;min-width:0;padding:14px 0}
-html body .m3-snackbar button{flex:none;min-height:36px;padding:0 8px;border:0;border-radius:18px;background:none;color:var(--container);font-size:var(--sp-14,.875rem);line-height:var(--sp-20,1.25rem);letter-spacing:var(--sp-0_1,.00625rem);font-weight:500}
+.m3-snackbar{position:fixed;left:12px;right:12px;z-index:60;max-width:600px;margin:0 auto;min-height:48px;display:flex;align-items:center;gap:8px;padding:0 8px 0 16px;border-radius:4px;background:var(--ink);color:var(--surface);box-shadow:0 3px 5px rgba(0,0,0,.2),0 6px 10px rgba(0,0,0,.14);font-size:var(--sp-14,.875rem);line-height:var(--sp-20,1.25rem);letter-spacing:var(--sp-0_25,.015625rem);transition:opacity .22s var(--ease-out),transform .22s var(--ease-out)}
+.m3-snackbar span{flex:1;min-width:0;padding:14px 0}
+.m3-snackbar button{flex:none;min-height:36px;padding:0 8px;border:0;border-radius:18px;background:none;color:var(--container);font-size:var(--sp-14,.875rem);line-height:var(--sp-20,1.25rem);letter-spacing:var(--sp-0_1,.00625rem);font-weight:500}
 /* Opacity and the rise share one curve, so the ink and the bar arrive together. */
-@starting-style{html body .m3-snackbar{opacity:0;transform:translateY(50%)}}
+@starting-style{.m3-snackbar{opacity:0;transform:translateY(50%)}}
 /* A later notice snaps here (transition off) and the rule above carries it back in. */
-html body .m3-snackbar[data-enter]{opacity:0;transform:translateY(50%);transition:none}
-@media (prefers-reduced-motion:reduce){html body .m3-snackbar{transition:opacity .15s linear}html body .m3-snackbar[data-enter]{transform:none}@starting-style{html body .m3-snackbar{transform:none}}.native-search-field>span{transition:none}}
+.m3-snackbar[data-enter]{opacity:0;transform:translateY(50%);transition:none}
+@media (prefers-reduced-motion:reduce){.m3-snackbar{transition:opacity .15s linear}.m3-snackbar[data-enter]{transform:none}@starting-style{.m3-snackbar{transform:none}}.native-search-field>span{transition:none}}
 .folder-action{color:var(--folder-amber)}
 
 /* ClearableField without a label (Resultados: «Modificar busca»). */
 .clearable-field.no-label:focus-within,.clearable-field.no-label.has-value{padding-top:16px;padding-bottom:16px}
 .clearable-field.no-label input::placeholder{opacity:1}
-.clearable-field.no-label input{padding-top:0!important}
+.clearable-field.no-label input{padding-top:0}
 .native-search-field:focus-within{outline-offset:1px;outline:0}
 /* M3 DropdownMenu: surfaceContainer, 4 dp corners, 48 dp items with 12 dp padding, ✓ in primary. */
-html body .m3-menu-anchor{position:relative;display:inline-flex}
-html body .m3-menu-scrim{position:fixed;inset:0;z-index:70}
-html body .m3-menu{position:absolute;min-width:200px;max-width:calc(100vw - 16px);max-height:calc(100dvh - 16px);overflow-y:auto;padding:8px 0;background:var(--md-surface-container);border-radius:4px;box-shadow:0 2px 6px rgba(0,0,0,.3),0 1px 2px rgba(0,0,0,.3)}
-html body .m3-menu button{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:48px;padding:0 12px;border:0;background:none;color:var(--ink);text-align:left;font-size:var(--sp-14,.875rem);line-height:var(--sp-20,1.25rem);letter-spacing:var(--sp-0_1,.00625rem);font-weight:500}
-html body .m3-menu button .material-icon{color:var(--primary)}
-html body .m3-menu button.danger{color:var(--danger)}
-html body .m3-menu button:disabled{opacity:.38}
-html body .m3-menu:focus{outline:0}
-@media (hover:hover) and (pointer:fine){html body .m3-menu button:hover{background:color-mix(in srgb,var(--md-on-surface) 8%,transparent)}}
+.m3-menu-anchor{position:relative;display:inline-flex}
+.m3-menu-scrim{position:fixed;inset:0;z-index:70}
+.m3-menu{position:absolute;min-width:200px;max-width:calc(100vw - 16px);max-height:calc(100dvh - 16px);overflow-y:auto;padding:8px 0;background:var(--md-surface-container);border-radius:4px;box-shadow:0 2px 6px rgba(0,0,0,.3),0 1px 2px rgba(0,0,0,.3)}
+.m3-menu button{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:48px;padding:0 12px;border:0;background:none;color:var(--ink);text-align:left;font-size:var(--sp-14,.875rem);line-height:var(--sp-20,1.25rem);letter-spacing:var(--sp-0_1,.00625rem);font-weight:500}
+.m3-menu button .material-icon{color:var(--primary)}
+.m3-menu button.danger{color:var(--danger)}
+.m3-menu button:disabled{opacity:.38}
+.m3-menu:focus{outline:0}
+@media (hover:hover) and (pointer:fine){.m3-menu button:hover{background:color-mix(in srgb,var(--md-on-surface) 8%,transparent)}}
 /* Resultados as SearchScreen: status line, controls row, progress bar, tiers and hint. */
 .search-screen .result-status{margin:8px 0 0;font-size:var(--sp-14,.875rem);line-height:var(--sp-20,1.25rem);letter-spacing:var(--sp-0_25,.015625rem)}
 .search-screen .result-controls{display:flex;flex-wrap:wrap;align-items:center;column-gap:4px}
 .search-screen .result-controls .text-button{padding:0 10px;min-height:48px;font-size:var(--sp-14,.875rem);font-weight:500}
 .search-screen .result-note{margin:0;color:var(--muted);font-size:var(--sp-12,.75rem);line-height:var(--sp-16,1rem);letter-spacing:var(--sp-0_4,.025rem)}
 html body .m3-linear-progress{position:relative;height:4px;overflow:hidden;background:var(--selection);border-radius:2px}
-html body .m3-linear-progress::after{content:'';position:absolute;top:0;bottom:0;left:0;width:40%;background:var(--primary);border-radius:2px;animation:m3-linear 1.5s var(--ease-loop) infinite}
+.m3-linear-progress::after{content:'';position:absolute;top:0;bottom:0;left:0;width:40%;background:var(--primary);border-radius:2px;animation:m3-linear 1.5s var(--ease-loop) infinite}
 /* Same travel as left:-40%→100%, moved by transform so a busy page cannot stall it. */
 @keyframes m3-linear{from{transform:translateX(-100%)}to{transform:translateX(250%)}}
 .search-screen .tier-heading{margin:16px 0 4px;font-size:var(--sp-16,1rem);line-height:var(--sp-24,1.5rem);font-weight:500;letter-spacing:var(--sp-0_15,.009375rem)}
@@ -592,32 +593,32 @@ mark{background:var(--match);color:var(--on-match);font-weight:700}
 
 /* Viewer page actions as ViewerScreen's ModalBottomSheet: «Páxina N» headlineSmall, publication below. */
 .viewer-actions-title{margin:0;font-size:var(--sp-24,1.5rem);line-height:var(--sp-32,2rem);font-weight:400;color:var(--ink)}
-html body .m3-sheet .viewer-actions .viewer-action-publication{margin:4px 0 20px}
+.m3-sheet .viewer-actions .viewer-action-publication{margin:4px 0 20px}
 html body .m3-sheet .viewer-actions .destination{display:flex;align-items:center;gap:8px;min-height:64px;padding:10px 0;border:0;background:none;color:var(--ink);text-decoration:none;width:100%;text-align:left}
-html body .m3-sheet .viewer-actions .viewer-action-icon{width:48px;height:48px;display:flex;align-items:center;justify-content:center;color:var(--muted);flex:none}
-html body .m3-sheet .viewer-actions .destination strong{display:block;font-weight:400;font-size:var(--sp-16,1rem);line-height:var(--sp-24,1.5rem)}
-html body .m3-sheet .viewer-actions .destination small{display:block;color:var(--muted);font-size:var(--sp-12,.75rem);line-height:var(--sp-16,1rem)}
-html body .m3-sheet .viewer-bibliography{padding:0 0 16px 56px;user-select:text}
-html body .m3-sheet .viewer-bibliography p{margin:4px 0 0;font-size:var(--sp-12,.75rem)}
-html body .m3-sheet .viewer-bibliography p:first-child{font-size:var(--sp-14,.875rem);margin:0}
+.m3-sheet .viewer-actions .viewer-action-icon{width:48px;height:48px;display:flex;align-items:center;justify-content:center;color:var(--muted);flex:none}
+.m3-sheet .viewer-actions .destination strong{display:block;font-weight:400;font-size:var(--sp-16,1rem);line-height:var(--sp-24,1.5rem)}
+.m3-sheet .viewer-actions .destination small{display:block;color:var(--muted);font-size:var(--sp-12,.75rem);line-height:var(--sp-16,1rem)}
+.m3-sheet .viewer-bibliography{padding:0 0 16px 56px;user-select:text}
+.m3-sheet .viewer-bibliography p{margin:4px 0 0;font-size:var(--sp-12,.75rem)}
+.m3-sheet .viewer-bibliography p:first-child{font-size:var(--sp-14,.875rem);margin:0}
 .viewer-page-count{color:var(--ink);font-weight:500;white-space:nowrap}/* Pedro, 9 dec: «4 / 4» never splits in two lines in the capsule */
 /* OutlinedTextField in dialogs. */
-html body .m3-outlined-field{position:relative;display:block;margin:8px 0 0}
+.m3-outlined-field{position:relative;display:block;margin:8px 0 0}
 .m3-outlined-field input{width:100%;min-height:56px;padding:16px;border:1px solid var(--native-outline);border-radius:4px;background:none;color:var(--ink);font-size:var(--sp-16,1rem);outline:0}
 .m3-outlined-field input:focus{border:2px solid var(--primary);padding:15px}
 .m3-outlined-field span{position:absolute;left:12px;top:-8px;padding:0 4px;background:var(--surface-high);color:var(--muted);font-size:var(--sp-12,.75rem);line-height:var(--sp-16,1rem)}
 .m3-outlined-field:focus-within span{color:var(--primary)}
 .m3-outlined-field.error input{border-color:var(--danger)}
 .m3-outlined-field.error span{color:var(--danger)}
-html body .m3-sheet.tall{height:90dvh}
-html body .m3-sheet.tall .m3-sheet-body{flex:1;display:flex;flex-direction:column;padding-bottom:24px}
-html body .viewer-text-sheet{display:flex;flex-direction:column;min-height:0;flex:1}
+.m3-sheet.tall{height:90dvh}
+.m3-sheet.tall .m3-sheet-body{flex:1;display:flex;flex-direction:column;padding-bottom:24px}
+.viewer-text-sheet{display:flex;flex-direction:column;min-height:0;flex:1}
 .viewer-text-head{display:flex;align-items:center}
 .viewer-text-head>div{flex:1;min-width:0}
 .viewer-text-head h2{margin:0;font-size:var(--sp-22,1.375rem);line-height:var(--sp-28,1.75rem);font-weight:400}
 .viewer-text-head p{margin:0;color:var(--muted);font-size:var(--sp-12,.75rem);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-html body .viewer-text-sheet hr{border:0;border-top:1px solid var(--outline);margin:16px 0;width:100%}
-html body .viewer-text-sheet .ocr-text{flex:1;overflow:auto;margin:0;font-size:var(--sp-16,1rem);line-height:var(--sp-24,1.5rem);letter-spacing:var(--sp-0_1, 0.00625rem);user-select:text}
+.viewer-text-sheet hr{border:0;border-top:1px solid var(--outline);margin:16px 0;width:100%}
+.viewer-text-sheet .ocr-text{flex:1;overflow:auto;margin:0;font-size:var(--sp-16,1rem);line-height:var(--sp-24,1.5rem);letter-spacing:var(--sp-0_1, 0.00625rem);user-select:text}
 .viewer-text-status{margin:12px 0 0}
 
 /* Gardados (FavScreen): count + sort «Título ↑» + Seleccionar; selection row; progress; dialogs. */
@@ -627,21 +628,21 @@ html body .archive-sort-row{justify-content:space-between;flex-wrap:wrap}
 /* The count gives way (it is the dynamic text); the order and Seleccionar keep the room of their longest label. */
 .archive-saved .archive-sort-row>.archive-count{flex:1 0 auto;white-space:nowrap;display:flex;align-items:center;min-height:48px}html body .archive-saved .archive-sort-row>.row{flex-wrap:wrap;max-width:100%}/* break-ui 6 dec: a count is never cut; the row wraps instead */
 .archive-saved .archive-sort-row>span.row{flex:none;flex-wrap:nowrap}
-html body .archive-sort-row .m3-menu-anchor>.text-button{min-width:calc(var(--sp-14,.875rem) * 7.5);justify-content:flex-end}
-html body .archive-sort-row .m3-menu-anchor+.text-button{min-width:calc(var(--sp-14,.875rem) * 6.5)}
+.archive-sort-row .m3-menu-anchor>.text-button{min-width:calc(var(--sp-14,.875rem) * 7.5);justify-content:flex-end}
+.archive-sort-row .m3-menu-anchor+.text-button{min-width:calc(var(--sp-14,.875rem) * 6.5)}
 .archive-empty{margin:12px 0 0;color:var(--muted);font-size:var(--sp-14,.875rem);line-height:var(--sp-20,1.25rem)}
 .archive-select-all{padding:0 12px}
 .m3-outlined-button{min-height:48px;padding:0 24px;border:1px solid var(--native-outline);border-radius:24px;background:none;color:var(--primary);font-size:var(--sp-14,.875rem);font-weight:500}
 .m3-outlined-button:disabled{color:color-mix(in srgb,var(--md-on-surface) 38%,transparent);border-color:color-mix(in srgb,var(--md-on-surface) 12%,transparent);opacity:1}
 .m3-filled-button:disabled{background:color-mix(in srgb,var(--md-on-surface) 12%,transparent);color:color-mix(in srgb,var(--md-on-surface) 38%,transparent);opacity:1}
-html body .m3-linear-progress.determinate::after{animation:none;left:0;width:100%;transform:scaleX(var(--progress-scale,0));transform-origin:left center;transition:transform .2s linear}
+.m3-linear-progress.determinate::after{animation:none;left:0;width:100%;transform:scaleX(var(--progress-scale,0));transform-origin:left center;transition:transform .2s linear}
 .archive-downloading .row{justify-content:space-between}
 .archive-downloading span{font-size:var(--sp-14,.875rem)}
 .archive-download-message{margin:8px 0}
 .archive-page-label{flex:1;color:var(--primary);font-size:var(--sp-14,.875rem);line-height:var(--sp-20,1.25rem);font-weight:500}
-html body .m3-dialog-actions.stacked{flex-direction:column;align-items:flex-end;gap:0}
-html body .m3-dialog-actions.stacked>button:first-child{order:9}
-html body .m3-dialog .m3-outlined-field{margin-bottom:8px}
+.m3-dialog-actions.stacked{flex-direction:column;align-items:flex-end;gap:0}
+.m3-dialog-actions.stacked>button:first-child{order:9}
+.m3-dialog .m3-outlined-field{margin-bottom:8px}
 .m3-field-error{margin:0 0 8px 16px!important;color:var(--danger)!important;font-size:var(--sp-12,.75rem)!important}
 /* 17 dec (critique F1): under «Ir á páxina», which image the printed number leads to. */
 .m3-field-help{margin:4px 0 8px 16px;color:var(--muted);font-size:var(--sp-12,.75rem);font-variant-numeric:tabular-nums}
@@ -686,7 +687,7 @@ html body .m3-dialog .m3-outlined-field{margin-bottom:8px}
 .note-editor .note-label.error,.note-editor .note-counter.error{color:var(--danger)}
 .note-editor .note-counter{text-align:right}
 .note-editor .note-delete{gap:8px;color:var(--danger)}
-html body .note-editor .m3-dialog-scrim{position:fixed}
+.note-editor .m3-dialog-scrim{position:fixed}
 
 /* Copia dos teus datos (BackupScreen): 20 dp margins, 16 dp rhythm. */
 .backup-screen{padding:24px 0}
@@ -704,7 +705,7 @@ html body .note-editor .m3-dialog-scrim{position:fixed}
 .backup-screen hr{border:0;border-top:1px solid var(--outline);margin:16px 0 0}
 .backup-comparison{padding:12px 0}
 .backup-comparison h4{margin:0;font-size:var(--sp-16,1rem);font-weight:500}
-.backup-context{color:var(--primary);margin:8px 0 0!important}
+.backup-context{color:var(--primary);margin:8px 0 0}
 .backup-label{font-size:var(--sp-14,.875rem);font-weight:500;margin:8px 0 0!important}
 .backup-version{margin:4px 0 0!important;white-space:pre-wrap;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden;user-select:text}
 .backup-manual{display:grid;gap:8px;margin-block:8px}.backup-manual textarea{max-width:100%;user-select:text}
@@ -724,14 +725,14 @@ html body .note-editor .m3-dialog-scrim{position:fixed}
 
 /* Pantalla completa: the Acerca de section and its M3 Switch (52 × 32 track, 16 → 24 dp thumb). */
 html body .m3-switch-row{display:flex;align-items:center;gap:16px;min-height:56px;margin:0;cursor:pointer}
-html body .m3-switch-row>span{flex:1;min-width:0}
+.m3-switch-row>span{flex:1;min-width:0}
 html body .m3-switch-row strong{display:block;font-weight:400;font-size:var(--sp-16,1rem);line-height:var(--sp-24,1.5rem);letter-spacing:var(--sp-0_1, 0.00625rem)}
 html body .m3-switch-row small{display:block;color:var(--muted);font-size:var(--sp-14,.875rem);line-height:var(--sp-20,1.25rem);letter-spacing:var(--sp-0_25,.015625rem)}
 html body .m3-switch{appearance:none;-webkit-appearance:none;position:relative;flex:none;width:52px;height:32px;margin:0;border:2px solid var(--native-outline);border-radius:16px;background:var(--md-surface-container-highest);cursor:pointer;transition:background .15s,border-color .15s}
-html body .m3-switch::after{content:'';position:absolute;top:50%;left:22px;width:24px;height:24px;border-radius:50%;background:var(--native-outline);transform:translateY(-50%) translateX(-20px) scale(.6667);transition:transform .2s var(--ease-out),background .15s}
-html body .m3-switch:checked{background:var(--primary);border-color:var(--primary)}
-html body .m3-switch:checked::after{transform:translateY(-50%);background:var(--on-primary)}
-html body .m3-switch:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+.m3-switch::after{content:'';position:absolute;top:50%;left:22px;width:24px;height:24px;border-radius:50%;background:var(--native-outline);transform:translateY(-50%) translateX(-20px) scale(.6667);transition:transform .2s var(--ease-out),background .15s}
+.m3-switch:checked{background:var(--primary);border-color:var(--primary)}
+.m3-switch:checked::after{transform:translateY(-50%);background:var(--on-primary)}
+.m3-switch:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){html body .m3-switch,html body .m3-switch::after{transition:none}}
 /* In full screen nothing sits under the camera cutout or the gesture strip. */
 /* One top margin only (home.css pads .app), painted in the bar colour so bar and cutout read as one, as in the app. */
@@ -744,33 +745,33 @@ html:fullscreen body .bottom-nav{padding-bottom:calc(8px + env(safe-area-inset-b
 
 /* Install first (InstallGate): the night-blue canvas, content centred in a 20 dp gutter,
    the decision at the thumb's reach. */
-html body .install-gate{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;background:var(--canvas);color:var(--ink);padding:max(24px,env(safe-area-inset-top)) 20px max(16px,env(safe-area-inset-bottom));overflow:auto;animation:gdp-fade-in .2s linear both}
-html body .install-gate-body{flex:1;width:100%;max-width:480px;margin:0 auto;display:flex;flex-direction:column;justify-content:center;padding:24px 0}
-html body .install-gate-mark{display:flex;margin-bottom:20px}
-html body .install-gate-mark .shell-icon{transform:none}
-html body .install-gate h1{margin:0;font-size:var(--sp-32,2rem);line-height:var(--sp-40,2.5rem);font-weight:600;letter-spacing:0}
-html body .install-gate-tagline{margin:4px 0 0;color:var(--muted);font-size:var(--sp-16,1rem)}
-html body .install-gate-lead{margin:24px 0 0;font-size:var(--sp-16,1rem);line-height:var(--sp-24,1.5rem)}
-html body .install-gate-points{list-style:none;margin:24px 0 0;padding:0;display:grid;gap:14px}
-html body .install-gate-points li{display:flex;align-items:center;gap:14px;color:var(--muted);font-size:var(--sp-14,.875rem);line-height:var(--sp-20,1.25rem)}
-html body .install-gate-points .material-icon,html body .install-gate-points .svg-icon{color:var(--primary);flex:none}
-html body .install-gate-actions{width:100%;max-width:480px;margin:0 auto;display:flex;flex-direction:column;align-items:stretch;gap:4px}
-html body .install-gate-primary{margin:0;min-height:48px;font-size:var(--sp-16,1rem)}
+.install-gate{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;background:var(--canvas);color:var(--ink);padding:max(24px,env(safe-area-inset-top)) 20px max(16px,env(safe-area-inset-bottom));overflow:auto;animation:gdp-fade-in .2s linear both}
+.install-gate-body{flex:1;width:100%;max-width:480px;margin:0 auto;display:flex;flex-direction:column;justify-content:center;padding:24px 0}
+.install-gate-mark{display:flex;margin-bottom:20px}
+.install-gate-mark .shell-icon{transform:none}
+.install-gate h1{margin:0;font-size:var(--sp-32,2rem);line-height:var(--sp-40,2.5rem);font-weight:600;letter-spacing:0}
+.install-gate-tagline{margin:4px 0 0;color:var(--muted);font-size:var(--sp-16,1rem)}
+.install-gate-lead{margin:24px 0 0;font-size:var(--sp-16,1rem);line-height:var(--sp-24,1.5rem)}
+.install-gate-points{list-style:none;margin:24px 0 0;padding:0;display:grid;gap:14px}
+.install-gate-points li{display:flex;align-items:center;gap:14px;color:var(--muted);font-size:var(--sp-14,.875rem);line-height:var(--sp-20,1.25rem)}
+.install-gate-points .material-icon,.install-gate-points .svg-icon{color:var(--primary);flex:none}
+.install-gate-actions{width:100%;max-width:480px;margin:0 auto;display:flex;flex-direction:column;align-items:stretch;gap:4px}
+.install-gate-primary{margin:0;min-height:48px;font-size:var(--sp-16,1rem)}
 
-html body .install-gate-continue{min-height:48px;border:0;background:none;color:var(--muted);font-size:var(--sp-14,.875rem)}
-html body .install-gate-done{display:flex;align-items:center;gap:10px;margin:0 0 8px;padding:14px 16px;border-radius:12px;background:var(--container);color:var(--on-selection);font-size:var(--sp-14,.875rem);line-height:var(--sp-20,1.25rem)}
-html body .install-gate-note{margin:0 0 8px;color:var(--muted);font-size:var(--sp-14,.875rem);text-align:center}
-html body .install-guide h2{margin:0 0 8px;font-size:var(--sp-22,1.375rem);line-height:var(--sp-28,1.75rem);font-weight:400}
-html body .install-guide ol{list-style:none;margin:0;padding:0}
-html body .install-guide li{display:flex;align-items:center;gap:12px;min-height:64px;padding:8px 0;border-bottom:1px solid var(--outline)}
-html body .install-guide-number{width:24px;height:24px;flex:none;display:flex;align-items:center;justify-content:center;border-radius:12px;background:var(--selection);color:var(--on-selection);font-size:var(--sp-12,.75rem);font-weight:600}
-html body .install-guide-icon{width:44px;height:44px;flex:none;display:flex;align-items:center;justify-content:center;border:1px solid var(--outline);border-radius:12px;background:var(--muted-surface);color:var(--ink)}
-html body .install-guide-text{flex:1;font-size:var(--sp-16,1rem);line-height:var(--sp-24,1.5rem)}
-html body .install-guide-text strong{color:var(--primary);font-weight:500}
-html body .install-guide-note{margin:12px 0 0;color:var(--muted);font-size:var(--sp-14,.875rem)}
-html body .install-guide .m3-filled-button{margin-top:20px}
-html body .install-gate-language{display:flex;justify-content:flex-end;gap:8px;width:100%;max-width:480px;margin:0 auto}
-html body .install-gate-language .select-chip{min-height:48px;margin:8px 0;border-radius:20px}
+.install-gate-continue{min-height:48px;border:0;background:none;color:var(--muted);font-size:var(--sp-14,.875rem)}
+.install-gate-done{display:flex;align-items:center;gap:10px;margin:0 0 8px;padding:14px 16px;border-radius:12px;background:var(--container);color:var(--on-selection);font-size:var(--sp-14,.875rem);line-height:var(--sp-20,1.25rem)}
+.install-gate-note{margin:0 0 8px;color:var(--muted);font-size:var(--sp-14,.875rem);text-align:center}
+.install-guide h2{margin:0 0 8px;font-size:var(--sp-22,1.375rem);line-height:var(--sp-28,1.75rem);font-weight:400}
+.install-guide ol{list-style:none;margin:0;padding:0}
+.install-guide li{display:flex;align-items:center;gap:12px;min-height:64px;padding:8px 0;border-bottom:1px solid var(--outline)}
+.install-guide-number{width:24px;height:24px;flex:none;display:flex;align-items:center;justify-content:center;border-radius:12px;background:var(--selection);color:var(--on-selection);font-size:var(--sp-12,.75rem);font-weight:600}
+.install-guide-icon{width:44px;height:44px;flex:none;display:flex;align-items:center;justify-content:center;border:1px solid var(--outline);border-radius:12px;background:var(--muted-surface);color:var(--ink)}
+.install-guide-text{flex:1;font-size:var(--sp-16,1rem);line-height:var(--sp-24,1.5rem)}
+.install-guide-text strong{color:var(--primary);font-weight:500}
+.install-guide-note{margin:12px 0 0;color:var(--muted);font-size:var(--sp-14,.875rem)}
+.install-guide .m3-filled-button{margin-top:20px}
+.install-gate-language{display:flex;justify-content:flex-end;gap:8px;width:100%;max-width:480px;margin:0 auto}
+.install-gate-language .select-chip{min-height:48px;margin:8px 0;border-radius:20px}
 
 /* Fluid loading (audit 2026-11-20): nothing half-made is ever drawn. */
 .native-viewer .facsimile>img{opacity:0}
@@ -792,7 +793,7 @@ html body .install-gate-language .select-chip{min-height:48px;margin:8px 0;borde
 .list-skeleton{display:flex;flex-direction:column;gap:0;padding:0 0 8px}
 /* Under a search form the silhouette keeps the 16 px a group gets from its neighbour (6 dec). */
 .catalogue-search~.list-skeleton{margin-top:16px}
-html body .list-skeleton>.m3-linear-progress{margin:0 0 8px;height:2px}
+.list-skeleton>.m3-linear-progress{margin:0 0 8px;height:2px}
 .skeleton-row{display:flex;align-items:center;gap:14px;min-height:72px;padding:12px 0;border-bottom:1px solid var(--muted-surface);animation:gdp-breathe 1.6s ease-in-out infinite}
 .skeleton-row.with-thumb{min-height:132px}
 .skeleton-thumb{width:92px;height:132px;flex:none;border-radius:6px;background:var(--muted-surface)}
@@ -802,7 +803,7 @@ html body .list-skeleton>.m3-linear-progress{margin:0 0 8px;height:2px}
 @keyframes gdp-breathe{50%{opacity:.55}}
 /* 17 dec (critique F4): a picture on its way breathes like the skeletons; the image-off mark is only for one that failed. */
 .thumbnail.waiting{animation:gdp-breathe 1.6s ease-in-out infinite}
-html body .search-screen .list-skeleton>.m3-linear-progress{display:none}
+.search-screen .list-skeleton>.m3-linear-progress{display:none}
 
 /* Touch screens: no hover background left behind after a tap (the vieira kept a circle). */
 
@@ -843,7 +844,7 @@ html body :where(button,[role=button],[role=tab],a[href],summary,label:has(>inpu
 /* Text the reader may want to copy stays selectable. */
 :where(.ocr-text,textarea,input,[contenteditable]){-webkit-user-select:text;user-select:text}
 @media (pointer:coarse){:where(input:not([type=checkbox]):not([type=radio]),textarea,select){font-size:max(16px,1em)}}
-html body .m3-sheet-body,html body .catalogue-chips{overscroll-behavior:contain}
+.m3-sheet-body,.catalogue-chips{overscroll-behavior:contain}
 html:not(:fullscreen) body .app{--bottom-inset:env(safe-area-inset-bottom,0px)}
 @media (display-mode:standalone){
  html:not(:fullscreen) body .app{padding-top:env(safe-area-inset-top,0px)}
@@ -858,7 +859,7 @@ html:not(:fullscreen) body .app{--bottom-inset:env(safe-area-inset-bottom,0px)}
  #root::after{content:'';position:fixed;inset:auto 0 0;height:env(safe-area-inset-bottom,0px);background:var(--surface);pointer-events:none;z-index:5}
 }
 .native-viewer .viewer-header,.native-viewer .viewer-footer{padding-left:max(4px,env(safe-area-inset-left,0px));padding-right:max(4px,env(safe-area-inset-right,0px))}
-html body .m3-sheet-body{padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px))}
+.m3-sheet-body{padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px))}
 
 /* Press highlight (src/ripple.ts): a fixed layer over the touched control, with its corners. */
 .gdp-ripple-layer{position:fixed;z-index:2147483000;pointer-events:none;contain:strict;opacity:0;background:var(--md-state-pressed)}
@@ -908,11 +909,11 @@ html body .m3-sheet-body{padding-left:max(20px,env(safe-area-inset-left,0px));pa
 /* (13 dec): wrapped, the 27 letters left the Z alone on a third line; three even rows of nine read as one index. */
 @media (min-width:600px){.letter-strip{flex-wrap:wrap;overflow:visible;row-gap:4px;display:grid;grid-template-columns:repeat(9,minmax(48px,1fr))}.letter-strip .letter-chip{width:auto}}
 /* The heading takes the focus when a screen opens, to be read; it is not a control. */
-html body :is(h1[tabindex="-1"],.backup-screen h3[tabindex="-1"],.m3-sheet,.m3-dialog,.modal):focus{outline:0}
+:is(h1[tabindex="-1"],.backup-screen h3[tabindex="-1"],.m3-sheet,.m3-dialog,.modal):focus{outline:0}
 /* Drawn at 36 or 40 dp, as in Android, and touched over 48 dp. */
-html body :is(.m3-filled-button,.m3-outlined-button,.m3-snackbar button){position:relative}
+:is(.m3-filled-button,.m3-outlined-button,.m3-snackbar button){position:relative}
 :is(.m3-filled-button,.m3-outlined-button)::before{content:"";position:absolute;inset:-4px 0}
-html body .m3-snackbar button::before{content:"";position:absolute;inset:-6px 0}
+.m3-snackbar button::before{content:"";position:absolute;inset:-6px 0}
 /* High contrast: what colour alone was saying gets an edge. */
 @media (forced-colors:active){
  :is(.page-title,.archive-section-bar,.tab-root-bar){border-image:none}
@@ -928,20 +929,20 @@ html body .m3-snackbar button::before{content:"";position:absolute;inset:-6px 0}
 @keyframes m3-fade-in{from{opacity:0}}
 @keyframes m3-menu-in{from{transform:scale(.95)}}
 @keyframes m3-dialog-in{from{transform:scale(.95)}}
-html body .m3-menu{animation:m3-menu-in var(--motion-menu) var(--ease-out),m3-fade-in var(--motion-menu) var(--ease-out)}
+.m3-menu{animation:m3-menu-in var(--motion-menu) var(--ease-out),m3-fade-in var(--motion-menu) var(--ease-out)}
 /* The catalogue's own dialogs (letter, year, image) arrive like the others: centred, from .95, never from nothing. */
-html body .modal-backdrop{animation:m3-fade-in var(--motion-dialog) var(--ease-out)}
+.modal-backdrop{animation:m3-fade-in var(--motion-dialog) var(--ease-out)}
 .modal{animation:m3-dialog-in var(--motion-dialog) var(--ease-out),m3-fade-in var(--motion-dialog) var(--ease-out)}
-html body .m3-dialog-scrim{animation:m3-fade-in var(--motion-dialog) var(--ease-out)}
-html body .m3-dialog{animation:m3-dialog-in var(--motion-dialog) var(--ease-out),m3-fade-in var(--motion-dialog) var(--ease-out)}
-@media (prefers-reduced-motion:reduce){html body .m3-menu{animation:m3-fade-in .1s linear}html body :is(.m3-dialog,.modal,.m3-dialog-scrim,.modal-backdrop){animation:m3-fade-in .15s linear}}
+.m3-dialog-scrim{animation:m3-fade-in var(--motion-dialog) var(--ease-out)}
+.m3-dialog{animation:m3-dialog-in var(--motion-dialog) var(--ease-out),m3-fade-in var(--motion-dialog) var(--ease-out)}
+@media (prefers-reduced-motion:reduce){.m3-menu{animation:m3-fade-in .1s linear}:is(.m3-dialog,.modal,.m3-dialog-scrim,.modal-backdrop){animation:m3-fade-in .15s linear}}
 /* Press feedback, only with motion on. Results appear together: the list is opened many times a day. */
 @media (prefers-reduced-motion:no-preference){
 :is(.m3-filled-button,.m3-outlined-button,.m3-text-button,.text-button,.icon-button,.select-chip,.catalogue-chip,.button,.load-more,.match-query){transition:transform .16s var(--ease-out),background-color .15s,border-color .15s}
 :is(.m3-filled-button,.m3-outlined-button,.m3-text-button,.text-button,.icon-button,.select-chip,.catalogue-chip,.button,.load-more,.match-query):active:not(:disabled){transform:scale(.97)}
 /* Cards that open something sink a touch less: a big surface moving 3 % reads as a lurch. Rows that fill
    the width (results, lists, menus, the bottom bar) only light up: they are pressed many times in a row. */
-html body :is(.native-continue,.section-tile){transition:transform .16s var(--ease-out)}
+:is(.native-continue,.section-tile){transition:transform .16s var(--ease-out)}
 :is(.native-continue,.section-tile):active{transform:scale(.98)}
 }
 @media (pointer:coarse){.search-screen :is(.text-button,.icon-button,.select-chip,.button,.load-more):active:not(:disabled){transform:none}}
@@ -958,12 +959,12 @@ html body .viewer-bibliography-wrap{display:grid;grid-template-rows:0fr;opacity:
 @media (prefers-reduced-motion:reduce){.viewer-bibliography-wrap,.viewer-bibliography-wrap.open{transition:opacity .1s linear,visibility 0s}}
 /* Entering selection in Gardados and a folder just created arrive instead of popping in. */
 @keyframes gdp-arrive{from{opacity:0;transform:scale(.9)}}@keyframes gdp-arrive-row{from{opacity:0;transform:scale(.95)}}
-@media (prefers-reduced-motion:no-preference){.archive-page-actions>.m3-checkbox{animation:gdp-arrive .15s var(--ease-out)}html body .shelf-pick.fresh{animation:gdp-arrive-row .15s var(--ease-out);transform-origin:left center}}
+@media (prefers-reduced-motion:no-preference){.archive-page-actions>.m3-checkbox{animation:gdp-arrive .15s var(--ease-out)}.shelf-pick.fresh{animation:gdp-arrive-row .15s var(--ease-out);transform-origin:left center}}
 /* Opened, closed or turned with the keyboard: no motion. */
 html[data-input=keyboard] body :is(.m3-menu,.m3-dialog,.m3-dialog-scrim,.m3-sheet,.m3-sheet-veil,.modal,.modal-backdrop){animation:none!important}
 html[data-input=keyboard] body .viewer-bibliography-wrap{transition:none!important}
 /* More contrast asked by the system: floating surfaces get a defined edge (Apple, Increase Contrast). */
-@media (prefers-contrast:more){html body :is(.m3-sheet,.m3-menu,.m3-dialog,.m3-snackbar){outline:1px solid var(--ink);outline-offset:-1px}}
+@media (prefers-contrast:more){:is(.m3-sheet,.m3-menu,.m3-dialog,.m3-snackbar){outline:1px solid var(--ink);outline-offset:-1px}}
 
 /* The bar of Buscar and Explorar stays on top while the page scrolls under it, like the others. */
 .tab-root-bar{position:sticky;top:0;z-index:15}
@@ -1030,7 +1031,7 @@ html[data-input=keyboard] body .viewer-bibliography-wrap{transition:none!importa
 
 /* El botón se ve a 40 (Material) pero se toca a 48, como los de la línea de datos */
 /* Tabular figures only where numbers change in place or line up (see the note at the token block). */
-html body :is(.result-status,.viewer-page-count,.match-query small,.match-page-chip,.work-count,.archive-count,.catalogue-count,.catalogue-year,.catalogue-year-row,.backup-counts,.install-guide-number,.archive-page-label,.search-form-years,.viewer-footer select,input[type=number],.m3-linear-progress){font-variant-numeric:tabular-nums}
+:is(.result-status,.viewer-page-count,.match-query small,.match-page-chip,.work-count,.archive-count,.catalogue-count,.catalogue-year,.catalogue-year-row,.backup-counts,.install-guide-number,.archive-page-label,.search-form-years,.viewer-footer select,input[type=number],.m3-linear-progress){font-variant-numeric:tabular-nums}
 /* Safari draws Apple's font with its optical sizes only when it is allowed to. */
 @supports (font:-apple-system-body){html body,.native-home{font-optical-sizing:auto}}
 /* Entering the reader dims the room: the light screens do not cut to the dark stage, the stage
@@ -1053,7 +1054,7 @@ html.apple body *{letter-spacing:normal!important}
 /* Escritorio con barras de desprazamento clásicas (Windows, Linux): reservar o oco sempre para que a páxina non brinque ao cambiar entre pantallas curtas e longas. O visor ocupa a pantalla enteira e non o necesita. En móbil e Mac as barras flotan e isto non cambia nada. */
 @media (pointer:fine){html:not(:has(.native-viewer)){scrollbar-gutter:stable}}
 /* Reducir movemento: os cargadores quedan estáticos. A barra enche o ancho e o esqueleto conserva a forma da páxina ata que chega o contido. */
-@media (prefers-reduced-motion:reduce){html body .m3-linear-progress::after{width:40%;transform:none;animation:none}.page-skeleton::after{animation:none;opacity:0}.page-skeleton,.skeleton-row,.thumbnail.waiting{animation:none}}
+@media (prefers-reduced-motion:reduce){.m3-linear-progress::after{width:40%;transform:none;animation:none}.page-skeleton::after{animation:none;opacity:0}.page-skeleton,.skeleton-row,.thumbnail.waiting{animation:none}}
 .native-viewer{color:var(--ink)}
 
 /* Rediseño 28 nov 2026 (maqueta aprobada por Pedro): cada cosa en un solo sitio, «Tal día como hoxe»,
@@ -1134,8 +1135,8 @@ html.apple body *{letter-spacing:normal!important}
 .native-viewer .viewer-matchbar .match-query>span:not(.sr-only):not(.material-icon){min-width:min(10ch,100%);text-align:left;flex:1;font-size:var(--sp-16,1rem);font-weight:500;color:var(--ink)}
 .native-viewer .viewer-matchbar .match-query>small{flex:none;font-size:var(--sp-14,.875rem);color:var(--muted)}
 .match-query>small{display:inline-grid;justify-items:end}.match-query>small>:not(.sr-only){grid-area:1/1}.match-query>small>.match-sizer{visibility:hidden}
-html body .match-query .match-loading{display:block;width:24px;height:4px;align-self:center}
-html body .match-query .match-loading::after{animation-timing-function:linear}
+.match-query .match-loading{display:block;width:24px;height:4px;align-self:center}
+.match-query .match-loading::after{animation-timing-function:linear}
 .match-query .match-info{display:inline-flex;align-items:center;color:var(--primary)}
 .native-viewer .match-query:not(.viewer-matchbar .match-query)>small{justify-items:start}
 .native-viewer .viewer-footer{min-height:52px;padding:0;border-top:0;background:none}
@@ -1196,13 +1197,13 @@ html:fullscreen body .native-viewer .viewer-footer{padding-bottom:0}
 /* Inicio: o que vén despois da banda de «Tal día» respira igual que as outras seccións. */
 .on-this-day~.native-reading{margin-top:24px}
 /* Resultados (29 nov, noche): one row, Filtros and Orde, Seleccionar at the end. The pairs stay in the markup for meaning and order. */
-html body .search-screen .result-controls .m3-menu-anchor>.text-button{min-width:0;justify-content:flex-start}
+.search-screen .result-controls .m3-menu-anchor>.text-button{min-width:0;justify-content:flex-start}
 .search-screen .result-controls-group{display:contents}
 .search-screen .result-controls .text-button{justify-content:flex-start;white-space:nowrap}
 /* «Continuar lendo»: os datos do número caben en dúas liñas como moito; a tarxeta non medra co título. */
 .native-continue small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 /* Teléfonos de 320 px: co botón de pantalla completa, o nome da app non debe cortarse. */
-@media (max-width:359px){html body .tab-root-bar{padding-block:8px}.tab-root-bar h1,.tab-root-bar .tab-root-title{white-space:normal;overflow-wrap:anywhere;padding-right:0}}
+@media (max-width:359px){.tab-root-bar{padding-block:8px}.tab-root-bar h1,.tab-root-bar .tab-root-title{white-space:normal;overflow-wrap:anywhere;padding-right:0}}
 /* El fondo de la página sigue al tema elegido en Axustes, no sólo al modo del teléfono: Explorar y
  * Gardados no pintan fondo propio y dejaban ver el oscuro del primer pintado. */
 html body{background:var(--canvas);color:var(--ink)}
@@ -1254,10 +1255,10 @@ html[data-input=keyboard] body .native-search-field:focus-within{outline:2px sol
 
 /* «Gardar en», rebuilt (29 nov): one 8/16/24 rhythm, rows of 48, the general folder set apart. */
 
-html body .folder-sheet-add{display:flex;flex-direction:column;gap:8px;margin:8px 0 0}
-html body .folder-sheet-parent{align-items:center;gap:8px;font-size:var(--sp-14,.875rem);color:var(--muted)}
+.folder-sheet-add{display:flex;flex-direction:column;gap:8px;margin:8px 0 0}
+.folder-sheet-parent{align-items:center;gap:8px;font-size:var(--sp-14,.875rem);color:var(--muted)}
 
-html body .folder-sheet-add-actions{display:flex;justify-content:flex-end;gap:8px}
+.folder-sheet-add-actions{display:flex;justify-content:flex-end;gap:8px}
 
 /* Gardados, rebuilt (29 nov): folders are rows like bookmarks, not chips. The general folder
  * leads, set apart; each folder opens as its own step, so Back closes it. */
@@ -1302,8 +1303,8 @@ html body .folder-sheet-add-actions{display:flex;justify-content:flex-end;gap:8p
 .history-clear{margin:24px 0}
 
 /* O aviso do visor acompaña a cápsula. */
-html body .app.reading .m3-snackbar{background:var(--reader-snackbar);color:var(--reader-snackbar-ink);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08),0 8px 24px rgba(0,0,0,.45)}
-html body .app.reading .m3-snackbar button{color:var(--reader-snackbar-action)}
+.app.reading .m3-snackbar{background:var(--reader-snackbar);color:var(--reader-snackbar-ink);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08),0 8px 24px rgba(0,0,0,.45)}
+.app.reading .m3-snackbar button{color:var(--reader-snackbar-action)}
 
 /* Inicio (29 nov): a disabled «Buscar» still reads as the button it will be, never as a second
  * grey field under the real one; recent titles break between words, not inside them. */
@@ -1337,7 +1338,7 @@ html:fullscreen body :is(.page-title,.tab-root-bar,.archive.archive-saved>.toolb
 .about-group>.text-button{margin-left:-8px}
 
 .archive-sort-row .archive-count{margin-block:0}
-html body .m3-sheet-scrim.leaving,html body .m3-sheet-scrim.leaving>*{pointer-events:none}
+.m3-sheet-scrim.leaving,.m3-sheet-scrim.leaving>*{pointer-events:none}
 :is(.page-title,.archive-section-bar,.tab-root-bar)::after{opacity:0}
 :is(h1,h2,h3){text-wrap:balance}
 .result-note-wait{padding-top:4px;min-height:calc(4px + 2 * var(--sp-16,1rem))}@media (min-width:720px){.result-note-wait{min-height:calc(4px + var(--sp-16,1rem))}}
@@ -1372,18 +1373,18 @@ button.archive-tree-toggle:focus-visible{outline:2px solid var(--primary);outlin
 @starting-style{.archive-tree-children{opacity:0;transform:translateY(-4px)}}
 @media (prefers-reduced-motion:reduce){button.archive-tree-toggle>*,.archive-tree-children{transition:none}}
 /* A frase de achegar senta enriba da cápsula, sobre o papel. O papel é claro: vai nun recadro da superficie do visor. */
-html body .native-viewer .viewer-bottom>.viewer-zoom-hint,.native-viewer .turn-quiet{position:absolute;left:50%;bottom:calc(100% + 8px);z-index:2;transform:translateX(-50%);width:max-content;max-width:calc(100% - 32px);margin:0;padding:8px 16px;border-radius:8px;background:var(--surface);color:var(--ink);text-align:center;font-size:var(--sp-14, 0.875rem);line-height:1.35;pointer-events:none;box-shadow:0 2px 8px rgba(0,0,0,.35)}
+.native-viewer .viewer-bottom>.viewer-zoom-hint,.native-viewer .turn-quiet{position:absolute;left:50%;bottom:calc(100% + 8px);z-index:2;transform:translateX(-50%);width:max-content;max-width:calc(100% - 32px);margin:0;padding:8px 16px;border-radius:8px;background:var(--surface);color:var(--ink);text-align:center;font-size:var(--sp-14, 0.875rem);line-height:1.35;pointer-events:none;box-shadow:0 2px 8px rgba(0,0,0,.35)}
 /* Cartafol novo igual no visor e en Gardados: o oco do erro xa está reservado (30 nov) */
 .folder-field-error{min-height:16px;line-height:16px}.folder-field-error:empty{min-height:0;margin-bottom:0!important}
-html body .folder-sheet-add .m3-outlined-field{margin:4px 0 0}
+.folder-sheet-add .m3-outlined-field{margin:4px 0 0}
 /* O anel de foco só co teclado: tras tocar co dedo non queda un recadro (vídeo do 30 nov) */
 
 /* In the viewer the snackbar sits 8 px above the floating capsule. Rising half its height
  * (the default entry) drags it across the capsule, which reads as overlap (video 30 nov).
  * Here it lifts 6 px, never reaching the capsule. The fade uses the same 220 ms curve. */
-@starting-style{html body .app.reading .m3-snackbar{transform:translateY(6px)}}
-html body .app.reading .m3-snackbar[data-enter]{transform:translateY(6px)}
-@media (prefers-reduced-motion:reduce){@starting-style{html body .app.reading .m3-snackbar{transform:none}}html body .app.reading .m3-snackbar[data-enter]{transform:none}}
+@starting-style{.app.reading .m3-snackbar{transform:translateY(6px)}}
+.app.reading .m3-snackbar[data-enter]{transform:translateY(6px)}
+@media (prefers-reduced-motion:reduce){@starting-style{.app.reading .m3-snackbar{transform:none}}.app.reading .m3-snackbar[data-enter]{transform:none}}
 
 /* Tree arrow: a state layer the instant the finger lands, gone in 0.2 s once it lifts. */
 button.archive-tree-toggle{position:relative}
@@ -1556,7 +1557,7 @@ html[data-input=keyboard] body .native-viewer .guide-card{animation:none!importa
 .archive-saved .archive-native-note{margin-top:8px}
 .archive-saved .archive-native-note span{font-size:var(--sp-16,1rem);line-height:1.35}
 /* The one native dropdown, same row as the sheet's other controls. */
-html body .folder-sheet-parent select{flex:1;min-width:0;border:1px solid var(--md-outline-variant);border-radius:8px;background:transparent;color:var(--ink);font:inherit;padding:0 8px;min-height:48px}
+.folder-sheet-parent select{flex:1;min-width:0;border:1px solid var(--md-outline-variant);border-radius:8px;background:transparent;color:var(--ink);font:inherit;padding:0 8px;min-height:48px}
 /* Explorar was the only tab floating in the middle. The hole under the title weighed as much as the list, and the first row started late. It now starts under the bar, like the others; the free space stays below. */
 .app>main>.content.explore{margin-block:0}
 
@@ -1676,12 +1677,12 @@ html body .folder-sheet-parent select{flex:1;min-width:0;border:1px solid var(--
 /* (6 dec, 0.6.46): the first document's page number keeps its place, empty, until the work's own index says which page it is. */
 .hit-page-wait{visibility:hidden;font-variant-numeric:tabular-nums}
 /* (6 dec): the install strip is a quiet neutral band, lower, and its tonal button reads at AA on it. */
-html body .update-banner{background:var(--muted-surface);color:var(--ink);min-height:52px;padding-block:6px}
+.update-banner{background:var(--muted-surface);color:var(--ink);min-height:52px;padding-block:6px}
 .update-banner>span{display:flex;align-items:center;gap:10px;font-weight:500}
 .update-banner .text-button{position:relative;background:color-mix(in srgb,var(--primary) 8%,var(--muted-surface));color:var(--primary);min-height:40px}
 @media (hover:hover) and (pointer:fine){.update-banner .text-button:hover{background:color-mix(in srgb,var(--primary) 10%,var(--muted-surface))}}
 /* (6 dec): the viewer sheet keeps only what the header does not already do; the tiles share the row whatever their number. */
-html body .viewer-action-tiles{grid-template-columns:repeat(auto-fit,minmax(0,1fr))}
+.viewer-action-tiles{grid-template-columns:repeat(auto-fit,minmax(0,1fr))}
 /* (6 dec): the match arrows wear the search pill's tone, so they read as the search's, and the page arrows stay bare. */
 .native-viewer .viewer-matchbar>.icon-button.match-step{background:var(--glass-soft);width:44px;height:44px;margin-inline:2px}
 /* (6 dec): an empty Gardados says what lands here and where to start. */
@@ -1756,7 +1757,7 @@ p{text-wrap:pretty}
 .search-form .search-form-body+.text-button{margin-inline-start:-8px}
 .search-form .search-form-toggle{margin-inline-start:-12px;gap:8px}
 /* Auditoría 6 dec: one radius per control type. Every chip (filter, suggestion, choice) is the M3 8px; pills stay for buttons. */
-.search-form .native-chip,.catalogue-data .data-tabs .select-chip,html body .install-gate-language .select-chip{border-radius:8px}
+.search-form .native-chip,.catalogue-data .data-tabs .select-chip,.install-gate-language .select-chip{border-radius:8px}
 /* Gardados, arquitectura A (6 dec): the shelf of cartafoles, the «Con nota» filter and a page that carries its own work line. */
 /* Redesign 13 dec (Pedro: «parece una lista apilada sin más»): a lead card with the last pages, then the cartafoles as one group with covers. */
 .archive-saved .archive-folders.archive-shelf{display:flex;flex-direction:column;margin:16px 0 0;border:0}
@@ -1825,7 +1826,7 @@ p{text-wrap:pretty}
 .archive .archive-pick-bar{justify-content:flex-start}.archive .archive-pick-bar .pick-save{margin-left:auto}
 
 /* F4 (0.6.70): «Dentro de» as a list inside the sheet, not the system picker. */
-html body .folder-sheet-parent{display:block;min-height:0}
+.folder-sheet-parent{display:block;min-height:0}
 .folder-sheet-parent-toggle{display:flex;align-items:center;gap:8px;width:100%;min-height:48px;padding:0 4px;border:0;border-radius:8px;background:none;color:var(--muted);font:inherit;font-size:var(--sp-14,.875rem);text-align:left}
 .folder-sheet-parent-toggle>strong{flex:1;min-width:0;color:var(--ink);font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .folder-sheet-parent-list{display:flex;flex-direction:column;padding:0 0 8px}
@@ -1926,7 +1927,7 @@ html body .folder-sheet-parent{display:block;min-height:0}
 
 /* 13 dic: liña do tempo — pan-x só deixaba mover a franxa; cun dedo que empeza enriba e vai cara arriba a páxina tamén ten que ir. O navegador xa bloquea o eixe el só. */
 /* 13 dic: o botón de buscar de Inicio afúndese co mesmo tempo ca todos (160 ms). */
-html body .native-search-field>.icon-button.home-search-go{transition-duration:.16s}
+.native-search-field>.icon-button.home-search-go{transition-duration:.16s}
 @media (prefers-reduced-motion:reduce){.native-search-field>.icon-button.home-search-go:active{transform:translateY(-50%)}}
 /* 13 dic (Pedro aprobou): nas pantallas táctiles as barras son opacas, da mesma cor. O desenfoque
    recalculábase en cada fotograma do scroll e daba tirones en Android. Os filetes que separan a barra
@@ -1957,24 +1958,24 @@ html body .native-search-field>.icon-button.home-search-go{transition-duration:.
 /* 14 dic (Pedro, «Engadir a Conde»): na folla «Gardar en», o cartafol no que estás traballando vai primeiro, nunha fila tonal, a un toque. */
 /* 14 dic (Pedro: «todas las carpetas con el mismo formato»): as mesmas pezas en todas as vistas de Gardados,
    como en Resultados: o número enriba; debaixo «Con nota», «Orde» e, ao final, «Seleccionar». */
-html body .archive-saved .archive-sort-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"count count select" "chip tools tools";align-items:center;gap:4px 12px;min-height:0}
-html body .archive-saved .archive-sort-row>.archive-count{grid-area:count}
-html body .archive-saved .archive-sort-row>.select-chip{grid-area:chip}
-html body .archive-saved .archive-sort-row>.row{grid-area:tools;justify-content:flex-start;gap:4px;min-width:0}
+.archive-saved .archive-sort-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"count count select" "chip tools tools";align-items:center;gap:4px 12px;min-height:0}
+.archive-saved .archive-sort-row>.archive-count{grid-area:count}
+.archive-saved .archive-sort-row>.select-chip{grid-area:chip}
+.archive-saved .archive-sort-row>.row{grid-area:tools;justify-content:flex-start;gap:4px;min-width:0}
 /* 14 dic (115 % no Pixel): «Seleccionar» vai na liña do número, á dereita; así a fila de abaixo nunca se amorea. */
-html body .archive-saved .archive-sort-row>.archive-select{grid-area:select;justify-self:end;margin-inline-end:-8px}html body .archive-saved .archive-sort-row>.row{margin-inline-end:-8px}
-html body .archive-saved .archive-sort-row:not(:has(>.select-chip))>.row{grid-column:1/-1}
+.archive-saved .archive-sort-row>.archive-select{grid-area:select;justify-self:end;margin-inline-end:-8px}.archive-saved .archive-sort-row>.row{margin-inline-end:-8px}
+.archive-saved .archive-sort-row:not(:has(>.select-chip))>.row{grid-column:1/-1}
 /* As tarxetas de obra: o título e a data ocupan todo o ancho da columna; as accións van na súa fila, o ⋮ ao final. */
-html body .archive-saved .archive-page-actions{flex-wrap:wrap;row-gap:0;align-items:flex-start}
-html body .archive-saved .archive-page-actions>.archive-page-label{flex:1 1 100%;min-width:0}
-html body .archive-saved .archive-page-actions>.archive-item-menu{display:flex;align-items:center;flex:1 1 100%;margin:4px 0 -8px -12px}
-html body .archive-saved .archive-page-actions>.archive-item-menu>.icon-button:last-of-type{margin-inline-start:auto}
+.archive-saved .archive-page-actions{flex-wrap:wrap;row-gap:0;align-items:flex-start}
+.archive-saved .archive-page-actions>.archive-page-label{flex:1 1 100%;min-width:0}
+.archive-saved .archive-page-actions>.archive-item-menu{display:flex;align-items:center;flex:1 1 100%;margin:4px 0 -8px -12px}
+.archive-saved .archive-page-actions>.archive-item-menu>.icon-button:last-of-type{margin-inline-start:auto}
 /* 14 dic (Pedro: «añada la opción de reorganizar y mover las carpetas arriba, abajo o dentro de otras»): «Reorganizar»
    no título do nivel; mentres, cada fila deixa de abrir o cartafol e leva ↑ ↓ e «Mover a…». A orde gardada non se move soa. */
 .archive-shelf-tools{display:flex;align-items:center;gap:4px;margin-inline-end:-8px}
 .archive-shelf-head .archive-shelf-tools>.text-button{margin-inline-end:0}
-html body .archive-saved .archive-arrange-row{display:flex;align-items:center;position:relative;gap:14px;min-height:72px;padding:10px 4px 10px 12px;border:0;cursor:default}
-html body .archive-saved .archive-arrange-row:active{transform:none;background:none}
+.archive-saved .archive-arrange-row{display:flex;align-items:center;position:relative;gap:14px;min-height:72px;padding:10px 4px 10px 12px;border:0;cursor:default}
+.archive-saved .archive-arrange-row:active{transform:none;background:none}
 .archive-tree-block>.archive-arrange-row+.archive-arrange-row::before{content:"";position:absolute;top:0;right:0;left:70px;border-top:1px solid var(--outline)}
 .archive-arrange-row .archive-folder-row-name{flex:1 1 auto;min-width:0}
 /* 15 dec (worst-case test): one line left «Prensa agraria e …»; two lines name the cartafol being moved */
@@ -2003,11 +2004,11 @@ html[data-input=keyboard] body .native-search-field:focus-within:not(:has(input:
 .about-shortcuts-note{display:block;font:var(--md-body-m);color:var(--muted);margin-bottom:4px}
 .about-row>span.about-keys{flex:none;flex-direction:row;gap:4px}
 .about-keys kbd{min-width:32px;padding:2px 8px;border:1px solid var(--md-outline-variant);border-radius:8px;font:var(--md-body-m);color:var(--ink);text-align:center}
-html body :is(button,a,[role="button"],.archive-folder-row,.shelf-pick):focus:not(:focus-visible){outline:none;box-shadow:none}
+:is(button,a,[role="button"],.archive-folder-row,.shelf-pick):focus:not(:focus-visible){outline:none;box-shadow:none}
 /* «Gardar en» and «Mover a…» as the shelf of Gardados (14 dec): the page heads
    the sheet as a clipping, «Todo o gardado» is a quiet always-on card, then «Cartafoles» with «Novo» and one rounded
    block of cartafoles with their covers; subcartafoles fold behind a trailing toggle, as on the shelf. */
-html body .shelf-sheet-head{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:16px;margin:0 -20px;padding:4px 20px 16px;background:var(--surface)}
+.shelf-sheet-head{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:16px;margin:0 -20px;padding:4px 20px 16px;background:var(--surface)}
 .shelf-name{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
 .shelf-name>span{font-size:var(--sp-16,1rem);line-height:var(--sp-24,1.5rem);font-weight:500;color:var(--ink);overflow-wrap:anywhere}
 .shelf-name>strong{font-size:var(--sp-18,1.125rem);line-height:var(--sp-24,1.5rem);font-weight:600;color:var(--ink);overflow-wrap:anywhere}
@@ -2024,7 +2025,7 @@ html body .shelf-sheet-head{position:sticky;top:0;z-index:2;display:flex;align-i
 .shelf-always{display:flex;align-items:center;gap:16px;min-height:64px;padding:8px 16px;border-radius:16px;background:var(--md-surface-container-high);color:var(--primary)}
 .shelf-always .shelf-name>span{font-weight:600}
 .shelf-current{margin:8px 0 0;border-radius:16px;background:color-mix(in srgb,var(--primary) 10%,transparent)}
-html body .shelf-sheet-section{margin:24px 0 8px}
+.shelf-sheet-section{margin:24px 0 8px}
 .shelf-sheet-section h3{margin:0;font-size:var(--sp-18,1.125rem);line-height:1.3;font-weight:600}
 .shelf-sheet-group{border-radius:16px;background:var(--md-surface-container-high);overflow:hidden}
 .shelf-row{position:relative;display:flex;align-items:center}
@@ -2054,8 +2055,8 @@ html body .shelf-sheet-section{margin:24px 0 8px}
 .error .offline-note{font:var(--md-body-m);color:var(--muted);margin-top:-4px}
 /* «Organizar» (14 dec, Pedro): one page, its Nota and its cartafoles in one sheet. The sheet keeps one height
    however many cartafoles there are (its list scrolls inside) and closes with «Feito» in its fixed head. */
-html body .m3-sheet.fixed{height:min(78dvh,calc(100dvh - 72px))}
-html body .m3-sheet.fixed .m3-sheet-body{flex:1}
+.m3-sheet.fixed{height:min(78dvh,calc(100dvh - 72px))}
+.m3-sheet.fixed .m3-sheet-body{flex:1}
 .shelf-sheet-head>.shelf-done{flex:none;align-self:center;min-height:48px;margin-inline-end:-12px}
 .shelf-note{display:flex;align-items:center;gap:16px;width:100%;min-height:64px;margin:0 0 8px;padding:8px 16px;border:0;border-radius:16px;background:var(--md-surface-container-high);color:var(--primary);font:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .shelf-note .shelf-name>small{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
@@ -2090,10 +2091,10 @@ html body .m3-sheet.fixed .m3-sheet-body{flex:1}
 
 /* The archive's actions fit the small phone at enlarged type without giving up the 48px touch areas. */
 @media (max-width:380px){
- html body .archive-saved .archive-sort-row>.row{margin-inline-end:0;justify-self:stretch;min-width:0}
- html body .archive-saved .archive-sort-row .m3-menu-anchor{flex:1;min-width:0}
- html body .archive-saved .archive-sort-row .m3-menu-anchor>.text-button{min-width:0;width:100%;padding-inline:4px;justify-content:flex-start;white-space:normal;text-align:left;overflow-wrap:anywhere}
- html body .archive .archive-pick-bar{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:4px;padding-inline:16px}
+ .archive-saved .archive-sort-row>.row{margin-inline-end:0;justify-self:stretch;min-width:0}
+ .archive-saved .archive-sort-row .m3-menu-anchor{flex:1;min-width:0}
+ .archive-saved .archive-sort-row .m3-menu-anchor>.text-button{min-width:0;width:100%;padding-inline:4px;justify-content:flex-start;white-space:normal;text-align:left;overflow-wrap:anywhere}
+ .archive .archive-pick-bar{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:4px;padding-inline:16px}
  .archive .archive-pick-bar>button{min-width:48px;padding-inline:4px;white-space:normal;font-size:var(--sp-14,.875rem);line-height:var(--sp-20,1.25rem);min-height:48px}
  .archive .archive-pick-bar>.pick-save{min-width:0;width:100%;margin-inline:0;text-align:center;overflow-wrap:anywhere}
 }
@@ -2189,7 +2190,7 @@ html[data-input=keyboard] body .native-about details.about-preference>.about-dis
 .native-about .about-version{display:block;text-align:start;min-height:44px;padding:4px 0;background:none;border:0}
 .native-about .about-language-chips{padding-block-end:8px}
 .day-criteria{margin-bottom:12px;color:var(--muted);font:var(--md-body-m)}
-html body .viewer-action-tiles{display:flex;gap:0;background:var(--surface-high);border-radius:16px}
+.viewer-action-tiles{display:flex;gap:0;background:var(--surface-high);border-radius:16px}
 .viewer-action-tiles .viewer-action-tile{flex:1;min-width:0;background:transparent}
 .viewer-action-tiles .viewer-action-tile.on{color:var(--primary)}
 .native-viewer .viewer-matchbar>.icon-button.match-step{width:48px;height:48px;margin:0;background:transparent}
@@ -2267,7 +2268,7 @@ html body .viewer-action-tiles{display:flex;gap:0;background:var(--surface-high)
 .passages:not(.editing) .multiple button{padding-inline:2px}
 @media(max-width:360px){.passages:not(.editing) .multiple button:not([aria-label]){font-size:.77rem}}
 .passage-layer.editing i:not(.selected){opacity:.55}
-.viewer-bottom:has(.passages.editing)>:not(.passages){display:none!important}
+.viewer-bottom:has(.passages.editing)>:not(.passages){display:none}
 .passages>div{display:flex;align-items:center;justify-content:space-evenly;flex-wrap:wrap}
 .passages{font:var(--md-label-l);text-align:center}
 .passages p{margin:6px 12px;color:var(--ink)}
@@ -2276,8 +2277,8 @@ html body .viewer-action-tiles{display:flex;gap:0;background:var(--surface-high)
 .passages button:disabled{opacity:.42}
 .passages button:active{background:var(--surface-high)}
 .passages .passage-save{background:var(--primary);color:var(--surface);padding-inline:20px}
-html body .m3-snackbar:has(button+button){flex-wrap:wrap;justify-content:flex-end;gap:2px}
-html body .m3-snackbar:has(button+button) span{min-width:105px}
+.m3-snackbar:has(button+button){flex-wrap:wrap;justify-content:flex-end;gap:2px}
+.m3-snackbar:has(button+button) span{min-width:105px}
 .pdf-paper{position:relative;width:max-content;margin:auto}
 .pdf-reader .passages{color:var(--ink);background:var(--surface);padding-bottom:var(--bottom-inset,0px)}
 .passage-layer i.edge:before{left:0;transform:rotate(180deg)}
@@ -2318,8 +2319,8 @@ html body .m3-snackbar:has(button+button) span{min-width:105px}
  .estoxo{padding-inline:0}
  .estoxo-grid .viewer-action-tile{font-size:var(--sp-13,.8125rem)}
 }
-html body .m3-sheet:has(.estoxo){max-width:520px}
-html body .m3-sheet-body:has(.estoxo){padding:0 12px max(8px,var(--bottom-inset,0px))}
+.m3-sheet:has(.estoxo){max-width:520px}
+.m3-sheet-body:has(.estoxo){padding:0 12px max(8px,var(--bottom-inset,0px))}
 .estoxo{padding:0}
 .estoxo-grid .viewer-action-tile{min-height:64px}
 .estoxo-head .icon-button{width:44px;height:44px}
@@ -2400,5 +2401,5 @@ html body .m3-sheet-body:has(.estoxo){padding:0 12px max(8px,var(--bottom-inset,
  .native-viewer .desk-nav .viewer-page-count{font-size:var(--sp-14,.875rem)}
  .native-viewer .viewer-footer>.page-find:focus-visible{outline-offset:-3px}
 }
-html body .viewer-text-sheet .ocr-note{margin:0 0 12px;flex:none}
-html body .list-skeleton .skeleton-wait{margin:12px 16px 0}
+.viewer-text-sheet .ocr-note{margin:0 0 12px;flex:none}
+.list-skeleton .skeleton-wait{margin:12px 16px 0}

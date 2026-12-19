@@ -28,3 +28,9 @@ test('os menús paran enriba da barra de pestanas', () => {
 test('o visor está enteiro', () => {
   assert.ok(viewer.includes('export default function Viewer'));
 });
+
+test('a folla non volve encher de «html body» nin de !important', () => {
+  // 19 dic 2026: quedan só as regras que precisan esa forza para gañar a outra; o resto non cambiaba nada na pantalla.
+  assert.ok(css.split('html body ').length - 1 <= 14, 'html body');
+  assert.ok(css.split('!important').length - 1 <= 23, '!important');
+});
