@@ -270,7 +270,9 @@ test('o carrusel indica e anuncia a posición tras un desprazamento', async ({pa
   await expect(position).toHaveText('3/3');
   for (const width of [380,381]) {
     await page.setViewportSize({width,height:844});
-    await expect(row.locator('.house-rec-image').first()).toHaveCSS('height','150px');
+    const image=row.locator('.house-rec-image').first();
+    await expect(image).toHaveCSS('aspect-ratio','2.25 / 1');
+    await expect.poll(()=>image.evaluate(el=>el.getBoundingClientRect().height)).toBeCloseTo(133.33,1);
   }
   await page.setViewportSize({width:800,height:844});
   await row.evaluate(el => {el.scrollLeft = el.scrollWidth;});
