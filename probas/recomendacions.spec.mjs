@@ -53,6 +53,8 @@ test.describe('quien visita', () => {
     // Guía tipográfica: the card's note speaks with the admin's voice, the same --reco-voice as the comment in the viewer.
     const voice = await section.locator('.house-rec-note').first().evaluate(note => { const probe = document.createElement('span'); probe.style.color = 'var(--reco-voice)'; document.body.append(probe); const want = getComputedStyle(probe).color; probe.remove(); return {got: getComputedStyle(note).color, want}; });
     expect(voice.got).toBe(voice.want);
+    // DESIGN.md › escala: no 13 px; the work and date under each card go at 14.
+    expect(await section.locator('.house-rec-source strong').first().evaluate(el => getComputedStyle(el).fontSize)).toBe('14px');
     // The card shows the marked fragment, framed from the page itself, filling its window.
     await expect(section.locator('img.house-rec-frame.framed')).toBeVisible();
     const frame = await section.locator('.house-rec-image').first().evaluate(box => {const b = box.getBoundingClientRect(), i = box.querySelector('img').getBoundingClientRect(); return {wide: i.width / b.width, covers: i.left <= b.left + .5 && i.right >= b.right - .5 && i.top <= b.top + .5 && i.bottom >= b.bottom - .5};});

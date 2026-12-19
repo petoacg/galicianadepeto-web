@@ -2175,7 +2175,7 @@ html[data-input=keyboard] body .native-search-field:focus-within:not(:has(input:
 .house-recs-row .house-rec-image{margin-bottom:4px}
 .house-recs-row .house-rec-note{font:400 var(--sp-14,.875rem)/1.4 var(--md-font);text-wrap:balance;margin:0;overflow-wrap:anywhere}
 .house-recs-row .house-rec-source{flex-flow:row wrap;align-items:baseline;gap:0 12px;margin-top:0}
-.house-recs-row .house-rec-source :is(strong,small){font:400 var(--sp-13,.8125rem)/1.4 var(--md-font);white-space:normal;overflow-wrap:anywhere}
+.house-recs-row .house-rec-source :is(strong,small){font:400 var(--sp-14,.875rem)/1.4 var(--md-font);white-space:normal;overflow-wrap:anywhere}
 .house-recs-row .house-rec-source strong{font-weight:500}
 .house-rec-source strong,.house-rec-source small{color:var(--muted);font:var(--md-body-m)}
 .native-about summary,.day-criteria summary{color:var(--ink);display:flex;align-items:center;gap:12px;min-height:48px;cursor:pointer;list-style:none}
