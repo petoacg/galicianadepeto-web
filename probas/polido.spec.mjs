@@ -2,8 +2,10 @@
 import {test, expect} from '@playwright/test';
 import {fileURLToPath} from 'node:url';
 import {serve} from './servidor.mjs';
-import {simulate} from './galiciana.mjs';
+import {simulate, obra} from './galiciana.mjs';
 
+// Unha obra con texto recoñecido e outra só con páxinas, como as dá Galiciana: as probas non dependen da rede.
+const conSenTexto = `<html><body><div class="navegacion_resultados">1 al 2 de 2</div><div class="nav_registros"><div class="nav_registro"><span class="titulo">${obra.title}</span><div class="unidad_textual"><a href="grupo.do?path=${obra.path}&posicion=2&idImagen=7002" data-analytics-recordtitle="${obra.title}">Páxina 2</a><ul class="texto_ocurrencias"><li>O porto de Vigo</li></ul></div></div><div class="nav_registro"><span class="titulo">Folla sen texto</span><a href="grupo.do?path=900004&posicion=1&idImagen=7101" data-analytics-recordtitle="Folla sen texto">Folla sen texto</a></div></div></body></html>`;
 const root = fileURLToPath(new URL(process.env.GDP_SITE ?? '../', import.meta.url));
 let site;
 test.beforeAll(async () => { site = await serve(root); });
@@ -23,6 +25,7 @@ test('Hemeroteca: mentres carga, a silueta da lista vai baixo o buscador e nada 
 });
 
 for (const language of ['gl', 'es']) test(`Resultados a 320 px (${language}): Filtros, Orde e Seleccionar caben nunha fila`, async ({page, context}) => {
+  await simulate(context, []);
   await context.addInitScript(l => localStorage.setItem('ui_language', l), language);
   await page.setViewportSize({width: 320, height: 760});
   await page.goto(site.url + '#screen=search&preset=' + encodeURIComponent(JSON.stringify({query: 'Vigo'})));
@@ -104,7 +107,8 @@ for (const [language,label] of [['gl','Buscar no documento'],['es','Buscar en el
   await expect(page.locator('.about-shortcuts')).toContainText(label);
 });
 
-test('o sorteo de Explorar pode escoller anos afastados do mes de hoxe', async ({page}) => {
+test('o sorteo de Explorar pode escoller anos afastados do mes de hoxe', async ({page, context}) => {
+  await simulate(context, []);
   await page.addInitScript(() => { Math.random = () => 0; });
   await page.goto(site.url + '#screen=explore');
   const date = page.locator('.explore-day-date');
@@ -171,12 +175,13 @@ for (const theme of ['dark','light']) for (const language of ['gl','es']) test(`
 
 // 6 dec: as obras sen texto recoñecido van ao final, pregadas; as que teñen texto van diante.
 test('Resultados: as obras sen texto recoñecido quedan pregadas ao final', async ({page, context}) => {
+  await simulate(context, [], () => 0, {resultados: () => conSenTexto});
   await context.addInitScript(() => localStorage.setItem('gdp_hint_result_actions', '1'));
   await page.setViewportSize({width: 390, height: 844});
   await page.goto(site.url + '#screen=search&preset=' + encodeURIComponent(JSON.stringify({query: 'Vigo'})));
   await expect(page.locator('.work').first()).toBeVisible({timeout: 60000});
   const toggle = page.locator('.silent-toggle');
-  if (!await toggle.count()) test.skip(true, 'Galiciana deu só obras con texto');
+  await expect(toggle).toBeVisible();
   const before = await page.locator('.work').count();
   expect(await page.locator('.work').evaluateAll(works => works.every(w => w.querySelector('.snippet')))).toBe(true);
   await expect(toggle).toHaveAttribute('aria-expanded', 'false');
