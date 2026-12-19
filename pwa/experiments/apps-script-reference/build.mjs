@@ -105,11 +105,17 @@ if (endpoint) {
   // tools and their font arrive only when a PDF is asked for; everything is kept by sw.js.
   await rm(new URL('assets/',site),{recursive:true,force:true});
   await rm(new URL('fonts/',site),{recursive:true,force:true});
+  const appVersion = (await readFile(new URL('src/version.ts',project),'utf8')).match(/APP_VERSION = '([^']+)'/)?.[1];
+  if (!appVersion) throw Error('No se pudo leer la versión de src/version.ts.');
   const split = await build({
     absWorkingDir: fileURLToPath(project), entryPoints: {app:'src/main.tsx'}, outdir: 'out', write: false,
     bundle: true, minify: true, splitting: true, format: 'esm', target: 'es2022', charset: 'utf8',
     entryNames: '[name]-[hash]', chunkNames: 'c-[hash]', metafile: true,
     define: { 'process.env.NODE_ENV': '"production"' }, jsx: 'automatic', external: ['/fonts/*'],
+    // The number lives in index.html (gdpAppVersion), not inside a chunk: a chunk's name changes with
+    // its content and with that of every chunk it imports, so a version bump used to rename them all.
+    plugins: [{name:'version-in-page', setup(b){b.onResolve({filter:/(^|\/)version$/},args=>args.importer.includes('/src/')?{path:'version',namespace:'gdp-version'}:undefined);
+      b.onLoad({filter:/.*/,namespace:'gdp-version'},()=>({contents:"export const APP_VERSION=globalThis.gdpAppVersion||'';",loader:'js'}))}}],
   });
   await mkdir(new URL('assets/',site),{recursive:true});
   await mkdir(new URL('fonts/',site),{recursive:true});
@@ -240,7 +246,7 @@ if (endpoint) {
     // not on Apple devices, which read in their own (main.tsx, html.apple).
     '<script>(function(){function p(h,t){var l=document.createElement("link");l.rel="preload";l.as="font";l.type=t;l.crossOrigin="";l.href=h;document.head.appendChild(l)}' +
     'p("./fonts/' + iconFont + '","font/ttf");p("./fonts/' + filledFont + '","font/ttf");if(/Macintosh|iPhone|iPad|iPod/.test(navigator.userAgent))document.documentElement.classList.add("apple");else p("./fonts/' + textFont + '","font/woff2")})()</script>' +
-    '<script>globalThis.gdpAppsScriptEndpoint=' + JSON.stringify(apiUrl.href) + ';globalThis.gdpFail=function(){' + failure + 'navigator.serviceWorker?.getRegistration().then(r=>r?.waiting?.postMessage({type:"ACTIVATE"}));};</script>' + earlyRecos + coverHint + '<title>').replace('</head>', () => '<link rel="stylesheet" href="./assets/' + entryCss + '"></head>') +
+    '<script>globalThis.gdpAppVersion=' + JSON.stringify(appVersion) + ';globalThis.gdpAppsScriptEndpoint=' + JSON.stringify(apiUrl.href) + ';globalThis.gdpFail=function(){' + failure + 'navigator.serviceWorker?.getRegistration().then(r=>r?.waiting?.postMessage({type:"ACTIVATE"}));};</script>' + earlyRecos + coverHint + '<title>').replace('</head>', () => '<link rel="stylesheet" href="./assets/' + entryCss + '"></head>') +
     '<script src="./assets/' + transportName + '"></script>' +
     // Start the one Home request while the module graph loads. Its first published crop can
     // then be discovered before React mounts; the full page keeps its existing viewer warmup.
