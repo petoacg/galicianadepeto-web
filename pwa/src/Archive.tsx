@@ -74,7 +74,7 @@ function Archive({route,navigate,onOpen,onSearch,onBack,onBackup,onHome,restoreP
    if(!alive)return;indexesAhead([...snap.hits].sort((a,b)=>(b.savedAt||0)-(a.savedAt||0)).map(h=>h.path),25);
    for(const path of paths){if(!alive)return;try{const work=await workForSearch(path);if(!alive)return;await store.settleWork(path,work.pages);done.add(path);try{localStorage.setItem(KEY,JSON.stringify([...done].slice(-4000)))}catch{/* only a shortcut */}}catch{/* tried again on the next visit */}}
   })().catch(()=>{});return()=>{alive=false}},[]);
- // «Ver todos» in Inicio (6 dec) opens «Todo o gardado» by last activity.
+ // «Ver gardados» en Inicio opens «Todo o gardado» by last activity.
  useEffect(()=>{if(browseReady&&fromRecent)setSort('recent')},[browseReady,fromRecent]);
  const openShelf=()=>{
   browseTouched.current=true;

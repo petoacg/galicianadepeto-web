@@ -155,7 +155,7 @@ test('desde Inicio, Ver cartafoles abre o estante e Atrás volve a Inicio', asyn
     await page.getByRole('button', {name: /^Gardar páxina/}).first().click();
     await expect(page.getByRole('button', {name: /^Quitar de Gardados/})).toHaveCount(1);
     await page.goto(site.url + '#screen=home'); await page.reload();
-    const showAll = page.getByRole('button', {name: 'Ver todos', exact: true});
+    const showAll = page.getByRole('button', {name: 'Ver gardados', exact: true});
     const list = page.getByRole('heading', {name: 'Todo o gardado'});
     const shelf = page.getByRole('navigation', {name: 'Cartafoles'});
     await showAll.click(); await expect(list).toBeVisible();
@@ -181,6 +181,23 @@ test('desde Inicio, Ver cartafoles abre o estante e Atrás volve a Inicio', asyn
     await showAll.click(); await expect(list).toBeVisible();
     await page.locator('.bottom-nav').getByRole('button', {name: 'Gardados'}).click();
     await expect(shelf).toBeVisible();
+  } finally { await context.close(); }
+});
+
+test('en español, Inicio identifica el destino de los guardados recientes', async ({browser}) => {
+  const context = await browser.newContext({viewport: {width: 320, height: 760}});
+  await context.addInitScript(() => localStorage.setItem('ui_language','es'));
+  await simulate(context, []); const page = await context.newPage();
+  try {
+    await page.goto(site.url + '#screen=search&preset=' + encodeURIComponent(JSON.stringify({query: 'mestre canteiro', fullText: true})));
+    await page.getByRole('button', {name: /Guardar página/}).first().click();
+    await expect(page.getByRole('button', {name: /^Quitar de Guardados/})).toHaveCount(1);
+    await page.goto(site.url + '#screen=home'); await page.reload();
+    const showSaved = page.getByRole('button', {name: 'Ver guardados', exact: true});
+    await expect(showSaved).toBeVisible();
+    await expect(showSaved).toBeInViewport();
+    await showSaved.click();
+    await expect(page.getByRole('heading', {name: 'Todo lo guardado'})).toBeVisible();
   } finally { await context.close(); }
 });
 

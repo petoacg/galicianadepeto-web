@@ -92,7 +92,7 @@ export default function Home({initialArchive, initialReading, onOpen, onOpenReco
       {data && <section className="native-saved">
         <div className="native-saved-heading">
           <h2>{tr('Gardado hai pouco','Guardado hace poco')}</h2>
-          {saved.length > 0 && <button className="text-button" onClick={() => navigate({screen: 'saved', folder: ARCHIVADOR, recent: true})}>{'Ver todos'}</button>}
+          {saved.length > 0 && <button className="text-button" onClick={() => navigate({screen: 'saved', folder: ARCHIVADOR, recent: true})}>{tr('Ver gardados','Ver guardados')}</button>}
         </div>
         <div className="native-saved-gallery">
           {!saved.length && <div className="native-saved-item native-empty">
