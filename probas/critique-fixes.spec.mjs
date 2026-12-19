@@ -10,7 +10,7 @@ test.afterAll(async () => {await site?.close();});
 const results = '<html><body><div class="navegacion_resultados">1 al 1 de 1</div><div class="nav_registros"><div class="nav_registro"><span class="titulo">El Pueblo Gallego</span><div class="unidad_textual"><a href="grupo.do?path=900001&amp;posicion=2&amp;idImagen=7002">Páxina 2</a><ul class="texto_ocurrencias"><li>O primeiro canteiro</li><li>Outro canteiro na páxina</li></ul></div></div></div></body></html>';
 const route = '#screen=search&preset=' + encodeURIComponent(JSON.stringify({query: 'canteiro'}));
 
-test('Inicio prioriza retomar lectura, axuda e atallos de navegación están descubribles', async ({page,context}) => {
+test('Inicio deixa retomar a lectura ao final e mantén descubribles a axuda e os atallos', async ({page,context}) => {
   await simulate(context, [], undefined, {recos:{items:[{path:'900002',position:1,imageId:'8002',title:'El Pueblo Gallego',parentTitle:'El Pueblo Gallego 1975 maio 13',note:'Unha proba.',zones:[]}],publicado:Date.now()}});
   await page.setViewportSize({width: 390, height: 844});
   await page.goto(site.url + '?captura#screen=home');
@@ -30,10 +30,18 @@ test('Inicio prioriza retomar lectura, axuda e atallos de navegación están des
   const readingOrder = await page.evaluate(() => ({
     reading: document.querySelector('.native-reading')?.getBoundingClientRect().top,
     recommendations: document.querySelector('.house-recs')?.getBoundingClientRect().top,
+    today: document.querySelector('.on-this-day')?.getBoundingClientRect().top,
+    saved: document.querySelector('.native-saved')?.getBoundingClientRect().top,
+    next: document.querySelector('.native-reading')?.nextElementSibling,
   }));
   expect(readingOrder.reading).toBeDefined();
   expect(readingOrder.recommendations).toBeDefined();
-  expect(readingOrder.reading).toBeLessThan(readingOrder.recommendations);
+  expect(readingOrder.today).toBeDefined();
+  expect(readingOrder.saved).toBeDefined();
+  expect(readingOrder.reading).toBeGreaterThan(readingOrder.recommendations);
+  expect(readingOrder.reading).toBeGreaterThan(readingOrder.today);
+  expect(readingOrder.reading).toBeGreaterThan(readingOrder.saved);
+  expect(readingOrder.next).toBeNull();
   await page.keyboard.press('Alt+2');
   await expect(page.getByRole('navigation', {name: 'Navegación principal'}).getByRole('button', {name: 'Explorar', exact: true})).toHaveAttribute('aria-current', 'page');
   await page.keyboard.press('Alt+3');
