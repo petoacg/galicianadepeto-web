@@ -94,9 +94,9 @@ export default function Passages({crop,read,page,area,edit,auto,onEdit,focus}:Pr
  </div>,paper)}
  <div className={'passages'+(edit?' editing':'')}>
  {edit&&<>{!quote&&!note&&<Dismiss cancel={cancel}/>}<p role="status">{error||(current?tr('Toca ou arrastra para cambiar o subliñado.','Toca o arrastra para cambiar el subrayado.'):tr('Toca o inicio ou arrastra sobre o fragmento.','Toca el inicio o arrastra sobre el fragmento.'))}</p></>}
- <div className={step?'multiple':undefined}>
+ <div className={step?'multiple':undefined} role="group" aria-label={tr('Subliñados','Subrayados')}>
  {step&&<button aria-label={tr('Subliñado anterior','Subrayado anterior')} disabled={busy||!index} onClick={()=>go(index-1)}>‹</button>}
- {edit?<span aria-live="polite">{current?label:tr('Novo subliñado','Nuevo subrayado')}</span>:<button aria-label={step?`${tr("Subliñado","Subrayado")} ${index+1} de ${items.length}`:undefined} onClick={()=>focus(current)}>{step?label:tr('Ver subliñado','Ver subrayado')}</button>}
+ {edit?<span aria-live="polite">{current?label:tr('Novo subliñado','Nuevo subrayado')}</span>:<button className={step?'passage-count':undefined} aria-label={step?`${tr("Subliñado","Subrayado")} ${index+1} de ${items.length}`:undefined} onClick={()=>focus(current)}>{step?<><MaterialIcon name="edit" size={14}/>{label}</>:tr('Ver subliñado','Ver subrayado')}</button>}
  {step&&<button aria-label={tr('Subliñado seguinte','Subrayado siguiente')} disabled={busy||index>=items.length-1} onClick={()=>go(index+1)}>›</button>}
  {edit?<><button disabled={busy||!current} onClick={()=>select(items.length)} aria-label={tr('Engadir subliñado','Añadir subrayado')}>＋</button>
  <button disabled={busy||!current} onClick={()=>{lastQuote.current.splice(index,1);setItems(items.filter((_,i)=>i!==index));select(Math.max(0,index-1))}}>{tr('Quitar','Quitar')}</button></>:

@@ -1,7 +1,7 @@
 import {searchKey as criteria,distinctSearchIds} from './searchIdentity';
 import {forgetSearches} from './searches';
 import {tr} from './i18n';
-import {within,withParents} from './folders';
+import {within,withParents,same} from './folders';
 import {cachedWork,knownLabel,knownPosition,printedLabel} from './works';
 import {hitKey,rowKey,pdfPageNumber,parsePageKey} from './keys';
 import type { Hit, Passage, SearchPreset } from './types'
@@ -252,6 +252,7 @@ export const store={
  /** Once per device (6 dec): a note whose page was taken out of Gardados comes back as a saved page, since a note is part of its page. */
  async restoreLooseNotes(){let back=0;await update(p=>{const n=noteMap(p),rows=records(p),stash=mapping(p,'fav_stash'),have=new Set(rows.map(r=>rowKey(r)));for(const[key,note]of Object.entries(n)){const match=parsePageKey(key);if(!note.trim()||!match||have.has(key))continue;rows.push({...stash[key],...match,note,at:0});back++}if(back)writeFavs(p,rows)});return back},
  async addToFolder(keys:string[],name:string){await update(p=>{const m=mapping(p,'fav_folder_map');for(const key of keys)m[key]=[...new Set([...names(m[key]),name])];p.fav_folder_map=jsonPref(m)})},
+ async removeFromFolder(keys:string[],name:string){await update(p=>{const m=mapping(p,'fav_folder_map');for(const key of keys){const now=names(m[key]);if(!now.some(n=>same(n,name)))continue;const rest=now.filter(n=>!same(n,name));if(rest.length)m[key]=rest;else delete m[key];touch(p,key)}p.fav_folder_map=jsonPref(m)})},
  async createFolder(name:string){const clean=name.trim();if(!clean)throw Error(tr('Escribe o nome do cartafol.','Escribe el nombre de la carpeta.'));await update(p=>{const f=names(prefJson(p,'fav_folders',[]));for(const n of withParents([clean]))if(!f.some(x=>x.toLowerCase()===n.toLowerCase()))f.push(n);p.fav_folders=jsonPref(f)})},
  /** Renames a folder everywhere it is used (Android LocalStore.renameFolder). */
  async renameFolder(from:string,to:string){const old=from.trim(),next=to.trim();

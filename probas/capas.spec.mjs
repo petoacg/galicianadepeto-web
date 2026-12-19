@@ -411,3 +411,58 @@ test.describe('modo claro', () => {
     await expect(page.locator('.facsimile img').first()).toHaveCSS('filter','none');
   });
 });
+for (const [failureAt, dismissal] of [[1, 'escape'], [2, 'escape'], [3, 'escape'], [2, 'drag']]) {
+ test(`Organizar conserva e recupera o nome se falla a escritura ${failureAt} ao pechar con ${dismissal}`, async ({web: {page, open}}) => {
+  if (dismissal === 'drag') await page.emulateMedia({reducedMotion: 'no-preference'});
+  await open(visor); await expect(page.locator('.facsimile img').first()).toBeVisible();
+  await page.getByRole('button', {name: 'Estoxo'}).click();
+  await page.getByRole('button', {name: /^Cartafol/}).click();
+  await page.getByRole('button', {name: 'Novo cartafol'}).click();
+  const field = page.getByRole('textbox', {name: 'Nome do cartafol'});
+  await field.fill('Cartafol recuperado');
+  await page.evaluate(at => { const put = IDBObjectStore.prototype.put; let writes = 0; IDBObjectStore.prototype.put = function(value, key) { if (key === 'preferences' && ++writes === at) throw new DOMException('Full', 'QuotaExceededError'); return put.call(this, value, key); }; }, failureAt);
+  if (dismissal === 'escape') await page.keyboard.press('Escape');
+  else { const handle = page.locator('.m3-sheet-handle').last(); const box = await handle.boundingBox(); await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2); await page.mouse.down(); await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2 + 250, {steps: 8}); await page.mouse.up(); }
+  await expect(field).toBeVisible(); await expect(field).toHaveValue('Cartafol recuperado');
+  await expect(page.locator('.folder-sheet-error')).toBeVisible();
+  await page.getByRole('button', {name: 'Feito'}).click();
+  await expect(page.locator('.m3-sheet')).toHaveCount(0);
+  await page.getByRole('button', {name: 'Estoxo'}).click(); await page.getByRole('button', {name: /^Cartafol/}).click();
+  await expect(page.locator('.shelf-row', {hasText: 'Cartafol recuperado'}).getByRole('checkbox')).toBeChecked();
+ });
+}
+test('Organizar espera Crear antes de pechar e conserva a asignación', async ({web: {page, open}}) => {
+ await open(visor); await expect(page.locator('.facsimile img').first()).toBeVisible();
+ await page.getByRole('button', {name: 'Estoxo'}).click(); await page.getByRole('button', {name: /^Cartafol/}).click();
+ await page.getByRole('button', {name: 'Novo cartafol'}).click(); await page.getByRole('textbox', {name: 'Nome do cartafol'}).fill('Crear e pechar');
+ await page.evaluate(() => { const dialog = [...document.querySelectorAll('.m3-sheet')].at(-1); [...dialog.querySelectorAll('button')].find(b => b.textContent.trim() === 'Crear').click(); [...dialog.querySelectorAll('button')].find(b => b.textContent.trim() === 'Feito').click(); });
+ await expect(page.locator('.m3-sheet')).toHaveCount(0);
+ await page.getByRole('button', {name: 'Estoxo'}).click(); await page.getByRole('button', {name: /^Cartafol/}).click();
+ await expect(page.locator('.shelf-row', {hasText: 'Crear e pechar'}).getByRole('checkbox')).toBeChecked();
+});
+test('Organizar non deixa marcada unha selección que non se puido gardar', async ({web: {page, open}}) => {
+ await open(visor); await expect(page.locator('.facsimile img').first()).toBeVisible();
+ await page.getByRole('button', {name: 'Estoxo'}).click(); await page.getByRole('button', {name: /^Cartafol/}).click();
+ await page.getByRole('button', {name: 'Novo cartafol'}).click(); await page.getByRole('textbox', {name: 'Nome do cartafol'}).fill('Carpeta probada'); await page.getByRole('button', {name: 'Crear'}).click();
+ const check = page.locator('.shelf-row', {hasText: 'Carpeta probada'}).getByRole('checkbox'); await expect(check).toBeChecked();
+ await expect(page.locator('.folder-sheet-add')).toHaveCount(0);
+ await page.evaluate(() => { const put = IDBObjectStore.prototype.put; let failed = false; IDBObjectStore.prototype.put = function(value, key) { if (key === 'preferences' && !failed) { failed = true; throw new DOMException('Full', 'QuotaExceededError'); } return put.call(this, value, key); }; });
+ await check.click(); await expect(page.locator('.folder-sheet-error')).toBeVisible(); await expect(check).toBeChecked();
+});
+test('Crear lento conserva as outras eleccións e non perde o nome editado', async ({web: {page, open}}) => {
+ await open(visor); await expect(page.locator('.facsimile img').first()).toBeVisible();
+ await page.getByRole('button',{name:'Estoxo'}).click(); await page.getByRole('button',{name:/^Cartafol/}).click();
+ await page.getByRole('button',{name:'Novo cartafol'}).click(); const input=page.getByRole('textbox',{name:'Nome do cartafol'});
+ await input.fill('Primeiro'); await page.getByRole('button',{name:'Crear',exact:true}).click();
+ const first=page.locator('.shelf-row',{hasText:'Primeiro'}).getByRole('checkbox'); await expect(first).toBeChecked(); await expect(page.locator('.folder-sheet-add')).toHaveCount(0);
+ await page.getByRole('button',{name:'Novo cartafol'}).click(); await input.fill('Segundo');
+ await page.evaluate(() => {const descriptor=Object.getOwnPropertyDescriptor(IDBTransaction.prototype,'oncomplete'); let delayed=false;Object.defineProperty(IDBTransaction.prototype,'oncomplete',{...descriptor,set(fn){if(!delayed&&this.mode==='readwrite'){delayed=true;return descriptor.set.call(this,e=>setTimeout(()=>fn.call(this,e),1200))}return descriptor.set.call(this,fn)}})});
+ await page.getByRole('button',{name:'Crear',exact:true}).click();
+ await expect(input).toBeDisabled(); await expect(page.locator('.folder-sheet-add').getByRole('button',{name:'Cancelar'})).toBeDisabled();
+ await first.uncheck(); await expect(first).not.toBeChecked();
+ const second=page.locator('.shelf-row',{hasText:'Segundo'}).getByRole('checkbox'); await expect(second).toBeChecked(); await expect(page.locator('.folder-sheet-add')).toHaveCount(0);
+ await page.getByRole('button',{name:'Feito'}).click(); await expect(page.locator('.m3-sheet')).toHaveCount(0);
+ await page.getByRole('button',{name:'Estoxo'}).click(); await page.getByRole('button',{name:/^Cartafol/}).click();
+ await expect(page.locator('.shelf-row',{hasText:'Primeiro'}).getByRole('checkbox')).not.toBeChecked();
+ await expect(page.locator('.shelf-row',{hasText:'Segundo'}).getByRole('checkbox')).toBeChecked();
+});

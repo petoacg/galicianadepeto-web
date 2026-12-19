@@ -39,6 +39,17 @@ test('a orde dos cartafoles non cambia ao entrar e volver; Reorganizar sobe, bai
   await move.evaluate(el => Promise.all(el.getAnimations().map(a => a.finished)));
   const box = await move.boundingBox(), view = page.viewportSize();
   expect(box.y).toBeGreaterThanOrEqual(0); expect(box.y + box.height).toBeLessThanOrEqual(view.height + 1);
+  // Interrupt a destination's closing animation by tapping its opener again.
+  // Cancelling the reopened sheet must not execute the old destination.
+  await move.getByRole('button', {name: /^Conde/}).click();
+  await expect(move).toHaveClass(/leaving/);
+  await page.getByRole('button', {name: 'Mover «Gilberto» a…'}).evaluate(el=>el.click());
+  await expect(move).not.toHaveClass(/leaving/);
+  await move.getByRole('button',{name:'Cancelar'}).click();
+  await expect(move).toHaveCount(0);
+  await expect(rows).toHaveText(['Conde', 'Quintas', 'Gilberto']);
+  await page.getByRole('button', {name: 'Mover «Gilberto» a…'}).click();
+  await expect(move).toBeVisible();
   await move.getByRole('button', {name: /^Conde/}).click();
   await expect(rows).toHaveText(['Conde', 'Quintas']);
   await page.getByRole('button', {name: 'Feito'}).click();

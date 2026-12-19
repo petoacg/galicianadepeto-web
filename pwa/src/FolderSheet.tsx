@@ -20,15 +20,25 @@ import {NoteEditor} from './NoteEditor';
  * back down on dismissal (scrim tap, Escape, or a downward drag or flick on the handle or on
  * content scrolled to the top).
  */
-export function BottomSheet({label,onClose,children,tall=false,fixed=false}:{label:string;onClose:()=>void;children:(close:()=>void)=>ReactNode;tall?:boolean;/** One height whatever the list holds: the sheet never climbs as cartafoles are added; its list scrolls inside (14 dec). */fixed?:boolean}){
+export function BottomSheet({label,onClose,onReopen,beforeClose,children,tall=false,fixed=false}:{label:string;onClose:()=>void;onReopen?:()=>void;beforeClose?:()=>boolean|Promise<boolean>;children:(close:()=>void)=>ReactNode;tall?:boolean;/** One height whatever the list holds: the sheet never climbs as cartafoles are added; its list scrolls inside (14 dec). */fixed?:boolean}){
  const [leaving,setLeaving]=useState(false),[flung,setFlung]=useState(false),sheet=useRef<HTMLElement>(null),body=useRef<HTMLDivElement>(null),veil=useRef<HTMLDivElement>(null);
  const drag=useRef<{y:number;y0:number;dy:number;samples:{y:number;t:number}[]}|null>(null);
  const closeRef=useRef(onClose);closeRef.current=onClose;
- const timer=useRef<number|undefined>(undefined);
+ const timer=useRef<number|undefined>(undefined),preparing=useRef(false),mounted=useRef(true);
+ // A pending write must complete before a sheet can leave.
+ function requestClose(commit:()=>void,restore?:()=>void){
+  if(preparing.current)return;
+  preparing.current=true;let result:boolean|Promise<boolean>;
+  try{result=beforeClose?.()??true}catch{preparing.current=false;restore?.();return}
+  if(typeof result==='boolean'){preparing.current=false;if(result)commit();else restore?.();return}
+  restore?.();body.current?.setAttribute('inert','');
+  void result.then(ok=>{if(!mounted.current)return;body.current?.removeAttribute('inert');preparing.current=false;if(ok)commit();else body.current?.querySelector<HTMLElement>('input:not([type=checkbox])')?.focus()}).catch(()=>{if(!mounted.current)return;body.current?.removeAttribute('inert');preparing.current=false});
+ }
  const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
  // Closed while it is still rising: it turns back from where it is, not from fully open.
  // 15 dec (interrupt test): it turned back at full speed in one frame (~200 px); now a spring takes the rise's own speed and carries it down.
- const close=()=>{if(leaving)return;const el=sheet.current,entry=el&&!reduced()&&!keyboardInput()?el.getAnimations().find(a=>(a as CSSAnimation).animationName==='m3-sheet-in'&&a.playState==='running'):undefined;
+ const close=()=>{if(leaving||preparing.current)return;requestClose(closeReady)};
+ const closeReady=()=>{const el=sheet.current,entry=el&&!reduced()&&!keyboardInput()?el.getAnimations().find(a=>(a as CSSAnimation).animationName==='m3-sheet-in'&&a.playState==='running'):undefined;
   if(el&&entry){const v=speedOf(el,entry);freeze();const ms=fall(v);timer.current=window.setTimeout(()=>closeRef.current(),ms);return}
   setLeaving(true);timer.current=window.setTimeout(()=>closeRef.current(),reduced()||keyboardInput()?0:200)};
  /** How fast the entrance is moving the sheet right now, in px/ms (negative: rising). */
@@ -60,15 +70,15 @@ export function BottomSheet({label,onClose,children,tall=false,fixed=false}:{lab
    v?.animate(values.map(y=>({opacity:Math.max(0,Math.min(1,1-y/h))})),{duration,easing:'linear'})}
   setFlung(false);setLeaving(false)}
  useEffect(()=>{if(!leaving)return;const back=layerOpener(sheet.current);if(!back)return;
-  const again=(e:Event)=>{if(!(e.target instanceof Node)||!back.contains(e.target))return;e.preventDefault();e.stopPropagation();clearTimeout(timer.current);rise()};
+  const again=(e:Event)=>{if(!(e.target instanceof Node)||!back.contains(e.target))return;e.preventDefault();e.stopPropagation();clearTimeout(timer.current);onReopen?.();rise()};
   document.addEventListener('click',again,true);return()=>document.removeEventListener('click',again,true)},[leaving]);
- useEffect(()=>()=>clearTimeout(timer.current),[]);
+ useEffect(()=>{mounted.current=true;return()=>{mounted.current=false;clearTimeout(timer.current)}},[]);
  const closeNow=useRef(close);closeNow.current=close;
  useBackDismiss(()=>closeNow.current());
  useLayer(sheet,()=>closeNow.current(),{leaving});useScrollLock();
  // While the finger is down the sheet is the finger. On release it closes if the flick would carry it
  // far enough (see release), and it leaves or returns from where it was let go, at the finger's speed.
- const begin=(y:number)=>{if(leaving)return;freeze();const from=Math.max(0,offset());drag.current={y:y-from,y0:y,dy:from,samples:[{y,t:performance.now()}]};shade(from)};
+ const begin=(y:number)=>{if(leaving||preparing.current)return;freeze();const from=Math.max(0,offset());drag.current={y:y-from,y0:y,dy:from,samples:[{y,t:performance.now()}]};shade(from)};
  const follow=(y:number)=>{const d=drag.current,el=sheet.current;if(!d||!el)return;const raw=y-d.y;d.dy=Math.max(0,raw);const t=performance.now();d.samples=[...d.samples.filter(p=>t-p.t<100),{y,t}];
   // Upwards there is nothing further: it gives a little, less the more you pull, instead of a hard stop.
   el.style.transform=`translateY(${raw<0?-rubberband(-raw,el.offsetHeight):raw}px)`;shade(d.dy)};
@@ -82,7 +92,7 @@ export function BottomSheet({label,onClose,children,tall=false,fixed=false}:{lab
   const v=veil.current;
   if(reduced()){el.style.transition='';el.style.transform='';if(v){v.style.transition='';v.style.opacity=''}if(away)close();return}
   // A flick leaves at the finger's speed: the time is what is left of the way at that speed (120–250 ms).
-  if(away){const ms=Math.round(Math.max(120,Math.min(250,velocity>0?(el.offsetHeight-d.dy)/velocity:200)));leave(ms);timer.current=window.setTimeout(()=>closeRef.current(),ms);return}
+  if(away){const ms=Math.round(Math.max(120,Math.min(250,velocity>0?(el.offsetHeight-d.dy)/velocity:200)));requestClose(()=>{if(beforeClose)freeze();leave(ms);timer.current=window.setTimeout(()=>closeRef.current(),ms)},rise);return}
   // It returns on a spring that starts at the finger's speed, so letting go has no seam.
   const h=el.offsetHeight||1,{values,duration}=springFrames(offset(),0,velocity);
   el.style.transition='';el.style.transform='';el.animate(values.map(y=>({transform:`translateY(${y}px)`})),{duration,easing:'linear'});
@@ -165,11 +175,11 @@ export function pageSavedText():string{const k='gdpeto-primeira-gardada';try{if(
 export function FolderSheet({hit,hits,onClose,onConfirmed}:{hit?:Hit;hits?:Hit[];onClose:()=>void;onConfirmed?:(folders:string[])=>void|Promise<void>}){
  const many=hits??[],bulk=!hit;
  const [folders,setFolders]=useState<string[]>([]),[selected,setSelected]=useState<string[]>([]),[draft,setDraft]=useState(''),[adding,setAdding]=useState(false),[parent,setParent]=useState(''),[error,setError]=useState(''),[fresh,setFresh]=useState(''),[picking,setPicking]=useState(false),[shelf,setShelf]=useState<Shelf>({hits:[],folderMap:{}}),[open,setOpen]=useState<string[]>([]);
- const [note,setNote]=useState<string|null>(null),[writing,setWriting]=useState(false);
+ const [note,setNote]=useState<string|null>(null),[writing,setWriting]=useState(false),[savingFolder,setSavingFolder]=useState(false);
  const field=useRef<HTMLInputElement>(null),addForm=useRef<HTMLFormElement>(null);
  // With the keyboard up the sheet is shorter: keep the new folder's «Crear» in sight (Pedro's video, 30 nov).
  useEffect(()=>{if(!adding)return;const show=()=>addForm.current?.scrollIntoView({block:'end'});const vv=window.visualViewport;vv?.addEventListener('resize',show);const t=setTimeout(show,350);return()=>{vv?.removeEventListener('resize',show);clearTimeout(t)}},[adding]);
- useEffect(()=>{let alive=true;void store.snapshot().then(s=>{if(!alive)return;const list=treeOrder(s.folders);setFolders(list);setShelf({hits:s.hits,folderMap:s.folderMap});let now:string[]=[];if(hit){now=(s.folderMap[hitKey(hit)]??[]).filter(n=>!same(n,ARCHIVADOR));setSelected(now);latest.current=now;setNote(Object.hasOwn(s.notes,hitKey(hit))?s.notes[hitKey(hit)]:hit.note??'')}
+ useEffect(()=>{let alive=true;void store.snapshot().then(s=>{if(!alive)return;const list=treeOrder(s.folders);setFolders(list);setShelf({hits:s.hits,folderMap:s.folderMap});let now:string[]=[];if(hit){now=(s.folderMap[hitKey(hit)]??[]).filter(n=>!same(n,ARCHIVADOR));setSelected(now);latest.current=now;committed.current=now;setNote(Object.hasOwn(s.notes,hitKey(hit))?s.notes[hitKey(hit)]:hit.note??'')}
   // Open only the branches that lead to a ticked cartafol or to the one in use: nothing chosen is ever folded out of sight.
   setOpen(ancestorsOf([...now,recentFolder(list)].filter(Boolean)))}).catch(e=>setError(errorText(e)));return()=>{alive=false}},[]);
  // The field opens with the cursor in it; closing it (Crear or Cancelar) gives focus back to
@@ -179,40 +189,65 @@ export function FolderSheet({hit,hits,onClose,onConfirmed}:{hit?:Hit;hits?:Hit[]
  const on=(name:string)=>selected.some(n=>same(n,name));
  // F3 (0.6.70, Pedro: «Marcas al momento»): every tick is stored as it is made, like Gmail's
  // labels. Nothing waits for a button, so closing the sheet never loses a choice.
- const latest=useRef<string[]>([]),changed=useRef(false),queue=useRef<Promise<void>>(Promise.resolve());
+ const latest=useRef<string[]>([]),committed=useRef<string[]>([]),changed=useRef(false),queue=useRef<Promise<void>>(Promise.resolve()),queued=useRef(0),sequence=useRef(0),queueFailed=useRef(false);
  const refreshShelf=async()=>{
   const snapshot=await store.snapshot();
   // The pending page will be saved when the sheet closes; include its persisted assignment in the live count.
   const current=hit&&!snapshot.hits.some(h=>hitKey(h)===hitKey(hit))&&snapshot.folderMap[hitKey(hit)]?.length?[...snapshot.hits,hit]:snapshot.hits;
   setShelf({hits:current,folderMap:snapshot.folderMap});
  };
- const apply=(next:string[],name:string,added:boolean)=>{setSelected(next);latest.current=next;changed.current=true;
+ const apply=(next:string[],name:string,added:boolean)=>{setSelected(next);latest.current=next;const seq=++sequence.current;queued.current++;
   queue.current=queue.current.then(async()=>{
-   if(hit){await store.setFolders(hit,[ARCHIVADOR,...next.filter(n=>!same(n,ARCHIVADOR))]);await refreshShelf();return}
-   if(added){await store.addToFolder(many.map(hitKey),name);await refreshShelf();return}
-   const map=(await store.snapshot()).folderMap;
-   for(const h of many){const now=map[hitKey(h)]??[];if(now.some(n=>same(n,name)))await store.setFolders(h,now.filter(n=>!same(n,name)))}
-   await refreshShelf();
-  }).catch(e=>setError(errorText(e)))};
+   if(hit){await store.setFolders(hit,[ARCHIVADOR,...next.filter(n=>!same(n,ARCHIVADOR))]);committed.current=next}
+   else if(added){await store.addToFolder(many.map(hitKey),name);committed.current=[...committed.current.filter(n=>!same(n,name)),name]}
+   else {await store.removeFromFolder(many.map(hitKey),name);committed.current=committed.current.filter(n=>!same(n,name))}
+   changed.current=true;await refreshShelf();
+  }).catch(e=>{queueFailed.current=true;setError(errorText(e))}).finally(()=>{queued.current--;if(seq===sequence.current){latest.current=committed.current;setSelected(committed.current)}})};
  const toggle=(name:string)=>on(name)?apply(selected.filter(n=>!same(n,name)),name,false):apply([...selected,name],name,true);
  const target=childName(parent,draft),clash=!!draft.trim()&&folders.some(n=>same(n,target));
- async function add(){if(!draft.trim()||clash)return;try{await store.createFolder(target);const s=await store.snapshot();setFolders(treeOrder(s.folders));setFresh(target);if(parent)setOpen(o=>[...new Set([...o,...ancestorsOf([target])])]);if(!on(target))apply([...selected,target],target,true);setDraft('');setAdding(false);setParent('');setPicking(false)}catch(e){setError(errorText(e))}}
+ const addJob=useRef<Promise<boolean>|null>(null);
+ function add(){if(!draft.trim()||clash||addJob.current)return;
+  setSavingFolder(true);const job=(async()=>{try{await store.createFolder(target);const s=await store.snapshot();setFolders(treeOrder(s.folders));setFresh(target);if(parent)setOpen(o=>[...new Set([...o,...ancestorsOf([target])])]);if(!latest.current.some(n=>same(n,target)))apply([...latest.current,target],target,true);setDraft('');setAdding(false);setParent('');setPicking(false);return true}catch(e){setError(errorText(e));return false}finally{setSavingFolder(false)}})();
+  addJob.current=job;void job.finally(()=>{if(addJob.current===job)addJob.current=null});
+ }
  // A name still in the field when the sheet goes is what the person meant: it is created and the page filed there, never dropped.
  const pending=useRef({adding,draft,clash,target});pending.current={adding,draft,clash,target};
- const finish=()=>{const p=pending.current;
-  if(p.adding&&p.draft.trim()){const name=p.target;queue.current=queue.current.then(async()=>{if(!p.clash)await store.createFolder(name);if(!latest.current.some(n=>same(n,name))){latest.current=[...latest.current,name];changed.current=true;if(hit)await store.setFolders(hit,[ARCHIVADOR,...latest.current.filter(n=>!same(n,ARCHIVADOR))]);else await store.addToFolder(many.map(hitKey),name)}})}
-  void queue.current.then(async()=>{if(changed.current)await onConfirmed?.(latest.current.filter(n=>!same(n,ARCHIVADOR)))}).catch(()=>{}).finally(onClose)};
+ const savePending=():boolean|Promise<boolean>=>{const p=pending.current;
+  if((!p.adding||!p.draft.trim())&&!changed.current&&!queued.current&&!queueFailed.current&&!addJob.current)return true;
+  return (async()=>{try{
+   const job=addJob.current;if(job&&!await job)return false;
+   await queue.current;
+   // A failed toggle stays visible as an error; do not announce it as saved.
+   if(queueFailed.current){queueFailed.current=false;return false}
+   if(!job&&p.adding&&p.draft.trim()){
+    const name=p.target;
+    // createFolder is idempotent even if filing failed after creation.
+    if(!p.clash)await store.createFolder(name);
+    if(!latest.current.some(n=>same(n,name))){const next=[...latest.current,name];
+     if(hit)await store.setFolders(hit,[ARCHIVADOR,...next.filter(n=>!same(n,ARCHIVADOR))]);
+     else await store.addToFolder(many.map(hitKey),name);
+     latest.current=next;committed.current=next;changed.current=true;
+    }
+   }
+   if(changed.current)await onConfirmed?.(latest.current.filter(n=>!same(n,ARCHIVADOR)));
+   changed.current=false;setError('');return true;
+  }catch(e){setError(errorText(e));return false}})();
+ };
+ const finish=()=>onClose();
  // Ticks folded away inside a closed branch are said on the branch, so a choice is never hidden.
  const inside=(name:string)=>selected.filter(n=>!same(n,name)&&within(n,name)).length;
  const current=recentFolder(folders);
- const pick=(n:string,tone='')=>{const id='fs'+(tone?'-current':'')+'-'+n.toLocaleLowerCase().replace(/[^a-z0-9áéíóúñü]+/gi,'-'),more=open.includes(n.toLocaleLowerCase())?0:inside(n);
+ // Encode the whole path injectively: punctuation and spaces can be distinct
+ // folder names and must not make one label toggle another folder's checkbox.
+ const checkId=(n:string,tone='')=>'fs'+(tone?'-current':'')+'-'+Array.from(n.toLocaleLowerCase(),c=>c.codePointAt(0)!.toString(16)).join('_');
+ const pick=(n:string,tone='')=>{const id=checkId(n,tone),more=open.includes(n.toLocaleLowerCase())?0:inside(n);
   return <label className={'shelf-pick'+tone+(fresh&&same(n,fresh)?' fresh':'')} htmlFor={id}><FolderCover hit={shelfCover(shelf,n)}/><span className="shelf-name"><span>{leafOf(n)}</span><small>{tone?tr('Cartafol actual','Carpeta actual'):more?tr(`${more} marcado${more>1?'s':''} dentro`,`${more} marcada${more>1?'s':''} dentro`):shelfCount(shelf,folders,n)}</small></span>
   </label>};
- const tick=(n:string,tone='')=><input id={'fs'+(tone?'-current':'')+'-'+n.toLocaleLowerCase().replace(/[^a-z0-9áéíóúñü]+/gi,'-')} type="checkbox" className="m3-checkbox shelf-tick" aria-label={tone?tr(`${leafOf(n)} (cartafol actual)`,`${leafOf(n)} (carpeta actual)`):undefined} checked={on(n)} onChange={()=>toggle(n)}/>;
+ const tick=(n:string,tone='')=><input id={checkId(n,tone)} type="checkbox" className="m3-checkbox shelf-tick" aria-label={tone?tr(`${leafOf(n)} (cartafol actual)`,`${leafOf(n)} (carpeta actual)`):undefined} checked={on(n)} onChange={()=>toggle(n)}/>;
  const pages=hit?[hit]:many.slice(0,3);
  // 14 dec (Pedro: «hacer una nota de referencia también significa organizar»): one page is organised in one place, its Nota and its cartafoles together.
  const title=hit?tr('Organizar','Organizar'):tr('Gardar en','Guardar en');
- return <><BottomSheet label={title} onClose={finish} fixed>{close=><>
+ return <><BottomSheet label={title} onClose={finish} beforeClose={savePending} fixed>{close=><>
   {/* The page itself heads the sheet, as a clipping on the shelf: what is being filed, and that it is already in «Todo o gardado». «Feito» closes it where the thumb is, as the handle does. */}
   <div className="shelf-sheet-head">
    <span className={'shelf-clip'+(pages.length>1?' many':'')} aria-hidden="true">{pages.map(h=><Thumbnail key={hitKey(h)} src={thumb(h)}/>)}</span>
@@ -225,12 +260,12 @@ export function FolderSheet({hit,hits,onClose,onConfirmed}:{hit?:Hit;hits?:Hit[]
   {current&&<div className="shelf-current shelf-row">{pick(current,' current')}{tick(current,' current')}</div>}
   <div className="archive-shelf-head shelf-sheet-section"><h3>{tr('Cartafoles','Carpetas')}</h3>{!adding&&<button type="button" ref={newButton} className="text-button" aria-label={tr('Novo cartafol','Nueva carpeta')} onClick={()=>setAdding(true)}><MaterialIcon name="create_new_folder" size={20}/>{tr('Novo','Nueva')}</button>}</div>
   {adding&&<form ref={addForm} className="folder-sheet-add" onSubmit={e=>{e.preventDefault();void add()}}>
-   <label className={'m3-outlined-field'+(draft?' filled':'')+(clash?' error':'')}><span>{tr('Nome do cartafol','Nombre de la carpeta')}</span><input ref={field} value={draft} onChange={e=>setDraft(e.target.value)} enterKeyHint="done" autoComplete="off" name="search-cartafol" autoCapitalize="sentences" maxLength={60}/></label>
+   <label className={'m3-outlined-field'+(draft?' filled':'')+(clash?' error':'')}><span>{tr('Nome do cartafol','Nombre de la carpeta')}</span><input ref={field} disabled={savingFolder} value={draft} onChange={e=>setDraft(e.target.value)} enterKeyHint="done" autoComplete="off" name="search-cartafol" autoCapitalize="sentences" maxLength={60}/></label>
    <p className="m3-field-error folder-field-error" aria-live="polite">{clash?tr('Xa existe un cartafol con ese nome aquí.','Ya existe una carpeta con ese nombre aquí.'):''}</p>
-   {folders.length>0&&<div className="folder-sheet-parent"><button type="button" className="folder-sheet-parent-toggle" aria-expanded={picking} onClick={()=>setPicking(!picking)}><span>{tr('Dentro de','Dentro de')}</span><strong>{parent?leafOf(parent):tr('Ningún (primeiro nivel)','Ninguna (primer nivel)')}</strong><MaterialIcon name={picking?'expand_less':'expand_more'} size={20}/></button>
-    {picking&&<div className="folder-sheet-parent-list" role="radiogroup" aria-label={tr('Dentro de','Dentro de')}>{['',...folders].map(n=><button type="button" role="radio" aria-checked={same(n,parent)} key={n||'-'} className="folder-sheet-parent-option" style={{'--level':n?depthOf(n)+1:0} as React.CSSProperties} onClick={()=>{setParent(n);setPicking(false)}}><span>{n?leafOf(n):tr('Ningún (primeiro nivel)','Ninguna (primer nivel)')}</span>{same(n,parent)&&<MaterialIcon name="check" size={20}/>}</button>)}</div>}
+   {folders.length>0&&<div className="folder-sheet-parent"><button type="button" className="folder-sheet-parent-toggle" disabled={savingFolder} aria-expanded={picking} onClick={()=>setPicking(!picking)}><span>{tr('Dentro de','Dentro de')}</span><strong>{parent?leafOf(parent):tr('Ningún (primeiro nivel)','Ninguna (primer nivel)')}</strong><MaterialIcon name={picking?'expand_less':'expand_more'} size={20}/></button>
+    {picking&&<div className="folder-sheet-parent-list" role="radiogroup" aria-label={tr('Dentro de','Dentro de')}>{['',...folders].map(n=><button type="button" role="radio" aria-checked={same(n,parent)} key={n||'-'} className="folder-sheet-parent-option" disabled={savingFolder} style={{'--level':n?depthOf(n)+1:0} as React.CSSProperties} onClick={()=>{setParent(n);setPicking(false)}}><span>{n?leafOf(n):tr('Ningún (primeiro nivel)','Ninguna (primer nivel)')}</span>{same(n,parent)&&<MaterialIcon name="check" size={20}/>}</button>)}</div>}
    </div>}
-   <div className="folder-sheet-add-actions"><button type="button" className="m3-text-button" onClick={()=>{setAdding(false);setDraft('');setParent('');setPicking(false)}}>{tr('Cancelar','Cancelar')}</button><button type="submit" className="m3-text-button" disabled={!draft.trim()||clash}>{tr('Crear','Crear')}</button></div>
+   <div className="folder-sheet-add-actions"><button type="button" className="m3-text-button" disabled={savingFolder} onClick={()=>{setAdding(false);setDraft('');setParent('');setPicking(false)}}>{tr('Cancelar','Cancelar')}</button><button type="submit" className="m3-text-button" disabled={savingFolder||!draft.trim()||clash}>{tr('Crear','Crear')}</button></div>
   </form>}
   {folders.length?<div className="shelf-sheet-group"><ShelfTree folders={folders} level="" depth={0} show={n=>!(current&&same(n,current)&&!childrenOf(folders,n).length)/* a leaf cartafol already shown above is not repeated */} open={open} onToggle={n=>setOpen(o=>toggled(o,n))} row={n=>pick(n)} end={n=>tick(n)}/></div>
    :!adding&&<p className="shelf-empty">{tr('Aínda non tes cartafoles. Con «Novo» fas o primeiro e a páxina entra nel.','Aún no tienes carpetas. Con «Nueva» haces la primera y la página entra en ella.')}</p>}
@@ -249,8 +284,8 @@ export function MoveSheet({name,folders,shelf,onMove,onClose}:{name:string;folde
  const home=parentOf(name),[open,setOpen]=useState<string[]>(()=>home?[...ancestorsOf([home]),home.toLocaleLowerCase()]:[]),chosen=useRef<string|null>(null);
  const list=treeOrder(folders),show=(n:string)=>!within(n,name);
  const dest=(n:string,close:()=>void)=>{const here=same(n,home);return <button type="button" className="shelf-pick" disabled={here} onClick={()=>{chosen.current=n;close()}}><FolderCover hit={shelfCover(shelf,n)}/><span className="shelf-name"><span>{leafOf(n)}</span><small>{here?tr('Está aquí','Está aquí'):shelfCount(shelf,list,n)}</small></span>{here&&<MaterialIcon name="check" size={20}/>}</button>};
- return <BottomSheet label={tr(`Mover «${leafOf(name)}»`,`Mover «${leafOf(name)}»`)} fixed onClose={()=>{const t=chosen.current;onClose();if(t!==null)onMove(t)}}>{close=><>
-  <div className="shelf-sheet-head"><FolderCover hit={shelfCover(shelf,name)}/><span className="shelf-name"><strong>{tr(`Mover «${leafOf(name)}»`,`Mover «${leafOf(name)}»`)}</strong><small>{home?tr(`Agora en «${leafOf(home)}». Toca onde queres levalo.`,`Ahora en «${leafOf(home)}». Toca dónde quieres llevarla.`):tr('Agora no primeiro nivel. Toca o cartafol onde queres metelo.','Ahora en el primer nivel. Toca la carpeta donde quieres meterla.')}</small></span><button type="button" className="text-button shelf-done" onClick={close}>{tr('Cancelar','Cancelar')}</button></div>
+ return <BottomSheet label={tr(`Mover «${leafOf(name)}»`,`Mover «${leafOf(name)}»`)} fixed onReopen={()=>{chosen.current=null}} onClose={()=>{const t=chosen.current;onClose();if(t!==null)onMove(t)}}>{close=><>
+  <div className="shelf-sheet-head"><FolderCover hit={shelfCover(shelf,name)}/><span className="shelf-name"><strong>{tr(`Mover «${leafOf(name)}»`,`Mover «${leafOf(name)}»`)}</strong><small>{home?tr(`Agora en «${leafOf(home)}». Toca onde queres levalo.`,`Ahora en «${leafOf(home)}». Toca dónde quieres llevarla.`):tr('Agora no primeiro nivel. Toca o cartafol onde queres metelo.','Ahora en el primer nivel. Toca la carpeta donde quieres meterla.')}</small></span><button type="button" className="text-button shelf-done" onClick={()=>{chosen.current=null;close()}}>{tr('Cancelar','Cancelar')}</button></div>
   <div className="shelf-sheet-group">
    {home&&<div className="shelf-node"><div className="shelf-row" style={{'--depth':0} as React.CSSProperties}><button type="button" className="shelf-pick" onClick={()=>{chosen.current='';close()}}><FolderCover icon="vertical_align_top"/><span className="shelf-name"><span>{tr('Primeiro nivel','Primer nivel')}</span><small>{tr('Fóra de calquera cartafol','Fuera de cualquier carpeta')}</small></span></button></div></div>}
    <ShelfTree folders={list} level="" depth={0} show={show} open={open} onToggle={n=>setOpen(o=>toggled(o,n))} row={n=>dest(n,close)}/>

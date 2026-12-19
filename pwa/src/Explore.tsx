@@ -71,8 +71,8 @@ function OneDay({navigate}:{navigate:(r:Route)=>void}){
  if(!issue)return <section className="explore-day" aria-busy="true"><div className="explore-masthead waiting"/><p className="explore-day-note" role="status">{tr('Escollendo un número da Hemeroteca…','Eligiendo un número de la Hemeroteca…')}</p></section>;
  const when=dateText(new Date(issue.day+'T12:00:00Z'),{year:true,utc:true}),num=numberOf(issue.label);
  return <section className="explore-day" aria-labelledby="explore-day-title">
-  <button type="button" className={'explore-masthead'+(loaded?' loaded':'')+(loaded?'':' waiting')} disabled={!online} onClick={()=>go(issue.day)} aria-label={tr(`Ver o que saíu o ${when}`,`Ver lo que salió el ${when}`)}>
-   {src&&<img src={src} alt="" draggable={false} decoding="async" onLoad={()=>setLoaded(true)} onError={()=>setCoverError(true)}/>}
+  <button type="button" className={'explore-masthead'+(loaded?' loaded':'')+(!loaded&&!coverError?' waiting':'')} disabled={!online} onClick={()=>go(issue.day)} aria-label={tr(`Ver o que saíu o ${when}`,`Ver lo que salió el ${when}`)}>
+   {src&&!coverError&&<img src={src} alt="" draggable={false} decoding="async" onLoad={()=>setLoaded(true)} onError={()=>setCoverError(true)}/>}
   </button>
   <div className="explore-day-head"><h2 id="explore-day-title" className="explore-day-date">{when}</h2><button type="button" className="icon-button" onClick={choose} aria-label={tr('Escoller outra data','Elegir otra fecha')} title={tr('Escoller outra data','Elegir otra fecha')}><MaterialIcon name="calendar_month"/></button><input ref={field} className={dateFallback?"explore-day-field visible":"explore-day-field"} type="date" min={range.from} max={range.to} tabIndex={dateFallback?0:-1} aria-label={tr("Escoller outra data","Elegir otra fecha")} aria-hidden={dateFallback?undefined:true} onChange={e=>{if(e.target.value){go(e.target.value);setDateFallback(false)}}}/>{dateFallback&&<button type="button" className="text-button" onClick={()=>setDateFallback(false)}>{tr("Cancelar","Cancelar")}</button>}</div>
   <p className="explore-day-paper">{num?tr(`${issue.paper}, número ${num}`,`${issue.paper}, número ${num}`):issue.paper}</p>
@@ -94,11 +94,12 @@ function PartHead({id,title,note,onOpen}:{id:string;title:string;note:string;onO
 
 function Collections({navigate}:{navigate:(r:Route)=>void}){
  const [sections,setSections]=useState<Section[]|null>(null);
- useEffect(()=>{const abort=new AbortController();void api<Section[]|{sections:Section[]}>('collections/sections',undefined,abort.signal).then(d=>setSections(Array.isArray(d)?d:d?.sections??[])).catch(()=>{if(!abort.signal.aborted)setSections([])});return()=>abort.abort()},[]);
+ const [failed,setFailed]=useState(false),[attempt,setAttempt]=useState(0);
+ useEffect(()=>{const abort=new AbortController();setFailed(false);setSections(null);void api<Section[]|{sections:Section[]}>('collections/sections',undefined,abort.signal).then(d=>setSections(Array.isArray(d)?d:d?.sections??[])).catch(()=>{if(!abort.signal.aborted){setSections([]);setFailed(true)}});return()=>abort.abort()},[attempt]);
  const open=(s:Section)=>navigate(s.children?.length?{screen:'collections',parentCode:s.code,title:localized(s.title)}:{screen:'collections',code:s.code,title:localized(s.title)});
  return <section className="explore-part" aria-labelledby="explore-collections">
   <PartHead id="explore-collections" title={tr('Coleccións','Colecciones')} note={tr('Libros, mapas, fotos e son.','Libros, mapas, fotos y sonido.')} onOpen={()=>navigate({screen:'collections'})}/>
-  {sections!==null&&!sections.length?null:<ul className="explore-shelf" role="list">{(sections??Array.from({length:4},()=>null)).map((s,i)=>s?<li key={s.code}><button type="button" className="explore-shelf-item" onClick={()=>open(s)}><NearbyThumbnail src={thumb({imageId:s.imageId})} empty={<CollectionCover title={localized(s.title)}/>}/><span>{localized(s.title)}</span></button></li>:<li key={i} aria-hidden="true"><span className="explore-shelf-item waiting"><span className="thumb"/></span></li>)}</ul>}
+  {failed?<p role="status">{tr('Non se puideron cargar as coleccións.','No se pudieron cargar las colecciones.')} <button type="button" className="text-button" onClick={e=>{if(document.activeElement===e.currentTarget)e.currentTarget.closest('section')?.querySelector<HTMLButtonElement>('.explore-part-link')?.focus({preventScroll:true});setAttempt(n=>n+1)}}>{'Reintentar'}</button></p>:sections!==null&&!sections.length?null:<ul className="explore-shelf" role="list">{(sections??Array.from({length:4},()=>null)).map((s,i)=>s?<li key={s.code}><button type="button" className="explore-shelf-item" onClick={()=>open(s)}><NearbyThumbnail src={thumb({imageId:s.imageId})} empty={<CollectionCover title={localized(s.title)}/>}/><span>{localized(s.title)}</span></button></li>:<li key={i} aria-hidden="true"><span className="explore-shelf-item waiting"><span className="thumb"/></span></li>)}</ul>}
  </section>;
 }
 

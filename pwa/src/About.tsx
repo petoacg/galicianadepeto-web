@@ -53,7 +53,7 @@ export function About({onBack,onLegal,onHistory,onBackup}:{onBack:()=>void;onLeg
     <details className="about-shortcuts"><summary>{tr('Atallos de teclado','Atajos de teclado')}</summary><small className="about-shortcuts-note">{tr('No visor. Pasar de páxina só co zoom no mínimo.','En el visor. Pasar de página solo con el zoom al mínimo.')}</small>
       <div className="about-row"><span><strong>{tr('Pasar de páxina','Pasar de página')}</strong></span><span className="about-keys"><kbd>←</kbd><kbd>→</kbd></span></div>
       <div className="about-row"><span><strong>{tr('Ampliar e reducir','Ampliar y reducir')}</strong></span><span className="about-keys"><kbd>+</kbd><kbd>−</kbd></span></div>
-      <div className="about-row"><span><strong>{tr('Buscar no texto da páxina','Buscar en el texto de la página')}</strong></span><span className="about-keys"><kbd>/</kbd></span></div>
+      <div className="about-row"><span><strong>{tr('Buscar no documento','Buscar en el documento')}</strong></span><span className="about-keys"><kbd>/</kbd></span></div>
       <div className="about-row"><span><strong>{tr('Agochar ou amosar as barras','Ocultar o mostrar las barras')}</strong></span><span className="about-keys"><kbd>Intro</kbd></span></div>
       <div className="about-row"><span><strong>{tr('Pechar o que está aberto','Cerrar lo que está abierto')}</strong></span><span className="about-keys"><kbd>Esc</kbd></span></div>
     </details>

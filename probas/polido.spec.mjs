@@ -71,6 +71,37 @@ test('se falla a portada, conserva o día e ofrece reintentar', async ({page}) =
   await expect(page.getByText('Non se puido cargar a portada.')).toBeVisible({timeout:15000});
   await expect(date).toHaveText(first);
   await expect(page.getByRole('button',{name:'Reintentar'})).toBeVisible();
+  await expect(page.locator('.explore-masthead')).not.toHaveClass(/waiting/);
+  await expect(page.locator('.explore-masthead img')).toHaveCount(0);
+});
+
+test('Explorar distingue fallo de coleccións de lista baleira e permite reintentar', async ({page,context}) => {
+  await simulate(context, []);
+  await page.goto(site.url);
+  await page.evaluate(()=>{
+    const fetchOriginal=window.fetch;let fail=true;
+    window.fetch=(input,init)=>{
+      if(fail&&typeof input==='string'&&input==='/api/collections/sections'){
+        fail=false;return Promise.resolve(new Response(JSON.stringify({error:'simulado'}),{status:503,headers:{'Content-Type':'application/json'}}));
+      }
+      return fetchOriginal(input,init);
+    };
+  });
+  await page.getByRole('button',{name:'Explorar',exact:true}).click();
+  const section=page.locator('.explore-part').filter({has:page.getByRole('heading',{name:'Coleccións'})});
+  await expect(section.getByText('Non se puideron cargar as coleccións.')).toBeVisible();
+  const collections=section.getByRole('button',{name:'Coleccións'}),retry=section.getByRole('button',{name:'Reintentar'});
+  await expect(collections).toBeVisible();
+  await retry.focus();await retry.press('Enter');
+  await expect(collections).toBeFocused();
+  await expect(section.getByText('Non se puideron cargar as coleccións.')).toHaveCount(0);
+  await expect(section.locator('.explore-shelf-item')).toHaveCount(8);
+});
+
+for (const [language,label] of [['gl','Buscar no documento'],['es','Buscar en el documento']]) test(`Axustes describe o atallo de busca documental (${language})`, async ({page}) => {
+  await page.addInitScript(l=>localStorage.setItem('ui_language',l),language);
+  await page.goto(site.url+'#screen=about');
+  await expect(page.locator('.about-shortcuts')).toContainText(label);
 });
 
 test('o sorteo de Explorar pode escoller anos afastados do mes de hoxe', async ({page}) => {

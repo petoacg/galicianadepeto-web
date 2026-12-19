@@ -18,17 +18,29 @@ export function NoteEditor({hit,onClose,onSaved}:{hit:Hit;onClose:()=>void;onSav
   let copy:HTMLDialogElement|undefined;
   try{if(el&&!keyboardInput()&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&typeof el.animate==='function'){
    const r=el.getBoundingClientRect(),style=getComputedStyle(el),matrix=new DOMMatrixReadOnly(style.transform==='none'?undefined:style.transform);copy=el.cloneNode(true) as HTMLDialogElement;
-   copy.setAttribute('aria-hidden','true');copy.setAttribute('inert','');copy.dataset.noteExit='';
+   copy.setAttribute('aria-hidden','true');copy.setAttribute('inert','');copy.dataset.noteExit=key;
    copy.querySelectorAll('.m3-dialog-scrim').forEach(n=>n.remove());
    copy.querySelectorAll('[id]').forEach(n=>n.removeAttribute('id'));
    const sourceFields=el.querySelectorAll('textarea,input');copy.querySelectorAll('textarea,input').forEach((n,i)=>{const original=sourceFields[i] as HTMLInputElement|HTMLTextAreaElement|undefined;if(original)(n as HTMLInputElement|HTMLTextAreaElement).value=original.value});
    Object.assign(copy.style,{position:'fixed',left:`${r.left-matrix.m41}px`,top:`${r.top-matrix.m42}px`,right:'auto',bottom:'auto',width:`${r.width}px`,height:`${r.height}px`,margin:'0',maxWidth:'none',pointerEvents:'none',zIndex:'200',transition:'none',opacity:style.opacity,transform:style.transform});
    document.body.append(copy);const body=copy.querySelector('.note-editor-body'),originalBody=el.querySelector('.note-editor-body');if(body&&originalBody)body.scrollTop=originalBody.scrollTop;
-   const ghost=copy;copy.animate([{opacity:style.opacity,transform:style.transform},{opacity:0,transform:'translateY(12px)'}],{duration:160,easing:'cubic-bezier(.23,1,.32,1)',fill:'forwards'}).finished.then(()=>ghost.remove(),()=>ghost.remove());
+   const ghost=copy;copy.animate([{transform:style.transform},{transform:'translateY(100%)'}],{duration:200,easing:'cubic-bezier(.23,1,.32,1)',fill:'forwards'}).finished.then(()=>ghost.remove(),()=>ghost.remove());
   }}catch{copy?.remove()}finally{try{if(el?.open)el.close()}finally{done()}}
  }
  useLayer(ref,()=>{},{native:true})
- useEffect(()=>{document.querySelectorAll('[data-note-exit]').forEach(el=>el.remove());ref.current?.showModal();let alive=true;void store.snapshot().then(data=>{if(!alive)return;setSavedPage(data.hits.some(h=>hitKey(h)===hitKey(hit)));const saved=Object.hasOwn(data.notes,hitKey(hit))?data.notes[hitKey(hit)]:hit.note??'';setOriginal(saved);let pending:string|null=null;try{pending=sessionStorage.getItem(key)}catch{/* storage unavailable */}setDraft(pending??saved);setReady(true)}).catch(e=>{setError(failureText(e));setReady(true)});return()=>{alive=false}},[hit.path,hit.position,hit.pdfPage])
+ // If the same note is reopened while its visual copy is leaving, carry its
+ // current position into the new modal. The copy never takes input. Register the
+ // layer first so it captures the opener before showModal changes focus.
+ useEffect(()=>{const el=ref.current,ghosts=Array.from(document.querySelectorAll<HTMLElement>('[data-note-exit]'));
+  const ghost=ghosts.find(g=>g.dataset.noteExit===key),top=ghost?.getBoundingClientRect().top;
+  ghosts.forEach(g=>g.remove());if(!el)return;el.showModal();
+  if(top!==undefined&&!keyboardInput()&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+   try{const style=getComputedStyle(el),matrix=new DOMMatrixReadOnly(style.transform==='none'?undefined:style.transform),base=el.getBoundingClientRect().top-matrix.m42;
+    el.animate([{transform:`translateY(${top-base}px)`},{transform:'translateY(0)'}],{duration:200,easing:'cubic-bezier(.23,1,.32,1)'});
+   }catch{/* Still open and usable if animation is unavailable. */}
+  }
+ },[key]);
+ useEffect(()=>{let alive=true;void store.snapshot().then(data=>{if(!alive)return;setSavedPage(data.hits.some(h=>hitKey(h)===hitKey(hit)));const saved=Object.hasOwn(data.notes,hitKey(hit))?data.notes[hitKey(hit)]:hit.note??'';setOriginal(saved);let pending:string|null=null;try{pending=sessionStorage.getItem(key)}catch{/* storage unavailable */}setDraft(pending??saved);setReady(true)}).catch(e=>{setError(failureText(e));setReady(true)});return()=>{alive=false}},[hit.path,hit.position,hit.pdfPage])
  useEffect(()=>{if(!ready)return;try{if(dirty)sessionStorage.setItem(key,draft);else sessionStorage.removeItem(key)}catch{/* dirty close still protected */}const stop=(e:BeforeUnloadEvent)=>{if(dirty){e.preventDefault();e.returnValue=''}};window.addEventListener('beforeunload',stop);return()=>window.removeEventListener('beforeunload',stop)},[draft,original,ready,key,dirty])
  const drop=()=>{try{sessionStorage.removeItem(key)}catch{/* optional draft */}finish(onClose)}
  const close=()=>{if(dirty){setConfirmDrop(true);return}drop()}

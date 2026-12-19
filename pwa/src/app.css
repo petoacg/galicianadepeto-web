@@ -2322,6 +2322,7 @@ html body .m3-sheet-body:has(.estoxo){padding:0 12px max(8px,var(--bottom-inset,
 .doc-heading span,.doc-search [role=status]{color:var(--muted);font-size:var(--sp-14,.875rem)}
 .doc-search [role=status]:not(:empty){padding:4px 0}
 .doc-pages{position:relative;display:flex;gap:4px;overflow-x:auto;overscroll-behavior-x:contain;margin-top:6px;align-items:center;padding:3px}
+.doc-pages-label{color:var(--muted);font-size:var(--sp-14,.875rem);flex:none}
 .doc-pages:empty{display:none}
 .doc-pages .match-page-chip{background:none;color:var(--ink);border:0;min-width:44px;min-height:44px;flex:none;padding-inline:12px;border-radius:16px}
 .doc-pages .match-page-chip[aria-current]{background:var(--selection);color:var(--primary);font-weight:700}

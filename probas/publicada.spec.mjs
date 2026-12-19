@@ -243,6 +243,7 @@ test('buscar, abrir una página y saltar con un chip', async ({app, context}) =>
   await expect(page.locator('.match-query small')).toContainText('1/2');
   await expect(page.locator('.viewer-header')).toContainText('Páxina 2 de 6');
   await page.getByRole('button',{name:'Buscar no documento'}).click();
+  await expect(page.locator('.doc-pages-label')).toHaveText('Páxinas:');
   await expect(page.locator('.doc-pages button')).toHaveText(['2','5']);
   expect(images()).toEqual(['imaxe:7002','imaxe:7003']);
   await page.locator('.match-page-chip', {hasText: '5'}).click();

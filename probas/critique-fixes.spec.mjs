@@ -10,6 +10,27 @@ test.afterAll(async () => {await site?.close();});
 const results = '<html><body><div class="navegacion_resultados">1 al 1 de 1</div><div class="nav_registros"><div class="nav_registro"><span class="titulo">El Pueblo Gallego</span><div class="unidad_textual"><a href="grupo.do?path=900001&amp;posicion=2&amp;idImagen=7002">Páxina 2</a><ul class="texto_ocurrencias"><li>O primeiro canteiro</li><li>Outro canteiro na páxina</li></ul></div></div></div></body></html>';
 const route = '#screen=search&preset=' + encodeURIComponent(JSON.stringify({query: 'canteiro'}));
 
+for (const fraction of [.3,.7]) test(`Organizar abre a Nota opaca durante a transición (${fraction})`, async ({page,context}) => {
+  await simulate(context, []);
+  await page.goto(site.url + route);
+  await page.locator('.hit').first().click();
+  await page.locator('.facsimile img.ready').first().waitFor();
+  await page.getByRole('button',{name:'Gardar páxina'}).click();
+  await page.getByRole('button',{name:'Organizar',exact:true}).click();
+  await page.locator('.shelf-note').click();
+  const note=page.locator('dialog.note-editor:not([data-note-exit])');
+  await expect(note).toBeVisible();
+  const state=await note.evaluate((el,f)=>{
+    const motion=el.getAnimations().find(a=>a.effect?.getKeyframes().some(k=>'transform' in k));
+    if(motion)motion.currentTime=200*f;
+    return {opacity:getComputedStyle(el).opacity,background:getComputedStyle(el).backgroundColor};
+  },fraction);
+  expect(Number(state.opacity)).toBe(1);
+  expect(state.background).not.toBe('rgba(0, 0, 0, 0)');
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.shelf-note')).toBeVisible();
+});
+
 for (const reducedMotion of ['no-preference','reduce']) test(`Nota: cerrar durante la entrada libera la Mesa y permite volver a abrir (${reducedMotion})`, async ({page,context}) => {
   await page.emulateMedia({reducedMotion});
   await simulate(context, []);
@@ -44,6 +65,42 @@ for (const reducedMotion of ['no-preference','reduce']) test(`Nota: cerrar duran
   await expect(note).toBeVisible();
   await expect(page.locator('[data-note-exit]')).toHaveCount(0);
   await page.keyboard.press('Escape');
+  await expect(note).toHaveCount(0);
+});
+
+for (const fraction of [.3,.7]) test(`Nota reabre desde a posición de saída (${fraction})`, async ({page,context}) => {
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  await simulate(context, []);
+  await page.goto(site.url + route);
+  await page.locator('.hit').first().click();
+  await page.locator('.facsimile img.ready').first().waitFor();
+  await page.getByRole('button',{name:'Gardar páxina'}).click();
+  await page.getByRole('button',{name:'Organizar',exact:true}).click();
+  const opener=page.locator('.shelf-note');await opener.click();
+  const note=page.locator('dialog.note-editor:not([data-note-exit])');await expect(note).toBeVisible();
+  await note.getByRole('button',{name:'Pechar nota de referencia'}).evaluate(el=>el.click());
+  const expected=await page.locator('[data-note-exit]').evaluate((el,f)=>{
+    const animation=el.getAnimations()[0];animation.pause();animation.currentTime=200*f;
+    return el.getBoundingClientRect().top;
+  },fraction);
+  // Capture the first frame synchronously; normal Playwright waits would let it advance.
+  await page.evaluate(()=>{const original=Element.prototype.animate;
+    Element.prototype.animate=function(frames,options){const animation=original.call(this,frames,options);
+      if(this.matches('dialog.note-editor:not([data-note-exit])')){animation.pause();animation.currentTime=0;window.__noteResume=this.getBoundingClientRect().top}
+      return animation};
+  });
+  await opener.evaluate(el=>el.click());await expect(note).toBeVisible();
+  const actual=await page.evaluate(()=>window.__noteResume);
+  expect(actual).toBeDefined();expect(Math.abs(actual-expected)).toBeLessThan(2);
+  await expect(page.locator('[data-note-exit]')).toHaveCount(0);
+  await expect(note.locator('textarea#reference-note')).toBeEnabled();
+  const returned=await note.evaluate(el=>{
+    const animation=el.getAnimations().find(a=>a.playState==='paused');animation.currentTime=60;
+    const before=el.getBoundingClientRect().top;
+    el.querySelector('.toolbar button').click();
+    return {before,after:document.querySelector('[data-note-exit]')?.getBoundingClientRect().top};
+  });
+  expect(returned.after).toBeDefined();expect(Math.abs(returned.before-returned.after)).toBeLessThan(2);
   await expect(note).toHaveCount(0);
 });
 

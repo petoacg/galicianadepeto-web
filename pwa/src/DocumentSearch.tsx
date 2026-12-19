@@ -90,6 +90,7 @@ export function DocumentSearch({path,pages,current,initial,open,noText,labelOf,c
   </form>
   <div className="doc-results">
   <div ref={strip} className="doc-pages" role="group" aria-label={tr('Páxinas con coincidencias','Páginas con coincidencias')}>
+   {!!found.size&&<span className="doc-pages-label" aria-hidden="true">{tr('Páxinas:','Páginas:')}</span>}
    {[...found].sort((a,b)=>a-b).map(n=>{
     const folio=labelOf(n)
     const name=folio&&folio!==String(n)?tr(`Páxina ${folio} (imaxe ${n})`,`Página ${folio} (imagen ${n})`):tr(`Páxina ${n}`,`Página ${n}`)

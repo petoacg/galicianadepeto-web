@@ -11,3 +11,6 @@
     }
   }
 }
+/* Reuse the highlighter's icon beside its count so it is distinct from the
+   nearby match count and folio, without another label row. */
+.passages .passage-count { gap: 3px; }
