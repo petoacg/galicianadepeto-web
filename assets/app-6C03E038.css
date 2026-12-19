@@ -1,0 +1,1 @@
+@media(max-width:760px){.note-editor::backdrop{background:transparent}}@media(prefers-reduced-motion:no-preference){html:not([data-input=keyboard]) .note-editor[open]{transition:opacity .2s var(--ease-out),transform .2s var(--ease-out);opacity:1;transform:translateY(0);@starting-style{opacity:0;transform:translateY(12px)}}}
