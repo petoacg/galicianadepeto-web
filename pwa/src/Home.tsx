@@ -76,6 +76,16 @@ export default function Home({initialArchive, initialReading, onOpen, onOpenReco
       <TodayInHistory onDay={date=>navigate({screen:'day',date,edition:'covers'})} onOpen={onOpen}/>
       <Status error={error}/>
       <Status error={dataError ? tr('Non se puideron ler as túas lecturas e páxinas gardadas neste navegador.','No se pudieron leer tus lecturas y páginas guardadas en este navegador.') : ''} retry={() => void refresh()}/>
+      {/* Retomar a lectura queda despois de Explorar e antes das páxinas gardadas recentemente. */}
+      {reading && <section className="native-reading">
+        <h2>{tr('Continuar lendo','Continuar leyendo')}</h2>
+        <button className="native-continue" onClick={() => onOpen(reading)}>
+          {/* DESIGN.md › Contenido (14 dec): the page's picture always, or its «Sen miniatura» frame, never a card without one */}<Thumbnail src={thumb(reading)}/>
+          <span className="native-continue-copy"><strong>{publicationIdentity(reading.title, reading.parentTitle).shortTitle || 'Documento'}</strong>
+            <small>{publicationDetails(reading)}</small></span>
+          <MaterialIcon name="arrow_forward"/>
+        </button>
+      </section>}
       {/* Before anything is saved, Gardados already shows its shape: the same box, the same size, an icon
        * and one line on what will appear there. Not a button: nothing to press yet. */}
       {/* 13 dec night F12 (Pedro: decisions included): with nothing read yet the section waits; Gardados keeps the one teaching card. */}
@@ -100,16 +110,6 @@ export default function Home({initialArchive, initialReading, onOpen, onOpenReco
             </button>;
           })}
         </div>
-      </section>}
-      {/* Retomar a lectura queda al final de Inicio, después de explorar y de los guardados recientes. */}
-      {reading && <section className="native-reading">
-        <h2>{tr('Continuar lendo','Continuar leyendo')}</h2>
-        <button className="native-continue" onClick={() => onOpen(reading)}>
-          {/* DESIGN.md › Contenido (14 dec): the page's picture always, or its «Sen miniatura» frame, never a card without one */}<Thumbnail src={thumb(reading)}/>
-          <span className="native-continue-copy"><strong>{publicationIdentity(reading.title, reading.parentTitle).shortTitle || 'Documento'}</strong>
-            <small>{publicationDetails(reading)}</small></span>
-          <MaterialIcon name="arrow_forward"/>
-        </button>
       </section>}
     </div>
   </div>;
