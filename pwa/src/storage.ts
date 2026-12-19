@@ -2,7 +2,7 @@ import {searchKey as criteria,distinctSearchIds} from './searchIdentity';
 import {forgetSearches} from './searches';
 import {tr} from './i18n';
 import {within,withParents,same} from './folders';
-import {cachedWork,knownLabel,knownPosition,printedLabel} from './works';
+import {cachedWork,knownLabel,knownPosition,printedLabel,worksRevision} from './works';
 import {hitKey,rowKey,pdfPageNumber,parsePageKey} from './keys';
 import type { Hit, Passage, SearchPreset } from './types'
 import { canonical, fingerprint, jsonPref, prefJson, validatePreferences, type Preferences } from './preferences'
@@ -17,7 +17,10 @@ export const failureText=(e:unknown)=>e instanceof Error?e.message:tr('Non se pu
 export const storageCause=()=>tr('Comproba que o dispositivo ten espazo e que o navegador non bloquea os datos do sitio.','Comprueba que el dispositivo tiene espacio y que el navegador no bloquea los datos del sitio.')
 const listeners=new Set<()=>void>()
 let channel:BroadcastChannel|undefined
-function notify(){listeners.forEach(fn=>fn());channel?.postMessage('changed')}
+/** The last snapshot, shared by every screen that asks for it. Any write (here, in another tab, a draft) or a change in the works cache drops it. */
+let generation=0,shared:{generation:number;works:number;value:Promise<ArchiveSnapshot>}|undefined
+const forgetSnapshot=()=>{generation++;shared=undefined}
+function notify(){forgetSnapshot();listeners.forEach(fn=>fn());channel?.postMessage('changed')}
 let dbPromise:Promise<IDBDatabase>|undefined
 function database():Promise<IDBDatabase>{
  if(!dbPromise)dbPromise=new Promise((resolve,reject)=>{if(typeof indexedDB==='undefined'){reject(Error(tr('Este navegador non ofrece almacenamento local.','Este navegador no ofrece almacenamiento local.')));return}const request=indexedDB.open('galiciana-de-peto',1);request.onupgradeneeded=()=>request.result.createObjectStore('state');request.onsuccess=()=>{const db=request.result;db.onversionchange=()=>{db.close();dbPromise=undefined};resolve(db)};request.onerror=()=>{dbPromise=undefined;reject(request.error??Error(tr('Non se puido abrir o arquivo local.','No se pudo abrir el archivo local.')))};request.onblocked=()=>reject(Error(tr('Pecha outras pestanas da aplicación para actualizar o arquivo local.','Cierra otras pestañas de la aplicación para actualizar el archivo local.')))})
@@ -29,6 +32,7 @@ function writeError(){
 // Keep each keystroke small. Reads, backups and imports still see one atomic preference set.
 const draftKey='search_draft_json';
 async function preferencesTransaction(change?:(prefs:Preferences)=>void):Promise<Preferences>{
+ if(change)forgetSnapshot();
  const db=await database();
  return new Promise((resolve,reject)=>{
   const tx=db.transaction('state',change?'readwrite':'readonly');
@@ -48,7 +52,7 @@ async function preferencesTransaction(change?:(prefs:Preferences)=>void):Promise
     table.put(checked,'preferences');
    }catch(e){failure=e;tx.abort()}
   };
-  tx.oncomplete=()=>resolve(prefs);
+  tx.oncomplete=()=>{if(change)forgetSnapshot();resolve(prefs)};
   tx.onerror=tx.onabort=()=>reject(failure??(change?writeError():Error(tr('Non se puido ler o arquivo local.','No se pudo leer el archivo local.'))));
  });
 }
@@ -58,11 +62,12 @@ async function update(fn:(prefs:Preferences)=>void){
  notify();
 }
 async function saveDraft(s:SearchPreset){
+ forgetSnapshot();
  const db=await database();
  return new Promise<void>((resolve,reject)=>{
   const tx=db.transaction('state','readwrite');
   tx.objectStore('state').put(jsonPref(searchRecord(s)),draftKey);
-  tx.oncomplete=()=>resolve();
+  tx.oncomplete=()=>{forgetSnapshot();resolve()};
   tx.onerror=tx.onabort=()=>reject(writeError());
  });
 }
@@ -151,13 +156,7 @@ function prependSearch(p:Preferences,key:string,s:SearchPreset){
  const row=searchRecord({...s,id:same?.id,createdAt:undefined});
  return [row,...list.filter(r=>criteria(r)!==identity)];
 }
-export const store={
- subscribe(fn:()=>void){listeners.add(fn);if(typeof BroadcastChannel!=='undefined'&&!channel){channel=new BroadcastChannel('galiciana-de-peto');channel.onmessage=()=>listeners.forEach(f=>f())}return()=>{listeners.delete(fn)}},
- preferences:readPreferences,
- async saveFavoritesAnchor(anchor:{key:string;offset:number;context:string}){await update(p=>{p.favorites_browse=jsonPref({...mapping(p,'favorites_browse'),webAnchor:anchor})})},
- async favoritesBrowse():Promise<Record<string,unknown>>{return structuredClone(mapping(await readPreferences(),'favorites_browse'))},
- async saveFavoritesBrowse(state:{folder:string;query:string;notesOnly:boolean;sort:string;ascending:boolean}){await update(p=>{p.favorites_browse=jsonPref({...mapping(p,'favorites_browse'),...state})})},
- async snapshot():Promise<ArchiveSnapshot>{
+async function readSnapshot():Promise<ArchiveSnapshot>{
   const p=await readPreferences(),notes=noteMap(p),stash=mapping(p,'fav_stash');
   const hits=records(p).map(r=>asHit(r,p,notes)).filter(h=>/^\d+$/.test(h.path));
   const byKey=new Map<string,Hit>(),annotated=new Map<string,Hit>();
@@ -183,6 +182,20 @@ export const store={
    draft:prefJson(p,'search_draft_json',null),
    reading:last?.path?asHit(last,p,notes):null,
   };
+}
+export const store={
+ subscribe(fn:()=>void){listeners.add(fn);if(typeof BroadcastChannel!=='undefined'&&!channel){channel=new BroadcastChannel('galiciana-de-peto');channel.onmessage=()=>{forgetSnapshot();listeners.forEach(f=>f())}}return()=>{listeners.delete(fn)}},
+ preferences:readPreferences,
+ async saveFavoritesAnchor(anchor:{key:string;offset:number;context:string}){await update(p=>{p.favorites_browse=jsonPref({...mapping(p,'favorites_browse'),webAnchor:anchor})})},
+ async favoritesBrowse():Promise<Record<string,unknown>>{return structuredClone(mapping(await readPreferences(),'favorites_browse'))},
+ async saveFavoritesBrowse(state:{folder:string;query:string;notesOnly:boolean;sort:string;ascending:boolean}){await update(p=>{p.favorites_browse=jsonPref({...mapping(p,'favorites_browse'),...state})})},
+ snapshot():Promise<ArchiveSnapshot>{
+  const works=worksRevision();
+  if(shared&&shared.generation===generation&&shared.works===works)return shared.value;
+  const entry={generation,works,value:readSnapshot()};
+  shared=entry;
+  entry.value.catch(()=>{if(shared===entry)shared=undefined});
+  return entry.value;
  },
  async isSaved(h:Hit){return(await this.snapshot()).hits.some(x=>hitKey(x)===hitKey(h)||(!h.pdfPage&&!x.pdfPage&&!!h.imageId&&x.path===h.path&&x.imageId===h.imageId))},
  async savePages(pages:Hit[]){

@@ -6,14 +6,16 @@ import {holdBackground} from './network';
 const WORKS='gdp-works';
 // Optimize (13 dec): every row asks for it on every render, and parsing it each time cost ~100 ms of a slow
 // phone when results arrive. It is read once; another tab that changes it makes it be read again.
-let memo:Record<string,any>|undefined;
+let memo:Record<string,any>|undefined,revision=0;
+/** Changes whenever what the works cache knows changes, so anything derived from it (the archive snapshot) can tell it went stale. */
+export const worksRevision=()=>revision;
 const index=():Record<string,any>=>{if(memo)return memo;try{memo=JSON.parse(localStorage.getItem(WORKS)||'{}')}catch{memo={}}return memo!};
-globalThis.addEventListener?.('storage',e=>{if(e.key===WORKS||e.key===null)memo=undefined});
+globalThis.addEventListener?.('storage',e=>{if(e.key===WORKS||e.key===null){memo=undefined;revision++}});
 /** Entries from earlier versions do not say whether the work has text, nor carry the printed page numbers, so they are read again. */
 export function cachedWork(path:string):any{const work=index()[path];return work&&typeof work.hasText==='boolean'&&work.printed===true?work:undefined}
 /** (6 dec): the image a result names, as the viewer counts it, once the work's index is known, so results and viewer agree. */
 export function knownPosition(path:string,imageId?:string|null):number|undefined{if(!imageId)return;const p=cachedWork(path)?.pages?.find((x:any)=>x.imageId===imageId);return typeof p?.position==='number'?p.position:undefined}
-export function rememberWork(path:string,work:any){try{const all={...index()};delete all[path];all[path]={title:work.title,hasText:!!work.hasText,printed:true,...(work.pdf?{pdf:true}:{}),pages:(work.pages||[]).map((p:any)=>({position:p.position,imageId:p.imageId,...(printedLabel(p.label)?{label:p.label}:{})}))};const keys=Object.keys(all);for(const k of keys.slice(0,Math.max(0,keys.length-12)))delete all[k];memo=all;localStorage.setItem(WORKS,JSON.stringify(all))}catch{/* only a shortcut */}}
+export function rememberWork(path:string,work:any){revision++;try{const all={...index()};delete all[path];all[path]={title:work.title,hasText:!!work.hasText,printed:true,...(work.pdf?{pdf:true}:{}),pages:(work.pages||[]).map((p:any)=>({position:p.position,imageId:p.imageId,...(printedLabel(p.label)?{label:p.label}:{})}))};const keys=Object.keys(all);for(const k of keys.slice(0,Math.max(0,keys.length-12)))delete all[k];memo=all;localStorage.setItem(WORKS,JSON.stringify(all))}catch{/* only a shortcut */}}
 
 /** The number printed on the page («9», «xii»), when the catalogue gives one; covers, endpapers and blanks have none. */
 export function printedLabel(label?:string|null):string|undefined{const l=String(label??'').trim();return /^(?:\d{1,5}[a-z]?|[ivxlcdm]{1,8})$/i.test(l)?l:undefined}
