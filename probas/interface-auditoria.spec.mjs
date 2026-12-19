@@ -48,8 +48,19 @@ test('os atallos de teclado só se ven con punteiro fino', async ({page, browser
   await expect(page.locator('.about-shortcuts')).toBeHidden();
 });
 
-test('«Copiar detalles do erro» copia versión, modo e mensaxe, sen o que se buscou', async ({page, context}) => {
-  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+test('«Copiar detalles do erro» copia versión, modo e mensaxe, sen o que se buscou', async ({page, context, browserName}) => {
+  if (browserName === 'webkit') {
+    // Playwright WebKit non admite os permisos de portapapeis de Chromium.
+    await page.addInitScript(() => {
+      let copied = '';
+      Object.defineProperty(navigator, 'clipboard', {value: {
+        writeText: async value => { copied = value; },
+        readText: async () => copied,
+      }, configurable: true});
+    });
+  } else {
+    await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  }
   await context.route(/script\.google(usercontent)?\.com/, route => route.abort());
   await page.goto(site.url + '#screen=search&preset=' + encodeURIComponent(JSON.stringify({query: 'segredo privado', fullText: true})));
   const error = page.locator('.error[role="alert"]');
@@ -146,7 +157,8 @@ test('quitar unha páxina con nota desde Gardados ofrece «Desfacer» e devolve 
   await page.locator('#reference-note').fill('Nota que non se debe perder');
   await page.locator('.note-editor .note-save').click();
   await expect(page.locator('#reference-note')).toHaveCount(0);
-  await page.goto(site.url + '#screen=saved');
+  await page.getByRole('button', {name: 'Gardados', exact: true}).click();
+  await expect(page.getByRole('heading', {name: 'Gardados'}).first()).toBeVisible();
   await page.getByRole('button', {name: /^Todo o gardado/}).click();
   await page.getByRole('button', {name: 'Seleccionar'}).click();
   await page.getByRole('button', {name: /^Seleccionar todas/}).click();

@@ -23,7 +23,8 @@ const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1400">
 
 /** Responde a todo lo que no sea la propia web. `log` recoge lo que se pidió; `slow(query)`, cuánto tarda cada búsqueda. */
 export async function simulate(context, log, slow = () => 0, options = {}) {
-  await context.route(url => url.hostname !== '127.0.0.1', async route => {
+  // WebKit tamén ofrece blob: ao interceptor; non é unha petición externa.
+  await context.route(url => /^https?:$/.test(url.protocol) && url.hostname !== '127.0.0.1', async route => {
     const request = route.request(), url = new URL(request.url());
     if (url.hostname === 'script.google.com') {
       const {name, args} = JSON.parse(request.postData());

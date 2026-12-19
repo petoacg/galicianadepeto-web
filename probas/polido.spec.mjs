@@ -154,6 +154,21 @@ test('Coleccións amosa a categoría cando falta a portada, sen símbolo de imax
   await expect(page.getByRole('button', {name:'Mapas e planos'})).toBeVisible();
 });
 
+for (const theme of ['dark','light']) for (const language of ['gl','es']) test(`Coleccións conserva os nomes completos co texto ampliado a 320 (${theme}, ${language})`, async ({page,context}) => {
+  await simulate(context, []); await page.setViewportSize({width:320,height:740});
+  await page.addInitScript(({theme,language})=>{localStorage.setItem('ui_theme',theme);localStorage.setItem('ui_language',language)},{theme,language});
+  await page.goto(site.url + '#screen=explore');
+  await page.evaluate(()=>{document.documentElement.style.setProperty('--sp-14','16.1px');document.documentElement.style.setProperty('--sp-20','23px')});
+  const items=page.locator('.explore-shelf-item:not(.waiting)>span:last-child');
+  await expect(items).toHaveCount(8);
+  for(const item of await items.all()){
+    await item.scrollIntoViewIfNeeded();
+    const dim=await item.evaluate(el=>({width:el.clientWidth,scrollWidth:el.scrollWidth,height:el.clientHeight,scrollHeight:el.scrollHeight}));
+    expect(dim.scrollWidth).toBeLessThanOrEqual(dim.width+1);
+    expect(dim.scrollHeight).toBeLessThanOrEqual(dim.height+1);
+  }
+});
+
 // 6 dec: as obras sen texto recoñecido van ao final, pregadas; as que teñen texto van diante.
 test('Resultados: as obras sen texto recoñecido quedan pregadas ao final', async ({page, context}) => {
   await context.addInitScript(() => localStorage.setItem('gdp_hint_result_actions', '1'));

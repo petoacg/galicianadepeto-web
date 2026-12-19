@@ -196,10 +196,18 @@ test('Desfacer conserva a páxina orixinal, nota e cartafol aínda despois de xi
   } finally {await context.close()}
 });
 
-test('o visor táctil permite ampliar e copiar o texto de toda a páxina', async ({browser}) => {
+test('o visor táctil permite ampliar e copiar o texto de toda a páxina', async ({browser, browserName}) => {
   const {context,page}=await abrir(browser,390);
   try {
-    await context.grantPermissions(['clipboard-read','clipboard-write']);
+    if (browserName === 'webkit') {
+      // Playwright WebKit non admite eses permisos: comproba o texto cun portapapeis simulado.
+      await page.evaluate(() => {
+        let copied = '';
+        Object.defineProperty(navigator, 'clipboard', {configurable:true, value:{
+          writeText: async value => { copied = value }, readText: async () => copied,
+        }});
+      });
+    } else await context.grantPermissions(['clipboard-read','clipboard-write']);
     const img=page.locator('.facsimile img.ready');
     await expect(img).toBeVisible();
     const before=(await img.boundingBox()).width;

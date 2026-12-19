@@ -22,8 +22,11 @@ for(const scale of [1,1.15]) for(const lang of ['gl','es']) test(`os contadores 
  await page.locator('.research-tools button').first().click();
  async function draw(y){const b=await page.locator('.passage-layer.editing').boundingBox();await page.mouse.move(b.x+b.width*.2,b.y+b.height*y);await page.mouse.down();await page.mouse.move(b.x+b.width*.5,b.y+b.height*(y+.1),{steps:3});await page.mouse.up()}
  await draw(.2);
+ await expect(page.getByLabel(lang==='gl'?'Engadir subliñado':'Añadir subrayado')).toContainText(lang==='gl'?'Novo':'Nuevo');
  await page.getByLabel(lang==='gl'?'Engadir subliñado':'Añadir subrayado').click();
  await draw(.5);
+ const editing=await page.getByRole('group',{name:lang==='gl'?'Subliñados':'Subrayados'}).locator('button').evaluateAll(buttons=>buttons.map(button=>{const r=button.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height}}));
+ for(const b of editing){expect(b.w).toBeGreaterThanOrEqual(43.99);expect(b.h).toBeGreaterThanOrEqual(43.99);expect(b.x).toBeGreaterThanOrEqual(0);expect(b.x+b.w).toBeLessThanOrEqual(320.1);expect(Math.abs(b.y-editing[0].y)).toBeLessThan(1)}
  await page.locator('.passage-save').click();
  const group=page.getByRole('group',{name:lang==='gl'?'Subliñados':'Subrayados'});
  const marker=group.getByRole('button',{name:lang==='gl'?'Subliñado 1 de 2':'Subrayado 1 de 2'});

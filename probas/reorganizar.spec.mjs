@@ -11,6 +11,51 @@ test.beforeAll(async () => { site = await serve(root); });
 test.afterAll(async () => { await site?.close(); });
 const resultados = '#screen=search&preset=' + encodeURIComponent(JSON.stringify({query: 'mestre canteiro', fullText: true}));
 
+test('crear cartafol conserva o nome se falla o almacenamento e permite reintentar', async ({page,context}) => {
+  await simulate(context, []); await page.goto(site.url + resultados);
+  await page.getByRole('button',{name:/^Gardar páxina/}).first().click();
+  await expect(page.getByRole('button',{name:/^Quitar de Gardados/}).first()).toBeVisible();
+  await page.goto(site.url + '#screen=saved');
+  await page.getByRole('button',{name:'Novo cartafol'}).first().click();
+  const dialog=page.getByRole('alertdialog'), input=dialog.getByRole('textbox');
+  await input.fill('Arquivo familiar');
+  await page.evaluate(()=>{const original=IDBObjectStore.prototype.put;let failed=false;IDBObjectStore.prototype.put=function(value,key){if(key==='preferences'&&!failed){failed=true;throw new DOMException('Full','QuotaExceededError')}return original.call(this,value,key)}});
+  await input.press('Enter');
+  await expect(dialog.getByRole('alert')).toBeVisible(); await expect(input).toHaveValue('Arquivo familiar'); await expect(input).toBeFocused();
+  await dialog.getByRole('button',{name:'Crear'}).click();
+  await expect(dialog).toHaveCount(0); await expect(page.getByRole('button',{name:/^Arquivo familiar/})).toBeVisible();
+});
+
+test('crear cartafol informa mentres garda e conserva o diálogo ao premer Escape', async ({page,context}) => {
+  await simulate(context, []); await page.goto(site.url + resultados);
+  await page.getByRole('button',{name:/^Gardar páxina/}).first().click();
+  await expect(page.getByRole('button',{name:/^Quitar de Gardados/}).first()).toBeVisible();
+  await page.goto(site.url + '#screen=saved'); await page.getByRole('button',{name:'Novo cartafol'}).first().click();
+  const dialog=page.getByRole('alertdialog'); await dialog.getByRole('textbox').fill('Memoria');
+  await page.evaluate(()=>{const desc=Object.getOwnPropertyDescriptor(IDBTransaction.prototype,'oncomplete');let delayed=false;Object.defineProperty(IDBTransaction.prototype,'oncomplete',{...desc,set(fn){if(!delayed&&this.mode==='readwrite'){delayed=true;return desc.set.call(this,e=>setTimeout(()=>fn.call(this,e),1000))}return desc.set.call(this,fn)}})});
+  await dialog.getByRole('button',{name:'Crear'}).click(); await expect(dialog.getByRole('status')).toHaveText('Gardando…');
+  await page.keyboard.press('Escape'); await expect(dialog).toBeVisible();
+  await expect(dialog).toHaveCount(0); await expect(page.getByRole('button',{name:/^Memoria/})).toBeVisible();
+});
+
+test('renomear conserva o nome e a navegación se falla e permite reintentar', async ({page,context}) => {
+  await simulate(context, []); await page.goto(site.url + resultados);
+  await page.getByRole('button',{name:/^Gardar páxina/}).first().click();
+  await expect(page.getByRole('button',{name:/^Quitar de Gardados/}).first()).toBeVisible();
+  await page.goto(site.url + '#screen=saved'); await page.getByRole('button',{name:'Novo cartafol'}).first().click();
+  const dialog=page.getByRole('alertdialog'); await dialog.getByRole('textbox').fill('Origem');
+  await dialog.getByRole('button',{name:'Crear'}).click(); await expect(dialog).toHaveCount(0);
+  await page.getByRole('button',{name:/^Origem/}).click(); await expect(page).toHaveURL(/folder=Origem/);
+  await page.getByRole('button',{name:'Opcións do cartafol'}).click(); await page.getByRole('menuitem',{name:'Renomear'}).click();
+  const input=dialog.getByRole('textbox'); await input.fill('Destino');
+  await page.evaluate(()=>{const original=IDBObjectStore.prototype.put;let failed=false;IDBObjectStore.prototype.put=function(value,key){if(key==='preferences'&&!failed){failed=true;throw new DOMException('Full','QuotaExceededError')}return original.call(this,value,key)}});
+  await input.press('Enter'); await expect(dialog.getByRole('alert')).toBeVisible();
+  await expect(input).toHaveValue('Destino'); await expect(input).toBeFocused(); await expect(page).toHaveURL(/folder=Origem/);
+  await input.press('Enter'); await expect(dialog).toHaveCount(0); await expect(page).toHaveURL(/folder=Destino/);
+  await expect(page.locator('.page-title h1')).toHaveText('Destino');
+  await page.goBack(); await expect(page.getByRole('button',{name:/^Destino/})).toBeVisible();
+});
+
 test('a orde dos cartafoles non cambia ao entrar e volver; Reorganizar sobe, baixa e move dentro', async ({page, context}) => {
   await simulate(context, []);
   await page.goto(site.url + resultados); await page.getByRole('button', {name: /^Gardar páxina/}).first().click();

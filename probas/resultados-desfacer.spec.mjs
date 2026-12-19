@@ -1,0 +1,27 @@
+import {test, expect} from '@playwright/test';
+import {fileURLToPath} from 'node:url';
+import {serve} from './servidor.mjs';
+import {simulate} from './galiciana.mjs';
+const root=fileURLToPath(new URL(process.env.GDP_SITE ?? '../',import.meta.url));
+let site;
+test.beforeAll(async()=>{site=await serve(root)});
+test.afterAll(async()=>{await site?.close()});
+test('Resultados: desfacer conserva a nota tras erro e permite reintentar',async({page,context})=>{
+ await simulate(context,[]);
+ await page.goto(site.url+'#screen=search&preset='+encodeURIComponent(JSON.stringify({query:'mestre canteiro',fullText:true})));
+ await page.getByRole('button',{name:/^Gardar páxina/}).first().click();
+ await page.getByRole('button',{name:'Nota'}).first().click();
+ await page.locator('#reference-note').fill('Unha nota importante');
+ await page.locator('.note-editor .note-save').click();
+ await expect(page.locator('#reference-note')).toHaveCount(0);
+ await page.getByRole('button',{name:/^Quitar de Gardados/}).first().click();
+ await page.getByRole('alertdialog').getByRole('button',{name:'Quitar as dúas'}).click();
+ await expect(page.getByRole('button',{name:'Desfacer'})).toBeVisible();
+ await page.evaluate(()=>{const original=IDBObjectStore.prototype.put;let failed=false;IDBObjectStore.prototype.put=function(value,key){if(key==='preferences'&&!failed){failed=true;throw new DOMException('Full','QuotaExceededError')}return original.call(this,value,key)}});
+ await page.getByRole('button',{name:'Desfacer'}).click();
+ await expect(page.getByRole('button',{name:'Reintentar'}).last()).toBeVisible();
+ await page.getByRole('button',{name:'Reintentar'}).last().click();
+ await expect(page.getByRole('button',{name:/^Quitar de Gardados/}).first()).toBeVisible();
+ await page.getByRole('button',{name:/^Ver a nota de referencia/}).first().click();
+ await expect(page.locator('#reference-note')).toHaveValue('Unha nota importante');
+});

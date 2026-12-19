@@ -93,13 +93,13 @@ export default function Passages({crop,read,page,area,edit,auto,onEdit,focus}:Pr
   {items.map((p,i)=><i key={i} className={(p.x<.05?'edge ':'')+(i===index?'selected ':'')+(!p.w&&!p.h?'pin':'')} style={{left:p.x*100+'%',top:p.y*100+'%',width:p.w*100+'%',height:p.h*100+'%'}}/>)}
  </div>,paper)}
  <div className={'passages'+(edit?' editing':'')}>
- {edit&&<>{!quote&&!note&&<Dismiss cancel={cancel}/>}<p role="status">{error||(current?tr('Toca ou arrastra para cambiar o subliñado.','Toca o arrastra para cambiar el subrayado.'):tr('Toca o inicio ou arrastra sobre o fragmento.','Toca el inicio o arrastra sobre el fragmento.'))}</p></>}
+ {edit&&<>{!quote&&!note&&<Dismiss cancel={cancel}/>}<p role="status">{error||(current?tr('Toca ou arrastra para axustalo.','Toca o arrastra para ajustarlo.'):tr('Toca ou arrastra para subliñar.','Toca o arrastra para subrayar.'))}</p></>}
  <div className={step?'multiple':undefined} role="group" aria-label={tr('Subliñados','Subrayados')}>
  {step&&<button aria-label={tr('Subliñado anterior','Subrayado anterior')} disabled={busy||!index} onClick={()=>go(index-1)}>‹</button>}
  {edit?<span aria-live="polite">{current?label:tr('Novo subliñado','Nuevo subrayado')}</span>:<button className={step?'passage-count':undefined} aria-label={step?`${tr("Subliñado","Subrayado")} ${index+1} de ${items.length}`:undefined} onClick={()=>focus(current)}>{step?<><MaterialIcon name="edit" size={14}/>{label}</>:tr('Ver subliñado','Ver subrayado')}</button>}
  {step&&<button aria-label={tr('Subliñado seguinte','Subrayado siguiente')} disabled={busy||index>=items.length-1} onClick={()=>go(index+1)}>›</button>}
- {edit?<><button disabled={busy||!current} onClick={()=>select(items.length)} aria-label={tr('Engadir subliñado','Añadir subrayado')}>＋</button>
- <button disabled={busy||!current} onClick={()=>{lastQuote.current.splice(index,1);setItems(items.filter((_,i)=>i!==index));select(Math.max(0,index-1))}}>{tr('Quitar','Quitar')}</button></>:
+ {edit?<><button className="passage-add" disabled={busy||!current} onClick={()=>select(items.length)} aria-label={tr('Engadir subliñado','Añadir subrayado')}>{tr('Novo','Nuevo')}</button>
+ <button disabled={busy||!current} aria-label={tr('Quitar este subliñado','Quitar este subrayado')} onClick={()=>{lastQuote.current.splice(index,1);setItems(items.filter((_,i)=>i!==index));select(Math.max(0,index-1))}}>{tr('Quitar','Quitar')}</button></>:
  <>
   <button onClick={()=>focus()}>{tr('Enteira','Entera')}</button>
   <button className={visible?"passage-eye visible":"passage-eye"} title={toggleLabel} aria-label={toggleLabel} onClick={()=>setVisible(v=>!v)}>

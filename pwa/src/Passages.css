@@ -14,3 +14,5 @@
 /* Reuse the highlighter's icon beside its count so it is distinct from the
    nearby match count and folio, without another label row. */
 .passages .passage-count { gap: 3px; }
+/* Keep the action labels compact without reducing their touch targets. */
+.passages.editing .passage-add,.passages.editing button[aria-label^="Quitar"] { font-size: inherit; }

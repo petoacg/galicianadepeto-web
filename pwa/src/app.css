@@ -2133,8 +2133,8 @@ html body .m3-sheet.fixed .m3-sheet-body{flex:1}
 .viewer-quick-zoom>span{min-width:48px;text-align:right;font-size:var(--sp-14,.875rem);font-variant-numeric:tabular-nums}
 .explore-timeline-toggle{display:inline-flex;align-items:center;justify-self:start;gap:4px;margin-left:-10px}
 .explore-part-head small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.explore-shelf-page .explore-shelf-item{width:84px}
-.explore-shelf-page .explore-shelf-item>.thumbnail,.explore-shelf-page .explore-shelf-item .thumb,.explore-shelf-page .explore-shelf-item img{width:84px;height:112px}
+.explore-shelf-page .explore-shelf-item{width:96px}
+.explore-shelf-page .explore-shelf-item>.thumbnail,.explore-shelf-page .explore-shelf-item .thumb,.explore-shelf-page .explore-shelf-item img{width:96px;height:127px}
 
 /* A more open first fold still lets the archival fragment lead the recommendation. */
 .house-recs-heading{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
@@ -2145,7 +2145,7 @@ html body .m3-sheet.fixed .m3-sheet-body{flex:1}
  .explore-shelf-page .explore-shelf-item,.explore-shelf-page .explore-shelf-item :is(.thumbnail,.thumb,img){width:112px}
  .explore-shelf-page .explore-shelf-item :is(.thumbnail,.thumb,img){height:149px}
 }
-.explore-shelf-page .explore-shelf-item:not(.waiting)>span:last-child{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+.explore-shelf-page .explore-shelf-item:not(.waiting)>span:last-child{overflow-wrap:anywhere}
 .archive-shelf-group{border:0;background:transparent;border-radius:0}
 .search-screen .work-count{border:0;margin:4px 0;padding:0}
 .search-screen .work-heading{margin-bottom:6px}
