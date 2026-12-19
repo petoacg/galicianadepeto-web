@@ -44,6 +44,15 @@ test('Inicio deixa retomar antes dos gardados recentes e mantén descubribles a 
   expect(readingOrder.saved).toBeGreaterThan(readingOrder.reading);
   expect(readingOrder.savedPreviousIsReading).toBe(true);
   expect(readingOrder.savedLast).toBe(true);
+  for (const width of [320,412]) {
+    await page.setViewportSize({width,height:844});
+    const hierarchy = await page.evaluate(() => ({
+      gaps: ['.house-recs','.on-this-day','.native-reading','.native-saved'].map(selector => parseFloat(getComputedStyle(document.querySelector(selector)).marginTop)),
+      readingTitleWeight: getComputedStyle(document.querySelector('.native-continue strong')).fontWeight,
+    }));
+    expect(hierarchy.gaps).toEqual([24,24,24,24]);
+    expect(hierarchy.readingTitleWeight).toBe('600');
+  }
   await page.keyboard.press('Alt+2');
   await expect(page.getByRole('navigation', {name: 'Navegación principal'}).getByRole('button', {name: 'Explorar', exact: true})).toHaveAttribute('aria-current', 'page');
   await page.keyboard.press('Alt+3');
