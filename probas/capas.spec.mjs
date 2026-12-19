@@ -269,6 +269,7 @@ test.describe('sin instalar', () => {
 
 // DESIGN.md › Movimiento (web): con el teclado nada se anima, y dos Intro seguidos pasan dos páginas.
 test('con el teclado no se anima nada y no se pierde ninguna tecla', async ({web: {page, open}}) => {
+  await page.emulateMedia({reducedMotion:'no-preference'});
   await open(visor); await expect(page).toHaveTitle(`${nome}, páx. 2 · Galiciana de Peto`);
   const trigger=page.getByRole('button', {name: /Accións desta páxina/}); await trigger.focus();
   await page.keyboard.down('Space');
@@ -278,6 +279,10 @@ test('con el teclado no se anima nada y no se pierde ninguna tecla', async ({web
   const sheet = page.locator('.m3-sheet'); await expect(sheet).toBeVisible();
   expect(await sheet.evaluate(el => el.getAnimations().length)).toBe(0);
   await page.keyboard.press('Escape'); await expect(sheet).toHaveCount(0);
+  const save=page.getByRole('button',{name:'Gardar páxina'});await save.focus();await page.keyboard.press('Space');
+  const snack=page.locator('.m3-snackbar');await expect(snack).toBeVisible();
+  expect(await snack.evaluate(el=>getComputedStyle(el).transform)).toBe('none');
+  expect(await snack.evaluate(el=>getComputedStyle(el).transitionDuration)).toBe('0s');
   const next = page.getByRole('button', {name: /^Seguinte/}).first();
   await next.focus(); await page.keyboard.press('Enter'); await page.keyboard.press('Enter');
   await expect(page).toHaveTitle(`${nome}, páx. 4 · Galiciana de Peto`);

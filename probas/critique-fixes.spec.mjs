@@ -368,6 +368,9 @@ test('Volver aquí garda un punto e unha columna e permite revisar e quitar',asy
   await expect(fragment).not.toHaveCSS('background-color','rgba(0, 0, 0, 0)');
   await expect(fragment).toHaveCSS('border-left-width','0px');
   await expect(fragment).toHaveCSS('outline-style','none');
+  await eye.focus();await page.keyboard.press('Space');await expect(layer).toHaveAttribute('data-hidden','true');
+  expect(await layer.evaluate(el=>getComputedStyle(el).transitionDuration)).toBe('0s');
+  await page.keyboard.press('Space');await expect(layer).not.toHaveAttribute('data-hidden','true');
   await expect(page.locator('.ocr-overlay .match.active').first()).toBeVisible();
   const bounds=await layer.boundingBox();
   await eye.click();
