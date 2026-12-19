@@ -37,12 +37,12 @@ export function About({onBack,onLegal,onHistory,onBackup}:{onBack:()=>void;onLeg
   const blocked=()=>setFullscreenError(tr('O navegador non permitiu activala.','El navegador no permitió activarla.'));
   return <><PageTitle title={tr('Axustes','Ajustes')} onBack={onBack}/><div className="native-about">
     <section className="about-group"><h2>Preferencias</h2>
-    <details><summary>Idioma <small>{lang()==='gl'?'Galego':'Español'}</small></summary><div className="about-language-chips" role="group" aria-label={tr('Idioma da aplicación','Idioma de la aplicación')}>
+    <details className="about-preference"><summary>Idioma <small>{lang()==='gl'?'Galego':'Español'}</small></summary><div className="about-disclosure"><div className="about-disclosure-inner"><div className="about-language-chips" role="group" aria-label={tr('Idioma da aplicación','Idioma de la aplicación')}>
       {([['gl','Galego'],['es','Español']] as const).map(([code,label])=><button key={code} type="button" aria-pressed={lang()===code} className={'select-chip'+(lang()===code?' selected':'')} onClick={()=>chooseLang(code)}>{lang()===code&&<MaterialIcon name="check" size={18}/>}{label}</button>)}
-    </div></details>
-    <details><summary>Tema <small>{current==='system'?tr('Como o teléfono','Como el teléfono'):current==='light'?'Claro':tr('Escuro','Oscuro')}</small></summary><div className="about-language-chips" role="group" aria-label={'Tema'}>
+    </div></div></div></details>
+    <details className="about-preference"><summary>Tema <small>{current==='system'?tr('Como o teléfono','Como el teléfono'):current==='light'?'Claro':tr('Escuro','Oscuro')}</small></summary><div className="about-disclosure"><div className="about-disclosure-inner"><div className="about-language-chips" role="group" aria-label={'Tema'}>
       {([['system',tr('Como o teléfono','Como el teléfono')],['light','Claro'],['dark',tr('Escuro','Oscuro')]] as const).map(([code,label])=><button key={code} type="button" aria-pressed={current===code} className={'select-chip'+(current===code?' selected':'')} onClick={()=>{chooseTheme(code);setCurrent(code)}}>{current===code&&<MaterialIcon name="check" size={18}/>}{label}</button>)}
-    </div><p className="about-note">{tr('Os controis do visor seguen o tema. O papel conserva a súa cor.','Los controles del visor siguen el tema. El papel conserva su color.')}</p></details></section>
+    </div><p className="about-note">{tr('Os controis do visor seguen o tema. O papel conserva a súa cor.','Los controles del visor siguen el tema. El papel conserva su color.')}</p></div></div></details></section>
     <section className="about-group"><h2>{tr('Os teus datos','Tus datos')}</h2>
       <label className="m3-switch-row about-row"><span><strong>{tr('Anotar as obras que abro','Anotar las obras que abro')}</strong><small>{tr('Xunto ás túas buscas, só neste navegador. Non entra na copia dos teus datos.','Junto a tus búsquedas, solo en este navegador. No entra en la copia de tus datos.')}</small></span><input type="checkbox" role="switch" className="m3-switch" checked={keepHistory} onChange={e=>{setHistoryOn(e.target.checked);setKeepHistory(e.target.checked)}}/></label>
       <button className="about-row about-link" onClick={onHistory}><span><strong>{tr('Ver o historial','Ver el historial')}</strong></span><MaterialIcon name="chevron_right"/></button>

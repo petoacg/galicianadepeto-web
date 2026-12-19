@@ -300,6 +300,25 @@ test('con reducir movimiento los cargadores quedan estáticos y la hoja aparece 
   await page.getByRole('button', {name: /Accións desta páxina/}).click();
   const sheet = page.locator('.m3-sheet'); await expect(sheet).toBeVisible();
   expect(await sheet.evaluate(el => getComputedStyle(el).animationName)).toBe('m3-scrim-in');
+  expect(await sheet.evaluate(el => getComputedStyle(el).transitionDuration)).toBe('0s');
+});
+
+test('Axustes enlaza a apertura das preferencias e deixa as accións de teclado instantáneas',async({web:{page,open}})=>{
+  await page.emulateMedia({reducedMotion:'no-preference'});await open('#screen=about');
+  const details=page.locator('.native-about details').filter({hasText:'Tema'}).first(),summary=details.locator('summary'),body=details.locator('.about-disclosure');
+  await summary.click();await expect(details).toHaveAttribute('open','');
+  expect(await body.evaluate(el=>getComputedStyle(el).transitionDuration)).toContain('0.18s');
+  await page.waitForTimeout(210);await summary.focus();await page.keyboard.press('Enter');
+  await expect(details).not.toHaveAttribute('open','');
+  expect(await body.evaluate(el=>getComputedStyle(el).transitionDuration)).toBe('0s');
+});
+
+test('Axustes non anima a apertura dunha preferencia con reducir movemento',async({web:{page,open}})=>{
+  await page.emulateMedia({reducedMotion:'reduce'});await open('#screen=about');
+  const details=page.locator('.native-about details').filter({hasText:'Tema'}).first(),summary=details.locator('summary'),body=details.locator('.about-disclosure');
+  expect(await body.evaluate(el=>getComputedStyle(el).transitionDuration)).toBe('0s');
+  await summary.click();await expect(details).toHaveAttribute('open','');
+  expect(await body.evaluate(el=>getComputedStyle(el).transitionDuration)).toBe('0s');
 });
 
 // DESIGN.md › Movimiento (web): ninguna animación hace esperar; la pantalla nueva responde mientras llega.

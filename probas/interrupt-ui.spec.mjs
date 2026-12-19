@@ -4,7 +4,7 @@ import {fileURLToPath} from 'node:url';
 import {serve} from './servidor.mjs';
 import {obra,simulate} from './galiciana.mjs';
 
-const root=fileURLToPath(new URL('../',import.meta.url));
+const root=fileURLToPath(new URL(process.env.GDP_SITE??'../',import.meta.url));
 let site;
 test.beforeAll(async()=>{site=await serve(root)});
 test.afterAll(async()=>{await site?.close()});
