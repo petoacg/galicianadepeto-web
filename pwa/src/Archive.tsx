@@ -16,6 +16,8 @@ import {emptyPreset} from './api';
 import {FolderSheet,MoveSheet,AlertDialog,NoticeSnackbar,type Notice,savedIn} from './FolderSheet';
 
 const ARCHIVE_BATCH=30
+/** One collator for every comparison: `localeCompare(…,'es',…)` builds a new one each time, thousands of times per sort. */
+const byTitle=new Intl.Collator('es',{numeric:true})
 
 interface ArchiveProps {route?:{screen:string;[key:string]:unknown};navigate?:(route:{screen:string;[key:string]:unknown},replace?:boolean)=>void;onOpen:(hit:Hit)=>void;onSearch:(preset:SearchPreset)=>void;onBack:()=>void;onBackup?:()=>void;onHome?:()=>void;restorePosition?:boolean}
 const archiveFilterCache=new Map<string,string[]>();
@@ -96,19 +98,22 @@ const takeOut=(h:Hit)=>act(async()=>{const before=data.folderMap[hitKey(h)]??[];
 // A folder holds the pages filed in it; those in its subfolders are one level further in.
  const holds=(h:Hit,name:string)=>{const names=data.folderMap[hitKey(h)]??[];return isArchivador(name)||names.some(n=>same(n,name))}/* every saved page is always in the Arquivador; folders are extra */
  const inFolder=(h:Hit)=>!folder||holds(h,folder)
- const folderCount=(name:string)=>{const pages=data.hits.filter(h=>isArchivador(name)?holds(h,name):(data.folderMap[hitKey(h)]??[]).some(n=>same(n,name))).length/* break-ui 6 dec: what is inside, as you see it when you open it */,subs=childrenOf(data.folders,isArchivador(name)?'':name).length;return [pages?`${pages} ${pages===1?tr('páxina','página'):tr('páxinas','páginas')}`:'',subs?`${subs} ${subs===1?tr('cartafol','carpeta'):tr('cartafoles','carpetas')}`:''].filter(Boolean).join('\u00a0· ')||tr('Baleiro','Vacía')/* 15 dec: «Baleiro», not «0 páxinas»; with subcartafoles only, just those */}
+ const pageCounts=useMemo(()=>new Map<string,number>(),[data.hits,data.folderMap])/* each folder counted once per data, not on every redraw */
+ const folderCount=(name:string)=>{let pages=pageCounts.get(name);if(pages===undefined){pages=data.hits.filter(h=>isArchivador(name)?holds(h,name):(data.folderMap[hitKey(h)]??[]).some(n=>same(n,name))).length;pageCounts.set(name,pages)}/* break-ui 6 dec: what is inside, as you see it when you open it */const subs=childrenOf(data.folders,isArchivador(name)?'':name).length;return [pages?`${pages} ${pages===1?tr('páxina','página'):tr('páxinas','páginas')}`:'',subs?`${subs} ${subs===1?tr('cartafol','carpeta'):tr('cartafoles','carpetas')}`:''].filter(Boolean).join('\u00a0· ')||tr('Baleiro','Vacía')/* 15 dec: «Baleiro», not «0 páxinas»; with subcartafoles only, just those */}
  const folderPath=(name:string)=>name.split(SEP).map(folderLabel).join(SEP)
- const candidates=data.hits.filter(h=>inFolder(h)&&(!notesOnly||!!h.note?.trim())).sort((a,b)=>sort==='recent'?(b.savedAt??0)-(a.savedAt??0):sort==='page'?(a.pdfPage??a.position)-(b.pdfPage??b.position):(sort==='title-desc'?-1:1)*a.title.localeCompare(b.title,'es',{numeric:true}))
- const filterSignature=JSON.stringify([query,candidates.map(h=>[hitKey(h),h.title,h.parentTitle,h.snippets,h.note])])
+ // Only what the list shows is recomputed: typing in the filter or opening a menu does not sort every saved page again.
+ const candidates=useMemo(()=>data.hits.filter(h=>inFolder(h)&&(!notesOnly||!!h.note?.trim())).sort((a,b)=>sort==='recent'?(b.savedAt??0)-(a.savedAt??0):sort==='page'?(a.pdfPage??a.position)-(b.pdfPage??b.position):(sort==='title-desc'?-1:1)*byTitle.compare(a.title,b.title)),[data.hits,data.folderMap,folder,notesOnly,sort])
+ const candidateSignature=useMemo(()=>candidates.map(h=>[hitKey(h),h.title,h.parentTitle,h.snippets,h.note]),[candidates])
+ const filterSignature=useMemo(()=>JSON.stringify([query,candidateSignature]),[query,candidateSignature])
  useEffect(()=>{if(!query.trim()){setFilterBusy(false);setFilterError('');return}const cached=archiveFilterCache.get(filterSignature);if(cached){setFilterResult({signature:filterSignature,keys:cached});setFilterBusy(false);setFilterError('');return}const controller=new AbortController();setFilterBusy(true);setFilterError('');void api<{hits:Hit[]}>('archive/filter',{hits:candidates,query},controller.signal).then(result=>{if(controller.signal.aborted)return;const keys=result.hits.map(hitKey);archiveFilterCache.set(filterSignature,keys);if(archiveFilterCache.size>40)archiveFilterCache.delete(archiveFilterCache.keys().next().value!);setFilterResult({signature:filterSignature,keys})}).catch(e=>{if(!controller.signal.aborted)setFilterError(failureText(e))}).finally(()=>{if(!controller.signal.aborted)setFilterBusy(false)});return()=>controller.abort()},[filterSignature,sortRetry])
- const filterKeys=filterResult?.signature===filterSignature?new Set(filterResult.keys):null
- const visible=query.trim()&&filterKeys?candidates.filter(h=>filterKeys.has(hitKey(h))):candidates
+ const filterKeys=useMemo(()=>filterResult?.signature===filterSignature?new Set(filterResult.keys):null,[filterResult,filterSignature])
+ const visible=useMemo(()=>query.trim()&&filterKeys?candidates.filter(h=>filterKeys.has(hitKey(h))):candidates,[query,filterKeys,candidates])
  useEffect(()=>{const keys=new Set(visible.map(hitKey));setSelected(current=>new Set([...current].filter(k=>keys.has(k))))},[query,folder,notesOnly,data.hits])
- const localGroups=Array.from(visible.reduce((m,h)=>{let group=m.get(h.path);if(!group){group={path:h.path,title:h.title,parent:h.parentTitle,pages:[] as Hit[],extracts:0};m.set(h.path,group)}group.pages.push(h);group.extracts+=h.snippets.length;return m},new Map<string,{path:string;title:string;parent?:string|null;pages:Hit[];extracts:number}>()).values())
- const rankSignature=JSON.stringify([visible,sort,query])
+ const localGroups=useMemo(()=>Array.from(visible.reduce((m,h)=>{let group=m.get(h.path);if(!group){group={path:h.path,title:h.title,parent:h.parentTitle,pages:[] as Hit[],extracts:0};m.set(h.path,group)}group.pages.push(h);group.extracts+=h.snippets.length;return m},new Map<string,{path:string;title:string;parent?:string|null;pages:Hit[];extracts:number}>()).values()),[visible])
+ const rankSignature=useMemo(()=>JSON.stringify([visible,sort,query]),[visible,sort,query])
  const cachedRank=rankCache.get(rankSignature)
  useEffect(()=>{if(sort==='recent'){setSortBusy(false);return}if(rankCache.has(rankSignature)){setRankedGroups(rankCache.get(rankSignature)??null);setSortBusy(false);return}const controller=new AbortController();setSortBusy(true);setSortError('');const [nativeSort,ascending]=sort.startsWith('native:')?sort.slice(7).split(':'):[sort==='page'?'Titulo':'Titulo',sort==='title-desc'?'false':'true'];void api('rank',{hits:visible,query,sort:nativeSort,asc:ascending==='true'},controller.signal).then(result=>{if(rankCache.size>40)rankCache.clear();rankCache.set(rankSignature,result.groups);if(!controller.signal.aborted)setRankedGroups(result.groups)}).catch(e=>{if(!controller.signal.aborted)setSortError(failureText(e))}).finally(()=>{if(!controller.signal.aborted)setSortBusy(false)});return()=>controller.abort()},[rankSignature,sortRetry])
- const visibleByKey=new Map(visible.map(v=>[hitKey(v),v]))
+ const visibleByKey=useMemo(()=>new Map(visible.map(v=>[hitKey(v),v])),[visible])
  const rankUse=cachedRank??rankedGroups
  const compatibleRank=rankUse?.every(g=>g.pages.every(h=>visibleByKey.has(hitKey(h))))&&rankUse?.reduce((n:number,g:any)=>n+g.pages.length,0)===visible.length
  const groups=sort==='recent'?localGroups:compatibleRank&&rankUse?(rankUse as NonNullable<typeof rankedGroups>).map(g=>({path:g.pages[0]?.path??g.title,title:g.title,parent:g.parentTitle,pages:g.pages.map(h=>visibleByKey.get(hitKey(h))??h),extracts:g.occurrenceCount??g.pages.reduce((n,h)=>n+h.snippets.length,0)})):localGroups
