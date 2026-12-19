@@ -1,0 +1,2 @@
+/** Sound and video funds have no real cover: a poster would mislead. A cover already used by an earlier fund is shown once; the rest keep their drawn symbol. */
+export function uniqueCovers<T extends {imageId:string;code:string;filterCode?:string}>(list:T[]):T[]{const seen=new Set<string>();return list.map(s=>{const kind=s.filterCode||s.code;if(!s.imageId)return s;if(['SONS','AUDIOVISUA','MUSICA'].includes(kind)||seen.has(s.imageId))return {...s,imageId:''};seen.add(s.imageId);return s})}

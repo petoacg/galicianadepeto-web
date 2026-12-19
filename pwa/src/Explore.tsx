@@ -4,6 +4,7 @@ import type {Route} from './types';
 import {api,identity,localized,thumb} from './api';
 import {MaterialIcon,TabRootBar,NearbyThumbnail} from './components';
 import {loadPage} from './pageImages';
+import {uniqueCovers} from './covers';
 import {useOnline} from './network';
 import bundled from './hoxe-mes.json';
 import range from './hemeroteca-rango.json';
@@ -95,7 +96,7 @@ function PartHead({id,title,note,onOpen}:{id:string;title:string;note:string;onO
 function Collections({navigate}:{navigate:(r:Route)=>void}){
  const [sections,setSections]=useState<Section[]|null>(null);
  const [failed,setFailed]=useState(false),[attempt,setAttempt]=useState(0);
- useEffect(()=>{const abort=new AbortController();setFailed(false);setSections(null);void api<Section[]|{sections:Section[]}>('collections/sections',undefined,abort.signal).then(d=>setSections(Array.isArray(d)?d:d?.sections??[])).catch(()=>{if(!abort.signal.aborted){setSections([]);setFailed(true)}});return()=>abort.abort()},[attempt]);
+ useEffect(()=>{const abort=new AbortController();setFailed(false);setSections(null);void api<Section[]|{sections:Section[]}>('collections/sections',undefined,abort.signal).then(d=>setSections(uniqueCovers(Array.isArray(d)?d:d?.sections??[]))).catch(()=>{if(!abort.signal.aborted){setSections([]);setFailed(true)}});return()=>abort.abort()},[attempt]);
  const open=(s:Section)=>navigate(s.children?.length?{screen:'collections',parentCode:s.code,title:localized(s.title)}:{screen:'collections',code:s.code,title:localized(s.title)});
  return <section className="explore-part" aria-labelledby="explore-collections">
   <PartHead id="explore-collections" title={tr('Coleccións','Colecciones')} note={tr('Libros, mapas, fotos e son.','Libros, mapas, fotos y sonido.')} onOpen={()=>navigate({screen:'collections'})}/>
