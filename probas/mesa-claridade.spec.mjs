@@ -1,5 +1,6 @@
 import {test, expect} from '@playwright/test';
 import {fileURLToPath} from 'node:url';
+import {readdir,readFile} from 'node:fs/promises';
 import {serve} from './servidor.mjs';
 import {obra, simulate} from './galiciana.mjs';
 
@@ -8,6 +9,25 @@ let site;
 test.beforeAll(async()=>{site=await serve(root)});
 test.afterAll(async()=>{await site.close()});
 const route=`#screen=viewer&path=${obra.path}&page=2&imageId=7002&title=${encodeURIComponent(obra.title)}`;
+
+test.describe('confirmación de carga do Subliñador',()=>{
+ test.use({serviceWorkers:'block'});
+ test('anuncia a carga do seu módulo sen cambiar a altura da cápsula',async({page,context})=>{
+ await simulate(context,[]);
+ let release,seen=false;const gate=new Promise(resolve=>release=resolve);
+ const passageChunk=await (async()=>{for(const name of await readdir(`${root}/assets`))if(name.startsWith('c-')&&(await readFile(`${root}/assets/${name}`,'utf8')).includes('Toca ou arrastra para subliñar'))return name;return undefined})();
+ expect(passageChunk,'production asset containing the Subliñador').toBeTruthy();
+ await page.route(`**/assets/${passageChunk}`,async request=>{seen=true;await gate;await request.continue()});
+ await page.goto(site.url+route);await page.locator('.facsimile img.ready').first().waitFor();
+ const capsule=page.locator('.viewer-bottom'),button=page.getByRole('button',{name:'Subliñador'}),height=await capsule.evaluate(element=>element.getBoundingClientRect().height);
+ await button.click();await expect.poll(()=>seen,{timeout:5000}).toBe(true);
+ await expect(button).toHaveAttribute('aria-busy','true');await expect(button).toHaveAccessibleName('Abrindo o Subliñador…');
+ await expect(button.locator('.passage-load-progress')).toBeVisible();
+ expect(await capsule.evaluate(element=>element.getBoundingClientRect().height)).toBe(height);
+ release();await expect(page.locator('.passages.editing')).toBeVisible();
+ await expect(page.locator('.passage-loading-button')).toHaveCount(0);
+ });
+});
 
 for(const scale of [1,1.15]) for(const lang of ['gl','es']) test(`os contadores e o folio caben a 320 (${lang}, ${scale})`,async({page,context})=>{
  await simulate(context,[]);

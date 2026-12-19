@@ -31,7 +31,7 @@ export async function renderPdfJpeg(bytes:Uint8Array,page:number):Promise<Uint8A
 
 /** A PDF uses its own page numbers. They are never recorded as facsimile image IDs. */
 export type PdfText={page:number;text?:string;failed?:boolean};
-export default function PdfReader({tools,fit,crop,onReady,marked,auto,editing,onEdit,path,imageId,page:requested,onPageChange,turnBlocked,textOpen,textRetry,onText,saved,onNote}: {tools:React.ReactNode;fit:number;crop:(z:Passage)=>void;onReady:(v:boolean)=>void;marked?:Hit;auto:boolean;editing:boolean;onEdit:(v:boolean)=>void;path:string;imageId?:string;page:number;onPageChange:(page:number)=>void;turnBlocked:boolean;textOpen:boolean;textRetry:number;onText:(result:PdfText|undefined)=>void;saved?:boolean;onNote?:()=>void}){
+export default function PdfReader({tools,fit,crop,onReady,onPassagesReady,marked,auto,editing,onEdit,path,imageId,page:requested,onPageChange,turnBlocked,textOpen,textRetry,onText,saved,onNote}: {tools:React.ReactNode;fit:number;crop:(z:Passage)=>void;onReady:(v:boolean)=>void;onPassagesReady?:(ready:boolean)=>void;marked?:Hit;auto:boolean;editing:boolean;onEdit:(v:boolean)=>void;path:string;imageId?:string;page:number;onPageChange:(page:number)=>void;turnBlocked:boolean;textOpen:boolean;textRetry:number;onText:(result:PdfText|undefined)=>void;saved?:boolean;onNote?:()=>void}){
  const canvas=useRef<HTMLCanvasElement>(null), viewport=useRef<HTMLDivElement>(null);
  const [pdf,setPdf]=useState<PDFDocumentProxy>(),[zoom,setZoom]=useState(1),[width,setWidth]=useState(0);
  useEffect(()=>{if(fit)setZoom(1)},[fit])
@@ -148,7 +148,7 @@ export default function PdfReader({tools,fit,crop,onReady,marked,auto,editing,on
     <a className="text-button" href={url+(canRead&&page>1?`#page=${page}`:'')} target="_blank" rel="noopener noreferrer">{tr('Abrir o PDF en Galiciana','Abrir el PDF en Galiciana')}</a>
    </div>:drawing&&<p className="pdf-reader-notice" role="status">{tr('Abrindo o PDF…','Abriendo el PDF…')}</p>}
   </div>
-  {marked&&viewport.current&&!drawing&&!failed&&(editing||marked.passages?.length)?<Passages crop={crop} read={async z=>{
+  {marked&&viewport.current&&!drawing&&!failed&&(editing||marked.passages?.length)?<Passages crop={crop} onReady={onPassagesReady} read={async z=>{
     if(!pdf)throw Error('PDF')
     const sheet=await pdf.getPage(page),v=sheet.getViewport({scale:1})
     const parts=await sheet.getTextContent()

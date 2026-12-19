@@ -563,12 +563,17 @@ test('o PDF conserva a páxina interna, a súa nota e o texto, mesmo ao volver',
   await expect(page.getByText('Pista que aparece no folio 2')).toBeVisible();
   await page.getByRole('button',{name:'Seleccionar',exact:true}).click();
   await page.getByRole('checkbox',{name:'Seleccionar a páxina 2'}).check();
+  const fontkitChunks=[];
+  for(const name of await readdir(root+'assets'))if(name.startsWith('c-')&&(await stat(root+'assets/'+name)).size>600_000)fontkitChunks.push(name);
+  expect(fontkitChunks.length).toBeGreaterThan(0);
+  const beforePdfExport=app.site.state.requests.length;
   await page.getByRole('button',{name:'Descargar (1)'}).click();
   const download=page.waitForEvent('download');
   await page.getByRole('button',{name:'PDF único'}).click();
   const exported=await PDFDocument.load(await readFile(await (await download).path()));
   expect(exported.getPageCount()).toBe(1);
   expect(exported.getPage(0).getWidth()).toBe(220);
+  expect(app.site.state.requests.slice(beforePdfExport).some(path=>fontkitChunks.some(chunk=>path.endsWith('/assets/'+chunk)))).toBe(false);
   await expect(page.locator('.archive-downloading')).toHaveCount(0);
   await page.getByRole('button',{name:'Descargar (1)'}).click();
   const jpeg=page.waitForEvent('download');

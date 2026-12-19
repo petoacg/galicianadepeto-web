@@ -2294,6 +2294,8 @@ html body .m3-snackbar:has(button+button) span{min-width:105px}
 .native-viewer .ink svg{color:#ae6812}
 .native-viewer .ink{background:color-mix(in srgb,#ffb937 15%,transparent)}
 .native-viewer .ink:not(:disabled) svg{color:var(--ink);border-bottom:3px solid #e6ac3b}
+.native-viewer .research-tools .passage-loading-button{position:relative}
+.native-viewer .research-tools .passage-load-progress{position:absolute;inset:auto 5px 2px;height:2px;pointer-events:none}
 .estoxo,.research-quote{max-width:500px;margin:auto;padding:0 12px 12px;color:var(--ink)}
 .estoxo-head{display:flex;align-items:center;justify-content:space-between;padding-inline-start:8px}
 .estoxo-head h2,.research-quote h2{font:var(--md-title-m);margin:0}

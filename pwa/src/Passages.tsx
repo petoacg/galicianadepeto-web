@@ -20,14 +20,15 @@ function Dismiss({cancel}:{cancel:()=>void}){
  return null
 }
 
-type Props={crop:(z:Passage)=>void;read?:Reader;page:Hit; area:HTMLElement; edit:boolean; auto:boolean; onEdit:(v:boolean)=>void; focus:(z?:Passage)=>void}
-export default function Passages({crop,read,page,area,edit,auto,onEdit,focus}:Props){
+type Props={crop:(z:Passage)=>void;read?:Reader;page:Hit; area:HTMLElement; edit:boolean; auto:boolean; onEdit:(v:boolean)=>void; onReady?:(ready:boolean)=>void; focus:(z?:Passage)=>void}
+export default function Passages({crop,read,page,area,edit,auto,onEdit,onReady,focus}:Props){
  const lastQuote=useRef<string[]>([])
  const [quote,setQuote]=useState(false),[note,setNote]=useState(false)
  const paper=area.querySelector<HTMLElement>('.facsimile,.pdf-paper')!
  const [items,setItems]=useState(page.passages??[]),[index,select]=useState(0)
  const [busy,setBusy]=useState(false),[error,setError]=useState('')
  const [visible,setVisible]=useState(true)
+ useEffect(()=>{onReady?.(false)},[onReady])
  const toggleLabel=visible?tr('Ocultar os meus subliñados','Ocultar mis subrayados'):tr('Mostrar os meus subliñados','Mostrar mis subrayados')
  const layer=useRef<HTMLDivElement>(null)
  const start=useRef<{x:number;y:number;id:number;prev:Passage[]}|null>(null)
