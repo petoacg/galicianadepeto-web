@@ -947,6 +947,7 @@ html body :is(.native-continue,.section-tile){transition:transform .16s var(--ea
 :is(.native-continue,.section-tile):active{transform:scale(.98)}
 }
 @media (pointer:coarse){.search-screen :is(.text-button,.icon-button,.select-chip,.button,.load-more):active:not(:disabled){transform:none}}
+html[data-input=keyboard] body :is(.m3-filled-button,.m3-outlined-button,.m3-text-button,.text-button,.icon-button,.select-chip,.catalogue-chip,.button,.load-more,.match-query,.native-continue,.section-tile):active:not(:disabled){transition:none!important;transform:none!important}
 
 /* «Datos da publicación» opens like a drawer inside the sheet instead of jumping in; it is
    hidden from touch and screen readers while closed. Reduced motion: it only fades. */
