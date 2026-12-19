@@ -129,7 +129,7 @@ export function Thumbnail({src,fallback,title='',className='',eager=false,waitin
 export function External({href,children}:{href:string;children:ReactNode}){return <a href={href} target="_blank" rel="noopener noreferrer" className="external">{children}<ExternalLink size={16}/></a>}
 export function Modal({title,onClose,children}:{title:string;onClose:()=>void;children:ReactNode}) {
  const dialog=useRef<HTMLElement>(null),backdrop=useRef<HTMLDivElement>(null),closeRef=useRef(onClose);closeRef.current=onClose;
- useFadeOut(backdrop,100);
+ useFadeOut(backdrop,140);
  useBackDismiss(()=>closeRef.current());
  useLayer(dialog,()=>closeRef.current(),{first:el=>focusables(el)[0]});
  useScrollLock();
@@ -175,7 +175,7 @@ export interface MenuItem{label:string;active?:boolean;detail?:string;danger?:bo
  */
 export function DropdownMenu({anchor,label,items,radio=false,align='start',onClose}:{anchor:RefObject<HTMLElement|null>;label:string;items:MenuItem[];radio?:boolean;align?:'start'|'end';onClose:()=>void}){
  const box=useRef<HTMLDivElement>(null),close=useRef(onClose);close.current=onClose;
- useFadeOut(box,75);
+ useFadeOut(box,120);
  const move=(to:number)=>{const list=focusables(box.current!);list[(to+list.length)%list.length]?.focus({preventScroll:true})};
  useBackDismiss(()=>close.current());
  useLayer(box,()=>close.current(),{

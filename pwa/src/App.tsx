@@ -36,6 +36,7 @@ let lastIndex=0,lastScreen='',lastFolder:unknown,arriving:Animation[]=[],viaTab=
 /** The bottom bar asks for the next change: tabs are siblings, so they do not move. */
 const markTabChange=()=>{viaTab=true;setTimeout(()=>{viaTab=false},400)};
 const EASE_OUT='cubic-bezier(.23,1,.32,1)';
+function motionMs(token:string,fallback:number){const value=parseFloat(getComputedStyle(document.documentElement).getPropertyValue(token));return Number.isFinite(value)?value:fallback}
 // Reuse the decoded cover. Never wait for the full scan or animate a zoomed page.
 let coverPath='';
 function coverTransition(next:Route,back:boolean){
@@ -58,8 +59,9 @@ function coverTransition(next:Route,back:boolean){
   ghost.className='cover-flight';ghost.alt='';ghost.loading='eager';
   ghost.style.cssText=`position:fixed;pointer-events:none;z-index:${viewer?2:20};object-fit:cover;object-position:top;transform-origin:0 0;left:${to.x}px;top:${to.y}px;width:${to.width}px;height:${to.height}px`;
   (viewer??document.body).append(ghost);
-  const a=ghost.animate([{transform:`translate(${from.x-to.x}px,${from.y-to.y}px) scale(${from.width/to.width},${from.height/to.height})`},{transform:'none'}],{duration:240,easing:EASE_OUT});
-  const fade=ghost.animate([{opacity:1,offset:.55},{opacity:0}],{duration:240});
+  const duration=motionMs('--motion-viewer-arrival',240);
+  const a=ghost.animate([{transform:`translate(${from.x-to.x}px,${from.y-to.y}px) scale(${from.width/to.width},${from.height/to.height})`},{transform:'none'}],{duration,easing:EASE_OUT});
+  const fade=ghost.animate([{opacity:1,offset:.55},{opacity:0}],{duration});
   a.onfinish=a.oncancel=()=>ghost.remove();
   arriving.push(a,fade);
   return true;
@@ -79,13 +81,18 @@ function withTransition(next:Route,apply:()=>void){
  const shared=fly?.();
  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
  // Tabs are siblings: a short fade keeps the change legible without moving the controls.
+ // When opening a document, its shared cover flight is the lead; the screen settles on
+ // that same beat so the facsimile does not seem to arrive before its viewer.
+ const sharedViewer=next.screen==='viewer'&&!!shared;
+ const routeDuration=tab?motionMs('--motion-route-tab',180):sharedViewer?motionMs('--motion-viewer-arrival',240):motionMs('--motion-route',220);
+ const routeStart=sharedViewer ? .9 : tab ? .72 : .82;
  if(reduce)arriving.push(main.animate([{opacity:.85},{opacity:1}],{duration:120,easing:'linear'}));
- else arriving.push(main.animate([{opacity:tab ? .72 : .82},{opacity:1}],{duration:tab?180:220,easing:EASE_OUT}));
- if(!shared&&!tab&&!reduce&&!(back&&next.screen==='search'))arriving.push(main.animate([{transform:`translateX(${(back?-1:1)*12}px)`},{transform:'none'}],{duration:220,easing:EASE_OUT}));
+ else arriving.push(main.animate([{opacity:routeStart},{opacity:1}],{duration:routeDuration,easing:EASE_OUT}));
+ if(!shared&&!tab&&!reduce&&!(back&&next.screen==='search'))arriving.push(main.animate([{transform:`translateX(${(back?-1:1)*12}px)`},{transform:'none'}],{duration:routeDuration,easing:EASE_OUT}));
  // The bottom bar stays put between tabs; coming back from the viewer (which has none) it fades in
  // with the screen, same curve and length, so both land on the same frame.
  const nav=document.querySelector<HTMLElement>('.bottom-nav');
- if(nav&&!navBefore)arriving.push(nav.animate([{opacity:0},{opacity:1}],{duration:reduce?120:220,easing:reduce?'linear':EASE_OUT}));
+ if(nav&&!navBefore)arriving.push(nav.animate([{opacity:0},{opacity:1}],{duration:reduce?120:routeDuration,easing:reduce?'linear':EASE_OUT}));
 }
 import Home from './Home';
 import {DayPage} from './OnThisDay';

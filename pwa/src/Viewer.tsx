@@ -86,6 +86,7 @@ export function primeOpen(hit:Hit,query:string){
  if(hit.imageId)preloadPage(hit.path,hit.position,hit.imageId).catch(()=>{});
 }
 const Passages=lazy(()=>import('./Passages'))
+const motionDuration=(token:string,fallback:number)=>{const value=parseFloat(getComputedStyle(document.documentElement).getPropertyValue(token));return Number.isFinite(value)?value:fallback};
 export default function Viewer({onDay,archiveRef,hit,onBack,onChange,quiet=false,onQuiet=()=>{},guide,onShowFolder}:{onDay:(date:string)=>void;archiveRef:React.RefObject<ArchiveSnapshot|undefined>;onShowFolder?:(folder:string)=>void;hit:Hit;onBack:()=>void;onChange:(hit:Hit)=>void;quiet?:boolean;onQuiet?:(quiet:boolean)=>void;guide?:string}){
  // The page the viewer was opened on, with the extracts its result showed; another document starts again.
  const origin=useRef({path:hit.path,position:hit.position,imageId:hit.imageId,snippets:hit.snippets});
@@ -632,7 +633,7 @@ export default function Viewer({onDay,archiveRef,hit,onBack,onChange,quiet=false
    if(copySheet&&sheet){const style=getComputedStyle(sheet);Object.assign(copySheet.style,{animation:'none',transition:'none',transform:style.transform,opacity:style.opacity})}
    if(copyVeil&&veil){Object.assign(copyVeil.style,{animation:'none',transition:'none',opacity:getComputedStyle(veil).opacity})}
    Object.assign(copy.style,{pointerEvents:'none',zIndex:'79'});scrim.parentElement?.append(copy);
-   const ghost=copy;copy.animate([{opacity:1},{opacity:0}],{duration:160,easing:'cubic-bezier(.23,1,.32,1)',fill:'forwards'}).finished.then(()=>ghost.remove(),()=>ghost.remove());
+   const ghost=copy;copy.animate([{opacity:1},{opacity:0}],{duration:motionDuration('--motion-handoff',220),easing:'cubic-bezier(.23,1,.32,1)',fill:'forwards'}).finished.then(()=>ghost.remove(),()=>ghost.remove());
   }catch{copy?.remove()}
  }
  function highlight(){setKit(false);editPassages(true)}

@@ -9,6 +9,7 @@ import {AlertDialog} from './FolderSheet';
 import {keyboardInput,useLayer} from './layers';
 import './NoteEditor.css';
 
+const motionDuration=(token:string,fallback:number)=>{const value=parseFloat(getComputedStyle(document.documentElement).getPropertyValue(token));return Number.isFinite(value)?value:fallback};
 /** The Nota de referencia editor. Lives apart from Gardados so that Resultados and the viewer do not load the whole Archive screen for it. */
 export function NoteEditor({hit,onClose,onSaved}:{hit:Hit;onClose:()=>void;onSaved?:(hit:Hit)=>void}){
  const ref=useRef<HTMLDialogElement>(null),[draft,setDraft]=useState(hit.note??''),[original,setOriginal]=useState(hit.note??''),[error,setError]=useState(''),[busy,setBusy]=useState(false),[copied,setCopied]=useState(false),[manualCopy,setManualCopy]=useState(false),[ready,setReady]=useState(false),[savedPage,setSavedPage]=useState(false),[confirmDrop,setConfirmDrop]=useState(false),[confirmDelete,setConfirmDelete]=useState(false)
@@ -24,7 +25,7 @@ export function NoteEditor({hit,onClose,onSaved}:{hit:Hit;onClose:()=>void;onSav
    const sourceFields=el.querySelectorAll('textarea,input');copy.querySelectorAll('textarea,input').forEach((n,i)=>{const original=sourceFields[i] as HTMLInputElement|HTMLTextAreaElement|undefined;if(original)(n as HTMLInputElement|HTMLTextAreaElement).value=original.value});
    Object.assign(copy.style,{position:'fixed',left:`${r.left-matrix.m41}px`,top:`${r.top-matrix.m42}px`,right:'auto',bottom:'auto',width:`${r.width}px`,height:`${r.height}px`,margin:'0',maxWidth:'none',pointerEvents:'none',zIndex:'200',transition:'none',opacity:style.opacity,transform:style.transform});
    document.body.append(copy);const body=copy.querySelector('.note-editor-body'),originalBody=el.querySelector('.note-editor-body');if(body&&originalBody)body.scrollTop=originalBody.scrollTop;
-   const ghost=copy;copy.animate([{transform:style.transform},{transform:'translateY(100%)'}],{duration:200,easing:'cubic-bezier(.23,1,.32,1)',fill:'forwards'}).finished.then(()=>ghost.remove(),()=>ghost.remove());
+   const ghost=copy;copy.animate([{transform:style.transform},{transform:'translateY(100%)'}],{duration:motionDuration('--motion-handoff',220),easing:'cubic-bezier(.23,1,.32,1)',fill:'forwards'}).finished.then(()=>ghost.remove(),()=>ghost.remove());
   }}catch{copy?.remove()}finally{try{if(el?.open)el.close()}finally{done()}}
  }
  useLayer(ref,()=>{},{native:true})
@@ -36,7 +37,7 @@ export function NoteEditor({hit,onClose,onSaved}:{hit:Hit;onClose:()=>void;onSav
   ghosts.forEach(g=>g.remove());if(!el)return;el.showModal();
   if(top!==undefined&&!keyboardInput()&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
    try{const style=getComputedStyle(el),matrix=new DOMMatrixReadOnly(style.transform==='none'?undefined:style.transform),base=el.getBoundingClientRect().top-matrix.m42;
-    el.animate([{transform:`translateY(${top-base}px)`},{transform:'translateY(0)'}],{duration:200,easing:'cubic-bezier(.23,1,.32,1)'});
+    el.animate([{transform:`translateY(${top-base}px)`},{transform:'translateY(0)'}],{duration:motionDuration('--motion-note',240),easing:'cubic-bezier(.23,1,.32,1)'});
    }catch{/* Still open and usable if animation is unavailable. */}
   }
  },[key]);

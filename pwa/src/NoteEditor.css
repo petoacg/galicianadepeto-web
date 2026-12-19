@@ -6,7 +6,7 @@
 }
 @media (prefers-reduced-motion: no-preference) {
   html:not([data-input=keyboard]) .note-editor[open] {
-    transition: transform 200ms var(--ease-out);
+    transition: transform var(--motion-note) var(--ease-out);
     transform: translateY(0);
     @starting-style { transform: translateY(12px); }
   }

@@ -474,14 +474,14 @@ html body .tab-root-menu{position:relative;display:inline-flex}
    Measured on the Pixel: sheet from y 554, handle strip 48, content 20 dp from the sides. */
 /* The shade fades by opacity on its own layer: no full-screen repaint per frame. */
 html body .m3-sheet-scrim{position:fixed;inset:0;z-index:80;background:transparent;display:flex;align-items:flex-end;justify-content:center}
-html body .m3-sheet-veil{position:absolute;inset:0;z-index:-1;background:var(--scrim);animation:m3-scrim-in .3s var(--ease-drawer)}
-html body .m3-sheet-scrim.leaving>.m3-sheet-veil{animation:m3-scrim-out .2s var(--ease-drawer) forwards}
+html body .m3-sheet-veil{position:absolute;inset:0;z-index:-1;background:var(--scrim);animation:m3-scrim-in var(--motion-sheet) var(--ease-drawer)}
+html body .m3-sheet-scrim.leaving>.m3-sheet-veil{animation:m3-scrim-out var(--motion-sheet-exit) var(--ease-drawer) forwards}
 
-html body .m3-sheet.leaving{animation:m3-sheet-out .2s var(--ease-drawer) forwards}
+html body .m3-sheet.leaving{animation:m3-sheet-out var(--motion-sheet-exit) var(--ease-drawer) forwards}
 /* Let go past the threshold: it leaves from where the finger left it (inline transition). */
 html body .m3-sheet.leaving.flung,html body .m3-sheet-scrim.flung>.m3-sheet-veil{animation:none}
 /* Pulled up past the top, the sheet shows its own surface below, not a gap. */
-html body .m3-sheet{width:100%;max-width:640px;max-height:calc(100dvh - 72px);display:flex;flex-direction:column;background:var(--surface);color:var(--ink);border-radius:28px 28px 0 0;padding-bottom:var(--bottom-inset,env(safe-area-inset-bottom));outline:0;animation:m3-sheet-in .3s var(--ease-drawer);transition:transform .2s var(--ease-out);touch-action:pan-y;position:relative}html body .m3-sheet::after{content:'';position:absolute;left:0;right:0;top:100%;height:60%;background:var(--surface);pointer-events:none}
+html body .m3-sheet{width:100%;max-width:640px;max-height:calc(100dvh - 72px);display:flex;flex-direction:column;background:var(--surface);color:var(--ink);border-radius:28px 28px 0 0;padding-bottom:var(--bottom-inset,env(safe-area-inset-bottom));outline:0;animation:m3-sheet-in var(--motion-sheet) var(--ease-drawer);transition:transform .2s var(--ease-out);touch-action:pan-y;position:relative}html body .m3-sheet::after{content:'';position:absolute;left:0;right:0;top:100%;height:60%;background:var(--surface);pointer-events:none}
 @keyframes m3-sheet-in{from{transform:translateY(100%)}to{transform:none}}
 @keyframes m3-sheet-out{from{transform:none}to{transform:translateY(100%)}}
 @keyframes m3-scrim-in{from{opacity:0}}
@@ -927,15 +927,17 @@ html body .m3-snackbar button::before{content:"";position:absolute;inset:-6px 0}
 .archive-more{height:1px}
 /* Menu and dialog: the fade and the settle share one clock and one curve, and so does the shade.
    Exits are a fading copy (layers.ts useFadeOut). */
+/* A shared motion scale keeps route changes and the viewer's layered tools in step. */
+:root{--motion-route:220ms;--motion-route-tab:180ms;--motion-viewer-arrival:240ms;--motion-menu:160ms;--motion-dialog:180ms;--motion-sheet:260ms;--motion-sheet-exit:220ms;--motion-handoff:220ms;--motion-note:240ms}
 @keyframes m3-fade-in{from{opacity:0}}
 @keyframes m3-menu-in{from{transform:scale(.95)}}
 @keyframes m3-dialog-in{from{transform:scale(.95)}}
-html body .m3-menu{animation:m3-menu-in .12s var(--ease-out),m3-fade-in .12s var(--ease-out)}
+html body .m3-menu{animation:m3-menu-in var(--motion-menu) var(--ease-out),m3-fade-in var(--motion-menu) var(--ease-out)}
 /* The catalogue's own dialogs (letter, year, image) arrive like the others: centred, from .95, never from nothing. */
-html body .modal-backdrop{animation:m3-fade-in .15s var(--ease-out)}
-.modal{animation:m3-dialog-in .15s var(--ease-out),m3-fade-in .15s var(--ease-out)}
-html body .m3-dialog-scrim{animation:m3-fade-in .15s var(--ease-out)}
-html body .m3-dialog{animation:m3-dialog-in .15s var(--ease-out),m3-fade-in .15s var(--ease-out)}
+html body .modal-backdrop{animation:m3-fade-in var(--motion-dialog) var(--ease-out)}
+.modal{animation:m3-dialog-in var(--motion-dialog) var(--ease-out),m3-fade-in var(--motion-dialog) var(--ease-out)}
+html body .m3-dialog-scrim{animation:m3-fade-in var(--motion-dialog) var(--ease-out)}
+html body .m3-dialog{animation:m3-dialog-in var(--motion-dialog) var(--ease-out),m3-fade-in var(--motion-dialog) var(--ease-out)}
 @media (prefers-reduced-motion:reduce){html body .m3-menu{animation:m3-fade-in .1s linear}html body :is(.m3-dialog,.modal,.m3-dialog-scrim,.modal-backdrop){animation:m3-fade-in .15s linear}}
 /* Press feedback, only with motion on. Results appear together: the list is opened many times a day. */
 @media (prefers-reduced-motion:no-preference){
@@ -2316,10 +2318,6 @@ html body .m3-snackbar:has(button+button) span{min-width:105px}
  .native-viewer .viewer-footer>.icon-button,.native-viewer .research-tools .icon-button{width:44px;min-width:44px}
  .estoxo{padding-inline:0}
  .estoxo-grid .viewer-action-tile{font-size:var(--sp-13,.8125rem)}
-}
-@media(prefers-reduced-motion:no-preference){
- html body .m3-sheet-scrim:has(.estoxo)>.m3-sheet:not(.leaving),
- html body .m3-sheet-scrim:has(.estoxo)>.m3-sheet-veil{animation-duration:.2s}
 }
 html body .m3-sheet:has(.estoxo){max-width:520px}
 html body .m3-sheet-body:has(.estoxo){padding:0 12px max(8px,var(--bottom-inset,0px))}

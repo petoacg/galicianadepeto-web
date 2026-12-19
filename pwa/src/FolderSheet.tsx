@@ -13,6 +13,7 @@ import {pageName} from './works';
 import {publicationIdentity} from './publication';
 import {NoteEditor} from './NoteEditor';
 /** The iOS drawer curve: fast from the first frame, long gentle finish. Matches app.css. */
+const motionDuration=(token:string,fallback:number)=>{const value=parseFloat(getComputedStyle(document.documentElement).getPropertyValue(token));return Number.isFinite(value)?value:fallback};
 
 /**
  * Material 3 ModalBottomSheet as Android draws it: scrim at 32 %, surface #15222D with 28 dp
@@ -40,7 +41,7 @@ export function BottomSheet({label,onClose,onReopen,beforeClose,children,tall=fa
  const close=()=>{if(leaving||preparing.current)return;requestClose(closeReady)};
  const closeReady=()=>{const el=sheet.current,entry=el&&!reduced()&&!keyboardInput()?el.getAnimations().find(a=>(a as CSSAnimation).animationName==='m3-sheet-in'&&a.playState==='running'):undefined;
   if(el&&entry){const v=speedOf(el,entry);freeze();const ms=fall(v);timer.current=window.setTimeout(()=>closeRef.current(),ms);return}
-  setLeaving(true);timer.current=window.setTimeout(()=>closeRef.current(),reduced()||keyboardInput()?0:200)};
+  setLeaving(true);timer.current=window.setTimeout(()=>closeRef.current(),reduced()||keyboardInput()?0:motionDuration('--motion-sheet-exit',220))};
  /** How fast the entrance is moving the sheet right now, in px/ms (negative: rising). */
  function speedOf(el:HTMLElement,a:Animation){const t=Number(a.currentTime)||0;if(t<2)return 0;const y=()=>new DOMMatrixReadOnly(getComputedStyle(el).transform).m42;
   const dt=Math.min(8,t);a.currentTime=t-dt;const y0=y();a.currentTime=t;return (y()-y0)/dt}
@@ -122,7 +123,7 @@ export function BottomSheet({label,onClose,onReopen,beforeClose,children,tall=fa
 export function AlertDialog({title,text,confirm,danger,onConfirm,onCancel,children,confirmDisabled,extra,stacked=false,dismiss}:{dismiss?:string;stacked?:boolean;title:string;text?:string;confirm:string;danger?:boolean;onConfirm:()=>void;onCancel:()=>void;children?:ReactNode;confirmDisabled?:boolean;extra?:ReactNode}){
  const box=useRef<HTMLElement>(null),scrim=useRef<HTMLDivElement>(null);
  const cancel=useRef(onCancel);cancel.current=onCancel;
- useFadeOut(scrim,100);
+ useFadeOut(scrim,140);
  useBackDismiss(()=>cancel.current());
  // Opened by touch, the dialog itself takes the focus, so no button looks pressed; from the keyboard, the first button (30 nov).
  // 17 dec (critique F5): a dialog with a field is there to write in it, so the field takes the focus and the keyboard comes up at once.
