@@ -790,7 +790,7 @@ html body .install-gate-language .select-chip{min-height:48px;margin:8px 0;borde
 .native-viewer .ocr-overlay{animation:gdp-fade-in .16s cubic-bezier(.23,1,.32,1) both;mix-blend-mode:multiply}
 .native-viewer .viewer-progress{position:absolute;top:auto;left:0;right:0;bottom:0;height:4px;border-radius:0;background:var(--selection);z-index:7}
 .native-viewer .viewer-top{position:absolute}
-@media (prefers-reduced-motion:reduce){.native-viewer .facsimile>img{transition:none}.native-viewer .facsimile>.page-standin.leaving{animation:none}}
+@media (prefers-reduced-motion:reduce){.native-viewer .facsimile>img{transition:none}.native-viewer .facsimile>.page-standin.leaving{animation:none}.native-viewer .ocr-overlay{animation:gdp-fade-in .15s linear both}}
 
 /* Designed waits in lists: a fine bar, then rows shaped like the coming content, breathing softly. */
 .list-skeleton{display:flex;flex-direction:column;gap:0;padding:0 0 8px}
@@ -1471,6 +1471,17 @@ button.house-rec{transition:transform 160ms var(--ease-out)}button.house-rec:act
 .native-viewer .guide-card{margin:0 4px;padding:14px 18px;border-bottom:1px solid var(--glass-rim);color:var(--ink);transition:opacity .2s var(--ease-out),transform .2s var(--ease-out)}
 @starting-style{.native-viewer .guide-card{opacity:0;transform:translateY(6px)}}
 @media (prefers-reduced-motion:reduce){@starting-style{.native-viewer .guide-card{transform:none}}}
+/* Reduced motion keeps a brief opacity cue for page/zone changes; keyboard navigation is immediate. */
+@media (prefers-reduced-motion:reduce){
+  .native-viewer .zone-marks .zone-line,.native-viewer .zone-marks .zone-halo{animation:zone-line-in .15s linear both;transition:stroke-opacity .15s linear}
+  .native-viewer .guide-card{transition:opacity .15s linear}
+  @starting-style{.native-viewer .guide-card{opacity:0;transform:none}}
+}
+html[data-input=keyboard] body .native-viewer .ocr-overlay,
+html[data-input=keyboard] body .native-viewer .zone-marks .zone-line,
+html[data-input=keyboard] body .native-viewer .zone-marks .zone-halo,
+html[data-input=keyboard] body .native-viewer .guide-card{animation:none!important;transition:none!important}
+@starting-style{html[data-input=keyboard] body .native-viewer .guide-card{opacity:1;transform:none}}
 .native-viewer .guide-card-text{margin:0;max-height:28vh;overflow:auto;overscroll-behavior:contain;font:400 calc(1.0625 * var(--sp-16,1rem))/1.5 var(--md-font);white-space:pre-line;text-wrap:pretty;color:var(--reco-voice)}
 /* Keyboard only: the hidden «close» shows itself when it takes the focus, so the focus is never invisible (audit, 30 nov). */
 .native-viewer .guide-card .sr-only:focus-visible{position:static;width:auto;height:auto;margin:10px 0 0;padding:6px 12px;clip-path:none;overflow:visible;border-radius:999px;background:none;color:var(--primary);font:var(--md-label-l);outline:2px solid var(--primary);outline-offset:2px}

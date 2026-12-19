@@ -23,6 +23,25 @@ async function abrir(browser) {
 }
 const caixa = page => page.locator('.facsimile').evaluate(n => { const r = n.getBoundingClientRect(); return [Math.round(r.top), Math.round(r.width)]; });
 
+test('a capa OCR conserva só un fundido breve con movemento reducido',async({browser})=>{
+  const {context,page}=await abrir(browser);
+  try{
+    await page.emulateMedia({reducedMotion:'reduce'});
+    const overlay=page.locator('.ocr-overlay');
+    await expect(overlay).toBeAttached();
+    expect(await overlay.evaluate(el=>getComputedStyle(el).animationDuration)).toBe('0.15s');
+  }finally{await context.close()}
+});
+
+test('a capa OCR aparece inmediatamente cando a navegación é por teclado',async({browser})=>{
+  const {context,page}=await abrir(browser);
+  try{
+    await page.keyboard.press('Tab');
+    await expect(page.locator('html')).toHaveAttribute('data-input','keyboard');
+    expect(await page.locator('.ocr-overlay').evaluate(el=>getComputedStyle(el).animationName)).toBe('none');
+  }finally{await context.close()}
+});
+
 for (const motion of ['no-preference','reduce']) for(const width of [320,412]) test(`busca local: carga e cero coincidencias na barra (${motion}, ${width})`,async({browser})=>{
   const {context,page}=await abrir(browser);
   try{

@@ -115,6 +115,37 @@ test.describe('quien visita', () => {
     await expect(page.locator('.guide-card')).toHaveCount(0);
     await expect(page.locator('.zone-marks')).toHaveCount(0);
   });
+  test('o movemento da guía e das zonas reduce a un sinal breve en modo de movemento reducido', async ({app}) => {
+    const {page} = app;
+    await page.emulateMedia({reducedMotion: 'reduce'});
+    await page.goto(app.site.url);
+    await page.getByRole('region', {name: 'Recomendacións da casa'}).getByRole('button').first().click();
+    await expect(page.locator('.guide-card')).toBeVisible();
+    const motion = await page.evaluate(() => {
+      const line = getComputedStyle(document.querySelector('.zone-marks .zone.active .zone-line'));
+      const card = getComputedStyle(document.querySelector('.guide-card'));
+      return {lineAnimation: line.animationDuration, lineTransition: line.transitionDuration, cardTransition: card.transitionDuration,
+        cardProperties: card.transitionProperty};
+    });
+    expect(motion).toEqual({lineAnimation: '0.15s', lineTransition: '0.15s', cardTransition: '0.15s', cardProperties: 'opacity'});
+  });
+  test('as capas e marcas da recomendación aparecen sen transición cando se navega co teclado', async ({app}) => {
+    const {page} = app;
+    await page.emulateMedia({reducedMotion: 'no-preference'});
+    await page.goto(app.site.url);
+    const open = page.getByRole('region', {name: 'Recomendacións da casa'}).getByRole('button').first();
+    await open.focus();
+    await page.keyboard.press('Enter');
+    await expect(page.locator('.guide-card')).toBeVisible();
+    await expect(page.locator('html')).toHaveAttribute('data-input', 'keyboard');
+    const motion = await page.evaluate(() => {
+      const line = getComputedStyle(document.querySelector('.zone-marks .zone.active .zone-line'));
+      const card = getComputedStyle(document.querySelector('.guide-card'));
+      return {lineAnimation: line.animationName, lineTransition: line.transitionDuration, cardTransition: card.transitionDuration,
+        cardAnimation: card.animationName};
+    });
+    expect(motion).toEqual({lineAnimation: 'none', lineTransition: '0s', cardTransition: '0s', cardAnimation: 'none'});
+  });
 });
 
 test.describe('volver do visor', () => {
