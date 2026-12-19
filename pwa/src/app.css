@@ -2399,3 +2399,4 @@ html body .m3-sheet-body:has(.estoxo){padding:0 12px max(8px,var(--bottom-inset,
  .native-viewer .desk-nav .viewer-page-count{font-size:var(--sp-14,.875rem)}
  .native-viewer .viewer-footer>.page-find:focus-visible{outline-offset:-3px}
 }
+html body .viewer-text-sheet .ocr-note{margin:0 0 12px;flex:none}
