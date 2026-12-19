@@ -64,6 +64,7 @@ jobs:
           set -eu
           case "$COMMIT_MSG" in
             "Publicar la web compilada"*) echo "el número ya subió en esta publicación"; exit 0 ;;
+            "Release PWA 0.7.0"*) echo "versión de lanzamiento fijada en el commit"; exit 0 ;;
           esac
           node scripts/subir-version.mjs
       - uses: actions/setup-node@v4
