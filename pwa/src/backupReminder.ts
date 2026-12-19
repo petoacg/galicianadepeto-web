@@ -1,4 +1,4 @@
-import {canonical,prefJson,type Preferences} from './backup'
+import {canonical,prefJson,type Preferences} from './preferences'
 import {rowKey} from './keys'
 import {tr} from './i18n'
 

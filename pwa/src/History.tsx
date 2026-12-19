@@ -3,7 +3,7 @@ import {pageName,printedLabel,knownLabel} from './works';
 import {tr,dateText} from './i18n';
 import {useEffect,useRef,useState} from 'react';
 import {MaterialIcon,PageTitle,Thumbnail,useStepState} from './components';
-import {AlertDialog,NoticeSnackbar,type Notice} from './FolderSheet';
+import {AlertDialog,NoticeSnackbar,type Notice} from './Dialogs';
 import type {Hit,SearchPreset} from './types';
 import {thumb} from './api';
 import {publicationIdentity} from './publication';

@@ -5,7 +5,7 @@ import {within,withParents,same} from './folders';
 import {cachedWork,knownLabel,knownPosition,printedLabel} from './works';
 import {hitKey,rowKey,pdfPageNumber,parsePageKey} from './keys';
 import type { Hit, Passage, SearchPreset } from './types'
-import { canonical, fingerprint, jsonPref, prefJson, validatePreferences, type Preferences } from './backup'
+import { canonical, fingerprint, jsonPref, prefJson, validatePreferences, type Preferences } from './preferences'
 export type SavedSearch = SearchPreset & {id:string;createdAt:number}
 export interface ArchiveSnapshot {hits:Hit[];annotated:Hit[];notes:Record<string,string>;folders:string[];folderMap:Record<string,string[]>;searches:SavedSearch[];recent:SavedSearch[];draft:SearchPreset|null;reading:Hit|null}
 export {hitKey} from './keys'

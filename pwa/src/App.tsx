@@ -26,7 +26,7 @@ import {FullscreenOffer} from './Fullscreen';
 import {closeInstall,installGateWanted,installOfferOn,installWhy,openInstall} from './installState';
 const InstallGate=lazy(()=>import('./InstallGate').catch(()=>({default:InstallUnavailable})));
 function InstallUnavailable({onContinue}:{onContinue:()=>void}){return <div className="content"><p>{tr('Non se puido abrir a axuda de instalación.','No se pudo abrir la ayuda de instalación.')}</p><button className="text-button" onClick={()=>{closeInstall();onContinue()}}>{tr('Seguir no navegador','Seguir en el navegador')}</button></div>}
-import {AlertDialog,NoticeSnackbar} from './FolderSheet';
+import {AlertDialog,NoticeSnackbar} from './Dialogs';
 import {APP_VERSION} from './version';
 import {describeOrigin,screenKey,screenTitle,settleFocus} from './screenFocus';
 /** Navigation is immediate and stays interactive. A short fade softens tab changes, with a

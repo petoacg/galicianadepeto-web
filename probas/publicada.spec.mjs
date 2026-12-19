@@ -57,6 +57,15 @@ test('la primera carga no trae las piezas del PDF', async ({app}) => {
   const sizes = await Promise.all([...new Set(scripts)].map(async path => (await stat(root + path.slice(scope.length))).size));
   expect(sizes.reduce((a, b) => a + b, 0)).toBeLessThan(789_000); // 788,4 KB (19 dec): includes the separately loaded pinch-preview module, the «Última copia» reminder (2,1 KB) and the error report (3,3 KB; the report loads only on pressing its button) in the install cache.
 });
+test('para pintar Inicio sólo se precarga lo de Inicio', async () => {
+  const html = await readFile(root + 'index.html', 'utf8');
+  const first = [...html.matchAll(/<(?:link rel="modulepreload" href|script type="module" src)="\.\/(assets\/[\w.-]+\.js)"/g)].map(m => m[1]);
+  const sizes = await Promise.all(first.map(async path => (await stat(root + path)).size));
+  const texts = await Promise.all(first.map(path => readFile(root + path, 'utf8')));
+  // 19 dec: Gardar en, la nota y la copia ZIP llegan con la pantalla que los usa, no al abrir la app.
+  expect(first.filter((_, i) => /gdpeto-primeira-gardada|"manifest\.json"/.test(texts[i]))).toEqual([]);
+  expect(sizes.reduce((a, b) => a + b, 0)).toBeLessThan(440_000); // 431 KB (19 dec); antes, 480 KB.
+});
 test('abre sin conexión', async ({app, context}) => {
   await app.page.goto(app.site.url); await app.ready(); await app.controlled();
   await context.setOffline(true);

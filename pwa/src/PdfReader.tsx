@@ -4,7 +4,7 @@ import {useEffect,useRef,useState} from 'react';
 import {getDocument,GlobalWorkerOptions,version,type PDFDocumentLoadingTask,type PDFDocumentProxy,type RenderTask} from 'pdfjs-dist/legacy/build/pdf.mjs';
 import {BASE} from './api';
 import {MaterialIcon,whenSettled} from './components';
-import {AlertDialog} from './FolderSheet';
+import {AlertDialog} from './Dialogs';
 import {tr} from './i18n';
 
 const assetRoot=()=>new URL(`./assets/pdf-${version}/`,document.baseURI).href;

@@ -1,6 +1,6 @@
 import {tr} from './i18n';
 import {useEffect,useRef,useState} from 'react';
-import {Snackbar} from './FolderSheet';
+import {Snackbar} from './Dialogs';
 
 /**
  * Full screen for the whole web app. Browsers only enter it after a tap, and Android leaves

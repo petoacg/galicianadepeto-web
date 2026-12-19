@@ -5,7 +5,7 @@ import type {Hit} from './types';
 import {MaterialIcon,useBackDismiss} from './components';
 import {pageName} from './works';
 import {store,storageCause,hitKey,failureText} from './storage';
-import {AlertDialog} from './FolderSheet';
+import {AlertDialog} from './Dialogs';
 import {keyboardInput,useLayer} from './layers';
 import './NoteEditor.css';
 
