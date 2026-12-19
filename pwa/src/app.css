@@ -2279,7 +2279,8 @@ html body .m3-snackbar:has(button+button) span{min-width:105px}
 .estoxo-grid .viewer-action-tile{min-width:0;min-height:72px;gap:5px;border-radius:14px;font:var(--md-label-l);line-height:1.2;text-wrap:balance;overflow-wrap:anywhere}
 .estoxo-grid .viewer-action-tile>span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;min-height:2.4em;overflow:hidden;overflow-wrap:anywhere;text-align:center}
 .estoxo-grid .viewer-action-tile:not(.on,.ink){background:transparent}
-.estoxo-grid .viewer-action-tile:is(:hover,:focus-visible){background:var(--surface-high)}
+.estoxo-grid .viewer-action-tile:focus-visible{background:var(--surface-high)}
+@media (hover:hover) and (pointer:fine){.estoxo-grid .viewer-action-tile:hover{background:var(--surface-high)}}
 .estoxo-grid .on svg{color:var(--primary)}
 .research-quote p{font:var(--md-body-m);color:var(--muted);white-space:pre-line;overflow-wrap:anywhere}
 .research-quote textarea{display:block;width:100%;margin-block:8px;resize:vertical;font:var(--md-body-l)}
@@ -2301,7 +2302,6 @@ html body .m3-sheet-body:has(.estoxo){padding:0 12px max(8px,var(--bottom-inset,
 .estoxo{padding:0}
 .estoxo-grid .viewer-action-tile{min-height:64px}
 .estoxo-head .icon-button{width:44px;height:44px}
-@media (hover:none){.estoxo-grid .viewer-action-tile:hover:not(.on,.ink,:focus-visible){background:none}}
 @media(max-height:540px){.crop-bar{max-height:55dvh;overflow-y:auto}}
 
 .estoxo-grid{font:var(--md-label-l);grid-template-columns:repeat(auto-fit,minmax(min(100%,max(7em,30%)),1fr))}
