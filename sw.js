@@ -1,6 +1,6 @@
 // Service worker de la web publicada. build.mjs pone los valores de GDP_*.
 const prefix = 'gdp-pages-';
-const key = prefix + "a81dae88a765";
+const key = prefix + "baa57151b392";
 // Lo que hace falta para abrir, y lo que además puede llegar después (PDF).
 const startup = ["./","./index.html","./manifest.webmanifest","./icon-192.png","./icon-512.png","./icon.svg","./apple-touch-icon.png","./assets/app-RSU2R7TL.js","./assets/c-CTFSIFVI.js","./assets/c-I2ATSAZN.js","./assets/c-EGI6GDHM.js","./assets/c-AB6ZKHTR.js","./assets/c-CRLVV6FK.js","./assets/c-LSQY3VZJ.js","./assets/c-Z7P6BHLD.js","./assets/c-6KKUGWVD.js","./assets/c-427Z5ASM.js","./assets/c-6MF7LXZK.js","./assets/c-AMMDG6DJ.js","./assets/c-DOCILBHJ.js","./assets/c-NP6UTBHU.js","./assets/c-UWZQH7AV.js","./assets/c-K73J5XHB.js","./assets/c-J7YC2Q7T.js","./assets/c-XZFQ4NKW.js","./assets/c-UQVHIV3W.js","./assets/c-JLHOBUCF.js","./assets/c-WD6NWGKV.js","./assets/c-VVND2WIZ.js","./assets/c-S5O2JBNL.js","./assets/c-3HN7OU4I.js","./assets/c-4ESXATR3.js","./assets/c-Z5OY5JI4.js","./assets/c-I3HQBHBH.js","./assets/c-W5FAQLTZ.js","./assets/c-44OIW3KO.js","./assets/c-FLAKOACE.js","./assets/c-ASORARZ5.js","./assets/c-J2I4R3RG.js","./assets/c-4LPG5Q5G.js","./assets/c-RSTOM3KJ.js","./assets/app-BEB2A284.css","./assets/transport-351170ca.js","./fonts/Roboto-Android-708951ba.woff2","./fonts/MaterialSymbols-AndroidUI-846aab11.ttf","./fonts/MaterialSymbols-AndroidFilled-9d2efe1e.ttf"];
 const pdfPrefix = "./assets/pdf-6.5.438/";
