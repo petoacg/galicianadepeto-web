@@ -80,13 +80,15 @@ function coverTransition(next:Route,back:boolean){
  };
 }
 function withTransition(next:Route,apply:()=>void){
- const index=Number((history.state as {gdpetoIndex?:number}|null)?.gdpetoIndex??0),back=index<lastIndex,changed=next.screen!==lastScreen||next.screen==='saved'&&next.folder!==lastFolder;
+ const index=Number((history.state as {gdpetoIndex?:number}|null)?.gdpetoIndex??0),changed=next.screen!==lastScreen||next.screen==='saved'&&next.folder!==lastFolder;
+ if(!changed){lastIndex=index;apply();return}
+ const back=index<lastIndex;
  backFromViewer=back&&lastScreen==='viewer';
  const tab=viaTab;viaTab=false;
  lastIndex=index;lastScreen=next.screen;lastFolder=next.folder;
  arriving.forEach(a=>a.cancel());arriving=[];
  const main=document.getElementById('main');
- if(!changed||keyboardInput()||typeof main?.animate!=='function'){apply();return}
+ if(keyboardInput()||typeof main?.animate!=='function'){apply();return}
  const navBefore=!!document.querySelector('.bottom-nav');
  const fly=coverTransition(next,backFromViewer);
  flushSync(apply);
