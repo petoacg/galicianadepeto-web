@@ -930,15 +930,14 @@ html:not(:fullscreen) body .app{--bottom-inset:env(safe-area-inset-bottom,0px)}
 /* A shared motion scale keeps route changes and the viewer's layered tools in step. */
 :root{--motion-route:380ms;--motion-route-tab:280ms;--motion-viewer-arrival:420ms;--motion-menu:260ms;--motion-dialog:300ms;--motion-sheet:460ms;--motion-sheet-exit:300ms;--motion-handoff:320ms;--motion-note:340ms}
 @keyframes m3-fade-in{from{opacity:0}}
-@keyframes m3-menu-in{from{transform:translateY(-8px) scale(.92)}}
-@keyframes m3-dialog-in{from{transform:translateY(18px) scale(.94)}}
-.m3-menu{animation:m3-menu-in var(--motion-menu) var(--ease-out),m3-fade-in var(--motion-menu) var(--ease-out)}
-/* The catalogue's own dialogs (letter, year, image) arrive like the others: centred, from .95, never from nothing. */
-.modal-backdrop{animation:m3-fade-in var(--motion-dialog) var(--ease-drawer)}
-.modal{animation:m3-dialog-in var(--motion-dialog) var(--ease-drawer),m3-fade-in var(--motion-dialog) var(--ease-out)}
-.m3-dialog-scrim{animation:m3-fade-in var(--motion-dialog) var(--ease-drawer)}
-.m3-dialog{animation:m3-dialog-in var(--motion-dialog) var(--ease-drawer),m3-fade-in var(--motion-dialog) var(--ease-out)}
-@media (prefers-reduced-motion:reduce){.m3-menu{animation:m3-fade-in .1s linear}:is(.m3-dialog,.modal,.m3-dialog-scrim,.modal-backdrop){animation:m3-fade-in .15s linear}}
+/* Interruptible transitions (DESIGN.md 0.7.50+): menus, dialogs and modals transition from @starting-style instead of locked keyframes. */
+.m3-menu{transition:transform var(--motion-menu) var(--ease-out),opacity var(--motion-menu) var(--ease-out)}
+@starting-style{.m3-menu{opacity:0;transform:translateY(-8px) scale(.92)}}
+.modal-backdrop,.m3-dialog-scrim{transition:opacity var(--motion-dialog) var(--ease-drawer)}
+@starting-style{.modal-backdrop,.m3-dialog-scrim{opacity:0}}
+.modal,.m3-dialog{transition:transform var(--motion-dialog) var(--ease-drawer),opacity var(--motion-dialog) var(--ease-out)}
+@starting-style{.modal,.m3-dialog{opacity:0;transform:translateY(18px) scale(.94)}}
+@media (prefers-reduced-motion:reduce){.m3-menu{transition:opacity .1s linear}:is(.m3-dialog,.modal,.m3-dialog-scrim,.modal-backdrop){transition:opacity .15s linear}@starting-style{:is(.m3-menu,.m3-dialog,.modal){transform:none}}}
 /* Press feedback, only with motion on. Results appear together: the list is opened many times a day. */
 @media (prefers-reduced-motion:no-preference){
 :is(.m3-filled-button,.m3-outlined-button,.m3-text-button,.text-button,.icon-button,.select-chip,.catalogue-chip,.button,.load-more,.match-query){transition:transform .16s var(--ease-out),background-color .15s,border-color .15s}
@@ -946,7 +945,7 @@ html:not(:fullscreen) body .app{--bottom-inset:env(safe-area-inset-bottom,0px)}
 /* Cards that open something sink a touch less: a big surface moving 3 % reads as a lurch. Rows that fill
    the width (results, lists, menus, the bottom bar) only light up: they are pressed many times in a row. */
 :is(.native-continue,.section-tile){transition:transform .16s var(--ease-out)}
-:is(.native-continue,.section-tile):active{transform:scale(.98)}
+:is(.native-continue,.section-tile):active{transform:scale(.985);transition-duration:100ms}
 }
 @media (pointer:coarse){.search-screen :is(.text-button,.icon-button,.select-chip,.button,.load-more):active:not(:disabled){transform:none}}
 html[data-input=keyboard] body :is(.m3-filled-button,.m3-outlined-button,.m3-text-button,.text-button,.icon-button,.select-chip,.catalogue-chip,.button,.load-more,.match-query,.native-continue,.section-tile):active:not(:disabled){transition:none!important;transform:none!important}
@@ -964,7 +963,7 @@ html body .viewer-bibliography-wrap{display:grid;grid-template-rows:0fr;opacity:
 @keyframes gdp-arrive{from{opacity:0;transform:scale(.9)}}@keyframes gdp-arrive-row{from{opacity:0;transform:scale(.95)}}
 @media (prefers-reduced-motion:no-preference){.archive-page-actions>.m3-checkbox{animation:gdp-arrive .15s var(--ease-out)}.shelf-pick.fresh{animation:gdp-arrive-row .15s var(--ease-out);transform-origin:left center}}
 /* Opened, closed or turned with the keyboard: no motion. */
-html[data-input=keyboard] body :is(.m3-menu,.m3-dialog,.m3-dialog-scrim,.m3-sheet,.m3-sheet-veil,.modal,.modal-backdrop){animation:none!important}
+html[data-input=keyboard] body :is(.m3-menu,.m3-dialog,.m3-dialog-scrim,.m3-sheet,.m3-sheet-veil,.modal,.modal-backdrop){animation:none!important;transition:none}
 html[data-input=keyboard] body .viewer-bibliography-wrap{transition:none!important}
 /* More contrast asked by the system: floating surfaces get a defined edge (Apple, Increase Contrast). */
 @media (prefers-contrast:more){:is(.m3-sheet,.m3-menu,.m3-dialog,.m3-snackbar){outline:1px solid var(--ink);outline-offset:-1px}}
@@ -1287,7 +1286,7 @@ html[data-input=keyboard] body .native-search-field:focus-within{outline:2px sol
 .archive-found-with q{font-weight:600}
 .archive-found-with>.material-icon,.archive-found-with>.svg-icon{flex:none}
 :is(.archive-folder-row,.archive-found-with,.history-open){transition:transform .16s var(--ease-out),background .15s}
-:is(.archive-folder-row,.archive-found-with,.history-open):active:not(:disabled){transform:scale(.98)}
+:is(.archive-folder-row,.archive-found-with,.history-open):active:not(:disabled){transform:scale(.985);transition-duration:100ms}
 
 /* Historial: searches and readings together, by day. */
 .history-filters{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 16px}
@@ -1448,7 +1447,7 @@ button.archive-tree-toggle[aria-expanded="true"]>*{transform:rotate(180deg)}
 /* The admin's words look the same wherever they are (Inicio, Axustes, the viewer): Roboto 400, line
  * height 1.5, in --reco-voice; only the size follows the place (14 px on a card, 17 px to read). */
 .house-rec-note{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font:400 var(--sp-14,.875rem)/1.5 var(--md-font);color:var(--reco-voice);margin-top:2px;white-space:pre-line;text-wrap:pretty}
-button.house-rec{transition:transform 260ms var(--ease-drawer)}button.house-rec:active{transform:scale(.975);transition-duration:100ms}.house-rec-crop img{transition:opacity .28s var(--ease-out),transform 260ms var(--ease-drawer)}
+button.house-rec{transition:transform 260ms var(--ease-drawer)}button.house-rec:active{transform:scale(.985);transition-duration:100ms}.house-rec-crop img{transition:opacity .28s var(--ease-out),transform 260ms var(--ease-drawer)}
 button.house-rec:active .house-rec-crop img{transform:scale(.985)}
 @media (prefers-reduced-motion:reduce){button.house-rec,.house-rec-crop img,.house-rec-image img.house-rec-frame{transition:none}button.house-rec:active,button.house-rec:active .house-rec-crop img{transform:none}}
 .house-rec:focus-visible{outline:2px solid var(--primary);outline-offset:4px;border-radius:10px}
@@ -1702,7 +1701,7 @@ p{text-wrap:pretty}
 .explore-masthead{display:block;position:relative;width:100%;aspect-ratio:16/7;padding:0;border:0;border-radius:6px;overflow:hidden;background:var(--reader-paper);cursor:pointer}
 .explore-masthead>img{position:absolute;inset:0;width:100%;height:auto;min-height:100%;object-fit:cover;object-position:top;opacity:0;transition:opacity .2s var(--ease-out)}
 .explore-masthead.loaded>img{opacity:1}
-.explore-masthead:active{transform:scale(.99)}
+.explore-masthead:active{transform:scale(.985);transition-duration:100ms}
 .explore-day-head{display:flex;align-items:center;gap:8px;margin-top:8px;position:relative}
 .explore-day-head>.icon-button{flex:none;margin-right:-12px;color:var(--primary)}
 .explore-day-date{flex:1;min-width:0;margin:0;font-size:var(--sp-18,1.125rem);line-height:var(--sp-24,1.5rem);font-weight:600;color:var(--ink);text-wrap:balance}
@@ -1848,7 +1847,7 @@ p{text-wrap:pretty}
 .archive-sort-row>.row{margin-left:auto}
 .archive-count.selecting{color:var(--ink);font-weight:600}
 /* Overdrive A (12 dec): «Recorte de prensa». A cutting laid on the desk, slightly askew, over a dim scrim. */
-.clip-scrim{position:fixed;inset:0;z-index:var(--z-clip);display:flex;align-items:center;justify-content:center;padding:24px 20px calc(24px + env(safe-area-inset-bottom));background:rgba(0,0,0,.62);animation:m3-scrim-in .15s ease-out}
+.clip-scrim{position:fixed;inset:0;z-index:var(--z-clip);display:flex;align-items:center;justify-content:center;padding:24px 20px calc(24px + env(safe-area-inset-bottom));background:rgba(12,15,17,.84);transition:opacity 180ms var(--ease-out)}@starting-style{.clip-scrim{opacity:0}}.native-viewer.clipping :is(.viewer-bottom,.viewer-matchbar){opacity:0;pointer-events:none;transition:opacity 140ms var(--ease-out)}
 .clip-box{display:flex;flex-direction:column;align-items:center;gap:28px;width:min(100%,440px);max-height:100%;outline:none}
 .clip-card{--clip-tilt:-1.2deg;margin:0;min-height:0;max-width:100%;transform:rotate(var(--clip-tilt));transform-origin:center;box-shadow:0 16px 40px rgb(0 0 0 / .45);background:var(--paper);opacity:0}
 .clip-card.ready{opacity:1}
@@ -2402,22 +2401,25 @@ html[data-input=keyboard] body .native-about details.about-preference>.about-dis
 .collection-work.contain .collection-preview>.thumbnail{object-fit:contain;padding:6px}
 .native-viewer .viewer-header{padding-block:8px 12px}
 
-/* 20 dic 2026: pulido editorial de movemento (post-Cloud Run). Só transform/opacity/backdrop-filter. */
-@keyframes gdp-nav-pill{from{transform:scaleX(.55) scaleY(.9)}to{transform:scaleX(1) scaleY(1)}}
+/* 20 dic 2026: pulido editorial de movemento (post-Cloud Run · 0.7.52). Só transform/opacity/backdrop-filter. */
 @keyframes gdp-empty-in{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:none}}
-.bottom-nav button>span{transition:background-color 260ms var(--ease-out),transform 260ms var(--ease-drawer),color 220ms var(--ease-out)}
-.bottom-nav button.active>span{animation:gdp-nav-pill 320ms var(--ease-drawer)}
-.bottom-nav button:active>span{transform:scale(.91);transition-duration:100ms}
+.route-suspense{opacity:0;animation:gdp-fade-in 140ms var(--ease-out) 150ms forwards}
+.bottom-nav button>span{transition:background-color 180ms var(--ease-out),transform 160ms var(--ease-drawer),color 180ms var(--ease-out)}
+.bottom-nav button:active>span{transform:scale(.97);transition-duration:100ms}
+@media (pointer:coarse){
+ .app:has(.native-home-search input:focus)>.bottom-nav{opacity:0;pointer-events:none;transform:translateY(100%);transition:opacity 140ms var(--ease-out),transform 160ms var(--ease-out)}
+}
 @supports (backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px)){
  :is(.m3-sheet-veil,.m3-dialog-scrim,.modal-backdrop){-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+ .clip-scrim{-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 }
 @media (prefers-reduced-transparency:reduce),(prefers-contrast:more){
- :is(.m3-sheet-veil,.m3-dialog-scrim,.modal-backdrop){-webkit-backdrop-filter:none;backdrop-filter:none}
+ :is(.m3-sheet-veil,.m3-dialog-scrim,.modal-backdrop,.clip-scrim){-webkit-backdrop-filter:none;backdrop-filter:none}
 }
 :is(.skeleton-thumb,.skeleton-line){position:relative;overflow:hidden}
 :is(.skeleton-thumb,.skeleton-line)::after{content:'';position:absolute;inset:0;background:linear-gradient(100deg,transparent 25%,color-mix(in srgb,var(--ink) 7%,transparent) 50%,transparent 75%);transform:translateX(-100%);animation:gdp-shimmer 1.35s var(--ease-loop) infinite}
 .skeleton-row{animation:none}
-:is(.empty,.archive-empty,.catalogue-empty,.archive-first){animation:gdp-empty-in 360ms var(--ease-drawer) both}
+:is(.empty,.archive-empty,.catalogue-empty){animation:gdp-empty-in 360ms var(--ease-drawer) both}
 .house-rec-image{transition:transform 260ms var(--ease-drawer),box-shadow 260ms var(--ease-drawer)}
 @media (hover:hover) and (pointer:fine){
  .house-rec:hover .house-rec-image{transform:translateY(-2px);box-shadow:0 6px 18px color-mix(in srgb,var(--ink) 12%,transparent)}
@@ -2430,14 +2432,17 @@ html[data-input=keyboard] body .native-about details.about-preference>.about-dis
  :is(.native-continue,.archive-folder-row,.day-page-issue):active:not(:disabled){transition-duration:100ms}
 }
 @media (prefers-reduced-motion:reduce){
- :is(.native-continue,.archive-folder-row,.day-page-issue){transition:none}
+ :is(.native-continue,.archive-folder-row,.day-page-issue,.clip-scrim,.native-viewer.clipping :is(.viewer-bottom,.viewer-matchbar)){transition:none}
+ .app:has(.native-home-search input:focus)>.bottom-nav{transform:none;transition:none}
+ .gdp-ripple-layer{display:none}
+ .route-suspense{animation:gdp-fade-in 120ms linear 150ms forwards}
  .bottom-nav button{transition:color 140ms linear}
  .bottom-nav button>span{transition:background-color 140ms linear}
- .bottom-nav button.active>span,.bottom-nav button:active>span,.on-this-day-card:active{animation:none;transform:none}
+ .bottom-nav button:active>span,.on-this-day-card:active{animation:none;transform:none}
  :is(.skeleton-thumb,.skeleton-line)::after{animation:none;opacity:0}
- :is(.empty,.archive-empty,.catalogue-empty,.archive-first){animation:m3-fade-in 140ms linear both}
+ :is(.empty,.archive-empty,.catalogue-empty){animation:m3-fade-in 140ms linear both}
  .house-rec-image{transition:none}
  .house-rec:hover .house-rec-image{transform:none;box-shadow:none}
 }
-html[data-input=keyboard] .bottom-nav button.active>span,html[data-input=keyboard] :is(.empty,.archive-empty,.catalogue-empty,.archive-first){animation:none}
-html[data-input=keyboard] :is(.on-this-day-card,.native-continue,.archive-folder-row,.day-page-issue,.bottom-nav button,.bottom-nav button>span,.house-rec,.house-rec-image){transition:none}
+html[data-input=keyboard] :is(.empty,.archive-empty,.catalogue-empty){animation:none}
+html[data-input=keyboard] :is(.on-this-day-card,.native-continue,.archive-folder-row,.day-page-issue,.bottom-nav button,.bottom-nav button>span,.house-rec,.house-rec-image,.clip-scrim){transition:none}

@@ -242,7 +242,7 @@ export function FolderSheet({hit,hits,onClose,onConfirmed}:{hit?:Hit;hits?:Hit[]
  return <><BottomSheet label={title} onClose={finish} beforeClose={savePending} fixed>{close=><>
   {/* The page itself heads the sheet, as a clipping on the shelf: what is being filed, and that it is already in «Todo o gardado». «Feito» closes it where the thumb is, as the handle does. */}
   <div className="shelf-sheet-head">
-   <span className={'shelf-clip'+(pages.length>1?' many':'')} aria-hidden="true">{pages.map(h=><Thumbnail key={hitKey(h)} src={thumb(h)}/>)}</span>
+   <span className={'shelf-clip'+(pages.length>1?' many':'')} aria-hidden="true">{pages.map(h=><Thumbnail key={hitKey(h)} src={thumb(h)} eager/>)}</span>
    <span className="shelf-name"><strong>{title}</strong>{/* 15 dec (worst-case test): the short title and the date, not Galiciana's whole title: 200 characters filled half the sheet at 320 px. The title keeps two lines at most (the whole one in the tooltip); the date and the page always show, on their own line. */}{hit?(()=>{const id=publicationIdentity(hit.title,hit.parentTitle);return <><small title={hit.parentTitle||hit.title}>{id.shortTitle||hit.title}</small><small className="shelf-sheet-page">{[id.dateLabel,pageName(hit)].filter(Boolean).join(' · ')}</small></>})():<small>{tr(`${many.length} páxinas`,`${many.length} páginas`)}</small>}</span>
    <button type="button" className="text-button shelf-done" onClick={close}>{tr('Feito','Hecho')}</button>
   </div>

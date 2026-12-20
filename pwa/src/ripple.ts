@@ -8,7 +8,7 @@
  *   position and overflow, and the enlarged touch areas of the chips are left alone. Only opacity is animated.
  * - Listeners are passive: clicks are never delayed. Movement cancels touch feedback before a
  *   scroll can leave a highlight behind, even on browsers that send pointercancel late.
- * - Reduced motion changes nothing: it is a change of light, not of place.
+ * - Reduced motion: disabled cleanly so no ripple layer is created or animated.
  * - A control can opt out with data-no-ripple. A card that is clickable as a whole carries
  *   data-ripple; buttons inside it that only repeat its action carry data-ripple-parent.
  */
@@ -19,7 +19,7 @@ export function startRipples() {
   if (typeof document === 'undefined' || !('animate' in Element.prototype)) return;
 
   document.addEventListener('pointerdown', down => {
-    if (down.button !== 0 || !down.isPrimary) return;
+    if (down.button !== 0 || !down.isPrimary || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     let target = (down.target as Element | null)?.closest?.(HOSTS) as HTMLElement | null;
     // A button that only does what its card does (a result's thumbnail or excerpt) ripples the whole
     // card, as one clickable Column does in Compose.
