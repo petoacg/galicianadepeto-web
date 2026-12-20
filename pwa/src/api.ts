@@ -16,6 +16,7 @@ export function friendlyError(message:string):string{
  if(/\b(?:Exception|TypeError|ReferenceError|SyntaxError|RangeError)\b|^Error:|\bat \w+ \(|undefined|null/.test(m))return tr('Produciuse un erro inesperado. Téntao de novo.','Se produjo un error inesperado. Vuelve a intentarlo.');
  if(/failed to fetch|networkerror|load failed|network request failed|sen conexión|sin conexión/i.test(m))return tr('Non hai conexión con Galiciana. Comproba a rede e téntao de novo.','No hay conexión con Galiciana. Comprueba la red y vuelve a intentarlo.');
  if(/tardando|tarda demasiado|timeout|timed out/i.test(m))return tr('Galiciana tarda demasiado en responder. Téntao de novo.','Galiciana tarda demasiado en responder. Vuelve a intentarlo.');
+ if(/no disponible en (?:la pasarela|Apps Script)/i.test(m))return tr('Produciuse un erro inesperado. Téntao de novo.','Se produjo un error inesperado. Vuelve a intentarlo.');
  if(/HTTP\s*\d|no está disponible|pasarela/i.test(m))return tr('Galiciana non responde agora. Téntao de novo nuns minutos.','Galiciana no responde ahora. Vuelve a intentarlo en unos minutos.');
  if(/hemeroteca/i.test(m))return tr('Galiciana non devolveu o índice de publicacións. Téntao de novo.','Galiciana no ha devuelto el índice de publicaciones. Vuelve a intentarlo.');
  if(/cat[aá]logo|colecci[oó]n/i.test(m)&&/devolv|devuelto|cargar/i.test(m))return tr('Galiciana non devolveu o catálogo.','Galiciana no ha devuelto el catálogo.');
@@ -26,7 +27,6 @@ export function friendlyError(message:string):string{
  if(/imagen|jpeg/i.test(m))return tr('Galiciana non indica a imaxe dixitalizada desta páxina.','Galiciana no indica la imagen digitalizada de esta página.');
  // A search the gateway cannot take is the reader's to fix: retrying it fails the same way.
  if(/no v[aá]lid|no admitid|demasiado larg|necesita una consulta/i.test(m))return tr('Revisa a busca: ten algún dato que Galiciana non admite (demasiado longo ou baleiro).','Revisa la búsqueda: tiene algún dato que Galiciana no admite (demasiado largo o vacío).');
- if(/no disponible en (?:la pasarela|Apps Script)/i.test(m))return tr('Produciuse un erro inesperado. Téntao de novo.','Se produjo un error inesperado. Vuelve a intentarlo.');
  return lang()==='gl'?localized(m):m;
 }
 import type {Hit,SearchPreset} from './types';
