@@ -44,7 +44,7 @@ jobs:
       - name: Compilar
         working-directory: pwa
         env:
-          GDP_APPS_SCRIPT_URL: https://script.google.com/macros/s/AKfycbzrBzmidtsYA7Eer_-9VeXhNNJJSCA5tLO3aA4SfP54cwUSTJOR8cW49DwNcZtM1-Brlw/exec
+          GDP_APPS_SCRIPT_URL: https://gdpeto-api-448793786528.europe-southwest1.run.app/exec
         run: node experiments/apps-script-reference/build.mjs
       - name: Dejar la web en la raíz
         run: |
