@@ -183,6 +183,14 @@ async function readSnapshot():Promise<ArchiveSnapshot>{
    reading:last?.path?asHit(last,p,notes):null,
   };
 }
+/** Al gardar por primeira vez pídese ao navegador que non borre os datos para liberar espazo (só unha vez por dispositivo; non cambia o que se garda). */
+function askPersistence(){
+  try{
+    if(!navigator.storage?.persist||localStorage.getItem('gdp-persist-asked'))return;
+    localStorage.setItem('gdp-persist-asked','1');
+    void navigator.storage.persisted().then(done=>done?undefined:navigator.storage.persist()).catch(()=>{});
+  }catch{/* sen almacenamento ou sen permiso: o botón de Axustes segue valendo */}
+}
 export const store={
  subscribe(fn:()=>void){listeners.add(fn);if(typeof BroadcastChannel!=='undefined'&&!channel){channel=new BroadcastChannel('galiciana-de-peto');channel.onmessage=()=>{forgetSnapshot();listeners.forEach(f=>f())}}return()=>{listeners.delete(fn)}},
  preferences:readPreferences,
@@ -199,6 +207,7 @@ export const store={
  },
  async isSaved(h:Hit){return(await this.snapshot()).hits.some(x=>hitKey(x)===hitKey(h)||(!h.pdfPage&&!x.pdfPage&&!!h.imageId&&x.path===h.path&&x.imageId===h.imageId))},
  async savePages(pages:Hit[]){
+  askPersistence();
   let added=0;
   await update(p=>{
    const batch=pages.map(settled);
@@ -221,7 +230,7 @@ export const store={
   });
   return added;
  },
- async toggleSaved(page:Hit){let selected=false;const h=settled(page);await update(p=>{settleFor(p,h);const rows=records(p),key=hitKey(h),found=rows.find(r=>rowKey(r)===key);if(found){const stash=mapping(p,'fav_stash');stash[key]=found;p.fav_stash=jsonPref(stash);writeFavs(p,rows.filter(r=>rowKey(r)!==key))}else{addSaved(p,h);selected=true}});return selected},
+ async toggleSaved(page:Hit){askPersistence();let selected=false;const h=settled(page);await update(p=>{settleFor(p,h);const rows=records(p),key=hitKey(h),found=rows.find(r=>rowKey(r)===key);if(found){const stash=mapping(p,'fav_stash');stash[key]=found;p.fav_stash=jsonPref(stash);writeFavs(p,rows.filter(r=>rowKey(r)!==key))}else{addSaved(p,h);selected=true}});return selected},
  /** A note is part of its page (Pedro, 6 dec): Gardados removes both when asked; the shell elsewhere keeps the note for «Desfacer». */
  async removeSaved(keys:string[],withNotes=false){await update(p=>{const rows=records(p),stash=mapping(p,'fav_stash');for(const r of rows)if(keys.includes(rowKey(r)))stash[rowKey(r)]=withNotes?{...r,note:''}:r;if(withNotes){const n=noteMap(p);for(const k of keys)delete n[k];p.notes_json=jsonPref(n)}p.fav_stash=jsonPref(stash);writeFavs(p,rows.filter(r=>!keys.includes(rowKey(r))))})},
  /** «Desfacer» after Gardados removed pages (14 dec): each page comes back from the stash, and its note with it unless a newer one exists. */
