@@ -1,6 +1,7 @@
 import {tr} from './i18n';
 import {MaterialIcon} from './components';
 import {BottomSheet} from './FolderSheet';
+import './KeyboardHelp.css';
 
 interface Shortcut {
   keys: string[];
@@ -12,12 +13,12 @@ export function KeyboardHelp({onClose}: {onClose: () => void}) {
     {keys: ['Alt+1', 'Alt+2', 'Alt+3'], label: tr('Ir a Buscar, Explorar ou Gardados', 'Ir a Buscar, Explorar o Guardados')},
     {keys: ['/'], label: tr('Ir ao cadro de busca', 'Ir al cuadro de búsqueda')},
     {keys: ['?'], label: tr('Mostrar esta axuda de atallos', 'Mostrar esta ayuda de atajos')},
-    {keys: ['Esc'], label: tr('Pechar menús, diálogos ou pantalla completa', 'Cerrar menús, diálogos o pantalla completa')},
+    {keys: ['Esc'], label: tr('Pechar o que está aberto', 'Cerrar lo que está abierto')},
   ];
   const viewerShortcuts: Shortcut[] = [
     {keys: ['←', '→'], label: tr('Páxina anterior / seguinte (sen zoom)', 'Página anterior / siguiente (sin zoom)')},
     {keys: ['+', '−'], label: tr('Achegar / afastar a páxina', 'Acercar / alejar la página')},
-    {keys: ['Intro'], label: tr('Ocultar ou mostrar as barras', 'Ocultar o mostrar las barras')},
+    {keys: ['Intro'], label: tr('Agochar ou amosar as barras', 'Ocultar o mostrar las barras')},
     {keys: ['/'], label: tr('Buscar dentro do documento', 'Buscar dentro del documento')},
     {keys: ['n', 'p'], label: tr('Coincidencia seguinte / anterior', 'Coincidencia siguiente / anterior')},
     {keys: ['s'], label: tr('Gardar ou quitar de Gardados', 'Guardar o quitar de Guardados')},

@@ -2,12 +2,64 @@ import {useMemo, useState} from 'react';
 import {tr} from './i18n';
 import {hitKey} from './keys';
 import {pageName} from './works';
+import {thumb} from './api';
 import type {Hit} from './types';
-import {MaterialIcon} from './components';
+import {ClearableField, MaterialIcon, Thumbnail} from './components';
 import {groupHitsByDecade, collectGalleryEntries} from './savedInsightsData';
 import './SavedInsights.css';
 
 export {groupHitsByDecade, collectGalleryEntries} from './savedInsightsData';
+
+export function SavedInsightsView({
+  view,
+  onChangeView,
+  hits,
+  folderMap,
+  onOpen,
+}: {
+  view: 'timeline' | 'gallery';
+  onChangeView: (view: 'list' | 'timeline' | 'gallery') => void;
+  hits: Hit[];
+  folderMap: Record<string, string[]>;
+  onOpen: (hit: Hit) => void;
+}) {
+  return (
+    <div className="content">
+      <div className="saved-view-switch" role="tablist" aria-label={tr('Vistas de Gardados', 'Vistas de Guardados')}>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={view === 'timeline'}
+          className={'select-chip' + (view === 'timeline' ? ' selected' : '')}
+          onClick={() => onChangeView('timeline')}
+        >
+          {tr('Cronoloxía', 'Cronología')}
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={view === 'gallery'}
+          className={'select-chip' + (view === 'gallery' ? ' selected' : '')}
+          onClick={() => onChangeView('gallery')}
+        >
+          {tr('Recortes e notas', 'Recortes y notas')}
+        </button>
+        <button
+          type="button"
+          className="select-chip"
+          onClick={() => onChangeView('list')}
+        >
+          {tr('Volver á lista', 'Volver a la lista')}
+        </button>
+      </div>
+      {view === 'timeline' ? (
+        <SavedTimeline hits={hits} onOpen={onOpen} />
+      ) : (
+        <SavedGallery hits={hits} folderMap={folderMap} onOpen={onOpen} />
+      )}
+    </div>
+  );
+}
 
 export function SavedTimeline({hits, onOpen}: {hits: Hit[]; onOpen: (hit: Hit) => void}) {
   const {buckets, undated} = useMemo(() => groupHitsByDecade(hits), [hits]);
@@ -19,7 +71,6 @@ export function SavedTimeline({hits, onOpen}: {hits: Hit[]; onOpen: (hit: Hit) =
       : selected !== null
         ? (buckets.find(b => b.decade === selected)?.hits ?? [])
         : [];
-
   return (
     <div className="saved-insights">
       <p className="small muted">
@@ -66,12 +117,17 @@ export function SavedTimeline({hits, onOpen}: {hits: Hit[]; onOpen: (hit: Hit) =
         )}
       </div>
       {shown.length > 0 && (
-        <div className="saved-insights">
+        <div className="saved-gallery-list">
           {shown.map(hit => (
             <button key={hitKey(hit)} type="button" className="saved-gallery-card" onClick={() => onOpen(hit)}>
-              <strong>{hit.title}</strong>
-              <span className="saved-gallery-meta">{pageName(hit)}</span>
-              {hit.note?.trim() && <p className="saved-gallery-text">{hit.note.trim()}</p>}
+              <span className="saved-gallery-thumb">
+                <Thumbnail src={thumb(hit)} title={hit.title} />
+              </span>
+              <span className="saved-gallery-body">
+                <strong>{hit.title}</strong>
+                <span className="saved-gallery-meta">{pageName(hit)}</span>
+                {hit.note?.trim() && <p className="saved-gallery-text">{hit.note.trim()}</p>}
+              </span>
             </button>
           ))}
         </div>
@@ -98,18 +154,15 @@ export function SavedGallery({
       `${entry.text} ${entry.hit.title} ${entry.folders.join(' ')}`.toLowerCase().includes(q)
     );
   }, [all, term]);
-
   return (
     <div className="saved-insights">
-      <label className={'m3-outlined-field' + (term ? ' filled' : '')}>
-        <span>{tr('Buscar en recortes e notas', 'Buscar en recortes y notas')}</span>
-        <input
-          type="search"
-          autoComplete="off"
-          value={term}
-          onChange={e => setTerm(e.target.value)}
-        />
-      </label>
+      <ClearableField
+        className="archive-search"
+        value={term}
+        onChange={setTerm}
+        label={tr('Buscar en recortes e notas', 'Buscar en recortes y notas')}
+        clearLabel={tr('Borrar a busca', 'Borrar la búsqueda')}
+      />
       {!filtered.length ? (
         <p className="muted">
           {all.length
@@ -117,18 +170,25 @@ export function SavedGallery({
             : tr('Aínda non tes notas nin recortes gardados.', 'Aún no tienes notas ni recortes guardados.')}
         </p>
       ) : (
-        filtered.map(entry => (
-          <button key={entry.id} type="button" className="saved-gallery-card" onClick={() => onOpen(entry.hit)}>
-            <span className="saved-gallery-meta">
-              <MaterialIcon name={entry.kind === 'note' ? 'notes' : 'crop'} size={16} />
-              <span>{entry.kind === 'note' ? tr('Nota de referencia', 'Nota de referencia') : tr('Recorte', 'Recorte')}</span>
-              <span>· {pageName(entry.hit)}</span>
-              {entry.folders.length > 0 && <span>· {entry.folders.join(', ')}</span>}
-            </span>
-            <strong>{entry.hit.title}</strong>
-            <p className="saved-gallery-text">{entry.text}</p>
-          </button>
-        ))
+        <div className="saved-gallery-list">
+          {filtered.map(entry => (
+            <button key={entry.id} type="button" className="saved-gallery-card" onClick={() => onOpen(entry.hit)}>
+              <span className="saved-gallery-thumb">
+                <Thumbnail src={thumb(entry.hit)} title={entry.hit.title} />
+              </span>
+              <span className="saved-gallery-body">
+                <span className="saved-gallery-meta">
+                  <MaterialIcon name={entry.kind === 'note' ? 'notes' : 'crop'} size={16} />
+                  <span>{entry.kind === 'note' ? tr('Nota de referencia', 'Nota de referencia') : tr('Recorte', 'Recorte')}</span>
+                  <span>· {pageName(entry.hit)}</span>
+                  {entry.folders.length > 0 && <span>· {entry.folders.join(', ')}</span>}
+                </span>
+                <strong>{entry.hit.title}</strong>
+                <p className="saved-gallery-text">{entry.text}</p>
+              </span>
+            </button>
+          ))}
+        </div>
       )}
     </div>
   );

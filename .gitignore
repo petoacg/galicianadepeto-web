@@ -4,3 +4,4 @@ test-results/
 
 # Excepciones locales del detector de diseño
 .impeccable/
+.DS_Store

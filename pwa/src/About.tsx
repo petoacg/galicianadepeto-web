@@ -81,6 +81,11 @@ export function About({onBack,onLegal,onHistory,onBackup,onSearchHelp}:{onBack:(
       <div className="about-row"><span><strong>{tr('Buscar no documento','Buscar en el documento')}</strong></span><span className="about-keys"><kbd>/</kbd></span></div>
       <div className="about-row"><span><strong>{tr('Agochar ou amosar as barras','Ocultar o mostrar las barras')}</strong></span><span className="about-keys"><kbd>Intro</kbd></span></div>
       <div className="about-row"><span><strong>{tr('Pechar o que está aberto','Cerrar lo que está abierto')}</strong></span><span className="about-keys"><kbd>Esc</kbd></span></div>
+      <div className="about-row"><span><strong>{tr('Coincidencia seguinte / anterior','Coincidencia siguiente / anterior')}</strong></span><span className="about-keys"><kbd>n</kbd><kbd>p</kbd></span></div>
+      <div className="about-row"><span><strong>{tr('Gardar ou quitar de Gardados','Guardar o quitar de Guardados')}</strong></span><span className="about-keys"><kbd>s</kbd></span></div>
+      <div className="about-row"><span><strong>{tr('Abrir texto OCR','Abrir texto OCR')}</strong></span><span className="about-keys"><kbd>t</kbd></span></div>
+      <div className="about-row"><span><strong>{tr('Pantalla completa','Pantalla completa')}</strong></span><span className="about-keys"><kbd>f</kbd></span></div>
+      <div className="about-row"><button type="button" className="text-button" onClick={()=>window.dispatchEvent(new Event('gdpeto-open-shortcuts'))}>{tr('Ver todos os atallos','Ver todos los atajos')}</button><span className="about-keys"><kbd>?</kbd></span></div>
     </details>
       {!installedApp()&&<div className="about-row"><span><strong>{'Instalar GdPeto'}</strong><small>{tr('Como unha app, coa súa icona.','Como una app, con su icono.')}</small></span><button className="m3-outlined-button" onClick={openInstall}>{'Instalar'}</button></div>}
       {installOfferSupported()&&<label className="m3-switch-row about-row"><span><strong>{tr('Lembrarme instalala','Recordarme instalarla')}</strong><small>{tr('Unha franxa arriba e un aviso ao abrir a aplicación.','Una franja arriba y un aviso al abrir la aplicación.')}</small></span><input type="checkbox" role="switch" className="m3-switch" checked={installOn} onChange={e=>{setInstallOfferOn(e.target.checked);setInstallOn(e.target.checked)}}/></label>}
