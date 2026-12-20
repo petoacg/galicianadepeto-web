@@ -1,0 +1,14 @@
+{
+  "name": "gdpeto-api",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Pasarela HTTP en Cloud Run para Galiciana de Peto (compatible con transport.js).",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "start": "node server.mjs",
+    "check": "node --check server.mjs"
+  }
+}
