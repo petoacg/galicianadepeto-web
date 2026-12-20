@@ -2267,26 +2267,12 @@ html[data-input=keyboard] body .native-about details.about-preference>.about-dis
 .passage-layer:not(.editing) i.edge:not(.pin):before{left:0}
 .passage-layer[data-hidden]{opacity:0}
 @media(prefers-reduced-motion:no-preference){.passage-layer:not(.editing){transition:opacity 150ms ease-out}}
-.passages:not(.editing) button{padding-inline:5px;display:inline-flex;align-items:center;justify-content:center}
-.passages .passage-eye.visible{background:color-mix(in srgb,var(--primary) 16%,transparent)}
-.passages:not(.editing) .multiple button{padding-inline:2px}
-@media(max-width:360px){.passages:not(.editing) .multiple button:not([aria-label]){font-size:.77rem}}
 .passage-layer.editing i:not(.selected){opacity:.55}
-.viewer-bottom:has(.passages.editing)>:not(.passages){display:none}
-.passages>div{display:flex;align-items:center;justify-content:space-evenly;flex-wrap:wrap}
-.passages{font:var(--md-label-l);text-align:center}
-.passages p{margin:6px 12px;color:var(--ink)}
-.passages button{min-width:44px;min-height:44px;background:none;border:0;border-radius:24px;padding:4px 8px;font:inherit;color:var(--primary);cursor:pointer}
-.passages button[aria-label]{font-size:22px}
-.passages button:disabled{opacity:.42}
-.passages button:active{background:var(--surface-high)}
-.passages .passage-save{background:var(--primary);color:var(--surface);padding-inline:20px}
 .m3-snackbar:has(button+button){flex-wrap:wrap;justify-content:flex-end;gap:2px}
 .m3-snackbar:has(button+button) span{min-width:105px}
 .pdf-paper{position:relative;width:max-content;margin:auto}
-.pdf-reader .passages{color:var(--ink);background:var(--surface);padding-bottom:var(--bottom-inset,0px)}
 .passage-layer i.edge:before{left:0;transform:rotate(180deg)}
-.native-viewer:has(.passages.editing) .ocr-overlay{visibility:hidden}
+.native-viewer.drawing .ocr-overlay{visibility:hidden}
 
 /* Reading tools share their position across facsimile and PDF. */
 .native-viewer .source-title{display:block;width:100%;text-align:start;font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;position:relative}
@@ -2315,9 +2301,8 @@ html[data-input=keyboard] body .native-about details.about-preference>.about-dis
 .research-quote p{font:var(--md-body-m);color:var(--muted);white-space:pre-line;overflow-wrap:anywhere}
 .research-quote textarea{display:block;width:100%;margin-block:8px;resize:vertical;font:var(--md-body-l)}
 .research-quote label{display:block;margin-block:12px}
-.passages .research-context{border-block:1px solid var(--outline)}
 .native-viewer .match-query,.native-viewer .match-scope{min-height:44px}
-.native-viewer.cropping .pdf-reader-controls,.native-viewer.cropping .passages,.native-viewer.cropping .passage-layer{visibility:hidden}
+.native-viewer.cropping .pdf-reader-controls,.native-viewer.cropping .passage-layer{visibility:hidden}
 @media(max-width:359px){
  .native-viewer .viewer-footer>.icon-button,.native-viewer .research-tools .icon-button{width:44px;min-width:44px}
  .estoxo{padding-inline:0}
@@ -2386,10 +2371,6 @@ html[data-input=keyboard] body .native-about details.about-preference>.about-dis
 .native-viewer .desk-nav .viewer-page-count{grid-column:2;grid-row:2}
 .native-viewer .desk-nav button:last-of-type{grid-column:3;grid-row:1 / 3}
 /* The editor reads as one task: selection, contextual actions, then save. */
-.passages.editing{padding:10px 12px 8px}
-.passages.editing p{margin:0 0 2px;line-height:1.3}
-.passages.editing>div{min-height:48px;gap:4px}
-.passages.editing .passage-save{min-width:92px}
 @media(max-width:365px){
  .native-viewer .viewer-bottom:has(.desk-nav){left:6px;right:6px}
  .native-viewer .viewer-bottom .research-tools{gap:2px;padding:0}

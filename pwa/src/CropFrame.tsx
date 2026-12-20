@@ -70,6 +70,9 @@ export function CropFrame({imageRef,top,norm,busy,barRef,cite,onChange,onCancel,
   refresh();
   return()=>{observer.disconnect();view?.removeEventListener('scroll',refresh);window.removeEventListener('resize',refresh)};
  },[imageRef]);
+ // The frame is placed from the layer's own box, which only exists after the first paint: draw once more then,
+ // also when nothing else in the viewer changes (opening the crop straight from a cita).
+ const [,setLaid]=useState(false);useLayoutEffect(()=>setLaid(true),[]);
  const img=imageRef.current,box=layer.current?.getBoundingClientRect(),image=img?.getBoundingClientRect();
  const place=box&&image&&image.width>0&&image.height>0?{
   x:image.left-box.left,y:image.top-box.top,w:image.width,h:image.height,

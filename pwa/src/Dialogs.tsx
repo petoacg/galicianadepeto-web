@@ -25,7 +25,9 @@ export function AlertDialog({title,text,confirm,danger,onConfirm,onCancel,childr
  * #12476D, 4 dp corners, 48 dp tall, 12 dp from the sides and from whatever it sits on.
  * Short lasts 4 s and Long 10 s, as SnackbarDuration.
  */
-export function Snackbar({message,mark,action,onAction,onDismiss,long=false,bottom=0,indefinite=false}:{mark?:()=>void;message:string;action?:string;onAction?:()=>void;onDismiss:()=>void;long?:boolean;bottom?:number;indefinite?:boolean}){
+export type SnackExtra={label:string;icon?:ReactNode;name?:string;onClick:()=>void}
+/** `extra`: actions that come before the main one and leave the aviso as it is (the caller decides what follows). */
+export function Snackbar({message,mark,action,onAction,onDismiss,long=false,bottom=0,indefinite=false,extra}:{mark?:()=>void;message:string;action?:string;onAction?:()=>void;onDismiss:()=>void;long?:boolean;bottom?:number;indefinite?:boolean;extra?:SnackExtra[]}){
  const dismiss=useRef(onDismiss),bar=useRef<HTMLDivElement>(null),shown=useRef(message);dismiss.current=onDismiss;
  useFadeOut(bar,75);
  // The first show enters from @starting-style. A later message keeps this node, and a
@@ -38,7 +40,7 @@ export function Snackbar({message,mark,action,onAction,onDismiss,long=false,bott
   el.removeAttribute('data-enter');
  },[message]);
  // From the keyboard the action is the way out (14 dec audit): «Desfacer» takes the focus, and the clock waits while the focus is on the aviso.
- useEffect(()=>{if(action&&keyboardInput())bar.current?.querySelector('button')?.focus()},[message,action]);
+ useEffect(()=>{if((action||extra?.length)&&keyboardInput())bar.current?.querySelector('button')?.focus()},[message,action]);
  // The clock only runs while the page is seen: a snackbar never runs out behind another app.
  useEffect(()=>{if(indefinite)return;let left=long?10000:4000,start=0,t=0;const el=bar.current;
   const run=()=>{if(document.hidden||el?.contains(document.activeElement))return;start=Date.now();t=window.setTimeout(()=>dismiss.current(),left)};
@@ -47,7 +49,7 @@ export function Snackbar({message,mark,action,onAction,onDismiss,long=false,bott
   const onIn=()=>pause(),onOut=()=>{if(!t&&!document.hidden)run()};
   run();document.addEventListener('visibilitychange',onVis);el?.addEventListener('focusin',onIn);el?.addEventListener('focusout',onOut);
   return()=>{clearTimeout(t);document.removeEventListener('visibilitychange',onVis);el?.removeEventListener('focusin',onIn);el?.removeEventListener('focusout',onOut)}},[message,long,indefinite]);
- return <div className="m3-snackbar" ref={bar} role="status" style={{bottom:bottom+12}}><span>{message}</span>{mark&&<button onClick={()=>{mark();dismiss.current()}}>{tr('Subliñador','Subrayador')}</button>}{action&&<button type="button" onClick={()=>{onAction?.();dismiss.current()}}>{action}</button>}</div>
+ return <div className="m3-snackbar" ref={bar} role="status" style={{bottom:bottom+12}}><span>{message}</span>{mark&&<button onClick={()=>{mark();dismiss.current()}}>{tr('Subliñador','Subrayador')}</button>}{extra?.map(x=><button key={x.label} type="button" className={x.icon?'snack-icon-action':undefined} aria-label={x.name} onClick={x.onClick}>{x.icon}{x.label}</button>)}{action&&<button type="button" onClick={()=>{onAction?.();dismiss.current()}}>{action}</button>}</div>
 }
 
 /** A notice a screen keeps in state: its text and, when it can be taken back, what «Desfacer» does. */

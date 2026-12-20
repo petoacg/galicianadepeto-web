@@ -55,7 +55,7 @@ test('la primera carga no trae las piezas del PDF', async ({app}) => {
   expect(app.site.state.requests.filter(path => /NotoSans|\/pdf-/.test(path))).toEqual([]);
   const scripts = app.site.state.requests.filter(path => path.endsWith('.js'));
   const sizes = await Promise.all([...new Set(scripts)].map(async path => (await stat(root + path.slice(scope.length))).size));
-  expect(sizes.reduce((a, b) => a + b, 0)).toBeLessThan(790_000); // 789,4 KB (20 dec, snapshot compartido, memos de Gardados): 788,4 KB (19 dec): includes the separately loaded pinch-preview module, the «Última copia» reminder (2,1 KB) and the error report (3,3 KB; the report loads only on pressing its button) in the install cache.
+  expect(sizes.reduce((a, b) => a + b, 0)).toBeLessThan(791_000); // 790,1 KB (20 dec, Subliñador «un xesto»: acciones extra del aviso). 789,4 KB (20 dec, snapshot compartido, memos de Gardados): 788,4 KB (19 dec): includes the separately loaded pinch-preview module, the «Última copia» reminder (2,1 KB) and the error report (3,3 KB; the report loads only on pressing its button) in the install cache.
 });
 test('para pintar Inicio sólo se precarga lo de Inicio', async () => {
   const html = await readFile(root + 'index.html', 'utf8');
@@ -504,19 +504,23 @@ test('una obra que solo está en PDF se lee y se amplía en el visor', async ({a
   await expect(second).toBeVisible();
   expect(await second.evaluate(el => el.getContext('2d').getImageData(10, 10, 1, 1).data[0])).toBeGreaterThan(160);
   await page.locator('.viewer-header').getByRole('button',{name:'Gardar páxina'}).click();
-  await page.locator('.m3-snackbar').getByText('Subliñador').click();
-  await page.locator('.pdf-paper .passage-layer').click({position:{x:52,y:85}});
-  await page.locator('.passage-save').click();
-  await expect(page.locator('.passages.editing')).toHaveCount(0);
-  await expect(page.locator('.pdf-paper .pin')).toHaveCount(1);
+  // 20 dec (Pedro): the aviso of the vieira offers only «Organizar»; the Subliñador is always in sight.
+  await expect(page.locator('.m3-snackbar').getByRole('button',{name:'Subliñador'})).toHaveCount(0);
+  await page.locator('.research-tools .pen').click();
+  const sheet=await page.locator('.pdf-paper .passage-layer.editing').boundingBox();
+  await page.mouse.move(sheet.x+40,sheet.y+70);await page.mouse.down();await page.mouse.move(sheet.x+90,sheet.y+100,{steps:4});await page.mouse.up();
+  await expect(page.locator('.pdf-paper .passage-layer.editing')).toHaveCount(0);
+  await expect(page.locator('.pdf-paper .passage-layer i')).toHaveCount(1);
+  await expect(page.locator('.m3-snackbar:not([aria-hidden])')).toContainText('Subliñado gardado');
   await page.emulateMedia({reducedMotion:'reduce'});
-  await page.locator('.passage-eye').click();
+  const kit=async()=>{await page.getByRole('button',{name:'Estoxo'}).click();await page.getByRole('button',{name:'Amosar os meus subliñados'}).click()};
+  await kit();
   await expect(page.locator('.pdf-paper .passage-layer')).toHaveCSS('opacity','0');
-  await page.locator('.passage-eye').click();
+  await kit();
   await expect(page.locator('.pdf-paper .passage-layer')).toHaveCSS('opacity','1');
   await page.getByRole('button',{name:'Páxina anterior',exact:true}).click();
   await expect(first).toBeVisible();
-  await expect(page.locator('.pdf-paper .pin')).toHaveCount(0);
+  await expect(page.locator('.pdf-paper .passage-layer i')).toHaveCount(0);
   await page.getByRole('button', {name:'Volver', exact:true}).click();
   await expect(page.getByRole('heading', {name: 'Datos do catálogo'})).toBeVisible();
 });

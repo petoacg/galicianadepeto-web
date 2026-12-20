@@ -1,18 +1,7 @@
-/* The contextual actions become available immediately; their short entrance
-   connects them to the selection without moving the page or delaying input. */
-@media (prefers-reduced-motion: no-preference) {
-  html:not([data-input=keyboard]) .passages.editing .research-context {
-    transition: opacity 160ms var(--ease-out), transform 160ms var(--ease-out);
-  }
-  @starting-style {
-    html:not([data-input=keyboard]) .passages.editing .research-context {
-      opacity: 0;
-      transform: translateY(4px);
-    }
-  }
-}
-/* Reuse the highlighter's icon beside its count so it is distinct from the
-   nearby match count and folio, without another label row. */
-.passages .passage-count { gap: 3px; }
-/* Keep the action labels compact without reducing their touch targets. */
-.passages.editing .passage-add,.passages.editing button[aria-label^="Quitar"] { font-size: inherit; }
+/* 20 dec (Pedro, variant A): the Subliñador is a switch inside the Mesa; the card keeps its size and the
+   page its place. While it is on, the button is filled and the label over the page number says what to do. */
+.native-viewer .research-tools .pen[aria-pressed=true],.pdf-reader-controls .research-tools .pen[aria-pressed=true]{background:var(--primary);color:var(--surface)}
+.native-viewer .desk-name.drawing-hint{color:var(--primary)}
+/* What can't be used while drawing waits in its place, dimmed; nothing comes or goes. */
+.native-viewer.drawing .viewer-matchbar{opacity:.38}
+.m3-snackbar .snack-icon-action{display:inline-flex;align-items:center;gap:6px}

@@ -401,7 +401,7 @@ test('Portadas inclúe a cabeceira inicial e deixa os boletíns para o final', a
   await expect(page.locator('#day-before')).toHaveCount(0);
 });
 
-test('Volver aquí garda un punto e unha columna e permite revisar e quitar',async({page,context})=>{
+test('O Subliñador garda cada trazo ao soltar, sen mover a páxina, e permite quitar e desfacer',async({page,context})=>{
   await simulate(context,[]);
   await page.setViewportSize({width:320,height:640});
   await page.goto(site.url+'?captura'+route);
@@ -409,53 +409,64 @@ test('Volver aquí garda un punto e unha columna e permite revisar e quitar',asy
   await page.locator('.hit').first().click();
   await page.locator('.facsimile img.ready').first().waitFor();
   await page.locator('.viewer-header').getByRole('button',{name:'Gardar páxina'}).click();
-  await page.locator('.m3-snackbar').getByText('Subliñador').click();
+  // 20 dec (Pedro): the aviso of the vieira keeps «Organizar» only.
+  await expect(page.locator('.m3-snackbar').getByRole('button',{name:'Organizar'})).toBeVisible();
+  await expect(page.locator('.m3-snackbar').getByRole('button',{name:'Subliñador'})).toHaveCount(0);
+  const card=page.locator('.viewer-bottom'),paper=page.locator('.facsimile');
+  const where=async()=>({paper:await paper.boundingBox(),card:await card.boundingBox()});
+  const before=await where();
+  const pen=page.locator('.research-tools .pen');
+  await pen.click();
+  await expect(pen).toHaveAttribute('aria-pressed','true');
+  await expect(page.locator('.desk-name')).toHaveText('Arrastra no texto');
+  expect(await where()).toEqual(before);
   const layer=page.locator('.passage-layer');
-  await layer.click({position:{x:90,y:100}});
-  await page.getByLabel('Engadir subliñado').click();
   const box=await layer.boundingBox();
   await page.mouse.move(box.x+155,box.y+55);
   await page.mouse.down();
   await page.mouse.move(box.x+215,box.y+245,{steps:5});
   await page.mouse.up();
-  await expect(layer.locator('i')).toHaveCount(2);
-  const fill=await layer.locator('i:not(.pin)').evaluate(e=>getComputedStyle(e).backgroundColor);
-  await page.locator('.passage-save').click();
-  await expect(page.locator('.passages.editing')).toHaveCount(0);
-  const eye=page.locator('.passage-eye');
+  await expect(layer.locator('i')).toHaveCount(1);
+  await expect(page.locator('.passage-layer.editing')).toHaveCount(0);
+  await expect(pen).toHaveAttribute('aria-pressed','false');
+  await expect(page.locator('.m3-snackbar:not([aria-hidden])')).toContainText('Subliñado gardado');
+  expect(await where()).toEqual(before);
   const fragment=layer.locator('i:not(.pin)');
-  await expect(fragment).toHaveCSS('background-color',fill);
   await expect(fragment).not.toHaveCSS('background-color','rgba(0, 0, 0, 0)');
   await expect(fragment).toHaveCSS('border-left-width','0px');
   await expect(fragment).toHaveCSS('outline-style','none');
-  await eye.focus();await page.keyboard.press('Space');await expect(layer).toHaveAttribute('data-hidden','true');
-  expect(await layer.evaluate(el=>getComputedStyle(el).transitionDuration)).toBe('0s');
-  await page.keyboard.press('Space');await expect(layer).not.toHaveAttribute('data-hidden','true');
   await expect(page.locator('.ocr-overlay .match.active').first()).toBeVisible();
+  // Hiding the marks lives in Estoxo now; the page does not move.
   const bounds=await layer.boundingBox();
-  await eye.click();
+  await page.getByRole('button',{name:'Estoxo'}).click();
+  await page.getByRole('button',{name:'Amosar os meus subliñados'}).click();
   await expect(layer).toHaveCSS('opacity','0');
-  await expect(eye).toHaveAccessibleName('Mostrar os meus subliñados');
   expect(await layer.boundingBox()).toEqual(bounds);
-  await expect(page.locator('.ocr-overlay .match.active').first()).toBeVisible();
+  await page.getByRole('button',{name:'Estoxo'}).click();
+  await expect(page.getByRole('button',{name:'Amosar os meus subliñados'})).toHaveAttribute('aria-pressed','false');
+  await page.getByRole('button',{name:'Amosar os meus subliñados'}).click();
+  await expect(layer).toHaveCSS('opacity','1');
   await page.waitForFunction(()=>!history.state?.gdpOverlay);
   await page.locator('.viewer-header').getByRole('button',{name:'Volver'}).click();
   await page.locator('.bottom-nav').getByRole('button',{name:'Gardados'}).click();
   await page.locator('.archive-shelf-lead').click();
   await expect(page.locator('.passage-flag')).toHaveCount(1);
   await page.locator('.archive-preview').first().click();
-  await expect(page.locator('.passages')).toBeVisible();
-  await expect.poll(()=>page.locator('.facsimile').evaluate(e=>e.offsetWidth)).toBeGreaterThan(320);
-  await page.getByLabel('Subliñado seguinte').click();
-  await expect(page.locator('.passages')).toContainText('2 / 2');
-  await expect(layer).toHaveCSS('opacity','1');
-  await eye.click();
-  await expect(layer).toHaveCSS('opacity','0');
-  await eye.click();
-  await expect(layer).toHaveCSS('opacity','1');
-  await page.locator('.passages').getByRole('button',{name:'Editar'}).click();
-  await page.locator('.passages').getByText('Quitar').click();
-  await page.locator('.passage-save').click();
+  await page.locator('.facsimile img.ready').first().waitFor();
+  await expect(layer.locator('i')).toHaveCount(1);
+  // 20 dec (Pedro): no zoom by itself when a page with passages opens.
+  await page.waitForTimeout(700);
+  await expect(page.locator('.facsimile-stage.zoomed')).toHaveCount(0);
+  expect(await paper.evaluate(e=>e.offsetWidth)).toBeLessThanOrEqual(320);
+  await pen.click();
+  const mark=await layer.locator('i').boundingBox();
+  await page.mouse.click(mark.x+mark.width/2,mark.y+mark.height/2);
+  const snack=page.locator('.m3-snackbar:not([aria-hidden])');
+  await expect(snack).toContainText('Subliñado 1 de 1');
+  await snack.getByRole('button',{name:'Quitar este subliñado'}).click();
+  await expect(layer.locator('i')).toHaveCount(0);
+  await expect(snack).toContainText('Subliñado quitado');
+  await snack.getByRole('button',{name:'Desfacer'}).click();
   await expect(layer.locator('i')).toHaveCount(1);
 });
 
@@ -466,7 +477,7 @@ test('Localizar conserva as comiñas da busca exacta sen duplicalas na cápsula'
   await page.locator('.hit').first().click();
   await page.locator('.facsimile img.ready').first().waitFor();
   await page.locator('.viewer-header').getByRole('button',{name:'Gardar páxina'}).click();
-  await expect(page.locator('.m3-snackbar').getByText('Subliñador')).toBeVisible();
+  await expect(page.locator('.m3-snackbar').getByRole('button',{name:'Organizar'})).toBeVisible();
   await page.locator('.viewer-header').getByRole('button',{name:'Volver'}).click();
   await page.locator('.bottom-nav').getByRole('button',{name:'Gardados'}).click();
   await page.locator('.archive-shelf-lead').click();
@@ -475,7 +486,7 @@ test('Localizar conserva as comiñas da busca exacta sen duplicalas na cápsula'
   await page.getByRole('button',{name:'Localizar',exact:true}).click();
   await expect(page.getByRole("button",{name:/^"canteiro".*Editar busca/})).toBeVisible();
   await expect(page.locator(".ocr-overlay .match.active").first()).toBeVisible();
-  await expect(page.locator('.passages.editing')).toHaveCount(0);
+  await expect(page.locator('.passage-layer.editing')).toHaveCount(0);
   await page.getByRole("button",{name:"Accións desta páxina"}).click();
 
   await expect(page.getByText("Amosar coincidencias",{exact:true})).toBeVisible();
@@ -503,9 +514,12 @@ test('Estoxo conserva o encadre e permite revisar unha cita antes de gardar',asy
   await page.keyboard.press('Escape');
   await expect(grid).toHaveCount(0);
   expect(await page.locator('.facsimile').boundingBox()).toEqual(box);
-  const pen=page.locator('.research-tools button').first();
+  const pen=page.locator('.research-tools .pen');
   await pen.click();
-  await page.locator('.passages').getByText('Cancelar').click();
+  await expect(pen).toHaveAttribute('aria-pressed','true');
+  await page.locator('.passage-layer.editing').waitFor();
+  await page.keyboard.press('Escape');
+  await expect(pen).toHaveAttribute('aria-pressed','false');
   await expect(page.getByRole('button',{name:'Gardar páxina'})).toBeVisible();
   await pen.click();
   const b=await page.locator('.passage-layer').boundingBox();
@@ -521,25 +535,24 @@ test('Estoxo conserva o encadre e permite revisar unha cita antes de gardar',asy
       return orig(input,...args);
     };
   });
-  await page.locator('.research-context').getByText('Copiar cita').click();
+  const cite=page.locator('.m3-snackbar:not([aria-hidden])').getByRole('button',{name:'Copiar cita deste subliñado'});
+  await cite.click();
   await page.getByRole('button',{name:'Reintentar'}).click();
   const text=page.locator('.research-quote textarea');
   await expect(text).toHaveValue('mestre canteiro');
   await text.fill('CORRECCIÓN');
   await page.keyboard.press('Escape');
   await expect(text).toBeHidden();
-  await page.locator('.research-context').getByText('Copiar cita').click();
+  // Back to the passage: the pen, a tap on it, and «Citar» again keep the draft.
+  await pen.click();
+  const mark=await page.locator('.passage-layer i').boundingBox();
+  await page.mouse.click(mark.x+mark.width/2,mark.y+mark.height/2);
+  await cite.click();
   await expect(text).toHaveValue('CORRECCIÓN');
   await page.locator('.research-quote').getByText('Descartar').click();
   await expect(page.locator('.research-quote textarea')).toHaveValue('mestre canteiro');
   await page.getByText('Volver ao subliñador').click();
-  await page.locator('.research-context').getByText('Engadir nota').click();
-  await page.locator('#reference-note').fill('Pista ligada ao subliñado');
-  await page.locator('.note-editor>.toolbar').getByRole('button',{name:'Gardar',exact:true}).click();
-  await expect(page.locator('dialog.note-editor:not([data-note-exit])')).toHaveCount(0);
-  await expect(page.locator('.passages.editing')).toBeVisible();
-  await expect(page.locator('.passage-layer.editing i')).toHaveCount(1);
-  await page.locator('.passage-save').click();
+  await expect(page.locator('.research-quote')).toHaveCount(0);
   await expect(page.getByRole('button',{name:'Quitar de Gardados'})).toBeVisible();
 });
 
