@@ -191,7 +191,7 @@
  * GalicianaApp.kt. 1 dp = 1 CSS px; sp follows the root size (--sp-* in styles.css).
  */
 :root{--dark-ink:#F0F0EB;--dark-muted:#BEC2C1;--dark-selection:#2C4451;--dark-on-selection:#E0EDF2;--dark-primary:#8DCAE6;}
-:root{--shell-fill:#7EC8E3;--shell-ink:#12384F;--reco-mark:#A98230;--reco-halo:#F4EFE3;--reco-voice:color-mix(in srgb,var(--ink) 82%,var(--muted));--md-primary:var(--dark-primary);--md-on-primary:#212425;--md-primary-container:#304E5C;--md-on-primary-container:#E0EDF2;--md-secondary:#C8CECC;--md-on-secondary:#212425;--md-secondary-container:var(--dark-selection);--md-on-secondary-container:var(--dark-on-selection);--md-tertiary:#CCCBC1;--md-on-tertiary:#33352F;--md-tertiary-container:#41453E;--md-on-tertiary-container:#E6E8DE;--md-background:#17191A;--md-on-background:var(--dark-ink);--md-surface:#212425;--md-on-surface:var(--dark-ink);--md-surface-variant:#303435;--md-on-surface-variant:var(--dark-muted);--md-outline:#898F90;--md-outline-variant:#484D4E;--md-surface-dim:#17191A;--md-surface-container-lowest:#111314;--md-surface-container-low:#212425;--md-surface-container:#282B2C;--md-surface-container-high:#2F3233;--md-surface-container-highest:#363A3B;--md-surface-bright:#404445;--md-inverse-surface:#F0F0EB;--md-inverse-on-surface:#212425;--md-inverse-primary:#304E5C;--md-error:#FFB4AB;--folder-amber:#E6C27A;--md-state-pressed:color-mix(in srgb,var(--md-primary) 16%,transparent);--md-state-hover:color-mix(in srgb,var(--md-primary) 8%,transparent);--md-shape-xs:4px;--md-shape-sm:8px;--md-shape-md:12px;--md-shape-lg:16px;--md-shape-xl:28px;--md-shape-full:999px;--md-display-l:700 var(--sp-57,calc(57/16*1rem))/var(--sp-64,calc(64/16*1rem)) var(--md-font);--md-headline-l:700 var(--sp-32,calc(32/16*1rem))/var(--sp-40,calc(40/16*1rem)) var(--md-font);--md-headline-m:700 var(--sp-28,calc(28/16*1rem))/var(--sp-36,calc(36/16*1rem)) var(--md-font);--md-headline-s:600 var(--sp-24,calc(24/16*1rem))/var(--sp-32,calc(32/16*1rem)) var(--md-font);--paper:#E8E2D4;--md-title-l:600 var(--sp-22,calc(22/16*1rem))/var(--sp-28,calc(28/16*1rem)) var(--md-font);--md-title-m:600 var(--sp-16,calc(16/16*1rem))/var(--sp-24,calc(24/16*1rem)) var(--md-font);--md-title-s:500 var(--sp-14,calc(14/16*1rem))/var(--sp-20,calc(20/16*1rem)) var(--md-font);--md-body-l:400 var(--sp-16,calc(16/16*1rem))/var(--sp-24,calc(24/16*1rem)) var(--md-font);--md-body-m:400 var(--sp-14,calc(14/16*1rem))/var(--sp-20,calc(20/16*1rem)) var(--md-font);--md-body-s:400 var(--sp-12,calc(12/16*1rem))/var(--sp-16,calc(16/16*1rem)) var(--md-font);--md-label-l:500 var(--sp-14,calc(14/16*1rem))/var(--sp-20,calc(20/16*1rem)) var(--md-font);--md-label-m:500 var(--sp-12,calc(12/16*1rem))/var(--sp-16,calc(16/16*1rem)) var(--md-font);--md-label-s:500 var(--sp-12,calc(12/16*1rem))/var(--sp-16,calc(16/16*1rem)) var(--md-font);--md-font:var(--app-font);--app-font:'Native Roboto',Roboto,Arial,sans-serif;--md-top-bar:64px;--md-nav-bar:80px;--md-rail:80px;--md-touch:48px;--md-margin:20px;--ease-out:cubic-bezier(.16,1,.3,1);--ease-drawer:cubic-bezier(.32,.72,0,1);--ease-loop:cubic-bezier(.4,0,.2,1);--md-enter:260ms;--md-enter-fade:220ms;--md-exit-fade:160ms;--md-back-fade:200ms;--md-back-slide:240ms;--md-turn:300ms;--md-halo:200ms;--md-sheet:200ms;color-scheme:dark;font-family:var(--app-font);line-height:1.5;color:var(--ink);background:var(--canvas);--primary:var(--md-primary);--container:var(--md-primary-container);--canvas:var(--md-background);--surface:var(--md-surface);--muted-surface:var(--md-surface-variant);--ink:var(--md-on-surface);--muted:var(--md-on-surface-variant);--outline:var(--md-outline-variant);--selection:var(--md-secondary-container);--danger:var(--md-error);--nav:80px;--on-selection:var(--md-on-secondary-container);--on-primary:var(--md-on-primary);--amber:#FFC54D;--surface-high:var(--md-surface-container-high);--match:#FFE36D;--on-match:#1A1A1A;accent-color:var(--primary)}
+:root{--shell-fill:#7EC8E3;--shell-ink:#12384F;--reco-mark:#A98230;--reco-halo:#F4EFE3;--reco-voice:color-mix(in srgb,var(--ink) 82%,var(--muted));--md-primary:var(--dark-primary);--md-on-primary:#212425;--md-primary-container:#304E5C;--md-on-primary-container:#E0EDF2;--md-secondary:#C8CECC;--md-on-secondary:#212425;--md-secondary-container:var(--dark-selection);--md-on-secondary-container:var(--dark-on-selection);--md-tertiary:#CCCBC1;--md-on-tertiary:#33352F;--md-tertiary-container:#41453E;--md-on-tertiary-container:#E6E8DE;--md-background:#17191A;--md-on-background:var(--dark-ink);--md-surface:#212425;--md-on-surface:var(--dark-ink);--md-surface-variant:#303435;--md-on-surface-variant:var(--dark-muted);--md-outline:#898F90;--md-outline-variant:#484D4E;--md-surface-dim:#17191A;--md-surface-container-lowest:#111314;--md-surface-container-low:#212425;--md-surface-container:#282B2C;--md-surface-container-high:#2F3233;--md-surface-container-highest:#363A3B;--md-surface-bright:#404445;--md-inverse-surface:#F0F0EB;--md-inverse-on-surface:#212425;--md-inverse-primary:#304E5C;--md-error:#FFB4AB;--folder-amber:#E6C27A;--md-state-pressed:color-mix(in srgb,var(--md-primary) 16%,transparent);--md-state-hover:color-mix(in srgb,var(--md-primary) 8%,transparent);--md-shape-xs:4px;--md-shape-sm:8px;--md-shape-md:12px;--md-shape-lg:16px;--md-shape-xl:28px;--md-shape-full:999px;--md-display-l:700 var(--sp-57,calc(57/16*1rem))/var(--sp-64,calc(64/16*1rem)) var(--md-font);--md-headline-l:700 var(--sp-32,calc(32/16*1rem))/var(--sp-40,calc(40/16*1rem)) var(--md-font);--md-headline-m:700 var(--sp-28,calc(28/16*1rem))/var(--sp-36,calc(36/16*1rem)) var(--md-font);--md-headline-s:600 var(--sp-24,calc(24/16*1rem))/var(--sp-32,calc(32/16*1rem)) var(--md-font);--paper:#E8E2D4;--md-title-l:600 var(--sp-22,calc(22/16*1rem))/var(--sp-28,calc(28/16*1rem)) var(--md-font);--md-title-m:600 var(--sp-16,calc(16/16*1rem))/var(--sp-24,calc(24/16*1rem)) var(--md-font);--md-title-s:500 var(--sp-14,calc(14/16*1rem))/var(--sp-20,calc(20/16*1rem)) var(--md-font);--md-body-l:400 var(--sp-16,calc(16/16*1rem))/var(--sp-24,calc(24/16*1rem)) var(--md-font);--md-body-m:400 var(--sp-14,calc(14/16*1rem))/var(--sp-20,calc(20/16*1rem)) var(--md-font);--md-body-s:400 var(--sp-12,calc(12/16*1rem))/var(--sp-16,calc(16/16*1rem)) var(--md-font);--md-label-l:500 var(--sp-14,calc(14/16*1rem))/var(--sp-20,calc(20/16*1rem)) var(--md-font);--md-label-m:500 var(--sp-12,calc(12/16*1rem))/var(--sp-16,calc(16/16*1rem)) var(--md-font);--md-label-s:500 var(--sp-12,calc(12/16*1rem))/var(--sp-16,calc(16/16*1rem)) var(--md-font);--md-font:var(--app-font);--app-font:'Native Roboto',Roboto,Arial,sans-serif;--md-top-bar:64px;--md-nav-bar:80px;--md-rail:80px;--md-touch:48px;--md-margin:20px;--ease-out:cubic-bezier(.22,1,.36,1);--ease-drawer:cubic-bezier(.33,.86,.45,1);--ease-loop:cubic-bezier(.4,0,.2,1);--md-enter:260ms;--md-enter-fade:220ms;--md-exit-fade:160ms;--md-back-fade:200ms;--md-back-slide:240ms;--md-turn:300ms;--md-halo:200ms;--md-sheet:200ms;color-scheme:dark;font-family:var(--app-font);line-height:1.5;color:var(--ink);background:var(--canvas);--primary:var(--md-primary);--container:var(--md-primary-container);--canvas:var(--md-background);--surface:var(--md-surface);--muted-surface:var(--md-surface-variant);--ink:var(--md-on-surface);--muted:var(--md-on-surface-variant);--outline:var(--md-outline-variant);--selection:var(--md-secondary-container);--danger:var(--md-error);--nav:80px;--on-selection:var(--md-on-secondary-container);--on-primary:var(--md-on-primary);--amber:#FFC54D;--surface-high:var(--md-surface-container-high);--match:#FFE36D;--on-match:#1A1A1A;accent-color:var(--primary)}
 /* Figures: proportional in running text, where tabular ones look spaced out ("1911" in a
    sentence); tabular only where numbers change in place or line up (counters, page numbers,
    dates and issues in lists). The classes are listed at the end of the sheet. */
@@ -777,7 +777,7 @@ html:fullscreen body .bottom-nav{padding-bottom:calc(8px + env(safe-area-inset-b
 .install-gate-language .select-chip{min-height:48px;margin:8px 0;border-radius:20px}
 
 /* Fluid loading (audit 2026-11-20): nothing half-made is ever drawn. */
-.native-viewer .facsimile>img{opacity:0;transition:opacity .16s cubic-bezier(.23,1,.32,1)}
+.native-viewer .facsimile>img{opacity:0;transition:opacity .26s var(--ease-out)}
 .native-viewer .facsimile>img.ready{opacity:1}
 .native-viewer .facsimile>img:not(.ready){color:transparent}
 .native-viewer .facsimile>.page-standin{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;opacity:1;pointer-events:none}
@@ -787,7 +787,7 @@ html:fullscreen body .bottom-nav{padding-bottom:calc(8px + env(safe-area-inset-b
 .page-skeleton::after{content:'';position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.06) 50%,transparent 70%);transform:translateX(-100%);animation:gdp-shimmer 1.4s var(--ease-loop) infinite}
 @keyframes gdp-shimmer{to{transform:translateX(100%)}}
 /* The page arrives as one change: stand-in out, text layer and zone marks in, all 160 ms on the same curve (13 dec). */
-.native-viewer .ocr-overlay{animation:gdp-fade-in .16s cubic-bezier(.23,1,.32,1) both;mix-blend-mode:multiply}
+.native-viewer .ocr-overlay{animation:gdp-fade-in .26s var(--ease-out) both;mix-blend-mode:multiply}
 .native-viewer .viewer-progress{position:absolute;top:auto;left:0;right:0;bottom:0;height:4px;border-radius:0;background:var(--selection);z-index:7}
 .native-viewer .viewer-top{position:absolute}
 @media (prefers-reduced-motion:reduce){.native-viewer .facsimile>img{transition:none}.native-viewer .facsimile>.page-standin.leaving{animation:none}.native-viewer .ocr-overlay{animation:gdp-fade-in .15s linear both}}
@@ -1369,7 +1369,7 @@ html:fullscreen body :is(.page-title,.tab-root-bar,.archive.archive-saved>.toolb
 .archive-tree-node.main>.archive-tree-row>.archive-folder-row{border-bottom:0}
 .archive-tree-node.main>.archive-tree-children{padding-top:4px}
 .archive-tree-toggle{flex:none;display:grid;place-items:center;margin-inline-start:-12px;padding:0;border:0;color:var(--muted);cursor:pointer;-webkit-tap-highlight-color:transparent}
-button.archive-tree-toggle>*{transition:transform .18s var(--ease-out,cubic-bezier(.23,1,.32,1))}
+button.archive-tree-toggle>*{transition:transform .30s var(--ease-drawer)}
 
 button.archive-tree-toggle:focus-visible{outline:2px solid var(--primary);outline-offset:-6px;border-radius:12px}
 .archive-tree-children{transition:opacity .18s var(--ease-out,ease-out),transform .18s var(--ease-out,ease-out)}
@@ -1397,7 +1397,7 @@ button.archive-tree-toggle:active::before{opacity:.14;transition-duration:0s}
 /* Slow page: the blurred thumbnail fades away over the sharp page, which reads as focusing
  * instead of a cut. Only when the wait was long enough to be seen (see Viewer.tsx). */
 @keyframes gdp-standin-out{to{opacity:0}}
-.page-skeleton.leaving{pointer-events:none;animation:gdp-standin-out .16s cubic-bezier(.23,1,.32,1) forwards}
+.page-skeleton.leaving{pointer-events:none;animation:gdp-standin-out .26s var(--ease-out) forwards}
 
 /* Tree toggle on the trailing side (30 nov): 48×48, a 24 px hairline separating it from the row
  * that opens the folder, expand_more turning 180° when open. Nothing tappable in the edge strips. */
@@ -1409,7 +1409,7 @@ button.archive-tree-toggle[aria-expanded="true"]>*{transform:rotate(180deg)}
 /* The Arquivador row unfolds instead of opening a page (30 nov): its chevron lives inside the row
  * on the trailing side and turns 180° when open, like the folders' own toggles. */
 .archive-folder-row.main .archive-tree-chevron{margin-inline-start:auto;display:grid;place-items:center;width:48px;height:48px;margin-inline-end:-4px;color:var(--muted)}
-.archive-folder-row.main .archive-tree-chevron>*{transition:transform .18s cubic-bezier(.23,1,.32,1)}
+.archive-folder-row.main .archive-tree-chevron>*{transition:transform .30s var(--ease-drawer)}
 .archive-folder-row.main[aria-expanded="true"] .archive-tree-chevron>*{transform:rotate(180deg)}
 .archive-folder-row.main.static{cursor:default}
 @media (prefers-reduced-motion:reduce){.archive-folder-row.main .archive-tree-chevron>*{transition:none}}
@@ -1459,9 +1459,9 @@ button.house-rec:active .house-rec-crop img{transform:scale(.985)}
 /* The zone in the viewer: dashed (Pedro, 30 nov, night), full ochre since gaps thin the line out, over a
  * whole paper halo that lifts each dash off the print. Marking zones (admin) uses the very same line,
  * halo and dashes, no fill (Pedro, 30 nov), and the number: one mark for the whole feature. */
-.native-viewer .zone-marks .zone-line{fill:none;stroke:var(--reco-mark);stroke-opacity:1;stroke-linecap:round;stroke-linejoin:round;animation:zone-line-in .16s cubic-bezier(.23,1,.32,1) both}
+.native-viewer .zone-marks .zone-line{fill:none;stroke:var(--reco-mark);stroke-opacity:1;stroke-linecap:round;stroke-linejoin:round;animation:zone-line-in .26s var(--ease-out) both}
 @keyframes zone-line-in{from{opacity:0}}
-.native-viewer .zone-marks .zone-halo{fill:none;stroke:var(--reco-halo);stroke-opacity:.5;animation:zone-line-in .16s cubic-bezier(.23,1,.32,1) both}
+.native-viewer .zone-marks .zone-halo{fill:none;stroke:var(--reco-halo);stroke-opacity:.5;animation:zone-line-in .26s var(--ease-out) both}
 /* Changing zone with ‹ ›: the marks fade over 0.16 s instead of switching (30 nov). A fade, so it stays with reduced motion. */
 .native-viewer .zone-marks .zone-line,.native-viewer .zone-marks .zone-halo{transition:stroke-opacity .2s var(--ease-out)}
 .native-viewer .zone-marks .zone:not(.active) .zone-line{stroke-opacity:.4}.native-viewer .zone-marks .zone:not(.active) .zone-halo{stroke-opacity:.2}
@@ -2431,6 +2431,7 @@ html[data-input=keyboard] body .native-about details.about-preference>.about-dis
 }
 @media (prefers-reduced-motion:reduce){
  :is(.native-continue,.archive-folder-row,.day-page-issue){transition:none}
+ .bottom-nav button{transition:color 140ms linear}
  .bottom-nav button>span{transition:background-color 140ms linear}
  .bottom-nav button.active>span,.bottom-nav button:active>span,.on-this-day-card:active{animation:none;transform:none}
  :is(.skeleton-thumb,.skeleton-line)::after{animation:none;opacity:0}

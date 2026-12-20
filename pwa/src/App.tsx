@@ -37,9 +37,9 @@ import {describeOrigin,screenKey,screenTitle,settleFocus} from './screenFocus';
 let lastIndex=0,lastScreen='',lastFolder:unknown,arriving:Animation[]=[],viaTab=false,backFromViewer=false;
 /** The bottom bar asks for the next change: tabs are siblings, so they do not move. */
 const markTabChange=()=>{viaTab=true;setTimeout(()=>{viaTab=false},400)};
-const EASE_OUT='cubic-bezier(.16,1,.3,1)';
-const EASE_IOS='cubic-bezier(.32,.72,0,1)';
-function motionMs(token:string,fallback:number){const value=parseFloat(getComputedStyle(document.documentElement).getPropertyValue(token));return Number.isFinite(value)?value:fallback}
+const EASE_OUT='cubic-bezier(.22,1,.36,1)';
+const EASE_IOS='cubic-bezier(.33,.86,.45,1)';
+function motionMs(token:string,fallback:number){const raw=getComputedStyle(document.documentElement).getPropertyValue(token).trim();const value=parseFloat(raw);if(!Number.isFinite(value))return fallback;return raw.endsWith('ms')?value:raw.endsWith('s')?value*1000:value}
 // Reuse any decoded card cover (Hoxe, Recomendacións, Search, Gardados) for shared flight into the viewer and back.
 let coverKey='',clickedCover='';
 if(typeof document!=='undefined'){
@@ -97,7 +97,7 @@ function withTransition(next:Route,apply:()=>void){
  // that same beat so the facsimile does not seem to arrive before its viewer.
  const sharedViewer=next.screen==='viewer'&&!!shared;
  const routeDuration=tab?motionMs('--motion-route-tab',280):sharedViewer?motionMs('--motion-viewer-arrival',420):motionMs('--motion-route',380);
- const routeStart=sharedViewer?.28:tab?.32:.42;
+ const routeStart=sharedViewer?.18:tab?.25:.32;
  if(reduce)arriving.push(main.animate([{opacity:.84},{opacity:1}],{duration:140,easing:'linear'}));
  else arriving.push(main.animate([{opacity:routeStart},{opacity:1}],{duration:routeDuration,easing:sharedViewer?EASE_IOS:EASE_OUT}));
  if(!shared&&!reduce){
