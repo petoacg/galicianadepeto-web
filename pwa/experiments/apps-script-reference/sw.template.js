@@ -120,6 +120,20 @@ async function cover(request) {
   }
   return response;
 }
+// «Tal día» e Explorar: os JSON de hoxe/ e dias/ (ata ~9 MB en total) non cambian case nunca. Gárdanse só os que a persoa
+// consulta (nada se baixa de antemán), en caché propia que unha versión nova non borra. Ábrense da copia e
+// actualízanse por detrás; sen rede, valen os que xa se viron.
+async function data(event) {
+  const request = event.request;
+  const cache = await caches.open('gdp-dias');
+  const hit = await cache.match(request);
+  const fresh = fetch(request).then(async response => {
+    if (response.ok) await cache.put(request, response.clone()).catch(() => {});
+    return response;
+  }).catch(() => undefined);
+  if (hit) { event.waitUntil(fresh); return hit; }
+  return await fresh || offline();
+}
 const home = new URL('./', self.location.href).pathname;
 self.addEventListener('fetch', event => {
   const request = event.request;
@@ -132,4 +146,5 @@ self.addEventListener('fetch', event => {
   } else if (url.pathname === home + 'manifest.webmanifest') event.respondWith(manifest(request));
   else if (hashed(url)) event.respondWith(asset(request));
   else if (url.pathname.startsWith(home + 'hoxe/mini/')) event.respondWith(cover(request));
+  else if (/\.json$/.test(url.pathname) && (url.pathname.startsWith(home + 'hoxe/') || url.pathname.startsWith(home + 'dias/'))) event.respondWith(data(event));
 });

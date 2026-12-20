@@ -71,6 +71,17 @@ test('abre sin conexión', async ({app, context}) => {
   await context.setOffline(true);
   await app.page.reload(); await app.ready();
 });
+test('los JSON de «Tal día» ya vistos abren sin conexión y los nunca vistos no rompen nada', async ({app, context}) => {
+  await app.page.goto(app.site.url); await app.ready(); await app.controlled();
+  const ask = path => app.page.evaluate(async url => { const r = await fetch(url); return [r.status, r.ok ? (await r.text()).length : 0]; }, path);
+  const online = await ask('./dias/publicacions.json');
+  expect(online[0]).toBe(200);
+  await app.page.evaluate(() => navigator.serviceWorker.ready);
+  await expect.poll(() => app.page.evaluate(async () => !!(await (await caches.open('gdp-dias')).match(new URL('./dias/publicacions.json', location.href))))).toBe(true);
+  await context.setOffline(true);
+  expect(await ask('./dias/publicacions.json')).toEqual(online);
+  expect((await ask('./hoxe/2026-12.json'))[0]).toBe(504);
+});
 test('abre aunque la red no responda', async ({app}) => {
   await app.page.goto(app.site.url); await app.ready(); await app.controlled();
   app.site.state.stall = true;
