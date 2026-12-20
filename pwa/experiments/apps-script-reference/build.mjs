@@ -164,11 +164,31 @@ if (endpoint) {
       });
       const result = await response.json();
       const first = result.ok && result.value?.items?.[0], z = first?.zones?.[0];
-      // The list itself goes with the page: Inicio paints the cards without waiting for the gateway,
-      // and the gateway's answer replaces it as soon as it arrives (recoData.ts, cachedRecos).
-      const listed = result.ok && Array.isArray(result.value?.items) ? JSON.stringify({items:result.value.items,publicado:Number(result.value.publicado)||0}) : '';
+      const rawItems = result.ok && Array.isArray(result.value?.items) ? result.value.items : null;
+      const snapItems = [];
+      if (rawItems) {
+        for (const item of rawItems) {
+          const iz = item?.zones?.[0];
+          const key = item?.imageId && iz && !item.whole
+            ? [item.imageId,...[iz.x,iz.y,iz.w,iz.h].map(v=>Math.round(v*1e6))].join('-')
+            : '';
+          if (key && !crops[key] && typeof item.crop === 'string' && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(item.crop)) {
+            const bytes = Buffer.from(item.crop.slice('data:image/jpeg;base64,'.length), 'base64');
+            const name = './assets/reco-' + createHash('sha256').update(bytes).digest('hex').slice(0,12) + '.jpg';
+            await writeFile(new URL(name, site), bytes);
+            files.push(name);
+            crops[key] = name;
+          }
+          const {crop:_crop, ...light} = item;
+          snapItems.push(light);
+        }
+      }
+      // The list itself goes with the page (without inline base64 crops, extracted above as assets):
+      // Inicio paints the cards without waiting for the gateway, and the gateway's answer replaces
+      // it as soon as it arrives (recoData.ts, cachedRecos).
+      const listed = rawItems ? JSON.stringify({items:snapItems,publicado:Number(result.value.publicado)||0}) : '';
       if (listed && listed.length <= 20000) recosSnapshot = '<script>globalThis.gdpRecsSnapshot=' + listed.replace(/</g,'\\u003c') + ';</script>';
-      if (first?.imageId && z && !first.crop && !first.whole) {
+      if (first?.imageId && z && !first.whole) {
         firstCrop = crops[[first.imageId,...[z.x,z.y,z.w,z.h].map(v=>Math.round(v*1e6))].join('-')];
       }
     } catch { console.warn('A portada cargarase coa resposta de recomendacións.'); }
