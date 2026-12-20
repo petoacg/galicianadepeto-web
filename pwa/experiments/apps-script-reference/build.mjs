@@ -152,7 +152,7 @@ if (endpoint) {
   }
   // Discover the cover at publication time. Only a local, fingerprinted filename
   // goes into the page. A changed or withdrawn recommendation is never rendered here.
-  let firstCrop;
+  let firstCrop, recosSnapshot = '';
   if (process.env.GITHUB_ACTIONS === 'true') {
     try {
       const response = await fetch(apiUrl, {
@@ -162,6 +162,10 @@ if (endpoint) {
       });
       const result = await response.json();
       const first = result.ok && result.value?.items?.[0], z = first?.zones?.[0];
+      // The list itself goes with the page: Inicio paints the cards without waiting for the gateway,
+      // and the gateway's answer replaces it as soon as it arrives (recoData.ts, cachedRecos).
+      const listed = result.ok && Array.isArray(result.value?.items) ? JSON.stringify({items:result.value.items,publicado:Number(result.value.publicado)||0}) : '';
+      if (listed && listed.length <= 20000) recosSnapshot = '<script>globalThis.gdpRecsSnapshot=' + listed.replace(/</g,'\\u003c') + ';</script>';
       if (first?.imageId && z && !first.crop && !first.whole) {
         firstCrop = crops[[first.imageId,...[z.x,z.y,z.w,z.h].map(v=>Math.round(v*1e6))].join('-')];
       }
@@ -246,7 +250,7 @@ if (endpoint) {
     // not on Apple devices, which read in their own (main.tsx, html.apple).
     '<script>(function(){function p(h,t){var l=document.createElement("link");l.rel="preload";l.as="font";l.type=t;l.crossOrigin="";l.href=h;document.head.appendChild(l)}' +
     'p("./fonts/' + iconFont + '","font/ttf");p("./fonts/' + filledFont + '","font/ttf");if(/Macintosh|iPhone|iPad|iPod/.test(navigator.userAgent))document.documentElement.classList.add("apple");else p("./fonts/' + textFont + '","font/woff2")})()</script>' +
-    '<script>globalThis.gdpAppVersion=' + JSON.stringify(appVersion) + ';globalThis.gdpAppsScriptEndpoint=' + JSON.stringify(apiUrl.href) + ';globalThis.gdpFail=function(){' + failure + 'navigator.serviceWorker?.getRegistration().then(r=>r?.waiting?.postMessage({type:"ACTIVATE"}));};</script>' + earlyRecos + coverHint + '<title>').replace('</head>', () => '<link rel="stylesheet" href="./assets/' + entryCss + '"></head>') +
+    '<script>globalThis.gdpAppVersion=' + JSON.stringify(appVersion) + ';globalThis.gdpAppsScriptEndpoint=' + JSON.stringify(apiUrl.href) + ';globalThis.gdpFail=function(){' + failure + 'navigator.serviceWorker?.getRegistration().then(r=>r?.waiting?.postMessage({type:"ACTIVATE"}));};</script>' + earlyRecos + coverHint + recosSnapshot + '<title>').replace('</head>', () => '<link rel="stylesheet" href="./assets/' + entryCss + '"></head>') +
     '<script src="./assets/' + transportName + '"></script>' +
     // Start the one Home request while the module graph loads. Its first published crop can
     // then be discovered before React mounts; the full page keeps its existing viewer warmup.

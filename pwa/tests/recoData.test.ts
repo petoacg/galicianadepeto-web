@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {cleanRecos, cleanZone, isRecoFolder, recoHit} from '../src/recoData';
+import {cachedRecos, cleanRecos, cleanZone, isRecoFolder, recoHit} from '../src/recoData';
 import {zoneTarget} from '../src/Recomendacions';
 
 test('Recomendacións: only valid pages, at most 8, without repeats, as the gateway checks them', () => {
@@ -41,4 +41,24 @@ test('Recomendacións: the folder is found in either language and the first zoom
   assert.equal(wide, 1, 'a zone already wide is not zoomed');
   const tall = zoneTarget({x: .3, y: .1, w: .1, h: .6, ax: 0, ay: 0, text: ''}, area, page);
   assert.ok(tall < 1.1, 'a tall zone leaves room for the comment below');
+});
+
+test('Recomendacións: a first visit shows the list the page brings; the newer one wins', () => {
+  const kept = new Map<string, string>();
+  const g = globalThis as {localStorage?: unknown; gdpRecsSnapshot?: unknown};
+  const before = {localStorage: g.localStorage, snapshot: g.gdpRecsSnapshot};
+  g.localStorage = {getItem: (k: string) => kept.get(k) ?? null, setItem: (k: string, v: string) => void kept.set(k, v), removeItem: (k: string) => void kept.delete(k)};
+  try {
+    g.gdpRecsSnapshot = undefined;
+    assert.equal(cachedRecos(), null, 'nothing kept and nothing in the page');
+    g.gdpRecsSnapshot = {items: [{path: '1', position: 2, title: 'Da páxina', note: ''}, {path: '../x', position: 1}], publicado: 20};
+    assert.deepEqual(cachedRecos()?.items.map(r => r.title), ['Da páxina'], 'the page copy is checked like the gateway answer');
+    kept.set('gdp-recomendacions', JSON.stringify({items: [{path: '3', position: 1, title: 'Gardada', note: ''}], publicado: 30}));
+    assert.equal(cachedRecos()?.items[0].title, 'Gardada', 'what the phone kept is newer');
+    kept.set('gdp-recomendacions', JSON.stringify({items: [], publicado: 10}));
+    assert.equal(cachedRecos()?.items[0].title, 'Da páxina', 'the page was published after');
+    kept.set('gdp-recomendacions', '{nope');
+    g.gdpRecsSnapshot = 'nope';
+    assert.equal(cachedRecos(), null);
+  } finally { g.localStorage = before.localStorage; g.gdpRecsSnapshot = before.snapshot; }
 });

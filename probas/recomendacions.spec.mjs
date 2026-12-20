@@ -26,6 +26,18 @@ const test = base.extend({
 
 test.describe('quien visita', () => {
   test.use({options: {recos: publicada}});
+  test.describe('con la lista que trae la página', () => {
+    test.use({options: {recos: publicada, recosDelay: 4000}});
+    test('Inicio pinta la lista publicada sin esperar a la pasarela, y la respuesta la sustituye', async ({app}) => {
+      app.site.state.recos = {publicado: 0, items: [{...publicada.items[0], note: 'Da páxina publicada.'}]};
+      await app.page.goto(app.site.url);
+      const section = app.page.getByRole('region', {name: 'Recomendacións da casa'});
+      await expect(section.getByText('Da páxina publicada.')).toBeVisible({timeout: 2500});
+      await expect(section.getByRole('status')).toHaveCount(0);
+      await expect(section.getByText('Mirade o que fai o canteiro.')).toBeVisible({timeout: 8000});
+      await expect(section.getByText('Da páxina publicada.')).toHaveCount(0);
+    });
+  });
   test('Inicio comparte a petición anticipada das recomendacións', async ({app}) => {
     const calls = [];
     app.page.on('request', request => {

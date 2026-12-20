@@ -10,7 +10,7 @@ import type {Hit} from './types';
 export interface Zone {x:number;y:number;w:number;h:number;ax:number;ay:number;text:string}
 export interface Reco {path:string;position:number;imageId?:string;title:string;parentTitle?:string;note:string;whole?:boolean;zones:Zone[];crop?:string}
 export interface Published {items:Reco[];publicado:number}
-declare global {var gdpRecsEarly:Promise<Published>|undefined}
+declare global {var gdpRecsEarly:Promise<Published>|undefined;var gdpRecsSnapshot:unknown}
 
 export const MAX_RECOS=8,MAX_ZONES=6,MAX_COMMENT=600,MAX_CROP=30000;
 /** The folder in Gardados, in either language of the app. */
@@ -52,8 +52,16 @@ export function cleanRecos(list:unknown):Reco[]{
 export const recoHit=(r:Reco):Hit=>({title:r.title,parentTitle:r.parentTitle,path:r.path,position:r.whole?1:r.position,imageId:r.whole?undefined:r.imageId,snippets:[]});
 
 // The last published list is kept on the phone: Inicio shows it at once, then checks for a newer one.
+// On a first visit the page brings the list read when it was published (gdpRecsSnapshot), so the
+// cards do not wait for the gateway either; whichever of the two is newer is shown.
 const CACHE='gdp-recomendacions';
-export function cachedRecos():Published|null{try{const v=JSON.parse(localStorage.getItem(CACHE)||'null');return v&&Array.isArray(v.items)?{items:cleanRecos(v.items),publicado:Number(v.publicado)||0}:null}catch{return null}}
+const asPublished=(v:any):Published|null=>v&&typeof v==='object'&&Array.isArray(v.items)?{items:cleanRecos(v.items),publicado:Number(v.publicado)||0}:null;
+export function cachedRecos():Published|null{
+ let kept:Published|null=null;
+ try{kept=asPublished(JSON.parse(localStorage.getItem(CACHE)||'null'))}catch{/* the page's copy, if any */}
+ const page=asPublished(globalThis.gdpRecsSnapshot);
+ return page&&(!kept||page.publicado>kept.publicado)?page:kept;
+}
 function keep(p:Published){try{localStorage.setItem(CACHE,JSON.stringify(p))}catch{/* Inicio asks again next time */}}
 export async function loadRecos(signal?:AbortSignal):Promise<Published>{
  // Pages may begin this single request before React starts; the standalone build uses api().
