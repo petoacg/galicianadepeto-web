@@ -155,8 +155,8 @@ const [allRecords,setAllRecords]=useState(false);
  },[data,variants,recovery]);
  // Variants and the broader search outlive a change of order, but not this screen.
  const sharedSearch=useRef(false);
- const extra=useRef<AbortController|null>(null);const [slow,setSlow]=useState(false);
- useEffect(()=>{setSlow(false);if(!loading)return;const timer=setTimeout(()=>setSlow(true),6000);return()=>clearTimeout(timer)},[loading]);
+ const extra=useRef<AbortController|null>(null);const [slow,setSlow]=useState(false),[verySlow,setVerySlow]=useState(false);
+ useEffect(()=>{setSlow(false);setVerySlow(false);if(!loading)return;const t1=setTimeout(()=>setSlow(true),6000),t2=setTimeout(()=>setVerySlow(true),20000);return()=>{clearTimeout(t1);clearTimeout(t2)}},[loading]);
  const latest=useRef({data,sort,asc,variants,recovery});latest.current={data,sort,asc,variants,recovery};
  useEffect(()=>{const update=()=>{store.snapshot().then(s=>{const image=new Map(s.hits.filter(h=>h.imageId&&(!h.pdfPage||h.pdfPage===1)).map(h=>[hitKey(h),`${h.path}|image:${h.imageId}`])),aliased=(keys:string[])=>new Set(keys.flatMap(k=>image.has(k)?[k,image.get(k)!]:[k]));lastMarks={saved:aliased(s.hits.map(keyOf)),filed:aliased(Object.entries(s.folderMap).filter(([,v])=>v.length).map(([k])=>k)),noted:aliased(Object.entries(s.notes).filter(([,v])=>String(v).trim()).map(([k])=>k))};setSaved(lastMarks.saved);setFiled(lastMarks.filed);setNoted(lastMarks.noted)}).catch(e=>setError(errorText(e)))};update();return store.subscribe(update)},[]);
  useEffect(()=>{setDraft(preset);setPublicationFilters(!!(preset.title||preset.author||preset.place));setPeriodFilters(!!(preset.yearFrom||preset.yearTo));setExpanded(new Set());setForm(initialForm);setDetails(false);if(initialForm)return;if(cached){setData(cached.data);setSort(cached.sort);setAsc(cached.asc);const target=cached.scroll;/* Audit 13 dic: un dedo que xa move a lista manda; a posición gardada non lla quita. */let moved=false;const mine=()=>{moved=true};for(const k of ['touchstart','wheel','keydown'])addEventListener(k,mine,{passive:true,once:true});requestAnimationFrame(()=>requestAnimationFrame(()=>{for(const k of ['touchstart','wheel','keydown'])removeEventListener(k,mine);if(!moved)window.scrollTo(0,target)}));if(!cached.variants)findVariants(cached.data.hits)}else void run();return()=>{abort.current?.abort();extra.current?.abort();const current=latest.current;if(current.data)keepView(criteria,{...current,data:current.data,scroll:lastScroll.current},viewBirth.generation,viewBirth.at)}},[criteria]);
@@ -271,9 +271,11 @@ if(!canSearch&&!yearError){focusSearchProblem(e.currentTarget as HTMLFormElement
   <button className="m3-filled-button search-submit" type="submit" disabled={!!yearError}>{loading?tr('Buscar de novo','Buscar de nuevo'):'Buscar'}</button>
  </div>
 </form>:<>{(()=>{const hits=data?.hits||[],more=!!data?.nextUrls.length,failed=!!error,emptyAnswer=!loading&&!error&&!!data&&!hits.length&&!data.records?.length&&!variants?.hits.length&&!recovery?.hits.length;
- const waitMessage=sharedSearch.current
-  ? tr('A busca segue se cambias de pantalla. Volve coa mesma consulta.','La búsqueda sigue si cambias de pantalla. Vuelve con la misma consulta.')
-  : tr('Galiciana está preparando os resultados…','Galiciana está preparando los resultados…');
+ const waitMessage=verySlow
+  ? tr('Galiciana está tardando máis do habitual. Podes agardar, cambiar de pantalla ou acoutar con filtros.','Galiciana está tardando más de lo habitual. Puedes esperar, cambiar de pantalla o acotar con filtros.')
+  : sharedSearch.current
+   ? tr('A busca segue se cambias de pantalla. Volve coa mesma consulta.','La búsqueda sigue si cambias de pantalla. Vuelve con la misma consulta.')
+   : tr('Galiciana está preparando os resultados…','Galiciana está preparando los resultados…');
  const status=emptyAnswer?null:!hits.length&&(loading||(!data&&!error))?'Buscando en Galiciana…':!hits.length&&failed?null:data?`${!hits.length&&data.records?.length?`${data.records.length} ${data.records.length===1?'ficha':'fichas'} ${tr('do catálogo','del catálogo')}`:`${data.groups.length}\u00a0${data.groups.length===1?'obra':'obras'}`} · ${hits.length}\u00a0${hits.length===1?tr('páxina','página'):tr('páxinas','páginas')}${more?'\u00a0cargadas':''}`:null;
  const tiers=!!hits.length&&(!!variants?.hits.length||!!recovery?.hits.length);
  return <><div className="row query-row"><ClearableField value={draft.query} onChange={v=>setDraft({...draft,query:v})} placeholder={tr('Modificar busca','Modificar búsqueda')} onSearch={()=>onSubmit({...draft},false)} onHelp={onGuide} go/></div>

@@ -123,12 +123,13 @@ export default function App(){
  },[route.screen]);
  useEffect(()=>{
   const onKey=(event:KeyboardEvent)=>{
-   if(event.defaultPrevented||event.isComposing||!event.altKey||event.ctrlKey||event.metaKey||event.shiftKey)return;
+   if(event.defaultPrevented||event.isComposing||event.ctrlKey||event.metaKey)return;
    if(document.querySelector('dialog[open],.m3-sheet-scrim,.m3-dialog-scrim,.modal-backdrop'))return;
    const target=event.target as HTMLElement|null;
    if(target?.closest('input,textarea,select,[contenteditable="true"],[role="textbox"]'))return;
-   if(event.key==='?'&&!event.altKey&&!event.ctrlKey&&!event.metaKey){event.preventDefault();setShowShortcuts(true);return}
-   if(event.key==='/'&&!event.altKey&&!event.ctrlKey&&!event.metaKey&&route.screen!=='viewer'){event.preventDefault();focusSearchAfterShortcut.current=true;markTabChange();if(route.screen==='home')requestAnimationFrame(()=>document.querySelector<HTMLInputElement>('.native-home-search input')?.focus());else whenSettled(()=>nav.selectTab('home'));return}
+   if(event.key==='?'&&!event.altKey){event.preventDefault();setShowShortcuts(true);return}
+   if(event.key==='/'&&!event.altKey&&!event.shiftKey&&route.screen!=='viewer'){event.preventDefault();focusSearchAfterShortcut.current=true;markTabChange();if(route.screen==='home')requestAnimationFrame(()=>document.querySelector<HTMLInputElement>('.native-home-search input')?.focus());else whenSettled(()=>nav.selectTab('home'));return}
+   if(!event.altKey||event.shiftKey)return;
    const tab=({'1':'home','2':'explore','3':'saved'} as const)[event.key as '1'|'2'|'3'];
    if(!tab)return;
    event.preventDefault();

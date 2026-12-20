@@ -269,7 +269,7 @@ test.describe('sin instalar', () => {
 
 // 20 dic (Pedro): la ayuda de los gestos vive en «Lectura e fonte», recogida y con la lupa por delante; la página no se mueve al abrirla.
 test('«Lectura e fonte» lleva la Axuda de los gestos, con la lupa, recogida', async ({web: {page, open}}) => {
-  await open(visor); const img = page.locator('.facsimile img').first(); await expect(img).toBeVisible();
+  await open(visor); const img = page.locator('.facsimile img.ready').first(); await expect(img).toBeVisible();
   const antes = await img.boundingBox();
   await page.getByRole('button', {name: 'Accións desta páxina'}).click();
   await expect(page.getByRole('heading', {name: 'Lectura e fonte'})).toBeVisible();

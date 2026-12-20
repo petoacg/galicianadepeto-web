@@ -87,6 +87,7 @@ test.describe('Recorte con rede simulada',()=>{
 
 // 20 dec (Pedro): «la imagen del visor jamás se mueve de altura por nada», and the Mesa keeps its size while the Subliñador is used.
 test('o Subliñador non move a páxina nin cambia o tamaño da Mesa en ningún paso',async({page,context})=>{
+ await page.addInitScript(()=>localStorage.setItem('gdp_zoom_hint','1'));
  await simulate(context,[]);await page.goto(site.url+route);
  await page.locator('.facsimile img.ready').first().waitFor();
  await page.getByRole('button',{name:'Buscar na páxina'}).click();

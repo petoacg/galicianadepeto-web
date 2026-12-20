@@ -1,5 +1,6 @@
 .saved-insights { display: grid; gap: 16px; padding: 8px 0 24px; }
 .saved-insights-bars { display: grid; gap: 4px; }
+.saved-decade-group { display: grid; }
 .saved-decade-row {
   display: grid;
   grid-template-columns: 56px 1fr 36px;
@@ -9,7 +10,7 @@
   min-height: 48px;
   background: none;
   border: 0;
-  padding: 6px 0;
+  padding: 6px 8px;
   color: var(--ink);
   text-align: left;
   border-radius: 8px;
@@ -18,6 +19,7 @@
 .saved-decade-track { height: 10px; border-radius: 999px; background: var(--muted-surface); overflow: hidden; }
 .saved-decade-fill { height: 100%; border-radius: 999px; background: var(--primary); }
 .saved-decade-count { text-align: right; color: var(--muted); font-size: var(--sp-14, .875rem); }
+.saved-decade-hits { margin: 4px 0 12px 12px; padding-left: 12px; border-left: 2px solid var(--outline); }
 .saved-gallery-list { display: grid; }
 .saved-gallery-card {
   width: 100%;
@@ -46,5 +48,25 @@
 .saved-gallery-body { min-width: 0; flex: 1; display: grid; gap: 4px; }
 .saved-gallery-meta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: var(--sp-12, .75rem); color: var(--muted); }
 .saved-gallery-text { margin: 0; font-size: var(--sp-14, .875rem); line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
-.saved-view-switch { display: flex; gap: 8px; overflow-x: auto; padding: 12px 0 4px; scrollbar-width: none; }
-.saved-view-switch::-webkit-scrollbar { display: none; }
+.saved-view-switch {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border: 1px solid var(--outline);
+  border-radius: 10px;
+  overflow: hidden;
+  margin: 4px 0 8px;
+}
+.saved-view-switch button {
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font-size: var(--sp-14, .875rem);
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.saved-view-switch button + button { border-left: 1px solid var(--outline); }
+.saved-view-switch button.selected { background: var(--selection); color: var(--on-selection); }

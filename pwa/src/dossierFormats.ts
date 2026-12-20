@@ -122,7 +122,7 @@ export function dossierPrintHtml(hits: Hit[], folderMap: Record<string, string[]
       'Antes de reutilizar imágenes o documentos, consulta las condiciones de derechos indicadas en cada ficha original.'
     )
   );
-  return `<!doctype html><html lang="gl"><head><meta charset="utf-8"><title>Galiciana de Peto · Dossier</title><style>body{font:12pt/1.45 Georgia,serif;color:#111;max-width:740px;margin:24px auto;padding:0 16px}h1{font-size:18pt;margin:0 0 4px}h2{font-size:13pt;margin:0 0 4px}.sub,.meta,.url,footer{font-family:system-ui,sans-serif;font-size:9.5pt;color:#444;margin:2px 0}.entry{border-top:1px solid #ddd;padding:12px 0;break-inside:avoid}.note{margin:8px 0;white-space:pre-wrap}.url{word-break:break-all;font-size:8.5pt}footer{margin-top:20px;border-top:1px solid #bbb;padding-top:10px}@media print{body{margin:0}}</style></head><body><h1>Galiciana de Peto · Dossier</h1><p class="sub">${subtitle}</p>${items}<footer>${foot}</footer></body></html>`;
+  return `<!doctype html><html lang="gl"><head><meta charset="utf-8"><title>Galiciana de Peto · Dossier</title><style>body{font:12pt/1.45 Georgia,serif;color:#111;max-width:740px;margin:24px auto;padding:0 16px}h1{font-size:18pt;margin:0 0 4px}h2{font-size:13pt;margin:0 0 4px}.sub,.meta,.url,footer{font-family:system-ui,sans-serif;font-size:9.5pt;color:#444;margin:2px 0}.entry{border-top:1px solid #ddd;padding:12px 0;page-break-inside:avoid;break-inside:avoid}h2{page-break-after:avoid;break-after:avoid}@page{margin:14mm}.note{margin:8px 0;white-space:pre-wrap}.url{word-break:break-all;font-size:8.5pt}footer{margin-top:20px;border-top:1px solid #bbb;padding-top:10px}@media print{body{margin:0}}</style></head><body><h1>Galiciana de Peto · Dossier</h1><p class="sub">${subtitle}</p>${items}<footer>${foot}</footer></body></html>`;
 }
 
 export function printDossier(hits: Hit[], folderMap: Record<string, string[]>): void {
@@ -138,11 +138,18 @@ export function printDossier(hits: Hit[], folderMap: Record<string, string[]>): 
     frame.remove();
   };
   frame.onload = () => {
+    let cleaned = false;
+    const done = () => {
+      if (cleaned) return;
+      cleaned = true;
+      cleanup();
+    };
+    frame.contentWindow?.addEventListener('afterprint', done, {once: true});
     try {
       frame.contentWindow?.focus();
       frame.contentWindow?.print();
     } finally {
-      setTimeout(cleanup, 1000);
+      setTimeout(done, 15000);
     }
   };
   document.body.append(frame);

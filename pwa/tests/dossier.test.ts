@@ -37,5 +37,7 @@ test('BibTeX, RIS, CSV and printable HTML exports work and validate hits',()=>{
  const html=dossierPrintHtml(sample,folders)
  assert.match(html,/<!doctype html>/)
  assert.match(html,/&amp; \{llaves\}/)
+ assert.match(html,/page-break-inside:avoid/)
+ assert.match(html,/@page\{margin:14mm\}/)
  assert.throws(()=>dossierBibTeX([{title:'X',path:'bad',position:1,snippets:[]}],{}),/válida/)
 })

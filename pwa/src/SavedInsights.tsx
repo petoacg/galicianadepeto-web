@@ -30,7 +30,7 @@ export function SavedInsightsView({
           type="button"
           role="tab"
           aria-selected={view === 'timeline'}
-          className={'select-chip' + (view === 'timeline' ? ' selected' : '')}
+          className={view === 'timeline' ? 'selected' : ''}
           onClick={() => onChangeView('timeline')}
         >
           {tr('Cronoloxía', 'Cronología')}
@@ -39,17 +39,10 @@ export function SavedInsightsView({
           type="button"
           role="tab"
           aria-selected={view === 'gallery'}
-          className={'select-chip' + (view === 'gallery' ? ' selected' : '')}
+          className={view === 'gallery' ? 'selected' : ''}
           onClick={() => onChangeView('gallery')}
         >
           {tr('Recortes e notas', 'Recortes y notas')}
-        </button>
-        <button
-          type="button"
-          className="select-chip"
-          onClick={() => onChangeView('list')}
-        >
-          {tr('Volver á lista', 'Volver a la lista')}
         </button>
       </div>
       {view === 'timeline' ? (
@@ -61,16 +54,30 @@ export function SavedInsightsView({
   );
 }
 
+function DecadePages({hits, onOpen}: {hits: Hit[]; onOpen: (hit: Hit) => void}) {
+  return (
+    <div className="saved-decade-hits">
+      {hits.map(hit => (
+        <button key={hitKey(hit)} type="button" className="saved-gallery-card" onClick={() => onOpen(hit)}>
+          <span className="saved-gallery-thumb">
+            <Thumbnail src={thumb(hit)} title={hit.title} />
+          </span>
+          <span className="saved-gallery-body">
+            <strong>{hit.title}</strong>
+            <span className="saved-gallery-meta">{pageName(hit)}</span>
+            {hit.note?.trim() && <p className="saved-gallery-text">{hit.note.trim()}</p>}
+          </span>
+        </button>
+      ))}
+    </div>
+  );
+}
+
 export function SavedTimeline({hits, onOpen}: {hits: Hit[]; onOpen: (hit: Hit) => void}) {
   const {buckets, undated} = useMemo(() => groupHitsByDecade(hits), [hits]);
   const [selected, setSelected] = useState<number | 'undated' | null>(null);
   const max = Math.max(1, ...buckets.map(b => b.hits.length));
-  const shown =
-    selected === 'undated'
-      ? undated
-      : selected !== null
-        ? (buckets.find(b => b.decade === selected)?.hits ?? [])
-        : [];
+
   return (
     <div className="saved-insights">
       <p className="small muted">
@@ -80,58 +87,55 @@ export function SavedTimeline({hits, onOpen}: {hits: Hit[]; onOpen: (hit: Hit) =
         )}
       </p>
       <div className="saved-insights-bars">
-        {buckets.map(bucket => (
-          <button
-            key={bucket.decade}
-            type="button"
-            className="saved-decade-row"
-            aria-pressed={selected === bucket.decade}
-            onClick={() => setSelected(s => (s === bucket.decade ? null : bucket.decade))}
-          >
-            <strong>{bucket.label}</strong>
-            <span className="saved-decade-track" aria-hidden="true">
-              <span
-                className="saved-decade-fill"
-                style={{display: 'block', width: `${Math.max(4, Math.round((bucket.hits.length / max) * 100))}%`}}
-              />
-            </span>
-            <span className="saved-decade-count">{bucket.hits.length}</span>
-          </button>
-        ))}
-        {undated.length > 0 && (
-          <button
-            type="button"
-            className="saved-decade-row"
-            aria-pressed={selected === 'undated'}
-            onClick={() => setSelected(s => (s === 'undated' ? null : 'undated'))}
-          >
-            <strong>{tr('S/D', 'S/F')}</strong>
-            <span className="saved-decade-track" aria-hidden="true">
-              <span
-                className="saved-decade-fill"
-                style={{display: 'block', width: `${Math.max(4, Math.round((undated.length / max) * 100))}%`, opacity: 0.5}}
-              />
-            </span>
-            <span className="saved-decade-count">{undated.length}</span>
-          </button>
-        )}
+        {buckets.map(bucket => {
+          const open = selected === bucket.decade;
+          return (
+            <div key={bucket.decade} className="saved-decade-group">
+              <button
+                type="button"
+                className="saved-decade-row"
+                aria-expanded={open}
+                aria-pressed={open}
+                onClick={() => setSelected(s => (s === bucket.decade ? null : bucket.decade))}
+              >
+                <strong>{bucket.label}</strong>
+                <span className="saved-decade-track" aria-hidden="true">
+                  <span
+                    className="saved-decade-fill"
+                    style={{display: 'block', width: `${Math.max(4, Math.round((bucket.hits.length / max) * 100))}%`}}
+                  />
+                </span>
+                <span className="saved-decade-count">{bucket.hits.length}</span>
+              </button>
+              {open && <DecadePages hits={bucket.hits} onOpen={onOpen} />}
+            </div>
+          );
+        })}
+        {undated.length > 0 && (() => {
+          const open = selected === 'undated';
+          return (
+            <div className="saved-decade-group">
+              <button
+                type="button"
+                className="saved-decade-row"
+                aria-expanded={open}
+                aria-pressed={open}
+                onClick={() => setSelected(s => (s === 'undated' ? null : 'undated'))}
+              >
+                <strong>{tr('S/D', 'S/F')}</strong>
+                <span className="saved-decade-track" aria-hidden="true">
+                  <span
+                    className="saved-decade-fill"
+                    style={{display: 'block', width: `${Math.max(4, Math.round((undated.length / max) * 100))}%`}}
+                  />
+                </span>
+                <span className="saved-decade-count">{undated.length}</span>
+              </button>
+              {open && <DecadePages hits={undated} onOpen={onOpen} />}
+            </div>
+          );
+        })()}
       </div>
-      {shown.length > 0 && (
-        <div className="saved-gallery-list">
-          {shown.map(hit => (
-            <button key={hitKey(hit)} type="button" className="saved-gallery-card" onClick={() => onOpen(hit)}>
-              <span className="saved-gallery-thumb">
-                <Thumbnail src={thumb(hit)} title={hit.title} />
-              </span>
-              <span className="saved-gallery-body">
-                <strong>{hit.title}</strong>
-                <span className="saved-gallery-meta">{pageName(hit)}</span>
-                {hit.note?.trim() && <p className="saved-gallery-text">{hit.note.trim()}</p>}
-              </span>
-            </button>
-          ))}
-        </div>
-      )}
     </div>
   );
 }
@@ -154,6 +158,7 @@ export function SavedGallery({
       `${entry.text} ${entry.hit.title} ${entry.folders.join(' ')}`.toLowerCase().includes(q)
     );
   }, [all, term]);
+
   return (
     <div className="saved-insights">
       <ClearableField

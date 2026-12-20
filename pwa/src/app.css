@@ -1947,12 +1947,12 @@ p{text-wrap:pretty}
 }
 /* «Arriba» en Resultados (13 dic): píldora tonal centrada sobre a barra inferior, co ton do botón de buscar de Inicio.
    Entra e sae en 160 ms (opacidade e 8 px); con «reducir movemento» só cambia a opacidade. */
-.back-to-top{position:fixed;left:50%;bottom:calc(var(--nav,80px) + var(--bottom-inset,0px) + 16px);z-index:var(--z-top);display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 20px 0 14px;border:0;border-radius:20px;background:var(--selection);color:var(--primary);font:600 var(--sp-14,.875rem)/1 var(--app-font,inherit);letter-spacing:.01em;box-shadow:0 2px 6px rgba(0,0,0,.3);translate:-50% 8px;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .16s var(--ease-out),translate .16s var(--ease-out),transform .16s var(--ease-out),visibility 0s .16s}
+.back-to-top{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(var(--nav,80px) + var(--bottom-inset,0px) + 16px);z-index:var(--z-top);display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 20px 0 14px;border:0;border-radius:20px;background:var(--selection);color:var(--primary);font:600 var(--sp-14,.875rem)/1 var(--app-font,inherit);letter-spacing:.01em;box-shadow:0 2px 6px rgba(0,0,0,.3);translate:0 8px;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .16s var(--ease-out),translate .16s var(--ease-out),transform .16s var(--ease-out),visibility 0s .16s}
 .back-to-top .material-icon{font-size:20px}
-.back-to-top[data-shown]{translate:-50% 0;opacity:1;visibility:visible;pointer-events:auto;transition-delay:0s}
+.back-to-top[data-shown]{translate:0 0;opacity:1;visibility:visible;pointer-events:auto;transition-delay:0s}
 @media (prefers-reduced-motion:no-preference){.back-to-top:active{transform:scale(.97)}}
-@media (prefers-reduced-motion:reduce){.back-to-top{translate:-50% 0;transition:opacity .15s linear,visibility 0s .15s}.back-to-top[data-shown]{transition-delay:0s}}
-@media (min-width:600px){.app:not(.reading) .back-to-top{left:calc(50% + 40px);bottom:calc(16px + var(--bottom-inset,0px))}}
+@media (prefers-reduced-motion:reduce){.back-to-top{translate:0 0;transition:opacity .15s linear,visibility 0s .15s}.back-to-top[data-shown]{transition-delay:0s}}
+@media (min-width:600px){.app:not(.reading) .back-to-top{right:max(24px,env(safe-area-inset-right,0px));bottom:calc(16px + var(--bottom-inset,0px))}}
 
 /* 14 dic: ao entrar en pantalla completa, o botón de saír chega xunto coas barras que se van
    (mesmos 120 ms e a mesma curva), en vez de aparecer de golpe mentres elas se esvaen. Só opacidade: vale tamén con «reducir movemento». */
@@ -2395,3 +2395,12 @@ html[data-input=keyboard] body .native-about details.about-preference>.about-dis
 }
 .viewer-text-sheet .ocr-note{margin:0 0 12px;flex:none}
 .list-skeleton .skeleton-wait{margin:12px 16px 0}
+
+
+.archive-shelf-insights{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-top:4px;min-height:48px}
+.archive-shelf-insights>.text-button{font-size:var(--sp-14,.875rem);gap:6px;padding:10px 12px;min-height:48px;color:var(--primary)}
+.archive-shelf-insights>.text-button:first-child{margin-inline-start:-12px}
+.archive-shelf-insights>.text-button:last-child{margin-inline-end:-12px}
+.collection-work.contain .collection-preview{background:#fff}
+.collection-work.contain .collection-preview>.thumbnail{object-fit:contain;padding:6px}
+.native-viewer .viewer-header{padding-block:8px 12px}
