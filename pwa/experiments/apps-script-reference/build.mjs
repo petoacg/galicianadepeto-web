@@ -205,7 +205,9 @@ if (endpoint) {
     }
     if (!name.endsWith('.js')) continue;
     text = text.replaceAll('"/sw.js"','"./sw.js"');
-    if (name.startsWith('app-')) entryJs = name;
+    // Un registro en la raíz del dominio dejaría la web sin sw.js (y sin modo sin conexión) sin dar ningún error.
+    if (text.includes('"/sw.js"')) throw Error(name + ': el service worker debe registrarse con ./sw.js, no con /sw.js.');
+    if (name.startsWith('app-')) { entryJs = name; if (!/serviceWorker\.register\("\.\/sw\.js"/.test(text)) throw Error(name + ': falta serviceWorker.register("./sw.js").'); }
     await writeFile(new URL('assets/' + name, site), text);
     files.push('./assets/' + name);
   }
