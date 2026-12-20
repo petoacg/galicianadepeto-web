@@ -13,7 +13,7 @@ export function ShellIcon({size=28,selected=true,still=false}:{size?:number;sele
  const ink=selected?'var(--shell-ink,#12384F)':'var(--shell-idle,var(--muted))';
  // Saving (not removing, not drawing a saved list) gives the shell a small grow as confirmation.
  const svg=useRef<SVGSVGElement>(null),was=useRef(selected);
- useEffect(()=>{if(selected&&!was.current&&!still&&svg.current?.animate&&!keyboardInput()&&!matchMedia('(prefers-reduced-motion: reduce)').matches){svg.current.animate([{transform:'scale(.95)'},{transform:'scale(1)'}],{duration:150,easing:'cubic-bezier(.23,1,.32,1)'});/* (0.6.70): the shell fills as it grows */svg.current.querySelector('path')?.animate([{fillOpacity:0},{fillOpacity:1}],{duration:150,easing:'cubic-bezier(.23,1,.32,1)'})}was.current=selected},[selected]);
+ useEffect(()=>{if(selected&&!was.current&&!still&&svg.current?.animate&&!keyboardInput()&&!matchMedia('(prefers-reduced-motion: reduce)').matches){svg.current.animate([{transform:'scale(.84)'},{transform:'scale(1.06)',offset:.62},{transform:'scale(1)'}],{duration:320,easing:'cubic-bezier(.32,.72,0,1)'});/* (0.6.70): the shell fills as it grows */svg.current.querySelector('path')?.animate([{fillOpacity:0},{fillOpacity:1}],{duration:260,easing:'cubic-bezier(.16,1,.3,1)'})}was.current=selected},[selected]);
  return <svg ref={svg} className="shell-icon" width={size} height={size} viewBox="0 0 28 28" aria-hidden="true"><path d={outline} style={{stroke:ink,fill:selected?'var(--shell-fill)':'none'}} strokeWidth={Math.max(1.05,1.6/dpr)} strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke"/>{Array.from({length:7},(_,i)=>{const a=Math.PI+i*Math.PI/6.2;return <path key={i} d={`M${cx},${28*.78} L${cx+r*.78*Math.cos(a)},${cy+r*.72*Math.sin(a)}`} style={{stroke:ink}} strokeWidth={Math.max(.85,1.15/dpr)} strokeLinecap="round" vectorEffect="non-scaling-stroke"/>})}</svg>
 }
 /** Material Symbols paths for the few icons the bundled icon font subset lacks. */
@@ -175,7 +175,7 @@ export interface MenuItem{label:string;active?:boolean;detail?:string;danger?:bo
  */
 export function DropdownMenu({anchor,label,items,radio=false,align='start',onClose}:{anchor:RefObject<HTMLElement|null>;label:string;items:MenuItem[];radio?:boolean;align?:'start'|'end';onClose:()=>void}){
  const box=useRef<HTMLDivElement>(null),close=useRef(onClose);close.current=onClose;
- useFadeOut(box,120);
+ useFadeOut(box,170);
  const move=(to:number)=>{const list=focusables(box.current!);list[(to+list.length)%list.length]?.focus({preventScroll:true})};
  useBackDismiss(()=>close.current());
  useLayer(box,()=>close.current(),{
@@ -227,9 +227,8 @@ export function useContentArrival(ready:boolean,selector:string){
  const seen=useRef(ready);
  useLayoutEffect(()=>{
   if(!ready||seen.current)return;seen.current=true;
-  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
-  const offset=keyboardInput()?'none':'translateY(6px)';
-  Array.from(document.querySelectorAll(selector)).slice(0,6).forEach((row,i)=>row.animate?.([{opacity:.5,transform:offset},{opacity:1,transform:'none'}],{duration:210,delay:i*24,easing:'cubic-bezier(.23,1,.32,1)',fill:'backwards'}));
+  if(keyboardInput()||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  Array.from(document.querySelectorAll(selector)).slice(0,6).forEach((row,i)=>row.animate?.([{opacity:0,transform:'translateY(14px)'},{opacity:1,transform:'none'}],{duration:380,delay:i*42,easing:'cubic-bezier(.32,.72,0,1)',fill:'backwards'}));
  },[ready,selector]);
 }
 

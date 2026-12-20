@@ -37,7 +37,8 @@ import {describeOrigin,screenKey,screenTitle,settleFocus} from './screenFocus';
 let lastIndex=0,lastScreen='',lastFolder:unknown,arriving:Animation[]=[],viaTab=false,backFromViewer=false;
 /** The bottom bar asks for the next change: tabs are siblings, so they do not move. */
 const markTabChange=()=>{viaTab=true;setTimeout(()=>{viaTab=false},400)};
-const EASE_OUT='cubic-bezier(.23,1,.32,1)';
+const EASE_OUT='cubic-bezier(.16,1,.3,1)';
+const EASE_IOS='cubic-bezier(.32,.72,0,1)';
 function motionMs(token:string,fallback:number){const value=parseFloat(getComputedStyle(document.documentElement).getPropertyValue(token));return Number.isFinite(value)?value:fallback}
 // Reuse any decoded card cover (Hoxe, Recomendacións, Search, Gardados) for shared flight into the viewer and back.
 let coverKey='',clickedCover='';
@@ -68,11 +69,11 @@ function coverTransition(next:Route,back:boolean){
   if(!img?.naturalWidth||!to?.width||to.bottom<0||to.top>innerHeight)return false;
   const ghost=img.cloneNode() as HTMLImageElement;
   ghost.className='cover-flight';ghost.alt='';ghost.loading='eager';
-  ghost.style.cssText=`position:fixed;pointer-events:none;z-index:${viewer?2:20};object-fit:cover;object-position:${isFragment?'center':'top'};transform-origin:0 0;left:${to.x}px;top:${to.y}px;width:${to.width}px;height:${to.height}px;border-radius:${hit?'6px':'2px'}`;
-  (viewer??document.body).append(ghost);
-  const duration=motionMs('--motion-viewer-arrival',240);
-  const a=ghost.animate([{transform:`translate(${from.x-to.x}px,${from.y-to.y}px) scale(${from.width/to.width},${from.height/to.height})`},{transform:'none'}],{duration,easing:EASE_OUT});
-  const fade=ghost.animate([{opacity:1,offset:.55},{opacity:0}],{duration});
+  ghost.style.cssText=`position:fixed;pointer-events:none;z-index:${viewer?25:20};object-fit:cover;object-position:${isFragment?'center':'top'};transform-origin:0 0;left:${to.x}px;top:${to.y}px;width:${to.width}px;height:${to.height}px;border-radius:${hit?'6px':'4px'};box-shadow:0 12px 32px rgba(0,0,0,.32);will-change:transform,opacity`;
+  document.body.append(ghost);
+  const duration=motionMs('--motion-viewer-arrival',420);
+  const a=ghost.animate([{transform:`translate(${from.x-to.x}px,${from.y-to.y}px) scale(${from.width/to.width},${from.height/to.height})`},{transform:'none'}],{duration,easing:EASE_IOS});
+  const fade=ghost.animate([{opacity:1,offset:hit?.72:.66},{opacity:0}],{duration,easing:'ease-out'});
   a.onfinish=a.oncancel=()=>ghost.remove();
   arriving.push(a,fade);
   return true;
@@ -95,15 +96,21 @@ function withTransition(next:Route,apply:()=>void){
  // When opening a document, its shared cover flight is the lead; the screen settles on
  // that same beat so the facsimile does not seem to arrive before its viewer.
  const sharedViewer=next.screen==='viewer'&&!!shared;
- const routeDuration=tab?motionMs('--motion-route-tab',180):sharedViewer?motionMs('--motion-viewer-arrival',240):motionMs('--motion-route',220);
- const routeStart=sharedViewer ? .9 : tab ? .72 : .82;
- if(reduce)arriving.push(main.animate([{opacity:.85},{opacity:1}],{duration:120,easing:'linear'}));
- else arriving.push(main.animate([{opacity:routeStart},{opacity:1}],{duration:routeDuration,easing:EASE_OUT}));
- if(!shared&&!tab&&!reduce&&!(back&&next.screen==='search'))arriving.push(main.animate([{transform:`translateX(${(back?-1:1)*12}px)`},{transform:'none'}],{duration:routeDuration,easing:EASE_OUT}));
- // The bottom bar stays put between tabs; coming back from the viewer (which has none) it fades in
+ const routeDuration=tab?motionMs('--motion-route-tab',280):sharedViewer?motionMs('--motion-viewer-arrival',420):motionMs('--motion-route',380);
+ const routeStart=sharedViewer?.28:tab?.32:.42;
+ if(reduce)arriving.push(main.animate([{opacity:.84},{opacity:1}],{duration:140,easing:'linear'}));
+ else arriving.push(main.animate([{opacity:routeStart},{opacity:1}],{duration:routeDuration,easing:sharedViewer?EASE_IOS:EASE_OUT}));
+ if(!shared&&!reduce){
+  if(tab)arriving.push(main.animate([{transform:'translateY(10px) scale(.992)'},{transform:'none'}],{duration:routeDuration,easing:EASE_OUT}));
+  else if(!(back&&next.screen==='search'))arriving.push(main.animate([{transform:`translateX(${(back?-24:32)}px) scale(${back?.992:.988})`},{transform:'none'}],{duration:routeDuration,easing:EASE_IOS}));
+ }
+ // The bottom bar stays put between tabs; coming back from the viewer (which has none) it glides in
  // with the screen, same curve and length, so both land on the same frame.
  const nav=document.querySelector<HTMLElement>('.bottom-nav');
- if(nav&&!navBefore)arriving.push(nav.animate([{opacity:0},{opacity:1}],{duration:reduce?120:routeDuration,easing:reduce?'linear':EASE_OUT}));
+ if(nav&&!navBefore){
+  if(reduce)arriving.push(nav.animate([{opacity:0},{opacity:1}],{duration:140,easing:'linear'}));
+  else arriving.push(nav.animate([{opacity:0,transform:'translateY(12px)'},{opacity:1,transform:'none'}],{duration:routeDuration,easing:EASE_IOS}));
+ }
 }
 import Home from './Home';
 import {DayPage} from './OnThisDay';
