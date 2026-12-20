@@ -96,7 +96,9 @@ if (!endpoint && process.env.GDP_CODE_GS) {
 }
 if (endpoint) {
   const apiUrl = new URL(endpoint);
-  if (apiUrl.origin !== 'https://script.google.com' || !/^\/macros\/s\/[\w-]+\/exec$/.test(apiUrl.pathname) || apiUrl.search || apiUrl.hash) {
+  const isAppsScript = apiUrl.origin === 'https://script.google.com' && /^\/macros\/s\/[\w-]+\/exec$/.test(apiUrl.pathname);
+  const isCloudRun = apiUrl.protocol === 'https:' && apiUrl.hostname.endsWith('.run.app') && apiUrl.pathname === '/exec';
+  if ((!isAppsScript && !isCloudRun) || apiUrl.search || apiUrl.hash) {
     throw Error('GDP_APPS_SCRIPT_URL debe ser una URL de despliegue /exec.');
   }
   const site = new URL('./pages/', output);
@@ -246,7 +248,7 @@ if (endpoint) {
     preview + (process.env.GDP_ALLOW_INDEXING === '1' ? '' : '<meta name="robots" content="noindex, nofollow">') + '<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="GdPeto"><meta name="theme-color" content="#212425"><meta name="apple-mobile-web-app-status-bar-style" content="black"><script>try{var t=localStorage.getItem(\'ui_theme\');if(t===\'light\'||t===\'system\'&&matchMedia(\'(prefers-color-scheme: light)\').matches){document.querySelector(\'meta[name=theme-color]\').content=\'#FCFCF9\';document.querySelector(\'meta[name=apple-mobile-web-app-status-bar-style]\').content=\'default\'}}catch(e){}</script>' +
     '<link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon.svg">' +
     '<link rel="apple-touch-icon" href="./apple-touch-icon.png">' +
-    '<link rel="preconnect" href="https://biblioteca.galiciana.gal"><link rel="preconnect" href="https://script.google.com" crossorigin><link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>' +
+    '<link rel="preconnect" href="https://biblioteca.galiciana.gal"><link rel="preconnect" href="' + apiUrl.origin + '" crossorigin>' +
     // Fonts the first screen needs, asked for with the page instead of after the stylesheet: the
     // icons always (they stay blank until their font arrives); Roboto only where it is the letter,
     // not on Apple devices, which read in their own (main.tsx, html.apple).
