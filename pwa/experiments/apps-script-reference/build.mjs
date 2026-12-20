@@ -144,7 +144,7 @@ if (endpoint) {
   // Cards published before crops were included. Keep on demand, outside the startup cache.
   const crops = {};
   const directory = new URL('public/recomendacions/', project);
-  for (const file of (await readdir(directory)).sort()) {
+  for (const file of (await readdir(directory).catch(() => [])).sort()) {
     if (!/^\d{1,12}(-\d{1,7}){4}\.webp$/.test(file)) continue;
     const bytes = await readFile(new URL(file, directory));
     const name = './assets/reco-' + createHash('sha256').update(bytes).digest('hex').slice(0,12) + '.webp';
