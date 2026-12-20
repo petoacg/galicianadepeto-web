@@ -9,7 +9,7 @@ test.afterAll(async()=>{await site?.close()});
 for(const width of [320,412]) for(const lang of ['gl','es']) test(`páxinas accesibles a ${width} en ${lang} con texto ampliado`,async({page,context})=>{
  await simulate(context,[]);
  await page.setViewportSize({width,height:740});
- await page.addInitScript(lang=>{localStorage.setItem('ui_language',lang);globalThis.gdpAppsScriptEndpoint='https://script.google.com/macros/s/test/exec';const original=window.matchMedia.bind(window);window.matchMedia=q=>/display-mode:\s*standalone/.test(q)?original('all'):original(q)},lang);
+ await page.addInitScript(lang=>{localStorage.setItem('ui_language',lang);globalThis.gdpAppsScriptEndpoint='https://gdpeto-api-test.europe-southwest1.run.app/exec';const original=window.matchMedia.bind(window);window.matchMedia=q=>/display-mode:\s*standalone/.test(q)?original('all'):original(q)},lang);
  if(process.env.GDP_VITE_REVIEW){
   await page.addInitScript({path:'../pwa/experiments/apps-script-reference/alto.js'});
   await page.addInitScript({path:'../pwa/experiments/apps-script-reference/transport.js'});

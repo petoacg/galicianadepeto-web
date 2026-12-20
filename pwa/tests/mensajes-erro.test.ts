@@ -48,6 +48,7 @@ test('friendlyError: una busca no admitida no se dice «inesperada»',()=>{
  const revisa='Revisa la búsqueda: tiene algún dato que Galiciana no admite (demasiado largo o vacío).'
  for(const m of ['Consulta no válida.','Operador no admitido','Texto demasiado largo','Necesita una consulta'])assert.equal(friendlyError(m),revisa,m)
  assert.equal(friendlyError('TypeError: x is undefined'),'Se produjo un error inesperado. Vuelve a intentarlo.')
+ assert.equal(friendlyError('Esta opción no disponible en la pasarela'),'Se produjo un error inesperado. Vuelve a intentarlo.')
  assert.equal(friendlyError('Esta opción no disponible en Apps Script'),'Se produjo un error inesperado. Vuelve a intentarlo.')
  assert.match(friendlyError('Failed to fetch'),/No hay conexión/)
 })

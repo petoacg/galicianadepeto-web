@@ -29,7 +29,7 @@
     return result.value;
   };
   // Lecturas rápidas pedidas en el mismo instante viajan juntas en una sola llamada («lote»): cada
-  // llamada a la pasarela cuesta un arranque de Apps Script aunque la respuesta esté en su caché.
+  // llamada extra añade un viaje de red; agruparlas reduce esperas incluso con caché caliente.
   // Una pasarela anterior responde «Operación no admitida.» y entonces se piden una a una.
   const LOTE_MAX = 25;
   let queued = [], flushing = null, batches = true;
@@ -772,7 +772,7 @@
     if (p.get('kind') === 'sparql') {
       const url = 'https://datos-abertos.galiciana.gal/arpad-bibdix-lod/es/sparql?' +
         new URLSearchParams({query:p.get('q') || '',format:'application/sparql-results+json'});
-      // El SPARQL se pide desde el navegador: Apps Script no llega a ese servidor (error a los ~52 s)
+      // El SPARQL se pide desde el navegador: la pasarela no permite datos-abertos
       // y él permite cualquier origen. GET simple, sin cabeceras ni cookies.
       const controller = new AbortController();
       const leave = () => controller.abort(signal.reason);
@@ -853,7 +853,7 @@
           const { hits, query } = JSON.parse(init.body);
           return json({ hits: hits.filter(hit => matches([hit.title, hit.parentTitle, ...hit.snippets, hit.note].join(' '), query)) });
         }
-        default: return json({error:'Esta ruta aún no está disponible en Apps Script.'}, 501);
+        default: return json({error:'Esta ruta aún no está disponible en la pasarela.'}, 501);
       }
     } catch (error) {
       if (signal?.aborted) throw signal.reason;

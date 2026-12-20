@@ -11,7 +11,7 @@ const resultados = '#screen=search&preset=' + encodeURIComponent(JSON.stringify(
 
 test('sen conexión, o erro leva a Gardados', async ({page, context}) => {
   await simulate(context, []);
-  await page.route(url => url.hostname === 'script.google.com', route => route.abort('internetdisconnected'));
+  await page.route(url => url.hostname === 'script.google.com' || url.hostname.endsWith('.run.app'), route => route.abort('internetdisconnected'));
   await page.goto(site.url + resultados);
   const alert = page.getByRole('alert').filter({hasText: 'Non hai conexión'}).first();
   await expect(alert).toBeVisible();

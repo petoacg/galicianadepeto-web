@@ -50,7 +50,7 @@ const ctx = await browser.newContext({viewport: {width: +W, height: 900}, colorS
 const cors = {'access-control-allow-origin': '*'};
 await ctx.route(u => u.hostname !== '127.0.0.1', async route => {
   const url = new URL(route.request().url());
-  if (url.hostname === 'script.google.com') {
+  if (url.hostname === 'script.google.com' || url.hostname.endsWith('.run.app')) {
     const {name, args} = JSON.parse(route.request().postData());
     const one = (name, args) => {
       const value = name === 'buscarReferencia' ? {estado: 200, html: html(), cursor: null}

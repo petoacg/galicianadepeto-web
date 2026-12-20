@@ -1,10 +1,8 @@
 # Pasarela de Galiciana de Peto (Cloud Run)
 
-Servidor Node.js 22 **sin dependencias externas**, compatible 1:1 con el contrato actual de `pwa/experiments/apps-script-reference/transport.js` (`POST /` y `POST /exec`).
+Servidor Node.js 22 **sin dependencias externas**, en producción en **Google Cloud Run** (`europe-southwest1`, Madrid) y compatible 1:1 con `pwa/experiments/apps-script-reference/transport.js` (`POST /` y `POST /exec`).
 
-## Cómo subirla a tu repositorio
-
-Copia esta carpeta `gateway/` entera en la raíz de `petoacg/galicianadepeto-web`:
+## Estructura
 
 ```text
 galicianadepeto-web/
@@ -13,24 +11,32 @@ galicianadepeto-web/
 │   ├── package.json
 │   ├── server.mjs
 │   ├── .dockerignore
-│   └── .env.example
+│   ├── .env.example
+│   └── README.md
 ├── pwa/
 └── ...
 ```
 
-Súbela a la rama `main`. El flujo de GitHub Pages (`publicar.yml`) **no se dispara** con cambios en `gateway/`.
+Los cambios en `gateway/` despliegan el servicio en Cloud Run mediante el activador de Cloud Build (`/gateway/Dockerfile`, rama `main`). El flujo de GitHub Pages (`publicar.yml`) **no se dispara** por cambios en `gateway/`.
 
-## Variables de entorno en Cloud Run (opcionales / recomendadas)
+## Rutas
 
-En la pestaña de configuración del servicio `gdpeto-api` en Cloud Run (**Variables del entorno** o **Secrets**):
+- `GET /`, `GET /health`, `GET /api/health` → estado JSON del servicio (`ok`, `service`, `apiVersion`, tamaño de caché).
+- `GET /exec` → página HTML mínima que redirige visualmente a `https://petoacg.github.io/galicianadepeto-web/`.
+- `POST /`, `POST /exec` → operaciones RPC (`buscarReferencia`, `recursoReferencia`, `catalogoReferencia`, `imagenReferencia`, `pdfReferencia`, `leerRecomendaciones`, `publicarRecomendaciones`, `lote`).
 
-- `CLAVE_ADMIN`: tu clave secreta para publicar «Recomendacións da casa» (mejor como **Secret**).
-- `ALLOWED_ORIGINS`: por defecto `https://petoacg.github.io` (más `127.0.0.1:5173` / `localhost:5173` para desarrollo).
-- `GCS_BUCKET`: opcional. Si creas un bucket privado en Cloud Storage y pones aquí su nombre, las recomendaciones sobreviven aunque Cloud Run escale a cero o reinicie el contenedor.
+## Variables de entorno en Cloud Run
 
-## Despliegue y conexión con la PWA
+- `CLAVE_ADMIN`: clave secreta del administrador para publicar «Recomendacións da casa».
+- `GCS_BUCKET`: bucket privado en Cloud Storage donde se guarda `recomendaciones.json` (en producción: `gdpeto-recomendaciones-peto`, región `europe-southwest1`).
+- `ALLOWED_ORIGINS`: por defecto `https://petoacg.github.io,http://127.0.0.1:5173,http://localhost:5173`.
+- `MAX_CACHE_MB` (por defecto `96`), `RATE_LIMIT_PER_MIN` (por defecto `180`), `JPEG_MAX_PASARELA` (por defecto `2800000`).
 
-1. Con la carpeta `gateway/` ya en `main` y la ubicación `/gateway/Dockerfile` guardada en Cloud Build, pulsa **Crear** en Cloud Run.
-2. Cuando termine la compilación, copia la URL asignada por Cloud Run (por ejemplo `https://gdpeto-api-xxxx-no.a.run.app`).
-3. Comprueba `https://gdpeto-api-xxxx-no.a.run.app/health` — debe responder `{ "ok": true, ... }`.
-4. En `.github/workflows/publicar.yml`, sustituye la URL de `GDP_APPS_SCRIPT_URL` por **`https://gdpeto-api-xxxx-no.a.run.app/exec`** (el servidor atiende `/exec` para que `build.mjs` funcione sin tocar ni una línea).
+> Si editas variables de entorno manualmente en Cloud Run, comprueba después de cada despliegue de Cloud Build que siguen aplicadas en la nueva revisión.
+
+## Configuración de producción actual
+
+- Servicio: `gdpeto-api` (`europe-southwest1`, acceso público permitido).
+- URL base: `https://gdpeto-api-448793786528.europe-southwest1.run.app` (punto RPC `/exec`).
+- Escalado: automático de `0` a `3` instancias, facturación por solicitud, alerta de presupuesto de `5 €/mes`.
+- Almacenamiento: bucket privado `gdpeto-recomendaciones-peto` (acceso uniforme, sin acceso público).

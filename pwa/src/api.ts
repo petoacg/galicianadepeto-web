@@ -26,7 +26,7 @@ export function friendlyError(message:string):string{
  if(/imagen|jpeg/i.test(m))return tr('Galiciana non indica a imaxe dixitalizada desta páxina.','Galiciana no indica la imagen digitalizada de esta página.');
  // A search the gateway cannot take is the reader's to fix: retrying it fails the same way.
  if(/no v[aá]lid|no admitid|demasiado larg|necesita una consulta/i.test(m))return tr('Revisa a busca: ten algún dato que Galiciana non admite (demasiado longo ou baleiro).','Revisa la búsqueda: tiene algún dato que Galiciana no admite (demasiado largo o vacío).');
- if(/no disponible en Apps Script/i.test(m))return tr('Produciuse un erro inesperado. Téntao de novo.','Se produjo un error inesperado. Vuelve a intentarlo.');
+ if(/no disponible en (?:la pasarela|Apps Script)/i.test(m))return tr('Produciuse un erro inesperado. Téntao de novo.','Se produjo un error inesperado. Vuelve a intentarlo.');
  return lang()==='gl'?localized(m):m;
 }
 import type {Hit,SearchPreset} from './types';
@@ -51,9 +51,9 @@ export const lastFailure=()=>last
 export const errorText=(e:unknown)=>{const shown=e instanceof Error?friendlyError(e.message):tr('Produciuse un erro inesperado. Téntao de novo.','Se produjo un error inesperado. Vuelve a intentarlo.');last={shown,raw:(e instanceof Error?e.message:String(e)).slice(0,300),at:Date.now()};return shown};
 
 /**
- * The published web reaches Galiciana through Apps Script, whose connection and first answer are
+ * The published web reaches Galiciana through the Cloud Run gateway, whose cold start and first
  * the slow part. When someone starts a search (focus on the field), one tiny request opens that
- * way in advance, once per visit, so the real search does not pay for it. Apps Script answers it
+ * way in advance, once per visit, so the real search does not pay for it. The gateway answers it
  * with «Operación no admitida» at once; nothing reaches Galiciana.
  */
 let warmed=false;

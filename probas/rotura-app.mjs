@@ -100,7 +100,7 @@ async function run(tag, {width = 412, scheme = 'dark', escala = 1, language = 'g
   const c = await b.newContext({...devices['Pixel 7'], viewport: {width, height: 915}, colorScheme: scheme, locale: language === 'es' ? 'es-ES' : 'gl-ES'});
   await c.route(u => u.hostname !== '127.0.0.1', async route => {
     const r = route.request(), url = new URL(r.url());
-    if (url.hostname === 'script.google.com') { const {name, args} = JSON.parse(r.postData());
+    if (url.hostname === 'script.google.com' || url.hostname.endsWith('.run.app')) { const {name, args} = JSON.parse(r.postData());
       const json = name === 'lote' ? {ok: true, value: args[0].map(x => responder(x.name, x.args))} : responder(name, args);
       return route.fulfill({json, headers: {'access-control-allow-origin': '*'}}).catch(() => {}); }
     if (/object-miniature|imagen_id/.test(url.pathname)) return route.fulfill({contentType: 'image/svg+xml', body: papel(url.searchParams.get('id') || url.searchParams.get('idImagen') || 1)});

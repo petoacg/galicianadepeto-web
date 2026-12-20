@@ -1006,12 +1006,50 @@ function clientIp(req) {
   return req.socket.remoteAddress || 'unknown';
 }
 
+const EXEC_LANDING_HTML = `<!doctype html>
+<html lang="gl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="color-scheme" content="dark light">
+<title>Galiciana de Peto</title>
+<style>
+:root{--bg:#17191A;--ink:#F0F0EB;--muted:#BEC2C1;--primary:#8DCAE6;--on-primary:#212425}
+@media (prefers-color-scheme:light){:root{--bg:#F3F3EF;--ink:#202323;--muted:#505658;--primary:#225F7C;--on-primary:#FCFCF9}}
+html,body{height:100%;margin:0}
+body{display:flex;align-items:center;justify-content:center;background:var(--bg);color:var(--ink);font:16px/1.5 Roboto,system-ui,-apple-system,sans-serif;text-align:center}
+main{max-width:22rem;padding:0 20px}
+h1{margin:0 0 8px;font-size:22px;font-weight:600}
+p{margin:0 0 24px;color:var(--muted);text-wrap:pretty}
+a{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 24px;border-radius:24px;background:var(--primary);color:var(--on-primary);font-weight:500;text-decoration:none;transition:transform .16s cubic-bezier(.23,1,.32,1)}
+a:active{transform:scale(.97)}
+a:focus-visible{outline:2px solid var(--primary);outline-offset:4px}
+@media (prefers-reduced-motion:reduce){a{transition:none}a:active{transform:none}}
+</style></head><body>
+<main>
+<h1>Galiciana de Peto</h1>
+<p>Este é o enderezo interno da aplicación. Para ler, buscar e gardar, ábrea aquí:</p>
+<a href="https://petoacg.github.io/galicianadepeto-web/">Abrir Galiciana de Peto</a>
+</main>
+</body></html>
+`;
+
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url || '/', `http://${req.headers.host || 'localhost'}`);
 
   if (req.method === 'OPTIONS') {
     res.writeHead(204, corsHeaders(req));
     res.end();
+    return;
+  }
+
+  if (req.method === 'GET' && url.pathname === '/exec') {
+    res.writeHead(200, {
+      'Content-Type': 'text/html; charset=utf-8',
+      'Content-Length': Buffer.byteLength(EXEC_LANDING_HTML, 'utf8'),
+      'X-Content-Type-Options': 'nosniff',
+      'Cache-Control': 'no-store',
+    });
+    res.end(EXEC_LANDING_HTML);
     return;
   }
 

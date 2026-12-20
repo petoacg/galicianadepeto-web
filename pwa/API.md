@@ -1,31 +1,34 @@
-# Pasarela de Galiciana de Peto
+# Contrato de la pasarela HTTP (`gateway/`)
 
-Mismo origen que la interfaz. JSON UTF-8, sin datos personales persistidos en el servidor. Las consultas necesarias sí se transmiten al portal oficial. Cookie `gdp_session`, HttpOnly, SameSite=Lax, sesión efímera e independiente; el cliente debe conservarla (fetch credentials same-origin). Errores HTTP devuelven `{error:string}` y nunca resultados vacíos de sustitución.
+La PWA se comunica con la pasarela de producción en **Google Cloud Run** (`https://gdpeto-api-448793786528.europe-southwest1.run.app/exec`), implementada en `gateway/server.mjs` con Node.js 22 nativo y sin dependencias externas.
 
-- `POST /api/search`: `{preset:{query,title,author,place,yearFrom,yearTo,advanced,fullText,section},sort:"Relevancia"|"Titulo"|"Autor"|"Fecha",asc:false,cursors?:string[]}`. Devuelve `{hits,groups,nextUrls,sortUrls,totalWorks,incomplete,globalSortAvailable,unverifiedQuoted}`. Sin cursors inicia consulta; con cursors carga esas páginas. Las claves sortUrls son `Titulo:N`, `Titulo:S`, `Autor:N/S`, `Fecha:N/S` (N ascendente, S descendente); el cliente puede enviar esa URL en cursors para obtener el orden remoto. Los hits del lote deben combinarse por identidad path+position en cliente conservando extractos. Relevancia ordena sólo lo cargado; los otros órdenes usan URL oficial si existe. Las comillas no se convierten en AND y los términos sin comillas nunca se convierten automáticamente en OR.
-- `POST /api/search/variants`: mismo cuerpo, `exclude?:OcrHit[]`. Candidatos verificados de frase completamente entrecomillada, separados del resultado principal. `{hits,groups,incomplete,truncated}`.
-- `POST /api/search/recovery`: mismo cuerpo, `exclude?:OcrHit[],limit?:50` (máximo 200). Recuperación explícita aproximada, separada del principal. `{hits,groups,incomplete,truncated}`. No se ejecuta automáticamente.
-- `GET /api/work?path=1510028`: MetsDocument `{path,title,pages:[{position,imageId,label,hasOcr}]}`.
-- `GET /api/page?path=1510028&position=3&imageId=…&query=…`: `{path,position,imageId,imageUrl,ocrText,alto:{pageSize:[width,height],matches:[{boxes:[{left,top,width,height}]}],status},matchCount}`. ALTO AVAILABLE/EMPTY son respuesta válida; UNAVAILABLE/INVALID no son ausencia de coincidencias. Imágenes se muestran mediante `/api/media?url=`.
-- `POST /api/archive/filter`: `{hits:OcrHit[],query}` → `{hits}`. Filtrado nativo `hitMatchesQuery` con extractos más Nota de referencia; excluye `savedQuery` de los campos consultables, conserva orden/campos. Sin red oficial, sin bloqueo de consulta y sin almacenar favoritos. Máximo 2000 hits / cuerpo 1 MiB. El cliente puede almacenar resultados por contenido+consulta para uso local.
-- `POST /api/rank`: `{hits:OcrHit[],query,sort?:"Relevancia"|"Titulo"|"Autor"|"Fecha",asc?:boolean}` -> `{hits,groups}`. Fusiona identidades conservando extractos y ordena todas las páginas cargadas con sortGroups Kotlin. Por defecto Relevancia y asc=false, conservando los clientes anteriores; los otros órdenes permiten ordenar Guardados sin duplicar algoritmos en TypeScript. Máximo 2000 hits.
-- `POST /api/match`: `{text,query}` -> `{count,matches}` usando núcleo OCR Kotlin (count lógico; matches booleano).
-- `GET /api/hemeroteca?letter=A` o `q=…` o `url=…`: IndiceCabeceras (`cabeceras,paginas,letras,pageNumber,previousUrl,nextUrl,selectedLetter,sourceUrl`). Pares serializados como `{first,second}`. `id=…` -> `{years:[string]}`; `id=…&year=1975` -> `{issues:[{label,path,date,month}]}`; `year=all` todos los números.
-- `GET /api/collections/sections`: lista de secciones originales `{title,imageId,code,filterCode,children}`.
-- `GET /api/collections?code=CARTOGRAF&q=…` o `url=…`: `{works:[{title,path,recordUrl,thumbnailUrl,creator,date}],nextUrl}`. q opcional.
-- `GET /api/record?url=…`: CollectionDetail `{publicationId,path,description,imageUrl,sourceUrl,metadata:[{label,value}]}`.
-- `GET /api/data?kind=oai`: `{works,nextToken}`; añadir `next=true` sigue la sesión. `kind=sparql&q=…` entrega la respuesta JSON oficial de consulta, sin aceptar URL arbitraria.
-- `GET /api/image?path=…&position=…&imageId=…&download=nombre.jpg`: imagen completa alta calidad con reintento y establecimiento de sesión de la implementación Android; nunca miniatura. Content-Type puede ser JPEG o PNG según la respuesta real; conservarlo al guardar. imageId opcional, se obtiene del METS si falta.
-- `GET /api/media?url=…&download=nombre.jpg`: transmisión de imagen JPEG/PNG (máximo 32 MiB) sólo HTTPS, hosts y rutas oficiales permitidos. Sin redirecciones a otro origen ni proxy libre. download opcional envía Content-Disposition attachment.
-- `GET /api/news`: `{latest:[{title,description,url}]}`, últimas tres noticias con el repositorio Android original. Error explícito si el portal no devuelve noticias; no usa el bloqueo de consultas.
-- `GET /api/health`: versión de contrato y estado del proceso (no garantiza disponibilidad del portal).
+El contrato es compatible 1:1 con `pwa/experiments/apps-script-reference/transport.js`.
 
-Límites: cuerpo JSON 1 MiB; consultas de 2000 caracteres; peticiones concurrentes globales acotadas; sesiones de 30 min inactivas y máximo500. Sin caché de contenido documental ni cookies compartidas. Las rutas /api devuelven Cache-Control:no-store. La interfaz estática se sirve de pwa/dist; se instala su shell, nunca la hemeroteca para lectura offline.
+## Rutas HTTP
 
-Fuentes Android originales se compilan directamente mediante generación mecánica en build/generated/authority; no se mantiene una segunda implementación de parsers, ALTO, matching, ranking ni recuperación. El adaptador de servidor sólo coordina peticiones y respuestas.
+- `GET /`, `GET /health`, `GET /api/health` → estado JSON del servicio (`ok`, `service`, `apiVersion`, `cacheEntries`, `cacheMB`).
+- `GET /exec` → página HTML mínima que enlaza a `https://petoacg.github.io/galicianadepeto-web/`.
+- `OPTIONS *` → respuesta CORS preflight para los orígenes permitidos (`ALLOWED_ORIGINS`).
+- `POST /`, `POST /exec` → llamada RPC con cuerpo JSON `{ "name": "<operación>", "args": [...] }`. Devuelve siempre `{ "ok": true, "value": ... }` o `{ "ok": false, "error": "..." }`.
 
-Verificación local (6 noviembre de 2026):75 pruebas JVM, incluyendo 10 clases de regresión Android puras y 10 pruebas del adaptador, correctas. Cadena real /search fullname→1510028/3→OCR de 6865 caracteres y ALTOAVAILABLE→imagenJPEG de 1216494 bytes comprobada; hemeroteca A con 25 cabeceras, mapas con 20 obras y OAI con 100 registros con paginación. No equivale a verificación visual o instalación en todos los navegadores. Las pruebas Compose de spans visuales no se incluyen en JVM servidor.
+## Operaciones RPC (`name`)
 
-Concurrencia: se serializan sólo búsqueda/variantes/repesca, hemeroteca, colecciones y paginación OAI de un visitante. METS, OCR/ALTO, imágenes, media, rank y match avanzan en paralelo; el CookieJar conserva sincronización propia. Las imágenes también llevan no-store.
+| Operación | Uso |
+|---|---|
+| `buscarReferencia` | Búsqueda OCR en Galiciana con paginación por cursor, ordenación y caché acotada (6 h con resultados, 10 min vacía). |
+| `recursoReferencia` | Descarga de `mets`, `ocr`, `alto` (en base64 o `formato: 'texto'`) y `jpeg` (máx. `JPEG_MAX_PASARELA`, 2,8 MB). |
+| `catalogoReferencia` | Listados de hemeroteca, colecciones y fichas permitidas mediante lista estricta de URLs HTTPS de Galiciana. |
+| `imagenReferencia` | Miniaturas y portadas JPEG/PNG de hosts oficiales permitidos (máx. 16 MB). |
+| `pdfReferencia` | Descarga de PDFs oficiales por identificador numérico (máx. 24 MB). |
+| `leerRecomendaciones` | Lectura de «Recomendacións da casa» (persistidas en Cloud Storage vía `GCS_BUCKET`). |
+| `publicarRecomendaciones` | Publicación protegida por `CLAVE_ADMIN` (comparación SHA-256 en tiempo constante y bloqueo temporal tras 30 fallos). |
+| `lote` | Ejecución agrupada en paralelo acotado (máx. 25 operaciones rápidas de lectura; no permite búsquedas ni JPEG). |
 
-Presentación de resultados: cada lista de extractos se ordena con pageRelevance del Kotlin original, igual que ResultHitRow Android. Se conserva la identidad, todos los extractos y su categoría de admisión; el extracto con el nombre completo puede preceder a menciones aisladas sin alterar la consulta.
+## Límites y seguridad
+
+- Cuerpo máximo: 20 KB en llamadas normales y 400 KB en `publicarRecomendaciones`.
+- Límite de frecuencia por IP: `RATE_LIMIT_PER_MIN` (por defecto 180 req/min).
+- Caché LRU en memoria acotada (`MAX_CACHE_MB`, por defecto 96 MB) y sesiones acotadas (2.000 entradas, 6 h).
+- Salida HTTP a Galiciana con `redirect: 'manual'`, tiempos de espera explícitos y listas estrictas de dominios/rutas permitidas.
+- El SPARQL de `datos-abertos.galiciana.gal` se consulta directamente desde el navegador, no pasa por la pasarela.
+- La investigación personal (Gardados, notas, cartafoles, copias) nunca se envía ni se almacena en la pasarela.

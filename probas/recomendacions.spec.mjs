@@ -41,7 +41,7 @@ test.describe('quien visita', () => {
   test('Inicio comparte a petición anticipada das recomendacións', async ({app}) => {
     const calls = [];
     app.page.on('request', request => {
-      if (new URL(request.url()).hostname !== 'script.google.com') return;
+      const host = new URL(request.url()).hostname; if (host !== 'script.google.com' && !host.endsWith('.run.app')) return;
       try { const body = JSON.parse(request.postData());
         if (body.name === 'leerRecomendaciones') calls.push(body);
         if (body.name === 'lote') calls.push(...body.args[0].filter(call => call.name === 'leerRecomendaciones'));

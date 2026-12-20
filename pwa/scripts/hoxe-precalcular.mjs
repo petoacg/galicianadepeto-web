@@ -1,5 +1,5 @@
 // «Tal día como hoxe» precalculado: para cada día, as portadas de hai 60, 80 e 100 anos.
-// Pídeas á app publicada (o seu transporte fala con Galiciana a través do Apps Script), devagar,
+// Pídeas á app publicada (o seu transporte fala con Galiciana a través da pasarela en Cloud Run), devagar,
 // e garda un ficheiro por mes en public/hoxe/AAAA-MM.json. Pódese parar e volver lanzar: salta
 // os días que xa estean. Uso (desde pwa/): node scripts/hoxe-precalcular.mjs 2026-11-28 2027-11-30
 // Despois: node scripts/hoxe-miniaturas.mjs, para as portadas con miniatura pequena en Galiciana.

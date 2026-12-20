@@ -31,7 +31,7 @@ const wrap = o => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, {type
 // —— O que tarda cada cousa ——
 const espera = ms => new Promise(r => setTimeout(r, ms));
 const hash = s => [...String(s)].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
-const pasarela = name => name === 'buscarReferencia' ? 2200 : 1400 + hash(name) % 700;   // Apps Script: 1,4–2,2 s
+const pasarela = name => name === 'buscarReferencia' ? 2200 : 1400 + hash(name) % 700;   // Pasarela (latencia simulada): 1,4–2,2 s
 const miniatura = id => 300 + hash(id) % 1500;                                          // cada miniatura ao seu ritmo
 const papel = id => { const h = (Number(id) * 37) % 360; return `<svg xmlns="http://www.w3.org/2000/svg" width="300" height="420"><rect width="300" height="420" fill="hsl(${h} 25% 82%)"/><g fill="#555">${Array.from({length: 14}, (_, k) => `<rect x="24" y="${40 + k * 26}" width="${200 + (k * 13) % 50}" height="6"/>`).join('')}</g></svg>`; };
 const esc = s => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
@@ -46,7 +46,7 @@ async function rede(c, lento) {
   await c.route(u => u.hostname !== '127.0.0.1', async route => {
     const r = route.request(), url = new URL(r.url());
     if (/object-miniature/.test(url.pathname)) { const id = url.searchParams.get('id') || 1; if (lento) await espera(miniatura(id)); return route.fulfill({contentType: 'image/svg+xml', body: papel(id)}).catch(() => {}); }
-    if (url.hostname === 'script.google.com') {
+    if (url.hostname === 'script.google.com' || url.hostname.endsWith('.run.app')) {
       const {name, args} = JSON.parse(r.postData() || '{}'), calls = name === 'lote' ? args[0] : [{name, args}];
       if (lento) await espera(Math.max(...calls.map(x => pasarela(x.name))));
       const col = x => x.name === 'catalogoReferencia' && /resultados_busqueda|resultados_ocr/.test(x.args[0]);

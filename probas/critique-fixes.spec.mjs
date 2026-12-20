@@ -367,7 +367,7 @@ for(const width of [320,390])test('os filtros quedan no seu sitio ao rematar a b
   let release;
   const gate=new Promise(resolve=>{release=resolve});
   await simulate(context,[]);
-  await page.route('https://script.google.com/**',async route=>{
+  await page.route(url => url.hostname === 'script.google.com' || url.hostname.endsWith('.run.app'), async route=>{
     if(route.request().postData()?.includes('buscarReferencia'))await gate;
     await route.fallback();
   });

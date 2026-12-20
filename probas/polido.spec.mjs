@@ -66,7 +66,7 @@ test('se falla a portada, conserva o día e ofrece reintentar', async ({page}) =
   await page.route('**/imagen_id.do?*', route => route.abort());
   await page.route('**/api/image*', route => route.abort());
   await page.route('**/api/page*', route => route.abort());
-  await page.route('**/script.google.com/**', route => route.abort());
+  await page.route(url => url.hostname === 'script.google.com' || url.hostname.endsWith('.run.app'), route => route.abort());
   await page.goto(site.url + '#screen=explore');
   const date = page.locator('.explore-day-date');
   await expect(date).toBeVisible();
