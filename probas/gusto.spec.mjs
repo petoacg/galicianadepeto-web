@@ -36,3 +36,18 @@ test('a reixa dunha colección aliña co buscador', async ({page, context}) => {
     expect(field.x).toBeCloseTo(20, 0);
   } finally { await site.close(); }
 });
+
+// DESIGN.md › colors › primary-action: en escuro, o texto do botón principal é grafito (#212425), non azul mariño (Pedro, 20 dec).
+test('botón principal escuro: texto grafito sobre celeste', async ({page, context}) => {
+  const {serve} = await import('./servidor.mjs');
+  const {simulate} = await import('./galiciana.mjs');
+  const site = await serve(fileURLToPath(new URL(process.env.GDP_SITE ?? '../', import.meta.url)));
+  await simulate(context, []);
+  try {
+    await page.goto(site.url + '#screen=explore');
+    const button = page.locator('.m3-filled-button').first();
+    await expect(button).toBeVisible({timeout: 15000});
+    await expect(button).toHaveCSS('color', 'rgb(33, 36, 37)');
+    await expect(button).toHaveCSS('background-color', 'rgb(141, 202, 230)');
+  } finally { await site.close(); }
+});
