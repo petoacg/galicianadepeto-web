@@ -257,6 +257,12 @@ for(const saveData of [true,false])test('lectura anticipada con aforro de datos 
   await simulate(context,log);
   await page.goto(site.url+'?captura'+visor);
   await expect(page.locator('.facsimile img.ready')).toBeVisible();
+  // Na primeira visita o service worker toma o control da páxina e Chrome volve pedir a imaxe xa precargada: cóntase despois.
+  await page.waitForFunction(()=>!!navigator.serviceWorker?.controller);
+  if(!saveData)await expect.poll(()=>log.includes('imaxe:7004')).toBe(true);
+  log.length=0;
+  await page.reload();
+  await expect(page.locator('.facsimile img.ready')).toBeVisible();
   await expect(page.locator('.viewer-page-count')).toHaveText('Imaxe 3');
   if(!saveData)await expect.poll(()=>log.includes('imaxe:7004')).toBe(true);
   await page.waitForTimeout(1000);
