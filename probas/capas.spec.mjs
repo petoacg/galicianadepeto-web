@@ -267,6 +267,24 @@ test.describe('sin instalar', () => {
   });
 });
 
+// 20 dic (Pedro): la ayuda de los gestos vive en «Lectura e fonte», recogida y con la lupa por delante; la página no se mueve al abrirla.
+test('«Lectura e fonte» lleva la Axuda de los gestos, con la lupa, recogida', async ({web: {page, open}}) => {
+  await open(visor); const img = page.locator('.facsimile img').first(); await expect(img).toBeVisible();
+  const antes = await img.boundingBox();
+  await page.getByRole('button', {name: 'Accións desta páxina'}).click();
+  await expect(page.getByRole('heading', {name: 'Lectura e fonte'})).toBeVisible();
+  const axuda = page.getByRole('button', {name: /^Axuda/});
+  await expect(axuda).toContainText('Lupa de lectura'); await expect(axuda).toHaveAttribute('aria-expanded', 'false');
+  await expect(page.getByText('Mantén o dedo quedo sobre a páxina')).toBeHidden();
+  await axuda.click(); await expect(axuda).toHaveAttribute('aria-expanded', 'true');
+  await expect(page.getByText('Mantén o dedo quedo sobre a páxina')).toBeVisible();
+  await expect(page.locator('#viewer-help dt')).toHaveText(['Lupa de lectura', 'Achegar', 'Pasar de páxina']);
+  expect(await img.boundingBox()).toEqual(antes);
+  await page.keyboard.press('Escape'); await expect(page.getByRole('heading', {name: 'Lectura e fonte'})).toHaveCount(0);
+  await page.getByRole('button', {name: 'Accións desta páxina'}).click();
+  await expect(page.getByRole('button', {name: /^Axuda/})).toHaveAttribute('aria-expanded', 'false');
+});
+
 // DESIGN.md › Movimiento (web): con el teclado nada se anima, y dos Intro seguidos pasan dos páginas.
 test('con el teclado no se anima nada y no se pierde ninguna tecla', async ({web: {page, open}}) => {
   await page.emulateMedia({reducedMotion:'no-preference'});

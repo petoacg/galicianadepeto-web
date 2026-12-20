@@ -603,6 +603,10 @@ html body .m3-sheet .viewer-actions .destination{display:flex;align-items:center
 .m3-sheet .viewer-bibliography{padding:0 0 16px 56px;user-select:text}
 .m3-sheet .viewer-bibliography p{margin:4px 0 0;font-size:var(--sp-12,.75rem)}
 .m3-sheet .viewer-bibliography p:first-child{font-size:var(--sp-14,.875rem);margin:0}
+.m3-sheet .viewer-help{margin:0;padding:0 0 16px 56px}
+.m3-sheet .viewer-help dt{margin:12px 0 0;font-size:var(--sp-14,.875rem);line-height:var(--sp-20,1.25rem);color:var(--ink)}
+.m3-sheet .viewer-help dt:first-child{margin-top:0}
+.m3-sheet .viewer-help dd{margin:2px 0 0;font-size:var(--sp-12,.75rem);line-height:var(--sp-16,1rem);color:var(--muted);max-width:60ch}
 .viewer-page-count{color:var(--ink);font-weight:500;white-space:nowrap}/* Pedro, 9 dec: «4 / 4» never splits in two lines in the capsule */
 /* OutlinedTextField in dialogs. */
 .m3-outlined-field{position:relative;display:block;margin:8px 0 0}
@@ -2001,8 +2005,6 @@ html[data-input=keyboard] body .native-search-field:focus-within:not(:has(input:
 /* Atajos de teclado (14 dic): sólo donde manda un ratón o un teclado; en el móvil no se ven */
 .about-shortcuts{display:none}
 @media (hover:hover) and (pointer:fine){.about-shortcuts{display:block}}
-.about-gestures{display:none}
-@media (hover:none) and (pointer:coarse){.about-gestures{display:block}}
 .about-shortcuts-note{display:block;font:var(--md-body-m);color:var(--muted);margin-bottom:4px}
 .about-row>span.about-keys{flex:none;flex-direction:row;gap:4px}
 .about-keys kbd{min-width:32px;padding:2px 8px;border:1px solid var(--md-outline-variant);border-radius:8px;font:var(--md-body-m);color:var(--ink);text-align:center}

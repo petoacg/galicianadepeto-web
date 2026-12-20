@@ -132,8 +132,8 @@ async function run(tag, {width = 412, scheme = 'dark', escala = 1, language = 'g
   await paso('explorar', async () => { await ir('#screen=explore'); await p.waitForTimeout(1200); await shot('4-explorar'); });
   await paso('coleccion', async () => { await p.locator('.explore-shelf-item').first().click(); await p.waitForTimeout(2500); await escalar(); await shot('5-coleccion'); });
   await paso('axustes', async () => { await ir('#screen=about');
-    const mobile = await p.evaluate(() => ({shortcuts: getComputedStyle(document.querySelector('.about-shortcuts')).display, gestures: getComputedStyle(document.querySelector('.about-gestures')).display}));
-    if (mobile.shortcuts !== 'none' || mobile.gestures === 'none') throw Error(`Axustes non parece móbil: ${JSON.stringify(mobile)}`);
+    const mobile = await p.evaluate(() => ({shortcuts: getComputedStyle(document.querySelector('.about-shortcuts')).display}));
+    if (mobile.shortcuts !== 'none') throw Error(`Axustes non parece móbil: ${JSON.stringify(mobile)}`);
     await shot('6-axustes', false);
     // Full-page captures temporarily resize Chromium and may paint desktop-only shortcuts.
     // Scroll the real mobile viewport instead; its media queries remain unchanged.
