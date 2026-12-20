@@ -2,6 +2,8 @@
   const endpoint = globalThis.gdpAppsScriptEndpoint;
   if (!globalThis.google?.script?.run && !endpoint) return;
   const fetchOriginal = globalThis.fetch.bind(globalThis);
+  const isCloudRun = /^https:\/\/[^/]+\.run\.app\//.test(endpoint || '');
+  const apiOrigin = isCloudRun ? new URL(endpoint).origin : '';
   const json = (body, status = 200) => new Response(JSON.stringify(body), {
     status, headers: { 'Content-Type': 'application/json' },
   });
@@ -53,7 +55,26 @@
       else item.reject(Error(result?.error || 'La pasarela no devolvió una respuesta válida.'));
     });
   };
-  const batched = (signal, name, ...args) => new Promise((resolve, reject) => {
+  const fetchBinary = async (pathAndQuery, signal) => {
+    signal?.throwIfAborted();
+    const controller = new AbortController();
+    const leave = () => controller.abort(signal.reason);
+    const timer = setTimeout(() => controller.abort(new DOMException('signal timed out', 'TimeoutError')), LIMIT_MS);
+    signal?.addEventListener('abort', leave);
+    try {
+      const response = await fetchOriginal(apiOrigin + pathAndQuery, { credentials: 'omit', signal: controller.signal });
+      if (!response.ok) {
+        let message = '';
+        try { message = (await response.json())?.error || ''; } catch {}
+        const err = Error(message || ('La pasarela respondió HTTP ' + response.status + '.'));
+        err.status = response.status;
+        throw err;
+      }
+      return { bytes: new Uint8Array(await response.arrayBuffer()), mime: response.headers.get('content-type') || '' };
+    } finally { clearTimeout(timer); signal?.removeEventListener('abort', leave); }
+  };
+  // En Cloud Run (HTTP/2), cada lectura rápida va en paralelo sin esperar a la más lenta de un «lote».
+  const batched = (signal, name, ...args) => isCloudRun ? rpc(signal, name, ...args) : new Promise((resolve, reject) => {
     if (signal?.aborted) { reject(signal.reason); return; }
     const item = {signal, name, args, resolve, reject};
     signal?.addEventListener('abort', () => reject(signal.reason), {once: true});
@@ -152,6 +173,10 @@
   const image = async (path, position, id, signal, width) => {
     const imageId = id || (await work(path, signal)).pages.find(p => p.position === Number(position))?.imageId;
     if (!imageId) throw Error('No se ha encontrado la imagen de la página.');
+    if (isCloudRun) {
+      const q = '/image?idImagen=' + encodeURIComponent(imageId) + (width ? '&ancho=' + encodeURIComponent(String(width)) : '');
+      return (await fetchBinary(q, signal)).bytes;
+    }
     return resource('jpeg', path, position, imageId, signal, width);
   };
   globalThis.gdpReferenceImage = async url => {
@@ -840,11 +865,19 @@
         case '/api/work': return json(await work(path, signal));
         case '/api/page': return json(await page(path, position, id, p.get('query') || '', p.get('part') || '', signal));
         case '/api/media': {
+          if (isCloudRun) {
+            const media = await fetchBinary('/media?url=' + encodeURIComponent(p.get('url') || ''), signal);
+            return new Response(media.bytes, {headers:{'Content-Type':media.mime || 'image/jpeg'}});
+          }
           const media = await rpc(signal, 'imagenReferencia', p.get('url'));
           return new Response(decode(media.base64), {headers:{'Content-Type':media.mime}});
         }
         case '/api/pdf': {
           if (!/^\d{1,12}$/.test(id || '')) return json({error:'Identificador de PDF no válido.'},400);
+          if (isCloudRun) {
+            const pdf = await fetchBinary('/pdf?id=' + encodeURIComponent(id), signal);
+            return new Response(pdf.bytes, {headers:{'Content-Type':pdf.mime || 'application/pdf'}});
+          }
           const pdf = await rpc(signal, 'pdfReferencia', id);
           return new Response(decode(pdf.base64), {headers:{'Content-Type':'application/pdf'}});
         }
@@ -857,7 +890,7 @@
       }
     } catch (error) {
       if (signal?.aborted) throw signal.reason;
-      return json({ error: error.message || 'Galiciana no está disponible.' }, 502);
+      return json({ error: error.message || 'Galiciana no está disponible.' }, error?.status || 502);
     }
   };
 })();

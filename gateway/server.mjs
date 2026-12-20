@@ -9,6 +9,10 @@
 import http from 'node:http';
 import crypto from 'node:crypto';
 import fs from 'node:fs/promises';
+import zlib from 'node:zlib';
+import { promisify } from 'node:util';
+
+const gzipAsync = promisify(zlib.gzip);
 
 // ── Configuración ─────────────────────────────────────────────────────────────
 
@@ -972,14 +976,78 @@ function corsHeaders(req) {
   return headers;
 }
 
-function sendJson(req, res, status, payload) {
-  const body = JSON.stringify(payload);
+async function sendJson(req, res, status, payload) {
+  const raw = Buffer.from(JSON.stringify(payload), 'utf8');
+  const acceptGzip = /\bgzip\b/i.test(String(req.headers['accept-encoding'] || ''));
+  const useGzip = acceptGzip && raw.length > 4096;
+  const body = useGzip ? await gzipAsync(raw) : raw;
+  const cors = corsHeaders(req);
+  const vary = [cors.Vary, 'Accept-Encoding'].filter(Boolean).join(', ');
   res.writeHead(status, {
     'Content-Type': 'application/json; charset=utf-8',
-    'Content-Length': Buffer.byteLength(body, 'utf8'),
-    ...corsHeaders(req),
+    'Content-Length': body.length,
+    ...cors,
+    Vary: vary,
+    ...(useGzip ? { 'Content-Encoding': 'gzip' } : {}),
   });
   res.end(body);
+}
+
+async function sendBinaryFromGaliciana(req, res, targetUrl, kind, maxBytes, timeoutMs) {
+  const respuesta = await conReintento(() => fetchGaliciana(targetUrl, {}, timeoutMs));
+  if (respuesta.status !== 200) {
+    await sendJson(req, res, respuesta.status === 404 ? 404 : 502, {
+      ok: false,
+      error: kind === 'pdf' ? 'Galiciana no devolvió el PDF.' : 'Galiciana no devolvió la imagen.',
+    });
+    return;
+  }
+  const declaredLength = Number(respuesta.headers.get('content-length') || 0);
+  if (declaredLength > maxBytes) {
+    try { await respuesta.body?.cancel(); } catch {}
+    await sendJson(req, res, 413, { ok: false, error: 'Archivo demasiado grande para la pasarela.' });
+    return;
+  }
+  const buffer = Buffer.from(await respuesta.arrayBuffer());
+  if (buffer.length > maxBytes) {
+    await sendJson(req, res, 413, { ok: false, error: 'Archivo demasiado grande para la pasarela.' });
+    return;
+  }
+  let mime = '';
+  if (kind === 'pdf') {
+    if (buffer.subarray(0, 5).toString('ascii') === '%PDF-') mime = 'application/pdf';
+  } else {
+    const isJpeg = buffer[0] === 0xff && buffer[1] === 0xd8;
+    const isPng = buffer[0] === 0x89 && buffer[1] === 0x50 && buffer[2] === 0x4e && buffer[3] === 0x47;
+    if (isJpeg) mime = 'image/jpeg';
+    else if (isPng && kind === 'media') mime = 'image/png';
+  }
+  if (!mime) {
+    await sendJson(req, res, 502, {
+      ok: false,
+      error: kind === 'pdf' ? 'Formato o tamaño de PDF no admitido.' : 'Formato o tamaño de imagen no admitido.',
+    });
+    return;
+  }
+  const etag = '"' + crypto.createHash('sha256').update(buffer).digest('base64url').slice(0, 22) + '"';
+  const cors = corsHeaders(req);
+  if (req.headers['if-none-match'] === etag) {
+    res.writeHead(304, {
+      ...cors,
+      'Cache-Control': 'public, max-age=86400',
+      ETag: etag,
+    });
+    res.end();
+    return;
+  }
+  res.writeHead(200, {
+    ...cors,
+    'Content-Type': mime,
+    'Content-Length': buffer.length,
+    'Cache-Control': 'public, max-age=86400',
+    ETag: etag,
+  });
+  res.end(buffer);
 }
 
 function readBody(req, limitBytes) {
@@ -1054,7 +1122,7 @@ const server = http.createServer(async (req, res) => {
   }
 
   if (req.method === 'GET' && (url.pathname === '/' || url.pathname === '/health' || url.pathname === '/api/health')) {
-    sendJson(req, res, 200, {
+    await sendJson(req, res, 200, {
       ok: true,
       service: 'gdpeto-api',
       apiVersion: 1,
@@ -1064,9 +1132,56 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
+  // Rutas binarias directas (sin base64 ni el límite de 2,8 MB de la pasarela anterior)
+  if (req.method === 'GET' && (url.pathname === '/media' || url.pathname === '/image' || url.pathname === '/pdf')) {
+    if (!allowRate(clientIp(req))) {
+      await sendJson(req, res, 429, { ok: false, error: 'Demasiadas peticiones. Espera un momento.' });
+      return;
+    }
+    try {
+      if (url.pathname === '/media') {
+        const target = url.searchParams.get('url') || '';
+        if (target.length > 2_048 || !IMAGEN_URL_RE.test(target)) {
+          await sendJson(req, res, 400, { ok: false, error: 'Ruta de imagen no admitida.' });
+          return;
+        }
+        await sendBinaryFromGaliciana(req, res, target, 'media', 24 * 1024 * 1024, 45_000);
+        return;
+      }
+      if (url.pathname === '/image') {
+        const id = url.searchParams.get('idImagen') || '';
+        if (!NUM_1_12_RE.test(id)) {
+          await sendJson(req, res, 400, { ok: false, error: 'Identificador o página no válidos.' });
+          return;
+        }
+        const ancho = anchoJpeg(url.searchParams.get('ancho'));
+        const target = `${GALICIANA_HOST}/es/catalogo_imagenes/imagen_id.do?idImagen=${id}&formato=jpg&ancho=${ancho}`;
+        await sendBinaryFromGaliciana(req, res, target, 'image', 24 * 1024 * 1024, 45_000);
+        return;
+      }
+      if (url.pathname === '/pdf') {
+        const id = url.searchParams.get('id') || '';
+        if (!NUM_1_12_RE.test(id)) {
+          await sendJson(req, res, 400, { ok: false, error: 'Identificador de PDF no válido.' });
+          return;
+        }
+        const target = `${GALICIANA_HOST}/es/catalogo_imagenes/imagen_id.do?idImagen=${id}`;
+        await sendBinaryFromGaliciana(req, res, target, 'pdf', 32 * 1024 * 1024, 60_000);
+        return;
+      }
+    } catch (error) {
+      anotarFallo(url.pathname === '/pdf' ? 'pdfReferencia' : 'imagenReferencia');
+      await sendJson(req, res, 502, {
+        ok: false,
+        error: error && error.message ? error.message : 'Galiciana no está disponible.',
+      });
+      return;
+    }
+  }
+
   if (req.method === 'POST' && (url.pathname === '/' || url.pathname === '/exec')) {
     if (!allowRate(clientIp(req))) {
-      sendJson(req, res, 429, { ok: false, error: 'Demasiadas peticiones. Espera un momento.' });
+      await sendJson(req, res, 429, { ok: false, error: 'Demasiadas peticiones. Espera un momento.' });
       return;
     }
     let nombre;
@@ -1081,10 +1196,10 @@ const server = http.createServer(async (req, res) => {
       nombre = request.name;
       const value = nombre === 'lote' ? await lote(...request.args) : await llamar(nombre, request.args);
       if (value && value.error) anotarFallo(nombre);
-      sendJson(req, res, 200, { ok: true, value });
+      await sendJson(req, res, 200, { ok: true, value });
     } catch (error) {
       anotarFallo(nombre);
-      sendJson(req, res, 200, {
+      await sendJson(req, res, 200, {
         ok: false,
         error: error && error.message ? error.message : 'Galiciana no está disponible.',
       });
@@ -1092,7 +1207,7 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
-  sendJson(req, res, 404, { ok: false, error: 'Ruta no encontrada.' });
+  await sendJson(req, res, 404, { ok: false, error: 'Ruta no encontrada.' });
 });
 
 // Exportar solo para pruebas locales opcionales sin arrancar el socket

@@ -27,8 +27,23 @@ export async function simulate(context, log, slow = () => 0, options = {}) {
   await context.route(url => /^https?:$/.test(url.protocol) && url.hostname !== '127.0.0.1', async route => {
     const request = route.request(), url = new URL(request.url());
     if (url.hostname === 'script.google.com' || url.hostname.endsWith('.run.app')) {
-      const {name, args} = JSON.parse(request.postData());
       const cors = {'access-control-allow-origin': '*'};
+      if (request.method() === 'GET') {
+        if (url.pathname === '/health' || url.pathname === '/api/health') {
+          return route.fulfill({json: {ok: true, service: 'gdpeto-api', apiVersion: 1}, headers: cors});
+        }
+        if (url.pathname === '/media' && /imagen_id/.test(url.searchParams.get('url') || '')) {
+          return route.fulfill({contentType: 'image/jpeg', body: Buffer.from(paxinaJpeg, 'base64'), headers: cors});
+        }
+        if (url.pathname === '/image') {
+          return route.fulfill({contentType: 'image/jpeg', body: Buffer.from(paxinaJpeg, 'base64'), headers: cors});
+        }
+        if (url.pathname === '/pdf' && url.searchParams.get('id') === '8001' && options.pdf) {
+          return route.fulfill({contentType: 'application/pdf', body: Buffer.from(options.pdf, 'base64'), headers: cors});
+        }
+        return route.fulfill({status: 404, json: {ok: false, error: 'Non atopado.'}, headers: cors});
+      }
+      const {name, args} = JSON.parse(request.postData());
       // What the gateway answers to one call; «lote» (several quick reads in one request) answers each the same way.
       let logged = false;
       const reply = async (name, args) => {

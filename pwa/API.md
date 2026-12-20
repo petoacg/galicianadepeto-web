@@ -8,8 +8,11 @@ El contrato es compatible 1:1 con `pwa/experiments/apps-script-reference/transpo
 
 - `GET /`, `GET /health`, `GET /api/health` → estado JSON del servicio (`ok`, `service`, `apiVersion`, `cacheEntries`, `cacheMB`).
 - `GET /exec` → página HTML mínima que enlaza a `https://petoacg.github.io/galicianadepeto-web/`.
+- `GET /media?url=...` → descarga binaria directa de miniaturas y portadas JPEG/PNG oficiales (máx. 24 MB, `Cache-Control: public, max-age=86400` y `ETag`).
+- `GET /image?idImagen=...&ancho=...` → descarga binaria directa de páginas JPEG sin codificación base64 ni límite de 2,8 MB (máx. 24 MB, `Cache-Control` 24 h y `ETag`).
+- `GET /pdf?id=...` → descarga binaria directa de PDFs oficiales (máx. 32 MB, `Cache-Control` 24 h y `ETag`).
 - `OPTIONS *` → respuesta CORS preflight para los orígenes permitidos (`ALLOWED_ORIGINS`).
-- `POST /`, `POST /exec` → llamada RPC con cuerpo JSON `{ "name": "<operación>", "args": [...] }`. Devuelve siempre `{ "ok": true, "value": ... }` o `{ "ok": false, "error": "..." }`.
+- `POST /`, `POST /exec` → llamada RPC con cuerpo JSON `{ "name": "<operación>", "args": [...] }` y compresión `gzip` nativa cuando la respuesta supera 4 KB y el cliente la admite. Devuelve siempre `{ "ok": true, "value": ... }` o `{ "ok": false, "error": "..." }`.
 
 ## Operaciones RPC (`name`)
 

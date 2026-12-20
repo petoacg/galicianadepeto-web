@@ -9,7 +9,7 @@ export interface PageImage {url: string; width: number; height: number;
    * downloaded a second time when the reader turned to it a few seconds later. */
   hold?: HTMLImageElement}
 
-const KEEP = 5;
+const keepLimit = () => (navigator as Navigator & {connection?: {saveData?: boolean}}).connection?.saveData ? 5 : 9;
 const images = new Map<string, PageImage>();
 const reading = new Map<string, {image: HTMLImageElement; request: Promise<PageImage>}>();
 
@@ -63,7 +63,8 @@ export function forgetPage(key: string) {
 function keep(key: string, image: PageImage) {
   images.delete(key);
   images.set(key, image);
-  while (images.size > KEEP) {
+  const limit = keepLimit();
+  while (images.size > limit) {
     const [oldest, old] = images.entries().next().value as [string, PageImage];
     images.delete(oldest);
     if (old.url.startsWith('blob:')) URL.revokeObjectURL(old.url);
@@ -73,6 +74,7 @@ function keep(key: string, image: PageImage) {
 function loadImage(url: string, image = new Image()): Promise<PageImage> {
   return new Promise((resolve, reject) => {
     image.referrerPolicy = 'no-referrer';
+    image.decoding = 'async';
     image.onload = () => resolve({url, width: image.naturalWidth, height: image.naturalHeight, hold: image});
     image.onerror = () => reject(new Error('load'));
     image.src = url;

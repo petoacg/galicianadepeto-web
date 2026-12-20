@@ -53,12 +53,16 @@ export const errorText=(e:unknown)=>{const shown=e instanceof Error?friendlyErro
 /**
  * The published web reaches Galiciana through the Cloud Run gateway, whose cold start and first
  * the slow part. When someone starts a search (focus on the field), one tiny request opens that
- * way in advance, once per visit, so the real search does not pay for it. The gateway answers it
- * with «Operación no admitida» at once; nothing reaches Galiciana.
+ * way in advance, once per visit, so the real search does not pay for it. Cloud Run replies
+ * immediately via GET /health without logging an error; older scripts keep the POST fallback.
  */
 let warmed=false;
 export function warmUp(){
  const endpoint=(globalThis as {gdpAppsScriptEndpoint?:string}).gdpAppsScriptEndpoint;
  if(warmed||!endpoint||!navigator.onLine)return;warmed=true;
+ if(/^https:\/\/[^/]+\.run\.app\//.test(endpoint)){
+  void fetch(new URL('/health',endpoint).href,{credentials:'omit',priority:'low'} as RequestInit).catch(()=>{});
+  return;
+ }
  void fetch(endpoint,{method:'POST',credentials:'omit',headers:{'Content-Type':'text/plain;charset=UTF-8'},body:JSON.stringify({name:'calentar',args:[]}),priority:'low'} as RequestInit).catch(()=>{});
 }

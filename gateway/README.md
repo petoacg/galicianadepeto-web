@@ -23,7 +23,10 @@ Los cambios en `gateway/` despliegan el servicio en Cloud Run mediante el activa
 
 - `GET /`, `GET /health`, `GET /api/health` → estado JSON del servicio (`ok`, `service`, `apiVersion`, tamaño de caché).
 - `GET /exec` → página HTML mínima que redirige visualmente a `https://petoacg.github.io/galicianadepeto-web/`.
-- `POST /`, `POST /exec` → operaciones RPC (`buscarReferencia`, `recursoReferencia`, `catalogoReferencia`, `imagenReferencia`, `pdfReferencia`, `leerRecomendaciones`, `publicarRecomendaciones`, `lote`).
+- `GET /media?url=...` → descarga binaria directa de miniaturas y portadas JPEG/PNG permitidas (máx. 24 MB, `Cache-Control` 24 h y `ETag`).
+- `GET /image?idImagen=...&ancho=...` → descarga binaria directa de páginas JPEG sin codificar en base64 ni límite de 2,8 MB (máx. 24 MB, `Cache-Control` 24 h y `ETag`).
+- `GET /pdf?id=...` → descarga binaria directa de PDFs oficiales (máx. 32 MB, `Cache-Control` 24 h y `ETag`).
+- `POST /`, `POST /exec` → operaciones RPC (`buscarReferencia`, `recursoReferencia`, `catalogoReferencia`, `imagenReferencia`, `pdfReferencia`, `leerRecomendaciones`, `publicarRecomendaciones`, `lote`), con compresión `gzip` nativa cuando la respuesta supera 4 KB y el cliente la admite.
 
 ## Variables de entorno en Cloud Run
 
