@@ -2256,12 +2256,17 @@ html[data-input=keyboard] body .native-about details.about-preference>.about-dis
 .archive-preview:has(.passage-flag){position:relative}
 .passage-flag{position:absolute;left:2px;top:15%;border:7px solid transparent;border-left:11px solid #99391e;filter:drop-shadow(0 0 1px white)}
 .passage-layer{--passage-fill:#ffb93721;position:absolute;inset:0;pointer-events:none;z-index:3}
-.passage-layer.editing{pointer-events:auto;touch-action:none;cursor:crosshair}
+.passage-layer.editing{pointer-events:auto;touch-action:none;cursor:crosshair;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .passage-layer i{position:absolute;box-sizing:border-box;pointer-events:none;border-left:3px solid #99391e;box-shadow:-1px 0 #fff8df}
 .passage-layer i:before{content:'';position:absolute;top:-2px;left:-13px;border:6px solid transparent;border-left:9px solid #99391e;filter:drop-shadow(0 0 1px white)}
 .passage-layer i.pin{border:none}
 .passage-layer i.pin:before{top:-6px;left:-10px}
-.passage-layer.editing .selected:not(.pin){background:var(--passage-fill);outline:1px solid #99391e}
+/* 20 dec (Pedro's video): under the pen the passages keep their fill, so what a tap would take is seen; the selected one adds its outline. */
+.passage-layer.editing i:not(.pin){background:var(--passage-fill)}
+.passage-layer.editing .selected:not(.pin){outline:1px solid #99391e}
+/* The stroke being drawn: written straight from the pointer, without a render per move. */
+.passage-layer .passage-ghost{position:absolute;box-sizing:border-box;pointer-events:none;border-left:3px solid #99391e;box-shadow:-1px 0 #fff8df;background:var(--passage-fill);outline:1px solid #99391e}
+.passage-layer .passage-ghost[hidden]{display:none}
 .passage-layer:not(.editing) i{border:none;box-shadow:none;outline:none}
 .passage-layer:not(.editing) i:not(.pin){background:var(--passage-fill);border-radius:2px}
 .passage-layer:not(.editing) i:not(.selected):before{opacity:.55}
@@ -2269,7 +2274,7 @@ html[data-input=keyboard] body .native-about details.about-preference>.about-dis
 .passage-layer:not(.editing) i.edge:not(.pin):before{left:0}
 .passage-layer[data-hidden]{opacity:0}
 @media(prefers-reduced-motion:no-preference){.passage-layer:not(.editing){transition:opacity 150ms ease-out}}
-.passage-layer.editing i:not(.selected){opacity:.55}
+.passage-layer.editing i:not(.selected):before{opacity:.55}
 .m3-snackbar:has(button+button){flex-wrap:wrap;justify-content:flex-end;gap:2px}
 .m3-snackbar:has(button+button) span{min-width:105px}
 .pdf-paper{position:relative;width:max-content;margin:auto}

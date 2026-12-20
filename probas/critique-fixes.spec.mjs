@@ -427,10 +427,13 @@ test('O Subliñador garda cada trazo ao soltar, sen mover a páxina, e permite q
   await page.mouse.move(box.x+215,box.y+245,{steps:5});
   await page.mouse.up();
   await expect(layer.locator('i')).toHaveCount(1);
-  await expect(page.locator('.passage-layer.editing')).toHaveCount(0);
-  await expect(pen).toHaveAttribute('aria-pressed','false');
+  // 20 dec (Pedro's video): saving keeps the pen on; only the person turns it off.
+  await expect(page.locator('.passage-layer.editing')).toHaveCount(1);
+  await expect(pen).toHaveAttribute('aria-pressed','true');
   await expect(page.locator('.m3-snackbar:not([aria-hidden])')).toContainText('Subliñado gardado');
   expect(await where()).toEqual(before);
+  await pen.click();
+  await expect(pen).toHaveAttribute('aria-pressed','false');
   const fragment=layer.locator('i:not(.pin)');
   await expect(fragment).not.toHaveCSS('background-color','rgba(0, 0, 0, 0)');
   await expect(fragment).toHaveCSS('border-left-width','0px');
@@ -543,8 +546,8 @@ test('Estoxo conserva o encadre e permite revisar unha cita antes de gardar',asy
   await text.fill('CORRECCIÓN');
   await page.keyboard.press('Escape');
   await expect(text).toBeHidden();
-  // Back to the passage: the pen, a tap on it, and «Citar» again keep the draft.
-  await pen.click();
+  // Back to the passage: the pen is still on; a tap on it and «Citar» again keep the draft.
+  await expect(pen).toHaveAttribute('aria-pressed','true');
   const mark=await page.locator('.passage-layer i').boundingBox();
   await page.mouse.click(mark.x+mark.width/2,mark.y+mark.height/2);
   await cite.click();

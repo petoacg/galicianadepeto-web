@@ -49,6 +49,7 @@ for(const scale of [1,1.15]) for(const lang of ['gl','es']) test(`os contadores 
  await expect(snack).toContainText(lang==='gl'?'Subliñado gardado':'Subrayado guardado');
  await expect(snack.getByRole('button',{name:lang==='gl'?'Desfacer':'Deshacer'})).toBeVisible();
  await fits(snack.locator('button'));
+ await pen.click();
  await count.click();
  await expect(page.getByRole('alertdialog',{name:lang==='gl'?'Ir á páxina':'Ir a la página'})).toBeVisible();
 });
@@ -98,7 +99,8 @@ test('o Subliñador non move a páxina nin cambia o tamaño da Mesa en ningún p
  let b=await layer.boundingBox();
  await page.mouse.move(b.x+b.width*.1,b.y+b.height*.3);await page.mouse.down();await page.mouse.move(b.x+b.width*.45,b.y+b.height*.36,{steps:5});await page.mouse.up();
  await expect(layer.locator('i')).toHaveCount(1);steps.push(await where());
- await pen.click();await page.locator('.passage-layer.editing').waitFor();
+ // The pen stays on after saving (20 dec, Pedro's video).
+ await expect(pen).toHaveAttribute('aria-pressed','true');
  const mark=await layer.locator('i').boundingBox();await page.mouse.click(mark.x+mark.width/2,mark.y+mark.height/2);
  await expect(page.locator('.m3-snackbar:not([aria-hidden])')).toContainText('Subliñado 1 de 1');steps.push(await where());
  await page.locator('.m3-snackbar:not([aria-hidden])').getByRole('button',{name:'Quitar este subliñado'}).click();

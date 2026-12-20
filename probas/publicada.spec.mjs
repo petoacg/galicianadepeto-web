@@ -520,9 +520,11 @@ test('una obra que solo está en PDF se lee y se amplía en el visor', async ({a
   await page.locator('.research-tools .pen').click();
   const sheet=await page.locator('.pdf-paper .passage-layer.editing').boundingBox();
   await page.mouse.move(sheet.x+40,sheet.y+70);await page.mouse.down();await page.mouse.move(sheet.x+90,sheet.y+100,{steps:4});await page.mouse.up();
-  await expect(page.locator('.pdf-paper .passage-layer.editing')).toHaveCount(0);
+  await expect(page.locator('.pdf-paper .passage-layer.editing')).toHaveCount(1);
   await expect(page.locator('.pdf-paper .passage-layer i')).toHaveCount(1);
   await expect(page.locator('.m3-snackbar:not([aria-hidden])')).toContainText('Subliñado gardado');
+  await page.locator('.research-tools .pen').click();
+  await expect(page.locator('.pdf-paper .passage-layer.editing')).toHaveCount(0);
   await page.emulateMedia({reducedMotion:'reduce'});
   const kit=async()=>{await page.getByRole('button',{name:'Estoxo'}).click();await page.getByRole('button',{name:'Amosar os meus subliñados'}).click()};
   await kit();
