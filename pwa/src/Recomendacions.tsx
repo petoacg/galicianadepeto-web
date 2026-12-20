@@ -98,7 +98,7 @@ function RecoCard({reco, onOpen, eager, place}: {reco: Reco; onOpen?: () => void
     {reco.note && <span className="house-rec-note">{reco.note}</span>}
     <span className="house-rec-source"><strong>{title}</strong>{publication && <small>{publication}</small>}</span>
   </>;
-  return onOpen ? <button ref={button} type="button" className="house-rec" aria-label={accessibleName} onClick={() => {
+  return onOpen ? <button ref={button} type="button" className="house-rec" data-cover={'reco:' + frameKey(reco)} aria-label={accessibleName} onClick={() => {
     if (imageId) void preloadPage(path, position, imageId, 'open').catch(() => {});
     onOpen();
   }}>{body}</button> : <div className="house-rec">{body}</div>;

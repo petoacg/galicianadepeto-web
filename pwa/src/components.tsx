@@ -229,7 +229,7 @@ export function useContentArrival(ready:boolean,selector:string){
   if(!ready||seen.current)return;seen.current=true;
   if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
   const offset=keyboardInput()?'none':'translateY(6px)';
-  Array.from(document.querySelectorAll(selector)).slice(0,4).forEach((row,i)=>row.animate?.([{opacity:.55,transform:offset},{opacity:1,transform:'none'}],{duration:200,delay:i*20,easing:'cubic-bezier(.23,1,.32,1)',fill:'backwards'}));
+  Array.from(document.querySelectorAll(selector)).slice(0,6).forEach((row,i)=>row.animate?.([{opacity:.5,transform:offset},{opacity:1,transform:'none'}],{duration:210,delay:i*24,easing:'cubic-bezier(.23,1,.32,1)',fill:'backwards'}));
  },[ready,selector]);
 }
 

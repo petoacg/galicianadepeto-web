@@ -39,18 +39,27 @@ let lastIndex=0,lastScreen='',lastFolder:unknown,arriving:Animation[]=[],viaTab=
 const markTabChange=()=>{viaTab=true;setTimeout(()=>{viaTab=false},400)};
 const EASE_OUT='cubic-bezier(.23,1,.32,1)';
 function motionMs(token:string,fallback:number){const value=parseFloat(getComputedStyle(document.documentElement).getPropertyValue(token));return Number.isFinite(value)?value:fallback}
-// Reuse the decoded cover. Never wait for the full scan or animate a zoomed page.
-let coverPath='';
+// Reuse any decoded card cover (Hoxe, Recomendacións, Search, Gardados) for shared flight into the viewer and back.
+let coverKey='',clickedCover='';
+if(typeof document!=='undefined'){
+ document.addEventListener('click',e=>{
+  const el=e.target instanceof Element?e.target.closest('[data-cover]'):null;
+  clickedCover=el?(el.getAttribute('data-cover')||''):'';
+ },true);
+}
 function coverTransition(next:Route,back:boolean){
  const hit=next.screen==='viewer'?next.hit as Hit:undefined;
- const path=hit?.fromToday?.path??(back&&next.screen==='home'?coverPath:'');
- coverPath=hit?.position===1?path:'';
- if(!path||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
- const card=`[data-cover="${CSS.escape(path)}"] img`;
+ const leavingKey=back&&next.screen!=='viewer'?coverKey:'';
+ const key=hit?(hit.fromToday?.path||clickedCover):leavingKey;
+ if(hit){coverKey=key;clickedCover='';}
+ else if(back)coverKey='';
+ if(!key||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ const card=`[data-cover="${CSS.escape(key)}"] img`;
  const source=document.querySelector(hit?card:'.facsimile');
  if(!source)return;
  const from=source.getBoundingClientRect();
  if(!from.width||from.width>innerWidth+1||from.bottom<0||from.top>innerHeight)return;
+ const isFragment=!!hit&&!!source.closest('.house-rec-image.fragment');
  return ()=>{
   const img=(hit?source:document.querySelector(card)) as HTMLImageElement|null;
   const viewer=hit?document.querySelector('.native-viewer'):null;
@@ -59,7 +68,7 @@ function coverTransition(next:Route,back:boolean){
   if(!img?.naturalWidth||!to?.width||to.bottom<0||to.top>innerHeight)return false;
   const ghost=img.cloneNode() as HTMLImageElement;
   ghost.className='cover-flight';ghost.alt='';ghost.loading='eager';
-  ghost.style.cssText=`position:fixed;pointer-events:none;z-index:${viewer?2:20};object-fit:cover;object-position:top;transform-origin:0 0;left:${to.x}px;top:${to.y}px;width:${to.width}px;height:${to.height}px`;
+  ghost.style.cssText=`position:fixed;pointer-events:none;z-index:${viewer?2:20};object-fit:cover;object-position:${isFragment?'center':'top'};transform-origin:0 0;left:${to.x}px;top:${to.y}px;width:${to.width}px;height:${to.height}px;border-radius:${hit?'6px':'2px'}`;
   (viewer??document.body).append(ghost);
   const duration=motionMs('--motion-viewer-arrival',240);
   const a=ghost.animate([{transform:`translate(${from.x-to.x}px,${from.y-to.y}px) scale(${from.width/to.width},${from.height/to.height})`},{transform:'none'}],{duration,easing:EASE_OUT});

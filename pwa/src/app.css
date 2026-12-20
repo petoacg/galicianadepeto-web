@@ -933,8 +933,8 @@ html:not(:fullscreen) body .app{--bottom-inset:env(safe-area-inset-bottom,0px)}
 /* A shared motion scale keeps route changes and the viewer's layered tools in step. */
 :root{--motion-route:220ms;--motion-route-tab:180ms;--motion-viewer-arrival:240ms;--motion-menu:160ms;--motion-dialog:180ms;--motion-sheet:260ms;--motion-sheet-exit:220ms;--motion-handoff:220ms;--motion-note:240ms}
 @keyframes m3-fade-in{from{opacity:0}}
-@keyframes m3-menu-in{from{transform:scale(.95)}}
-@keyframes m3-dialog-in{from{transform:scale(.95)}}
+@keyframes m3-menu-in{from{transform:translateY(-4px) scale(.96)}}
+@keyframes m3-dialog-in{from{transform:translateY(8px) scale(.96)}}
 .m3-menu{animation:m3-menu-in var(--motion-menu) var(--ease-out),m3-fade-in var(--motion-menu) var(--ease-out)}
 /* The catalogue's own dialogs (letter, year, image) arrive like the others: centred, from .95, never from nothing. */
 .modal-backdrop{animation:m3-fade-in var(--motion-dialog) var(--ease-out)}
@@ -2407,3 +2407,38 @@ html[data-input=keyboard] body .native-about details.about-preference>.about-dis
 .collection-work.contain .collection-preview{background:#fff}
 .collection-work.contain .collection-preview>.thumbnail{object-fit:contain;padding:6px}
 .native-viewer .viewer-header{padding-block:8px 12px}
+
+/* 20 dic 2026: pulido editorial de movemento (post-Cloud Run). Só transform/opacity/backdrop-filter. */
+@keyframes gdp-nav-pill{from{transform:scaleX(.72)}to{transform:scaleX(1)}}
+@keyframes gdp-empty-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.bottom-nav button>span{transition:background-color 180ms var(--ease-out),transform 160ms var(--ease-out)}
+.bottom-nav button.active>span{animation:gdp-nav-pill 200ms var(--ease-out)}
+.bottom-nav button:active>span{transform:scale(.94)}
+@supports (backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px)){
+ :is(.m3-sheet-veil,.m3-dialog-scrim,.modal-backdrop){-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+}
+@media (prefers-reduced-transparency:reduce),(prefers-contrast:more){
+ :is(.m3-sheet-veil,.m3-dialog-scrim,.modal-backdrop){-webkit-backdrop-filter:none;backdrop-filter:none}
+}
+:is(.skeleton-thumb,.skeleton-line){position:relative;overflow:hidden}
+:is(.skeleton-thumb,.skeleton-line)::after{content:'';position:absolute;inset:0;background:linear-gradient(100deg,transparent 25%,color-mix(in srgb,var(--ink) 7%,transparent) 50%,transparent 75%);transform:translateX(-100%);animation:gdp-shimmer 1.35s var(--ease-loop) infinite}
+.skeleton-row{animation:none}
+:is(.empty,.archive-empty,.catalogue-empty,.archive-first){animation:gdp-empty-in 220ms var(--ease-out) both}
+.house-rec-image{transition:transform 180ms var(--ease-out),box-shadow 180ms var(--ease-out)}
+@media (hover:hover) and (pointer:fine){
+ .house-rec:hover .house-rec-image{transform:translateY(-2px);box-shadow:0 6px 18px color-mix(in srgb,var(--ink) 12%,transparent)}
+ :is(.on-this-day-card,.explore-masthead,.explore-shelf-item,.native-continue,.archive-folder-row):hover{filter:brightness(1.03)}
+}
+@media (prefers-reduced-motion:no-preference){
+ .on-this-day-card{transition:transform 160ms var(--ease-out)}
+ .on-this-day-card:active{transform:scale(.98)}
+}
+@media (prefers-reduced-motion:reduce){
+ .bottom-nav button>span{transition:background-color 140ms linear}
+ .bottom-nav button.active>span,.bottom-nav button:active>span,.on-this-day-card:active{animation:none;transform:none}
+ :is(.skeleton-thumb,.skeleton-line)::after{animation:none;opacity:0}
+ :is(.empty,.archive-empty,.catalogue-empty,.archive-first){animation:m3-fade-in 140ms linear both}
+ .house-rec-image{transition:none}
+ .house-rec:hover .house-rec-image{transform:none;box-shadow:none}
+}
+html[data-input=keyboard] .bottom-nav button.active>span,html[data-input=keyboard] :is(.empty,.archive-empty,.catalogue-empty,.archive-first){animation:none}
