@@ -1,0 +1,35 @@
+name: Comprobar ventana de hoxe
+
+on:
+  schedule:
+    - cron: '0 8 1 * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  comprobar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Comprobar días restantes en pwa/public/hoxe/
+        run: |
+          node -e '
+            const fs = require("node:fs");
+            const dir = "pwa/public/hoxe";
+            const files = fs.readdirSync(dir).filter(f => /^\d{4}-\d{2}\.json$/.test(f)).sort();
+            if (!files.length) throw new Error("Non hai ficheiros AAAA-MM.json en " + dir);
+            const last = JSON.parse(fs.readFileSync(dir + "/" + files.at(-1), "utf8"));
+            const lastDay = Object.keys(last).sort().at(-1);
+            if (!lastDay) throw new Error("O último mes está baleiro: " + files.at(-1));
+            const daysLeft = Math.floor((new Date(lastDay + "T12:00:00Z") - Date.now()) / 86400000);
+            console.log("Último día precalculado:", lastDay, "(" + daysLeft + " días restantes)");
+            if (daysLeft < 60) {
+              console.error("::error::Quedan menos de 60 días en pwa/public/hoxe/. Executa scripts/hoxe-precalcular.mjs e scripts/hoxe-miniaturas.mjs.");
+              process.exit(1);
+            }
+          '

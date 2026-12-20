@@ -106,17 +106,22 @@ async function asset(request) {
   return response;
 }
 // «Tal día»: as portadas propias (hoxe/mini/) non cambian; unha vez vistas ábrense ao momento e sen rede.
-// Van á parte, para que unha versión nova non as borre; quedan as 30 últimas.
+// Van á parte, para que unha versión nova non as borre; mantense unha caché LRU das 60 últimas usadas.
 async function cover(request) {
   const cache = await caches.open('gdp-portadas');
   const hit = await cache.match(request);
-  if (hit) return hit;
+  if (hit) {
+    // Reinsertar para marcarla como usada recentemente (LRU real en orde de chaves).
+    await cache.delete(request).catch(() => {});
+    await cache.put(request, hit.clone()).catch(() => {});
+    return hit;
+  }
   // A cover never seen, without network: «Sen miniatura», with no error in the page.
   const response = await fetch(request).catch(offline);
   if (response.ok) {
     await cache.put(request, response.clone()).catch(() => {});
     const keys = await cache.keys();
-    await Promise.all(keys.slice(0, Math.max(0, keys.length - 30)).map(old => cache.delete(old)));
+    await Promise.all(keys.slice(0, Math.max(0, keys.length - 60)).map(old => cache.delete(old)));
   }
   return response;
 }

@@ -146,7 +146,13 @@ export default function Viewer({onDay,archiveRef,hit,onBack,onChange,quiet=false
   if(e.defaultPrevented||e.altKey||e.ctrlKey||e.metaKey||e.isComposing)return;
   const t=e.target as HTMLElement|null;if(t?.closest('input,textarea,select,[contenteditable],[role=dialog],[role=alertdialog],.m3-sheet'))return;
   if(actions||kit||manual||goTo||clip||cropping||marking||personal||text||document.querySelector('.m3-sheet,[role=dialog],[role=alertdialog]'))return;
+  if(e.key==='?'){e.preventDefault();window.dispatchEvent(new Event('gdpeto-open-shortcuts'));return}
+  if(e.key==='s'||e.key==='S'){e.preventDefault();if(!saving)void toggleSaved();return}
+  if(e.key==='f'||e.key==='F'){if(fullscreenSupported()||document.fullscreenElement){e.preventDefault();void(document.fullscreenElement?exitFullscreen():enterFullscreen())}return}
   if(pdfOnly)return;
+  if(e.key==='t'||e.key==='T'){e.preventDefault();setText(true);return}
+  if(e.key==='n'||e.key==='N'){if(count>1){e.preventDefault();goMatch(true)}return}
+  if(e.key==='p'||e.key==='P'){if(count>1){e.preventDefault();goMatch(false)}return}
   const i=pages.findIndex((p:any)=>p.position===hit.position);
   if(e.key==='/'){e.preventDefault();findDocument();return}
   if(searching||zoom>1.02)return;

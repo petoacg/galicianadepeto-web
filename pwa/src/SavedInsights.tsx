@@ -1,0 +1,135 @@
+import {useMemo, useState} from 'react';
+import {tr} from './i18n';
+import {hitKey} from './keys';
+import {pageName} from './works';
+import type {Hit} from './types';
+import {MaterialIcon} from './components';
+import {groupHitsByDecade, collectGalleryEntries} from './savedInsightsData';
+import './SavedInsights.css';
+
+export {groupHitsByDecade, collectGalleryEntries} from './savedInsightsData';
+
+export function SavedTimeline({hits, onOpen}: {hits: Hit[]; onOpen: (hit: Hit) => void}) {
+  const {buckets, undated} = useMemo(() => groupHitsByDecade(hits), [hits]);
+  const [selected, setSelected] = useState<number | 'undated' | null>(null);
+  const max = Math.max(1, ...buckets.map(b => b.hits.length));
+  const shown =
+    selected === 'undated'
+      ? undated
+      : selected !== null
+        ? (buckets.find(b => b.decade === selected)?.hits ?? [])
+        : [];
+
+  return (
+    <div className="saved-insights">
+      <p className="small muted">
+        {tr(
+          'Distribución dos teus achados por década (segundo a data do título). Toca unha barra para ver as páxinas.',
+          'Distribución de tus hallazgos por década (según la fecha del título). Toca una barra para ver las páginas.'
+        )}
+      </p>
+      <div className="saved-insights-bars">
+        {buckets.map(bucket => (
+          <button
+            key={bucket.decade}
+            type="button"
+            className="saved-decade-row"
+            aria-pressed={selected === bucket.decade}
+            onClick={() => setSelected(s => (s === bucket.decade ? null : bucket.decade))}
+          >
+            <strong>{bucket.label}</strong>
+            <span className="saved-decade-track" aria-hidden="true">
+              <span
+                className="saved-decade-fill"
+                style={{display: 'block', width: `${Math.max(4, Math.round((bucket.hits.length / max) * 100))}%`}}
+              />
+            </span>
+            <span className="saved-decade-count">{bucket.hits.length}</span>
+          </button>
+        ))}
+        {undated.length > 0 && (
+          <button
+            type="button"
+            className="saved-decade-row"
+            aria-pressed={selected === 'undated'}
+            onClick={() => setSelected(s => (s === 'undated' ? null : 'undated'))}
+          >
+            <strong>{tr('S/D', 'S/F')}</strong>
+            <span className="saved-decade-track" aria-hidden="true">
+              <span
+                className="saved-decade-fill"
+                style={{display: 'block', width: `${Math.max(4, Math.round((undated.length / max) * 100))}%`, opacity: 0.5}}
+              />
+            </span>
+            <span className="saved-decade-count">{undated.length}</span>
+          </button>
+        )}
+      </div>
+      {shown.length > 0 && (
+        <div className="saved-insights">
+          {shown.map(hit => (
+            <button key={hitKey(hit)} type="button" className="saved-gallery-card" onClick={() => onOpen(hit)}>
+              <strong>{hit.title}</strong>
+              <span className="saved-gallery-meta">{pageName(hit)}</span>
+              {hit.note?.trim() && <p className="saved-gallery-text">{hit.note.trim()}</p>}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+export function SavedGallery({
+  hits,
+  folderMap,
+  onOpen,
+}: {
+  hits: Hit[];
+  folderMap: Record<string, string[]>;
+  onOpen: (hit: Hit) => void;
+}) {
+  const [term, setTerm] = useState('');
+  const all = useMemo(() => collectGalleryEntries(hits, folderMap), [hits, folderMap]);
+  const filtered = useMemo(() => {
+    const q = term.trim().toLowerCase();
+    if (!q) return all;
+    return all.filter(entry =>
+      `${entry.text} ${entry.hit.title} ${entry.folders.join(' ')}`.toLowerCase().includes(q)
+    );
+  }, [all, term]);
+
+  return (
+    <div className="saved-insights">
+      <label className={'m3-outlined-field' + (term ? ' filled' : '')}>
+        <span>{tr('Buscar en recortes e notas', 'Buscar en recortes y notas')}</span>
+        <input
+          type="search"
+          autoComplete="off"
+          value={term}
+          onChange={e => setTerm(e.target.value)}
+        />
+      </label>
+      {!filtered.length ? (
+        <p className="muted">
+          {all.length
+            ? tr('Non hai recortes nin notas que coincidan.', 'No hay recortes ni notas que coincidan.')
+            : tr('Aínda non tes notas nin recortes gardados.', 'Aún no tienes notas ni recortes guardados.')}
+        </p>
+      ) : (
+        filtered.map(entry => (
+          <button key={entry.id} type="button" className="saved-gallery-card" onClick={() => onOpen(entry.hit)}>
+            <span className="saved-gallery-meta">
+              <MaterialIcon name={entry.kind === 'note' ? 'notes' : 'crop'} size={16} />
+              <span>{entry.kind === 'note' ? tr('Nota de referencia', 'Nota de referencia') : tr('Recorte', 'Recorte')}</span>
+              <span>· {pageName(entry.hit)}</span>
+              {entry.folders.length > 0 && <span>· {entry.folders.join(', ')}</span>}
+            </span>
+            <strong>{entry.hit.title}</strong>
+            <p className="saved-gallery-text">{entry.text}</p>
+          </button>
+        ))
+      )}
+    </div>
+  );
+}

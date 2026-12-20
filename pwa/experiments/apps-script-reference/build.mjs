@@ -243,7 +243,7 @@ if (endpoint) {
     'globalThis.gdpRecsEarly.catch(()=>{});}</script>';
   // The app's stylesheet goes after the splash's inline style, so the app's body rules win.
   const page = html.slice(0, loaderStart).replace('<title>', () =>
-    preview + '<meta name="robots" content="noindex, nofollow"><meta name="theme-color" content="#212425"><meta name="apple-mobile-web-app-status-bar-style" content="black"><script>try{var t=localStorage.getItem(\'ui_theme\');if(t===\'light\'||t===\'system\'&&matchMedia(\'(prefers-color-scheme: light)\').matches){document.querySelector(\'meta[name=theme-color]\').content=\'#FCFCF9\';document.querySelector(\'meta[name=apple-mobile-web-app-status-bar-style]\').content=\'default\'}}catch(e){}</script>' +
+    preview + (process.env.GDP_ALLOW_INDEXING === '1' ? '' : '<meta name="robots" content="noindex, nofollow">') + '<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="GdPeto"><meta name="theme-color" content="#212425"><meta name="apple-mobile-web-app-status-bar-style" content="black"><script>try{var t=localStorage.getItem(\'ui_theme\');if(t===\'light\'||t===\'system\'&&matchMedia(\'(prefers-color-scheme: light)\').matches){document.querySelector(\'meta[name=theme-color]\').content=\'#FCFCF9\';document.querySelector(\'meta[name=apple-mobile-web-app-status-bar-style]\').content=\'default\'}}catch(e){}</script>' +
     '<link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon.svg">' +
     '<link rel="apple-touch-icon" href="./apple-touch-icon.png">' +
     '<link rel="preconnect" href="https://biblioteca.galiciana.gal"><link rel="preconnect" href="https://script.google.com" crossorigin><link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>' +
@@ -294,7 +294,7 @@ if (endpoint) {
   await mkdir(new URL('screenshots/',site),{recursive:true});
   for (const shot of manifest.screenshots ?? []) await copyFile(new URL('public'+shot.src.slice(1),project),new URL(shot.src.slice(2),site));
   await writeFile(new URL('manifest.webmanifest',site),JSON.stringify(manifest));
-  for (const name of ['icon.svg','icon-192.png','icon-512.png','apple-touch-icon.png','install-badge.svg','compartir.jpg']) {
+  for (const name of ['icon.svg','icon-any-192.png','icon-any-512.png','icon-192.png','icon-512.png','apple-touch-icon.png','install-badge.svg','compartir.jpg']) {
     await copyFile(new URL('public/'+name,project),new URL(name,site));
   }
   // What the entry imports directly is needed to open; what it asks for with import() is not.
@@ -311,11 +311,12 @@ if (endpoint) {
     const file = path.split('/').pop();
     // The browser installation guide is only useful when explicitly opened.
     if (split.metafile.outputs['out/' + file]?.entryPoint === 'src/InstallGate.tsx') continue;
+    if (split.metafile.outputs['out/' + file]?.entryPoint === 'src/KeyboardHelp.tsx') continue;
     if (kind === 'dynamic-import' && file.endsWith('.js')) { const one = new Set(); const walk = f => { if (one.has(f)) return; one.add(f);
       for (const i of split.metafile.outputs['out/' + f].imports) if (i.kind === 'import-statement' && i.path.endsWith('.js')) walk(i.path.split('/').pop()); }; walk(file);
       for (const f of one) if (!shared.has('./assets/' + f)) later.add('./assets/' + f); }
   }
-  const startup = ['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png','./icon.svg','./apple-touch-icon.png','./assets/'+entryJs,...shared,...later,'./assets/'+entryCss,'./assets/'+transportName,...startupFonts.map(f=>'./fonts/'+f)];
+  const startup = ['./','./index.html','./manifest.webmanifest','./icon-any-192.png','./icon-any-512.png','./icon-192.png','./icon-512.png','./icon.svg','./apple-touch-icon.png','./assets/'+entryJs,...shared,...later,'./assets/'+entryCss,'./assets/'+transportName,...startupFonts.map(f=>'./fonts/'+f)];
   // The version covers every published byte, so a change in any of them reaches the phones.
   const fingerprint = createHash('sha256');
   const kept = [...files,...[...fontFiles].map(f=>'./fonts/'+f)].sort();
