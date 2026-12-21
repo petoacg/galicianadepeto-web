@@ -32,10 +32,10 @@ function InstallUnavailable({onContinue}:{onContinue:()=>void}){return <div clas
 import {AlertDialog,NoticeSnackbar} from './Dialogs';
 import {APP_VERSION} from './version';
 import {describeOrigin,screenKey,screenTitle,settleFocus} from './screenFocus';
-/** Navigation is immediate and stays interactive. A short fade softens tab changes, with a
- * small directional offset for hierarchical steps. The next navigation cancels prior motion.
+/** Navigation starts moving on the frame of the tap and stays interactive. A short fade softens
+ * tab changes, with a small directional offset for hierarchical steps. The next navigation cancels prior motion.
  * Keyboard actions and reduced motion skip the entrance. Returning to results keeps them still. */
-let lastIndex=0,lastScreen='',lastFolder:unknown,arriving:Animation[]=[],viaTab=false,backFromViewer=false;
+let pendingRoute=0,lastIndex=0,lastScreen='',lastFolder:unknown,arriving:Animation[]=[],viaTab=false,backFromViewer=false;
 /** The bottom bar asks for the next change: tabs are siblings, so they do not move. */
 const markTabChange=()=>{viaTab=true;setTimeout(()=>{viaTab=false},400)};
 const EASE_OUT='cubic-bezier(.22,1,.36,1)';
@@ -62,7 +62,9 @@ function coverTransition(next:Route,back:boolean){
  const from=source.getBoundingClientRect();
  if(!from.width||from.width>innerWidth+1||from.bottom<0||from.top>innerHeight)return;
  const isFragment=!!hit&&!!source.closest('.house-rec-image.fragment');
- return ()=>{
+ let held:HTMLImageElement|undefined;
+ const fly=()=>{
+  held?.remove();held=undefined;
   const img=(hit?source:document.querySelector(card)) as HTMLImageElement|null;
   const viewer=hit?document.querySelector('.native-viewer'):null;
   if(hit&&(!viewer||viewer.querySelector('.facsimile[aria-busy="false"]')))return false;
@@ -80,28 +82,60 @@ function coverTransition(next:Route,back:boolean){
   if(hit){const dest=document.querySelector<HTMLElement>('.facsimile');if(dest)arriving.push(dest.animate([{opacity:0,offset:0},{opacity:0,offset:.64},{opacity:1,offset:.92}],{duration,easing:'ease-out'}));}
   return true;
  };
+ /** While the viewer is being built, the cover stays where the finger left it, above the screen that fades. */
+ const hold=()=>{
+  if(!hit||!(source as HTMLImageElement).naturalWidth)return;
+  held=source.cloneNode() as HTMLImageElement;
+  held.className='cover-flight';held.alt='';
+  held.style.cssText=`position:fixed;pointer-events:none;z-index:20;object-fit:cover;object-position:${isFragment?'center':'top'};left:${from.x}px;top:${from.y}px;width:${from.width}px;height:${from.height}px;border-radius:6px`;
+  document.body.append(held);
+ };
+ const drop=()=>{held?.remove();held=undefined};
+ return Object.assign(fly,{hold,drop});
 }
 function withTransition(next:Route,apply:()=>void){
  const index=Number((history.state as {gdpetoIndex?:number}|null)?.gdpetoIndex??0),changed=next.screen!==lastScreen||next.screen==='saved'&&next.folder!==lastFolder;
- if(!changed){lastIndex=index;apply();return}
+ // A newer step replaces one still waiting to be drawn (see below) and gives the taps back.
+ const main=document.getElementById('main');main?.style.removeProperty('pointer-events');
+ if(!changed){lastIndex=index;pendingRoute++;apply();return}
  const back=index<lastIndex;
  backFromViewer=back&&lastScreen==='viewer';
  const tab=viaTab;viaTab=false;
  lastIndex=index;lastScreen=next.screen;lastFolder=next.folder;
- arriving.forEach(a=>a.cancel());arriving=[];
- const main=document.getElementById('main');
+ arriving.forEach(a=>a.cancel());arriving=[];pendingRoute++;
  if(keyboardInput()||typeof main?.animate!=='function'){apply();return}
  const navBefore=!!document.querySelector('.bottom-nav');
  const fly=coverTransition(next,backFromViewer);
- flushSync(apply);
- const shared=fly?.();
  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const token=pendingRoute;
+ // Building the next screen takes a few frames on a slow phone. Instead of freezing the old one
+ // meanwhile, it starts fading on the compositor in this very frame (with a cover, the cover
+ // stays where the finger left it), and the new screen is built right after that frame is out.
+ // The arrival then starts from wherever that fade got to, never brighter than before: on a fast
+ // phone the fade lasts a frame and the arrival is the one it always was. The old screen takes
+ // no taps while it leaves, so a double tap cannot open two steps.
+ if(!reduce){
+  const leaving=main.animate([{opacity:1},{opacity:fly?.18:.25}],{duration:140,easing:'cubic-bezier(.4,0,1,1)',fill:'forwards'});
+  arriving.push(leaving);fly?.hold();main.style.pointerEvents='none';
+  requestAnimationFrame(()=>setTimeout(()=>{
+   if(token!==pendingRoute){fly?.drop();return}
+   const from=Number(getComputedStyle(main).opacity)||1;
+   try{flushSync(apply)}finally{main.style.removeProperty('pointer-events')}
+   leaving.cancel();arrive(from);
+  },0));
+  return;
+ }
+ flushSync(apply);
+ arrive();
+ function arrive(from?:number){
+ if(!main)return;
+ const shared=fly?.();if(!shared)fly?.drop();
  // Tabs are siblings: a short fade keeps the change legible without moving the controls.
  // When opening a document, its shared cover flight is the lead; the screen settles on
  // that same beat so the facsimile does not seem to arrive before its viewer.
  const sharedViewer=next.screen==='viewer'&&!!shared;
  const routeDuration=tab?motionMs('--motion-route-tab',280):sharedViewer?motionMs('--motion-viewer-arrival',420):motionMs('--motion-route',380);
- const routeStart=sharedViewer?.18:tab?.25:.32;
+ const routeStart=Math.min(from??1,sharedViewer?.18:tab?.25:.32);
  if(reduce)arriving.push(main.animate([{opacity:.84},{opacity:1}],{duration:140,easing:'linear'}));
  else arriving.push(main.animate([{opacity:routeStart},{opacity:1}],{duration:routeDuration,easing:sharedViewer?EASE_IOS:EASE_OUT}));
  if(!shared&&!reduce){
@@ -114,6 +148,7 @@ function withTransition(next:Route,apply:()=>void){
  if(nav&&!navBefore){
   if(reduce)arriving.push(nav.animate([{opacity:0},{opacity:1}],{duration:140,easing:'linear'}));
   else arriving.push(nav.animate([{opacity:0,transform:'translateY(12px)'},{opacity:1,transform:'none'}],{duration:routeDuration,easing:EASE_IOS}));
+ }
  }
 }
 import Home from './Home';

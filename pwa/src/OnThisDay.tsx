@@ -35,9 +35,10 @@ export function todayLineVisible(state:{door:boolean;ready:boolean;elapsed:numbe
  return state.door&&!state.told&&!state.failed&&!state.ready&&state.elapsed>=120;
 }
 const hitOf=(issue:DayIssue):Hit=>({path:issue.path,position:1,imageId:issue.imageId,title:`${issue.paper} · ${issue.label}`,parentTitle:issue.paper,snippets:[]});
-async function openIssue(issue:DayIssue,asked:string,onOpen:(hit:Hit)=>void){
+function openIssue(issue:DayIssue,asked:string,onOpen:(hit:Hit)=>void){
  const hit:Hit={...hitOf(issue),fromToday:{covers:issue.covers,path:issue.path,imageId:issue.imageId,asked,issue:issue.day,years:issue.years,exact:issue.exact}};
- try{await store.rememberReading(hit)}catch{/* reading on is what matters */}
+ // The page opens at once; noting it in the reading history does not hold the tap (as in a day's list).
+ void store.rememberReading(hit).catch(()=>{/* reading on is what matters */});
  onOpen(hit);
 }
 
