@@ -555,7 +555,9 @@ html body .m3-linear-progress{position:relative;height:4px;overflow:hidden;backg
 .search-screen .actions-tip{display:flex;align-items:center;gap:8px;margin:0 0 12px;padding:4px 8px 4px 12px;border:1px solid var(--outline);border-radius:12px;background:var(--muted-surface);color:var(--ink)}
 .search-screen .actions-tip p{flex:1;min-width:0;margin:0;padding:8px 0;font-size:var(--sp-14,.875rem);line-height:var(--sp-20,1.25rem)}
 .search-screen .actions-tip .text-button{flex:none;color:var(--primary);min-height:48px}
-.search-screen .load-more{display:block;width:100%;margin:12px 0;min-height:40px;border:0;border-radius:20px;background:var(--primary);color:var(--on-primary);font-size:var(--sp-14,.875rem);font-weight:500}
+.search-screen .load-more{position:relative;display:block;width:100%;margin:12px 0;min-height:40px;border:0;border-radius:20px;background:var(--primary);color:var(--on-primary);font-size:var(--sp-14,.875rem);font-weight:500}
+/* Pixel 10, 21 dec: the pill stays 40 px tall, as drawn; the finger gets 48 (its 12 px margins hold the 4 px each side). */
+.search-screen .load-more::before{content:'';position:absolute;inset:-4px 0}
 :is(.search-screen,.archive) .pick-bar{position:sticky;bottom:var(--nav);display:flex;align-items:center;min-height:56px;margin:0 -20px;padding:4px 20px 0;background:var(--canvas);border-top:1px solid var(--outline)}
 :is(.search-screen,.archive) .pick-bar .pick-save{width:auto;margin:0;flex:none}
 :is(.search-screen,.archive) .pick-bar span{flex:1;font-size:var(--sp-14,.875rem)}

@@ -34,3 +34,8 @@ test('a folla non volve encher de «html body» nin de !important', () => {
   assert.ok(css.split('html body ').length - 1 <= 14, 'html body');
   assert.ok(css.split('!important').length - 1 <= 23, '!important');
 });
+
+test('«Cargar máis» recibe o dedo en 48 px sen mudar o seu aspecto', () => {
+  assert.match(css, /\.search-screen \.load-more\{position:relative;[^}]*min-height:40px/);
+  assert.match(css, /\.search-screen \.load-more::before\{content:'';position:absolute;inset:-4px 0\}/);
+});
