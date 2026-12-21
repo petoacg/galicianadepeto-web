@@ -51,8 +51,9 @@ function settleZoom(element:HTMLElement,before:DOMRect,gentle=false){
   element.getAnimations({subtree:true}).forEach(a=>a.cancel());
   // The page's contents move, never its box: a scaled box shrinks what the viewer can scroll, the
   // browser clamps the scroll, and the page dropped ~90 px before growing (Pedro's video, 30 nov).
-  for(const child of Array.from(element.children) as HTMLElement[]){
-   const origin=`${-child.offsetLeft}px ${-child.offsetTop}px`;
+  for(const child of Array.from(element.children)){
+   // The marks are an <svg>, which has no offsetLeft: its origin is measured from its box, or it scaled about its own centre and slid off the page.
+   const origin=child instanceof HTMLElement?`${-child.offsetLeft}px ${-child.offsetTop}px`:(box=>`${after.left+element.clientLeft-box.left}px ${after.top+element.clientTop-box.top}px`)(child.getBoundingClientRect());
    if(gentle){
     const travel=Math.max(1,Math.abs(dx),Math.abs(dy),Math.abs((s-1)*after.width),Math.abs((s-1)*after.height));
     const {values,duration}=springFrames(0,travel,0,{damping:1,response:.4});

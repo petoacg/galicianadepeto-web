@@ -83,3 +83,26 @@ test('a páxina seguinte lida por adiantado xa está descodificada antes do xiro
   await expect.poll(() => page.evaluate(() => window.__decode.filter(src => /imagen_id\.do/.test(src)).length)).toBeGreaterThan(0);
   expect(await page.evaluate(() => window.__decode)).not.toContain(visible);
 });
+
+// Pixel 10, 21 dic: ao ir a unha coincidencia, as marcas (un <svg>, sen offsetLeft) recibían a orixe «NaNpx NaNpx»,
+// escalaban arredor do seu propio centro e separábanse da páxina mentres durase o achegamento.
+test('ao achegar unha coincidencia, as marcas escalan dende o mesmo punto ca páxina', async ({context, page}) => {
+  await context.addInitScript(() => {
+    window.__orixes = [];
+    const animate = Element.prototype.animate;
+    Element.prototype.animate = function(frames, options) {
+      if (this.closest?.('.facsimile') && this.parentElement?.classList.contains('facsimile')) window.__orixes.push({svg: this instanceof SVGElement, orixe: frames[0]?.transformOrigin});
+      return animate.call(this, frames, options);
+    };
+  });
+  await simulate(context, []);
+  await page.goto(site.url + '#screen=search&preset=' + encodeURIComponent(JSON.stringify({query: 'mestre canteiro', fullText: true})));
+  await page.locator('.thumb-button').first().click();
+  await expect(page.locator('.ocr-overlay rect').first()).toBeVisible();
+  await page.getByRole('button', {name: 'Seguinte coincidencia'}).tap();
+  await expect.poll(() => page.evaluate(() => window.__orixes.filter(a => a.svg).length)).toBeGreaterThan(0);
+  const orixes = await page.evaluate(() => window.__orixes);
+  for (const {orixe} of orixes) expect(orixe).toMatch(/^-?\d+(\.\d+)?px -?\d+(\.\d+)?px$/);
+  // Marcas e imaxe parten da esquina da páxina: a mesma orixe.
+  expect(new Set(orixes.map(a => a.orixe.split(' ').map(v => Math.round(parseFloat(v))).join(' '))).size).toBe(1);
+});
