@@ -3,7 +3,7 @@ import {Suspense,lazy,useEffect,useRef,useState} from 'react';
 import type {Route} from './types';
 import {api,identity,localized,thumb} from './api';
 import {MaterialIcon,TabRootBar,NearbyThumbnail} from './components';
-import {loadPage} from './pageImages';
+import {loadPage,type PageImage} from './pageImages';
 import {uniqueCovers} from './covers';
 import {useOnline} from './network';
 import bundled from './hoxe-mes.json';
@@ -54,6 +54,9 @@ const numberOf=(label:string)=>/N[uú]m(?:ero|\.)\s*([0-9][^·]*)/i.exec(label)?
 /** 390.899: the dot every 3 digits, as Galician and Spanish write it (no locale needed). */
 const fmt=(n:number)=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g,'.');
 let timelineExpanded=false;
+/** Pixel 10, 21 dec: the viewer keeps only its last pages, and the day's plate (~2.6 MB, sent uncacheable) was
+ * downloaded again on every return to Explorar once they pushed it out. Explorar holds its own plate for the visit. */
+let plate:{imageId:string;page:PageImage}|undefined;
 
 function OneDay({navigate}:{navigate:(r:Route)=>void}){
  const [issue,setIssue]=useState<Issue|undefined>(()=>kept()??pick());
@@ -62,7 +65,7 @@ function OneDay({navigate}:{navigate:(r:Route)=>void}){
  const [src,setSrc]=useState<string>(),[loaded,setLoaded]=useState(false),[dateFallback,setDateFallback]=useState(false),[coverError,setCoverError]=useState(false),[coverAttempt,setCoverAttempt]=useState(0),field=useRef<HTMLInputElement>(null);
  const online=useOnline();
  // The same plate the viewer reads (direct, or through the gateway), so opening that number finds it ready.
- useEffect(()=>{if(!issue?.imageId)return;let live=true;setSrc(undefined);setLoaded(false);setCoverError(false);void loadPage(issue.path,1,issue.imageId).then(p=>{if(live)setSrc(p.url)}).catch(()=>{if(live)setCoverError(true)});return()=>{live=false}},[issue,coverAttempt]);
+ useEffect(()=>{if(!issue?.imageId)return;let live=true;setSrc(undefined);setLoaded(false);setCoverError(false);if(plate?.imageId===issue.imageId){setSrc(plate.page.url);return}void loadPage(issue.path,1,issue.imageId).then(p=>{if(!p.url.startsWith('blob:'))plate={imageId:issue.imageId!,page:p};if(live)setSrc(p.url)}).catch(()=>{if(live)setCoverError(true)});return()=>{live=false}},[issue,coverAttempt]);
  const change=(i:Issue|undefined)=>{if(i)keep(i);setIssue(i)};
  const another=()=>{if(!navigator.onLine){const n=pick(issue);change(n);return}request.current?.abort();const controller=new AbortController();request.current=controller;setChoosing(true);setChooseError(false);const timer=window.setTimeout(()=>controller.abort(new DOMException('Timed out','TimeoutError')),8000);void randomIssue(issue,controller.signal).then(i=>{if(!controller.signal.aborted)change(i)}).catch(()=>{if(!controller.signal.aborted||controller.signal.reason?.name==='TimeoutError'){if(!issue)change(pick());setChooseError(true)}}).finally(()=>{clearTimeout(timer);if(!controller.signal.aborted||controller.signal.reason?.name==='TimeoutError')setChoosing(false)})};
  useEffect(()=>{if(issue&&!kept())keep(issue);return()=>request.current?.abort()},[]);

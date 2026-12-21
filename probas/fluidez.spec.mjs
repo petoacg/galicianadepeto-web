@@ -106,3 +106,30 @@ test('ao achegar unha coincidencia, as marcas escalan dende o mesmo punto ca pá
   // Marcas e imaxe parten da esquina da páxina: a mesma orixe.
   expect(new Set(orixes.map(a => a.orixe.split(' ').map(v => Math.round(parseFloat(v))).join(' '))).size).toBe(1);
 });
+
+// Pixel 10, 21 dic: a portada do día de Explorar (~2,6 MB) baixábase de novo en cada volta despois de ler unhas páxinas:
+// o visor só garda as últimas e, no teléfono, o navegador solta as imaxes grandes que ninguén sostén.
+// Chrome de escritorio non as solta, así que se conta cantas veces se lle pide a imaxe ao navegador.
+test('volver a Explorar despois de ler non volve pedir a portada do día', async ({context, page}) => {
+  await context.addInitScript(() => {
+    Object.defineProperty(navigator, 'connection', {value: {saveData: true, effectiveType: '4g', addEventListener() {}, removeEventListener() {}}});
+    window.__pedidas = [];
+    const src = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, 'src');
+    Object.defineProperty(HTMLImageElement.prototype, 'src', {...src, set(value) { if (!this.isConnected) window.__pedidas.push(String(value)); src.set.call(this, value); }});
+  });
+  await simulate(context, []);
+  await page.goto(site.url + '#screen=explore');
+  await expect(page.locator('.explore-masthead img')).toBeVisible();
+  const portada = await page.locator('.explore-masthead img').getAttribute('src');
+  await page.goto(site.url + '#screen=search&preset=' + encodeURIComponent(JSON.stringify({query: 'mestre canteiro', fullText: true})));
+  await page.locator('.thumb-button').first().click();
+  for (let i = 0; i < 4; i++) {
+    await expect(page.locator('.facsimile img.ready')).toBeVisible();
+    await page.getByRole('button', {name: 'Seguinte', exact: true}).click();
+  }
+  await expect(page.locator('.facsimile img.ready')).toBeVisible();
+  await page.getByRole('button', {name: 'Volver'}).click();
+  await page.locator('.bottom-nav').getByRole('button', {name: /Explorar/}).click();
+  await expect(page.locator('.explore-masthead img')).toBeVisible();
+  expect(await page.evaluate(url => window.__pedidas.filter(u => u === url).length, portada)).toBe(1);
+});
