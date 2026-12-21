@@ -66,3 +66,20 @@ test('con movemento reducido a pantalla cambia no mesmo toque, sen fundido previ
   await context.close();
 });
 
+
+// Pixel 10, 21 dic: cada páxina de Galiciana son ~11,5 megapíxeles e descodificala no medio do xiro perdía 8–11 fotogramas seguidos.
+// A páxina seguinte, lida por adiantado, xa chega descodificada antes de que se pase a ela.
+test('a páxina seguinte lida por adiantado xa está descodificada antes do xiro', async ({context, page}) => {
+  await context.addInitScript(() => {
+    window.__decode = [];
+    const decode = HTMLImageElement.prototype.decode;
+    HTMLImageElement.prototype.decode = function() { window.__decode.push(this.src); return decode.call(this); };
+  });
+  await simulate(context, []);
+  await page.goto(site.url + '#screen=search&preset=' + encodeURIComponent(JSON.stringify({query: 'mestre canteiro', fullText: true})));
+  await page.locator('.thumb-button').first().click();
+  await expect(page.locator('.facsimile img.ready')).toBeVisible();
+  const visible = await page.locator('.facsimile img.ready').getAttribute('src');
+  await expect.poll(() => page.evaluate(() => window.__decode.filter(src => /imagen_id\.do/.test(src)).length)).toBeGreaterThan(0);
+  expect(await page.evaluate(() => window.__decode)).not.toContain(visible);
+});

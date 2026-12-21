@@ -99,7 +99,10 @@ export function preloadPage(path: string, position: number, imageId: string, int
   }
   const image = new Image();
   image.fetchPriority = active ? 'high' : 'low';
-  const request = loadImage(intent === 'open' || intent === 'visible' ? jpegUrl(imageId) : originalUrl(imageId), image).then(page => {
+  const request = loadImage(intent === 'open' || intent === 'visible' ? jpegUrl(imageId) : originalUrl(imageId), image).then(async page => {
+    // A page read ahead is decoded now, while the reader is still on the one before: decoding
+    // ~11 megapixels at the moment of the turn cost the Pixel 80-100 ms and 8-11 frames in a row.
+    if (intent === 'ahead') await image.decode?.().catch(() => {});
     keep(key, page);
     return page;
   }).finally(() => reading.delete(key));
