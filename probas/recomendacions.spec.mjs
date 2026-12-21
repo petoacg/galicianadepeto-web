@@ -51,6 +51,24 @@ test.describe('quien visita', () => {
     await expect(app.page.getByRole('region', {name: 'Recomendacións da casa'})).toBeVisible();
     expect(calls).toHaveLength(1);
   });
+  // Pixel 10, 21 dic: cada volta a Inicio baixaba outra vez a lista enteira (160 KB) aínda que xa estaba gardada.
+  test('volver a Inicio non volve pedir as recomendacións', async ({app}) => {
+    const calls = [];
+    app.page.on('request', request => {
+      const host = new URL(request.url()).hostname; if (host !== 'script.google.com' && !host.endsWith('.run.app')) return;
+      try { if (JSON.parse(request.postData()).name === 'leerRecomendaciones') calls.push(1); } catch { /* unrelated request */ }
+    });
+    await app.page.goto(app.site.url);
+    const section = app.page.getByRole('region', {name: 'Recomendacións da casa'});
+    await expect(section.getByText('Mirade o que fai o canteiro.')).toBeVisible();
+    for (let i = 0; i < 2; i++) {
+      await app.page.getByRole('button', {name: 'Axustes'}).first().click();
+      await expect(section).toHaveCount(0);
+      await app.page.goBack();
+      await expect(section.getByText('Mirade o que fai o canteiro.')).toBeVisible();
+    }
+    expect(calls).toHaveLength(1);
+  });
   test('Inicio abre coas recomendacións co fragmento, e o visor leva á zona coas observacións', async ({app}) => {
     const {page} = app;
     await page.goto(app.site.url);

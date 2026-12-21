@@ -6,7 +6,7 @@ import {MaterialIcon, RowArrows, Thumbnail, useRowPlace} from './components';
 import {publicationIdentity} from './publication';
 import {store, hitKey} from './storage';
 import type {Hit} from './types';
-import {MAX_RECOS, MAX_ZONES, MAX_COMMENT, RECO_FOLDERS, adminKey, cachedRecos, cleanZone, draftFor, inRecoOrder, isRecoFolder, loadRecos, publishRecos, recoHit, recoKey, saveDraft, setAdminKey, setRecoOrder, type Reco, type Zone} from './recoData';
+import {MAX_RECOS, MAX_ZONES, MAX_COMMENT, RECO_FOLDERS, adminKey, cachedRecos, cleanZone, draftFor, inRecoOrder, isRecoFolder, loadRecos, publishRecos, recoHit, recosFresh, recoKey, saveDraft, setAdminKey, setRecoOrder, type Reco, type Zone} from './recoData';
 
 import {frameKey, frameOf, staticCrop} from './recoFrame';
 import {jpegUrl, preloadPage} from './pageImages';
@@ -111,15 +111,17 @@ export function HouseRecs({onOpen}: {onOpen: (hit: Hit, guide: string) => void})
   const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     const controller = new AbortController();
+    const changed = () => setData(cachedRecos());
+    window.addEventListener('gdpeto-recos', changed);
+    const stop = () => {controller.abort(); window.removeEventListener('gdpeto-recos', changed);};
+    if (!attempt && recosFresh()) return stop;
     void loadRecos(controller.signal).then(value => {
       setData(value);
       setLoadError('');
     }).catch(error => {
       if (!controller.signal.aborted && !cachedRecos()?.items.length) setLoadError(errorText(error));
     }).finally(() => {if (!controller.signal.aborted) setRetrying(false);});
-    const changed = () => setData(cachedRecos());
-    window.addEventListener('gdpeto-recos', changed);
-    return () => {controller.abort(); window.removeEventListener('gdpeto-recos', changed);};
+    return stop;
   }, [attempt]);
   const items = data?.items ?? [];
   const row = useRowPlace('recos', items.length > 0);

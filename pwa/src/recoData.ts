@@ -63,6 +63,10 @@ export function cachedRecos():Published|null{
  return page&&(!kept||page.publicado>kept.publicado)?page:kept;
 }
 function keep(p:Published){try{localStorage.setItem(CACHE,JSON.stringify(p))}catch{/* Inicio asks again next time */}}
+// Pixel 10, 21 dec: every return to Inicio downloaded the whole list again (160 KB) though it was
+// already kept here. It is asked for once per visit; after ten minutes, or with Reintentar, again.
+const FRESH_MS=10*60_000;let askedAt=0;
+export const recosFresh=()=>!!askedAt&&Date.now()-askedAt<FRESH_MS&&!!cachedRecos();
 export async function loadRecos(signal?:AbortSignal):Promise<Published>{
  // Pages may begin this single request before React starts; the standalone build uses api().
  const early=globalThis.gdpRecsEarly;
@@ -71,7 +75,7 @@ export async function loadRecos(signal?:AbortSignal):Promise<Published>{
  finally{if(early&&globalThis.gdpRecsEarly===early)globalThis.gdpRecsEarly=undefined}
  signal?.throwIfAborted();
  const published={items:cleanRecos(value?.items),publicado:Number(value?.publicado)||0};
- keep(published);return published;
+ keep(published);askedAt=Date.now();return published;
 }
 export async function publishRecos(key:string,items:Reco[]):Promise<Published>{
  const value=await api<{publicado:number}>('recomendacions',{clave:key,items:cleanRecos(items)});
