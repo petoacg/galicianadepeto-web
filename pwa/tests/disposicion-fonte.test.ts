@@ -5,7 +5,8 @@ import { readFileSync } from 'node:fs';
 // O que antes repoñía .github/layout_apply.py en cada publicación xa vive na fonte.
 // Estas probas impiden que volva atrás sen que se note.
 const read = (file: string) => readFileSync(new URL(`../src/${file}`, import.meta.url), 'utf8');
-const css = read('app.css'), components = read('components.tsx'), viewer = read('Viewer.tsx');
+// app.css só importa os trozos de src/estilos; as regras viven neles, na orde das importacións.
+const css = [...read('app.css').matchAll(/@import '\.\/([^']+)'/g)].map(m => read(m[1])).join('\n'), components = read('components.tsx'), viewer = read('Viewer.tsx');
 
 test('o ritmo de pestanas e páxinas segue na folla de estilos', () => {
   assert.ok(css.includes('1 dic 2026, layout.'));

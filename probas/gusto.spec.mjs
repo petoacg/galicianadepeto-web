@@ -3,7 +3,8 @@ import {test, expect} from '@playwright/test';
 import {readFileSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
 
-const css = readFileSync(fileURLToPath(new URL('../pwa/src/app.css', import.meta.url)), 'utf8');
+const fonte = new URL('../pwa/src/', import.meta.url);
+const css = [...readFileSync(new URL('app.css', fonte), 'utf8').matchAll(/@import '\.\/([^']+)'/g)].map(m => readFileSync(new URL(m[1], fonte), 'utf8')).join('\n');
 
 test('sen cursiva en toda a app', () => {
   expect(css.match(/font-style\s*:\s*italic|font\s*:\s*italic|<em>|<i>/g) ?? []).toEqual([]);

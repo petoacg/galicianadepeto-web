@@ -1,0 +1,658 @@
+/* Acerca de: una lista agrupada; cada ajuste una vez. */
+.about-group{margin-top:28px}
+.about-group h2{margin:0 0 4px;font:var(--md-title-s)}
+.about-row{display:flex;align-items:center;gap:16px;min-height:64px;padding:8px 0;border-bottom:1px solid var(--md-outline-variant)}
+.about-row>span:not(.material-icon){flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}
+.about-row strong{font:var(--md-body-l);font-weight:500;color:var(--ink)}
+.about-row small{font:var(--md-body-m);color:var(--muted)}
+.about-row small.about-backup-pending{color:var(--ink)}
+.about-link{width:100%;background:none;border:0;border-bottom:1px solid var(--md-outline-variant);justify-content:space-between;text-align:left;cursor:pointer;color:var(--ink)}
+/* Axustes: the second part, «Acerca de», and the reading history. */
+.native-about .about-part{margin:32px 0 8px;padding-top:24px;border-top:1px solid var(--md-outline-variant);font-size:1.375rem;font-weight:600;color:var(--ink)}
+.native-about .about-identity .about-name{font-size:1.25rem;line-height:1.4}
+.native-about .about-tagline,.native-about .about-version{margin:0;color:var(--muted)}
+/* 14 dic: a versión sepárase un pouco do lema e o parágrafo, da versión. */
+.native-about .about-identity .about-version{margin-top:4px}.native-about .about-identity>p:not(.about-name,.about-tagline,.about-version){margin-top:16px}
+.native-about .about-note{margin:8px 0 0;color:var(--muted);font-size:.875rem;line-height:1.45}
+/* Visor, rediseño 28 nov 2026 (maqueta «Visor: só deseño»). Sólo aspecto: las transiciones, los gestos,
+ * el zoom, el círculo que localiza la palabra y las cargas son los de la versión de referencia y no se tocan aquí. */
+.native-viewer .viewer-bottom{left:12px;right:12px;bottom:calc(12px + var(--bottom-inset,0px));border-radius:var(--md-shape-xl);padding:4px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--glass-rim),0 10px 28px rgba(0,0,0,.4),0 2px 6px rgba(0,0,0,.25)}
+.native-viewer .viewer-bottom>.viewer-matchbar{border-top:0;min-height:52px;padding:0;border-bottom:1px solid var(--glass-rim);margin:0 0 0}
+.native-viewer .viewer-matchbar .match-query{flex-direction:row;align-items:center;gap:10px;min-height:44px;margin:0 4px;padding:0 14px 0 12px;border-radius:var(--shape-pill-44);background:var(--glass-soft);color:var(--muted)}
+.native-viewer .viewer-matchbar .match-query>span:not(.sr-only):not(.material-icon){min-width:min(10ch,100%);text-align:left;flex:1;font-size:var(--sp-16,1rem);font-weight:500;color:var(--ink)}
+.native-viewer .viewer-matchbar .match-query>small{flex:none;font-size:var(--sp-14,.875rem);color:var(--muted)}
+.match-query>small{display:inline-grid;justify-items:end}.match-query>small>:not(.sr-only){grid-area:1/1}.match-query>small>.match-sizer{visibility:hidden}
+.match-query .match-loading{display:block;width:24px;height:4px;align-self:center}
+.match-query .match-loading::after{animation-timing-function:linear}
+.match-query .match-info{display:inline-flex;align-items:center;color:var(--primary)}
+.native-viewer .match-query:not(.viewer-matchbar .match-query)>small{justify-items:start}
+.native-viewer .viewer-footer{min-height:52px;padding:0;border-top:0;background:none}
+html:fullscreen body .native-viewer .viewer-footer{padding-bottom:0}
+.native-viewer .viewer-footer>.icon-button{flex:none;color:var(--ink)}
+.native-viewer .match-page-chip{min-width:44px;min-height:44px;border:0;border-radius:var(--md-shape-lg);color:var(--muted)}
+/* 1 dic 2026: the box is 44px, so the old 8px slop would overlap the next chip. */
+:is(.catalogue-chip,.suggestion-chip){min-height:44px}
+:is(.catalogue-chip,.suggestion-chip)::before{inset:0}
+/* La palabra atopada: rotulador ámbar sobre o papel, non un recadro azul. */
+
+.native-viewer .ocr-overlay .match{fill:var(--ocr-fill);stroke:none}
+.native-viewer .ocr-overlay .match.active{fill:var(--ocr-fill-active);stroke:var(--ocr-stroke-active);stroke-width:1px}
+/* Accións: as catro de gardar, en mosaicos. */
+.viewer-action-tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:4px 0 20px}
+.viewer-action-tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:80px;padding:8px 4px;border:0;border-radius:var(--md-shape-lg);background:var(--surface-high);color:var(--ink);font:inherit;font-size:var(--sp-12,.75rem);font-weight:500;text-decoration:none;cursor:pointer}
+.viewer-action-tile.on{background:var(--container);color:var(--md-on-primary-container)}
+.viewer-action-tile:disabled{opacity:.6}
+.viewer-switch-row{cursor:pointer}
+.viewer-switch-row>span:nth-child(2){flex:1;min-width:0}
+.viewer-switch-row>.m3-switch{flex:none;margin-left:auto}
+/* Auditoría 28 nov: as pezas novas responden ao dedo como o resto (mesmo .97 e mesma curva). */
+:is(.on-this-day-card,.day-page-issue,.viewer-action-tile,.archive-segment,.about-link){transition:transform .16s var(--ease-out),background .15s}
+:is(.on-this-day-card,.day-page-issue,.viewer-action-tile,.archive-segment,.about-link):active:not(:disabled){transform:scale(.97)}
+@media (prefers-reduced-motion:reduce){.on-this-day-placeholder .thumbnail{animation:none}}
+:is(.on-this-day-year strong,.archive-segment,.day-page-issue small){font-variant-numeric:tabular-nums}
+/* «Un día na hemeroteca»: o campo de data enche a fila; «Ver» ten o seu tamaño. Android pinta
+ * un campo de data baleiro como unha frecha soa, así que o texto e a icona van por riba. */
+.day-picker-row{align-items:stretch}
+.day-picker-field{position:relative;flex:1 1 0;min-width:0;display:flex;align-items:center;min-height:48px;border-radius:var(--md-shape-md);border:1px solid var(--md-outline-variant);background:var(--canvas);color:var(--ink)}
+.day-picker-field input{position:absolute;inset:0;width:100%;height:100%;min-height:0;margin:0;padding:0 44px 0 16px;border:0;border-radius:var(--md-shape-md);background:none;-webkit-appearance:none;appearance:none;font:400 16px var(--md-font);color:var(--ink);text-align:left}
+.day-picker-field:not(.filled) input{color:transparent}
+.day-picker-field input::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:auto;height:auto;opacity:0;cursor:pointer}
+.day-picker-field>span{padding-left:16px;color:var(--muted);font:400 16px var(--md-font);pointer-events:none}
+.day-picker-field>.material-icon,.day-picker-field>.svg-icon{position:absolute;right:12px;color:var(--muted);pointer-events:none}
+.day-picker-field:focus-within{border-color:var(--primary);box-shadow:0 0 0 1px var(--primary)}
+.day-picker-field input:focus-visible{outline:none}
+/* Inicio antes de ler ou gardar nada: a mesma caixa e o mesmo tamaño que terán, co trazo das
+ * tarxetas de Coleccións (borde fino, icona nun cadradiño). Non son botóns: sen preme nin cor de selección. */
+.native-empty{background:none;border:1px solid var(--outline);color:var(--ink);cursor:default}
+.native-empty-icon{display:flex;align-items:center;justify-content:center;flex:none;width:56px;height:56px;border-radius:var(--md-shape-md);background:var(--muted-surface);color:var(--muted)}
+.native-continue.native-empty small{color:var(--muted)}
+.native-saved-item.native-empty{border:0;padding:0}
+.native-empty-thumb{display:flex;align-items:center;justify-content:center;box-sizing:border-box;height:80px;width:144px;border:1px solid var(--outline);border-radius:var(--md-shape-md);background:none}
+.native-empty-thumb .native-empty-icon{width:40px;height:40px}
+.native-saved-item.native-empty small{font:var(--md-body-s);letter-spacing:normal;color:var(--muted);text-wrap:balance}
+/* Obras destacadas: irmá de «Tal día como hoxe» (as dúas son documentos, non cousas túas). A mesma
+ * banda, o mesmo título e o mesmo papel nas portadas; tarxetas algo máis pequenas, para que «Tal día»
+ * siga mandando. Pecha Inicio debaixo de «Continuar lendo» e «Gardado hai pouco». */
+/* Visor: o que se revisou e «Revisar todo» van nunha liña propia enriba do pé. Entre as frechas só
+ * caben as páxinas; o texto partíase en cinco liñas e o botón saía polo bordo. */
+.native-viewer .match-scope{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 8px 0 20px;border-bottom:1px solid var(--glass-rim)}
+.native-viewer .match-scope-note{flex:1 1 auto;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:var(--sp-14,.875rem);color:var(--muted);font-variant-numeric:tabular-nums}
+.native-viewer .match-scope>.text-button{flex:none;min-height:44px;margin-left:auto;white-space:nowrap}
+/* A mesma barra de busca, a mesma altura en Inicio e en Resultados: a da etiqueta flotante (8 + etiqueta
+ * + texto + 8). Medida coas variables de texto, para que medre igual co tamaño de letra do teléfono. */
+.native-search-field{height:calc(16px + var(--sp-12,.75rem) * 1.3333333333 + var(--sp-16,1rem) * 1.5);min-height:0;box-sizing:border-box}
+/* Inicio: o que vén despois da banda de «Tal día» respira igual que as outras seccións. */
+.on-this-day~.native-reading{margin-top:24px}
+/* Resultados (29 nov, noche): one row, Filtros and Orde, Seleccionar at the end. The pairs stay in the markup for meaning and order. */
+.search-screen .result-controls .m3-menu-anchor>.text-button{min-width:0;justify-content:flex-start}
+.search-screen .result-controls-group{display:contents}
+.search-screen .result-controls .text-button{justify-content:flex-start;white-space:nowrap}
+/* «Continuar lendo»: os datos do número caben en dúas liñas como moito; a tarxeta non medra co título. */
+.native-continue small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+/* Teléfonos de 320 px: co botón de pantalla completa, o nome da app non debe cortarse. */
+@media (max-width:359px){.tab-root-bar{padding-block:8px}.tab-root-bar h1,.tab-root-bar .tab-root-title{white-space:normal;overflow-wrap:anywhere;padding-right:0}}
+/* El fondo de la página sigue al tema elegido en Axustes, no sólo al modo del teléfono: Explorar y
+ * Gardados no pintan fondo propio y dejaban ver el oscuro del primer pintado. */
+html body{background:var(--canvas);color:var(--ink)}
+/* Ao cambiar o tema en Axustes, toda a pantalla cambia nun só fotograma (theme.ts). */
+html[data-theme-switching] *,html[data-theme-switching] *::before,html[data-theme-switching] *::after{transition:none!important}
+/* Como buscar (28 nov 2026): guía en secciones despregables; a primeira, aberta. Os exemplos lanzan a busca. */
+.search-help{max-width:760px;margin:0 auto;padding:24px 20px 40px;box-sizing:border-box;user-select:text}
+.search-help-intro{margin:0 0 12px;color:var(--muted);font-size:var(--sp-16,1rem);line-height:var(--sp-24,1.5rem)}
+.search-help-section{border-bottom:1px solid var(--md-outline-variant)}
+.search-help-section>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;margin:0 -8px;padding:0 8px;border-radius:var(--md-shape-md);cursor:pointer;color:var(--ink);font-size:var(--sp-16,1rem);font-weight:500;line-height:var(--sp-22,1.375rem);-webkit-tap-highlight-color:transparent;user-select:none}
+.search-help-section>summary::-webkit-details-marker{display:none}
+.search-help-section>summary:active{background:var(--md-state-pressed)}
+.search-help-section>summary:focus-visible{outline:2px solid var(--primary);outline-offset:-2px}
+.search-help-section>summary .material-icon,.search-help-section>summary svg{flex:none;color:var(--muted);transition:transform .2s var(--ease-out)}
+.search-help-section[open]>summary .material-icon,.search-help-section[open]>summary svg{transform:rotate(180deg)}
+/* The chevron and the text are one gesture: turn and fade share 200 ms. Closed, the text takes no
+   space and cannot be focused. The UA hides a closed <details> body; this display wins so the fade can play. */
+.search-help-section>.search-help-body{display:grid;grid-template-rows:0fr;opacity:0;visibility:hidden;padding:0;transition:opacity .2s var(--ease-out),visibility 0s .2s}
+.search-help-section[open]>.search-help-body{grid-template-rows:1fr;opacity:1;visibility:visible;transition:opacity .2s var(--ease-out),visibility 0s}
+/* 6 dec: only the fade moves (DESIGN: transform and opacity; the height drawer is the bibliography's alone), and with the keyboard nothing does. */
+html[data-input=keyboard] body .search-help-section>.search-help-body,html[data-input=keyboard] body .search-help-section>summary :is(.material-icon,svg){transition:none}
+.search-help-section>.search-help-body>div{min-height:0;overflow:hidden;padding:0 0 20px;font-size:var(--sp-16,1rem);line-height:var(--sp-24,1.5rem);color:var(--ink)}
+.search-help-section::details-content{content-visibility:visible;height:auto;overflow:visible}
+.search-help-body p{margin:0 0 12px}
+.search-help-body ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:8px}
+.search-help-example{margin:4px 0 16px}
+.search-help-query{display:inline-flex;align-items:center;gap:8px;max-width:100%;min-height:40px;box-sizing:border-box;padding:0 16px 0 12px;border:0;border-radius:var(--shape-pill-40);background:var(--md-surface-container-high);color:var(--ink);font:inherit;font-size:var(--sp-14,.875rem);font-weight:500;cursor:pointer;transition:transform .16s var(--ease-out);position:relative}
+.search-help-query span{overflow-wrap:anywhere;text-align:left}
+.search-help-query .material-icon{flex:none;color:var(--primary)}
+@media (prefers-reduced-motion:no-preference){.search-help-query:active{transform:scale(.97)}}
+.search-help-example p{margin:6px 0 0;color:var(--muted);font-size:var(--sp-14,.875rem);line-height:var(--sp-20,1.25rem)}
+@media (prefers-reduced-motion:reduce){.search-help-section>summary .material-icon,.search-help-section>summary svg,.search-help-query{transition:none}.search-help-section>.search-help-body,.search-help-section[open]>.search-help-body{transition:opacity .1s linear,visibility 0s}}
+/* Teclado: el campo de busca enseña dónde está el foco, como el resto de controles. Con el dedo no: ya sube el teclado. */
+html[data-input=keyboard] body .native-search-field:focus-within{outline:2px solid var(--primary);outline-offset:2px}
+/* Los ejemplos de «Como buscar» miden 40 a la vista y 48 al dedo, como los botones Material. */
+
+.search-help-query::before{content:"";position:absolute;inset:-4px 0}
+/* Un día na hemeroteca: o que saíu ese día e, debaixo, o que aínda circulaba. */
+.day-page-heading{margin:4px 0 16px;font:var(--md-title-m);color:var(--ink)}
+
+.day-page-note{margin:-8px 0 16px;font:var(--md-body-s);color:var(--muted)}
+/* El aviso de fechas tiene su sitio fijo: aparecer no mueve nada. */
+.day-picker-desc.invalid{color:var(--md-error)}
+.day-page-issue:focus-visible{outline:2px solid var(--primary);outline-offset:4px;border-radius:calc(var(--shape-paper) + 4px)}
+.day-page-issue strong{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;overflow-wrap:anywhere}
+.search-screen .record-results{margin-top:24px}
+.search-screen .record-results .tier-heading+.result-note{margin-bottom:4px}
+.search-screen .record-results .catalogue-list-row{padding-left:0;padding-right:0;background:none}
+
+/* «Gardar en», rebuilt (29 nov): one 8/16/24 rhythm, rows of 48, the general folder set apart. */
+
+.folder-sheet-add{display:flex;flex-direction:column;gap:8px;margin:8px 0 0}
+.folder-sheet-parent{align-items:center;gap:8px;font-size:var(--sp-14,.875rem);color:var(--muted)}
+
+.folder-sheet-add-actions{display:flex;justify-content:flex-end;gap:8px}
+
+/* Gardados, rebuilt (29 nov): folders are rows like bookmarks, not chips. The general folder
+ * leads, set apart; each folder opens as its own step, so Back closes it. */
+.archive-saved .archive-folders{display:flex;flex-direction:column;margin:16px 0 0;border-top:1px solid var(--md-outline-variant);border-bottom:1px solid var(--md-outline-variant)}
+.archive-folder-row{display:flex;align-items:center;gap:16px;width:100%;min-height:56px;padding:8px 0;border:0;background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.archive-folder-row>.material-icon,.archive-folder-row>.svg-icon{flex:none;color:var(--folder-amber)}
+.archive-folder-row>:last-child:not(.archive-folder-row-name){flex:none;color:var(--muted)}
+.archive-folder-row-name{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.archive-folder-row-name>span{font-size:var(--sp-16,1rem);line-height:var(--sp-24,1.5rem);overflow-wrap:anywhere}
+.archive-folder-row-name small{font-size:var(--sp-12,.75rem);line-height:var(--sp-16,1rem);color:var(--muted);font-variant-numeric:tabular-nums}
+.archive-folder-row.main{min-height:64px;border-bottom:1px solid var(--md-outline-variant)}
+.archive-folder-row.main>.svg-icon:first-child{color:var(--primary)}
+.archive-folder-row.main .archive-folder-row-name>span{font-weight:600}
+.archive-folder-row.new{min-height:48px;color:var(--primary);font-weight:600}
+.archive-folder-row.new>.material-icon,.archive-folder-row.new>.svg-icon{color:var(--primary)}
+.archive-folder-row.new .archive-folder-row-name>span{font-size:var(--sp-14,.875rem)}
+.archive-saved .archive-folders+ :is(.archive-sort-row,.archive-empty,.archive-groups){margin-top:24px}
+.archive-folder-trail{display:flex;align-items:flex-start;gap:4px;margin:0 0 8px;font-size:var(--sp-12,.75rem);color:var(--muted);overflow-wrap:anywhere}
+.archive-folder-trail>.material-icon{flex:none;color:var(--folder-amber);margin-top:calc((1lh - 16px) / 2)}
+.archive-folder-trail>span{min-width:0}
+
+.archive-found-with{display:inline-flex;align-items:center;gap:8px;max-width:100%;min-height:40px;margin:0 0 4px;padding:0;border:0;background:none;color:var(--primary);font:inherit;font-size:var(--sp-14,.875rem);text-align:left;cursor:pointer;align-self:flex-start}.archive-found-with>span{min-width:0;overflow-wrap:anywhere}/* 9 dec: the query wraps instead of cutting «Vicente Risc…» */
+.archive-found-with q{font-weight:600}
+.archive-found-with>.material-icon,.archive-found-with>.svg-icon{flex:none}
+:is(.archive-folder-row,.archive-found-with,.history-open){transition:transform .16s var(--ease-out),background .15s}
+:is(.archive-folder-row,.archive-found-with,.history-open):active:not(:disabled){transform:scale(.985);transition-duration:100ms}
+
+/* Historial: searches and readings together, by day. */
+.history-filters{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 16px}
+.history-day h2{margin:24px 0 8px;font-size:var(--sp-14,.875rem);line-height:var(--sp-20,1.25rem);font-weight:600;color:var(--muted)}
+.history-list{list-style:none;margin:0;padding:0}
+.history-row{display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--md-outline-variant)}
+.history-open{flex:1;min-width:0;display:flex;align-items:center;gap:16px;min-height:64px;padding:8px 0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.history-open .thumbnail{flex:0 0 40px;width:40px;height:56px}
+.history-icon{flex:0 0 40px;display:flex;justify-content:center;color:var(--muted)}
+.history-text{min-width:0;display:flex;flex-direction:column;gap:2px}
+.history-text strong{font-weight:500;overflow-wrap:anywhere}
+.history-text small{color:var(--muted);font-variant-numeric:tabular-nums}
+/* 15 dec (worst-case test): a search with every field (a 200-character title, author, years) ran to 13 lines at 320 px: the query keeps three lines and the details two; the whole search is in the tooltip */
+.history-text strong,.history-text small{display:-webkit-box;-webkit-box-orient:vertical;overflow:hidden}.history-text strong{-webkit-line-clamp:3}.history-text small{-webkit-line-clamp:2;overflow-wrap:anywhere}
+.history-saved{flex:none;width:48px;display:flex;justify-content:center;color:var(--primary)}
+.history-clear{margin:24px 0}
+
+/* O aviso do visor acompaña a cápsula. */
+.app.reading .m3-snackbar{background:var(--reader-snackbar);color:var(--reader-snackbar-ink);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08),0 8px 24px rgba(0,0,0,.45)}
+.app.reading .m3-snackbar button{color:var(--reader-snackbar-action)}
+
+/* Inicio (29 nov): a disabled «Buscar» still reads as the button it will be, never as a second
+ * grey field under the real one; recent titles break between words, not inside them. */
+
+.native-saved-item strong{overflow-wrap:break-word;hyphens:auto}
+
+/* Pantalla completa (29 nov): a franxa da cámara leva a mesma cor que a cabeceira e as
+   cabeceiras fixas páranse debaixo dela; antes, ao baixar, o título quedaba baixo a cámara. */
+html:fullscreen .app:not(.reading)::after{content:'';position:fixed;top:0;left:0;right:0;height:var(--fullscreen-top);z-index:var(--z-edge);background:var(--surface);pointer-events:none}
+/* 14 dec (Pedro: «Franja igual que las barras»): in Inicio the «Instala a aplicación» band sits right under the camera strip; there it wears the bar colour, so cutout and band read as one, as in the viewer. Without full screen it keeps its own tone. */
+html:fullscreen body .update-banner{background:var(--surface)}
+html:fullscreen body .update-banner .text-button{background:color-mix(in srgb,var(--primary) 8%,var(--surface))}
+/* 14 dec (full screen): reading, the strip over the cutout wears the reader bar, so bar and cutout read as one band
+   (before it showed the stage, a brown line over the blue bar). With the controls hidden it fades with them and the stage
+   runs to the top; installed (iPhone strip, see display-mode:standalone) it does the same. Same times as the bars. */
+html:fullscreen .app.reading::after{content:'';position:fixed;top:0;left:0;right:0;height:var(--fullscreen-top);z-index:var(--z-edge);background:var(--reader-bar);pointer-events:none}
+.app.reading::after{transition:opacity .16s var(--ease-out)}
+.app.reading.quiet::after{opacity:0;transition-duration:.12s}
+/* Nothing animates when the keyboard drives (DESIGN.md): leaving full screen with Intro on its button included. */
+html[data-input=keyboard] body .app.reading::after,html[data-input=keyboard] body .native-viewer :is(.viewer-top,.viewer-bottom,.restore-controls,.zone-marks){transition:none}
+@supports (backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px)){html:fullscreen .app:not(.reading)::after{background:color-mix(in srgb,var(--surface) 82%,transparent);-webkit-backdrop-filter:blur(16px) saturate(160%);backdrop-filter:blur(16px) saturate(160%)}}
+html:fullscreen body :is(.page-title,.tab-root-bar,.archive.archive-saved>.toolbar.archive-section-bar,.archive:not(.archive-saved)>.archive-section-bar,.catalogue-shell .catalogue-page>.page-title){top:var(--fullscreen-top)}
+
+/* Saved gallery: the corner radius belongs to the thumbnail, so the item's rounded clip never eats the first letter of its last caption line. */
+.native-saved-item{overflow:visible;border-radius:0}
+.native-saved-item .thumbnail{border-radius:var(--shape-paper);overflow:hidden}
+/* A cover that could not load keeps its paper tone with a visible mark. */
+:is(.on-this-day-card,.house-rec-image,.explore-shelf-item) .thumbnail.no-image{display:flex;align-items:center;justify-content:center}
+.on-this-day-card .thumbnail.no-image{color:var(--paper-ink)}
+/* «Outros recursos» lines up with the links above it: the button's padding hangs outside the text column. */
+.about-group>.text-button{margin-left:-8px}
+
+.archive-sort-row .archive-count{margin-block:0}
+.m3-sheet-scrim.leaving,.m3-sheet-scrim.leaving>*{pointer-events:none}
+:is(.page-title,.archive-section-bar,.tab-root-bar)::after{opacity:0}
+:is(h1,h2,h3){text-wrap:balance}
+.result-note-wait{padding-top:4px;min-height:calc(4px + 2 * var(--sp-16,1rem))}@media (min-width:720px){.result-note-wait{min-height:calc(4px + var(--sp-16,1rem))}}
+/* fix-layout-shift 13 dec: the waiting line («Buscando…») is as tall as the count that replaces it (the toggle: 4 px + 44 px), so Filtros and Orde do not drop 20 px when results arrive. */
+.search-screen p.result-status{margin:4px 0 0;padding:12px 0}
+.search-screen .progress-room{height:4px}
+.result-note.recovery-heading{padding:12px 0}
+
+/* Auditoría 29 nov (noche): Resultados en una fila, recuento que abre los detalles, «Nota» con nombre */
+.search-screen .query-row>.clearable-field{flex:1 1 auto;width:auto;max-width:none}
+.search-screen .result-status-toggle{display:inline-flex;align-items:center;gap:2px;min-height:44px;margin:4px 0 0;padding:0;background:none;border:0;color:var(--muted);font:inherit;font-size:var(--sp-14,.875rem);cursor:pointer}
+
+/* 6 dec: the row's ends sit on the text margin (optical alignment, as in Inicio), and under 360 px the padding tightens so «Seleccionar» stays inside at 320 px in both languages. */
+.search-screen .result-controls>:first-child>:first-child{margin-left:-8px}
+.search-screen .result-controls .result-pick{margin-left:auto;min-width:0;margin-right:-8px}
+@media (max-width:359px){.search-screen .result-controls{column-gap:0}.search-screen .result-controls .text-button{padding:0 6px;gap:4px}.search-screen .result-controls>:first-child>:first-child{margin-left:-6px}.search-screen .result-controls .result-pick{margin-right:-6px}}
+.hit-note{display:inline-flex;align-items:center;gap:4px;min-height:48px;padding:0 8px;font-size:var(--sp-14,.875rem);font-weight:500}
+/* 29 nov (noche): primeiro uso con buscas de exemplo en Inicio; resultado baleiro que explica o OCR */
+.search-screen .result-empty{max-width:60ch;line-height:1.5;color:var(--muted);overflow-wrap:anywhere}/* 14 dec UX audit R2: a long query with no spaces broke out of the screen */
+.search-screen .result-empty strong{display:inline-block;margin-bottom:4px;color:var(--ink);font-weight:600}
+/* Árbore de cartafoles (30 nov): todo nace do Arquivador xeral; cada nivel despregase co seu chevrón */
+.archive-tree-row{display:flex;align-items:center;padding-inline-start:calc(var(--depth,0)*20px)}
+.archive-tree-row>.archive-folder-row{flex:1;min-width:0;gap:16px}
+.archive-tree-node.main>.archive-tree-row{border-bottom:1px solid var(--md-outline-variant)}
+.archive-tree-node.main>.archive-tree-row>.archive-folder-row{border-bottom:0}
+.archive-tree-node.main>.archive-tree-children{padding-top:4px}
+.archive-tree-toggle{flex:none;display:grid;place-items:center;margin-inline-start:-12px;padding:0;border:0;color:var(--muted);cursor:pointer;-webkit-tap-highlight-color:transparent}
+button.archive-tree-toggle>*{transition:transform .30s var(--ease-drawer)}
+
+button.archive-tree-toggle:focus-visible{outline:2px solid var(--primary);outline-offset:-6px;border-radius:var(--md-shape-md)}
+.archive-tree-children{transition:opacity .18s var(--ease-out,ease-out),transform .18s var(--ease-out,ease-out)}
+@starting-style{.archive-tree-children{opacity:0;transform:translateY(-4px)}}
+@media (prefers-reduced-motion:reduce){button.archive-tree-toggle>*,.archive-tree-children{transition:none}}
+/* A frase de achegar senta enriba da cápsula, sobre o papel. O papel é claro: vai nun recadro da superficie do visor. */
+.native-viewer .viewer-bottom>.viewer-zoom-hint,.native-viewer .turn-quiet{position:absolute;left:50%;bottom:calc(100% + 8px);z-index:2;transform:translateX(-50%);width:max-content;max-width:calc(100% - 32px);margin:0;padding:8px 16px;border-radius:var(--md-shape-sm);background:var(--surface);color:var(--ink);text-align:center;font-size:var(--sp-14, 0.875rem);line-height:1.35;pointer-events:none;box-shadow:0 2px 8px rgba(0,0,0,.35)}
+/* Cartafol novo igual no visor e en Gardados: o oco do erro xa está reservado (30 nov) */
+.folder-field-error{min-height:16px;line-height:16px}.folder-field-error:empty{min-height:0;margin-bottom:0!important}
+.folder-sheet-add .m3-outlined-field{margin:4px 0 0}
+/* O anel de foco só co teclado: tras tocar co dedo non queda un recadro (vídeo do 30 nov) */
+
+/* In the viewer the snackbar sits 8 px above the floating capsule. Rising half its height
+ * (the default entry) drags it across the capsule, which reads as overlap (video 30 nov).
+ * Here it lifts 6 px, never reaching the capsule. The fade uses the same 220 ms curve. */
+@starting-style{.app.reading .m3-snackbar{transform:translateY(6px)}}
+.app.reading .m3-snackbar[data-enter]{transform:translateY(6px)}
+@media (prefers-reduced-motion:reduce){@starting-style{.app.reading .m3-snackbar{transform:none}}.app.reading .m3-snackbar[data-enter]{transform:none}}
+
+/* Tree arrow: a state layer the instant the finger lands, gone in 0.2 s once it lifts. */
+button.archive-tree-toggle{position:relative}
+
+button.archive-tree-toggle:active::before{opacity:.14;transition-duration:0s}
+
+/* Slow page: the blurred thumbnail fades away over the sharp page, which reads as focusing
+ * instead of a cut. Only when the wait was long enough to be seen (see Viewer.tsx). */
+@keyframes gdp-standin-out{to{opacity:0}}
+.page-skeleton.leaving{pointer-events:none;animation:gdp-standin-out .26s var(--ease-out) forwards}
+
+/* Tree toggle on the trailing side (30 nov): 48×48, a 24 px hairline separating it from the row
+ * that opens the folder, expand_more turning 180° when open. Nothing tappable in the edge strips. */
+.archive-tree-toggle{width:48px;height:48px;margin:0;border-radius:var(--shape-pill-48);background:linear-gradient(var(--md-outline-variant,var(--outline)),var(--md-outline-variant,var(--outline))) left center/1px 24px no-repeat}
+button.archive-tree-toggle::before{content:'';position:absolute;background:currentColor;opacity:0;transition:opacity .2s var(--ease-out,ease-out);inset:0;border-radius:var(--shape-pill-48)}
+button.archive-tree-toggle[aria-expanded="true"]>*{transform:rotate(180deg)}
+.archive-tree-row>.archive-folder-row{padding-inline-end:4px}
+
+/* The Arquivador row unfolds instead of opening a page (30 nov): its chevron lives inside the row
+ * on the trailing side and turns 180° when open, like the folders' own toggles. */
+.archive-folder-row.main .archive-tree-chevron{margin-inline-start:auto;display:grid;place-items:center;width:48px;height:48px;margin-inline-end:-4px;color:var(--muted)}
+.archive-folder-row.main .archive-tree-chevron>*{transition:transform .30s var(--ease-drawer)}
+.archive-folder-row.main[aria-expanded="true"] .archive-tree-chevron>*{transform:rotate(180deg)}
+.archive-folder-row.main.static{cursor:default}
+@media (prefers-reduced-motion:reduce){.archive-folder-row.main .archive-tree-chevron>*{transition:none}}
+/* Always on, not a choice: the Arquivador's box is drawn muted, as M3 draws a disabled checked box. */
+
+/* Inicio: one section-title size for every block (30 nov). */
+.native-home :is(.native-reading,.native-saved,.house-recs,.on-this-day) h2{font:600 var(--sp-20,1.25rem)/1.3 var(--md-font);hyphens:auto;overflow-wrap:anywhere;letter-spacing:normal;color:var(--ink)}
+/* Inicio, by level (audit 30 nov): section title 22/600; the line that presents it or dates it, and a
+ * card's note, 14/400 in --muted; a card's title 14/500. Press pictures, 8 px corners. */
+/* A button whose label changes keeps the width of its longest label (Axustes › Actualizacións). */
+.stack-label{display:inline-grid}.stack-label>*{grid-area:1/1}.stack-label>[aria-hidden]{visibility:hidden}
+.about-update :is(.m3-filled-button,.m3-outlined-button){flex:none;width:auto;margin:0;font-size:var(--sp-14,.875rem);font-weight:500;letter-spacing:.00625rem;min-height:48px;padding:0 24px;border:1px solid var(--native-outline);border-radius:var(--shape-pill-48)}
+.about-update .m3-filled-button{border-color:var(--primary)}
+
+/* Recomendacións da casa (30 nov 2026). Inicio: the marked fragment is the picture; the note says why. */
+.house-recs{margin-top:24px}
+.house-recs-head h2{margin:0;font:var(--md-title-l);color:var(--ink)}
+.house-recs-head p{margin:4px 0 0;max-width:46ch;font:var(--md-body-m);color:var(--muted);text-wrap:pretty}
+.house-recs-row{display:flex;gap:16px;overflow-x:auto;margin:0 -20px;padding:12px 20px 4px;scroll-snap-type:x mandatory;scroll-padding-inline:20px;scrollbar-width:none;overscroll-behavior-x:contain}
+.house-recs-row::-webkit-scrollbar{display:none}
+.house-rec{position:relative;flex:0 0 min(300px,calc(100vw - 72px));display:flex;flex-direction:column;gap:8px;min-width:0;padding:0;border:0;background:none;color:var(--ink);text-align:left;font:inherit;scroll-snap-align:start;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.house-recs-row.single .house-rec{flex-basis:100%}
+.house-rec-image{position:relative;display:block;aspect-ratio:2/1;overflow:hidden;border-radius:var(--shape-paper);background:var(--paper)}
+.house-rec-image img,.house-rec-image .thumbnail{display:block;width:100%;height:100%;object-fit:cover;object-position:top;border-radius:0}
+.house-rec-image.fragment img{object-position:center}
+.house-rec-crop{position:absolute;width:100%;aspect-ratio:4/3;top:50%;transform:translateY(-50%)}
+/* The fragment framed from the whole page (frameOf): hidden until its place is known, then a fade. */
+.house-rec-image img.house-rec-frame{position:absolute;left:0;top:0;width:100%;height:auto;max-width:none;object-fit:fill;opacity:0;transition:opacity .2s var(--ease-out)}
+.house-rec-image img.house-rec-frame.framed{opacity:1}
+.house-rec-placeholder{cursor:default}.house-rec-placeholder .house-rec-note{min-height:3.675rem;min-height:3lh}.house-rec-placeholder .house-rec-image{background:var(--md-surface-container-high)}
+.house-rec-unavailable .house-rec-image{display:grid;place-items:center;color:var(--muted)}.house-rec-unavailable .house-rec-image .text-button{position:absolute;left:50%;bottom:6px;min-height:44px;padding-inline:12px;border-radius:var(--shape-pill-44);background:var(--surface);transform:translateX(-50%);white-space:nowrap;box-shadow:0 1px 4px color-mix(in srgb,var(--ink) 18%,transparent)}.house-rec-unavailable .spin{animation:house-rec-spin 1s linear infinite}@keyframes house-rec-spin{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){.house-rec-unavailable .spin{animation:none}}
+/* The editor stacks metadata. Home wraps the date below long titles. */
+.house-rec-source{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:0}
+.house-rec-source strong{font:var(--md-title-s);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+.house-rec-source small{font:var(--md-label-l);color:var(--primary);white-space:nowrap}
+/* The admin's words look the same wherever they are (Inicio, Axustes, the viewer): Roboto 400, line
+ * height 1.5, in --reco-voice; only the size follows the place (14 px on a card, 17 px to read). */
+.house-rec-note{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font:400 var(--sp-14,.875rem)/1.5 var(--md-font);color:var(--reco-voice);margin-top:2px;white-space:pre-line;text-wrap:pretty}
+button.house-rec{transition:transform 260ms var(--ease-drawer)}button.house-rec:active{transform:scale(.985);transition-duration:100ms}.house-rec-crop img{transition:opacity .28s var(--ease-out),transform 260ms var(--ease-drawer)}
+button.house-rec:active .house-rec-crop img{transform:scale(.985)}
+@media (prefers-reduced-motion:reduce){button.house-rec,.house-rec-crop img,.house-rec-image img.house-rec-frame{transition:none}button.house-rec:active,button.house-rec:active .house-rec-crop img{transform:none}}
+.house-rec:focus-visible{outline:2px solid var(--primary);outline-offset:4px;border-radius:calc(var(--shape-paper) + 4px)}
+
+.native-viewer .zone-marks{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.native-viewer .zone-marks path{fill:none;vector-effect:non-scaling-stroke;stroke-linecap:square}
+.native-viewer .zone-marks .zone-area{stroke:none}
+/* The zone in the viewer: dashed (Pedro, 30 nov, night), full ochre since gaps thin the line out, over a
+ * whole paper halo that lifts each dash off the print. Marking zones (admin) uses the very same line,
+ * halo and dashes, no fill (Pedro, 30 nov), and the number: one mark for the whole feature. */
+.native-viewer .zone-marks .zone-line{fill:none;stroke:var(--reco-mark);stroke-opacity:1;stroke-linecap:round;stroke-linejoin:round;animation:zone-line-in .26s var(--ease-out) both}
+@keyframes zone-line-in{from{opacity:0}}
+.native-viewer .zone-marks .zone-halo{fill:none;stroke:var(--reco-halo);stroke-opacity:.5;animation:zone-line-in .26s var(--ease-out) both}
+/* Changing zone with ‹ ›: the marks fade over 0.16 s instead of switching (30 nov). A fade, so it stays with reduced motion. */
+.native-viewer .zone-marks .zone-line,.native-viewer .zone-marks .zone-halo{transition:stroke-opacity .2s var(--ease-out)}
+.native-viewer .zone-marks .zone:not(.active) .zone-line{stroke-opacity:.4}.native-viewer .zone-marks .zone:not(.active) .zone-halo{stroke-opacity:.2}
+.native-viewer .zone-marks.editing .zone-area{fill:none}
+.native-viewer .zone-marks .zone-number{fill:var(--reco-mark);font-family:var(--md-font);font-weight:600;paint-order:stroke;stroke:var(--reco-halo);stroke-width:3px;vector-effect:non-scaling-stroke}
+.native-viewer .zone-draft svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.native-viewer .zone-draft .zone-line{fill:none;stroke:var(--reco-mark);stroke-width:1.5px;stroke-dasharray:5 4;stroke-linecap:round}
+.native-viewer .zone-draft .zone-halo{fill:none;stroke:var(--reco-halo);stroke-opacity:.5;stroke-width:4px}
+.native-viewer .zone-draw{position:absolute;inset:0;z-index:2;touch-action:none;cursor:crosshair}
+.native-viewer .zone-draft{position:absolute;border-radius:6px;background:none;pointer-events:none}
+/* The comment card: the admin's words and nothing else (Pedro, 30 nov, night). A tap on it or on the
+ * page takes it away. Its letter is the one Pedro called perfect: 17/1.5, 400, --reco-voice. */
+.native-viewer .guide-card{margin:0 4px;padding:14px 18px;border-bottom:1px solid var(--glass-rim);color:var(--ink);transition:opacity .32s var(--ease-drawer),transform .32s var(--ease-drawer)}@starting-style{.native-viewer .guide-card{opacity:0;transform:translateY(12px)}}
+@media (prefers-reduced-motion:reduce){@starting-style{.native-viewer .guide-card{transform:none}}}
+/* Reduced motion keeps a brief opacity cue for page/zone changes; keyboard navigation is immediate. */
+@media (prefers-reduced-motion:reduce){
+  .native-viewer .zone-marks .zone-line,.native-viewer .zone-marks .zone-halo{animation:zone-line-in .15s linear both;transition:stroke-opacity .15s linear}
+  .native-viewer .guide-card{transition:opacity .15s linear}
+  @starting-style{.native-viewer .guide-card{opacity:0;transform:none}}
+}
+html[data-input=keyboard] body .native-viewer .ocr-overlay,
+html[data-input=keyboard] body .native-viewer .zone-marks .zone-line,
+html[data-input=keyboard] body .native-viewer .zone-marks .zone-halo,
+html[data-input=keyboard] body .native-viewer .guide-card{animation:none!important;transition:none!important}
+@starting-style{html[data-input=keyboard] body .native-viewer .guide-card{opacity:1;transform:none}}
+.native-viewer .guide-card-text{margin:0;max-height:28vh;overflow:auto;overscroll-behavior:contain;font:400 calc(1.0625 * var(--sp-16,1rem))/1.5 var(--md-font);white-space:pre-line;text-wrap:pretty;color:var(--reco-voice)}
+/* Keyboard only: the hidden «close» shows itself when it takes the focus, so the focus is never invisible (audit, 30 nov). */
+.native-viewer .guide-card .sr-only:focus-visible{position:static;width:auto;height:auto;margin:10px 0 0;padding:6px 12px;clip-path:none;overflow:visible;border-radius:var(--md-shape-full);background:none;color:var(--primary);font:var(--md-label-l);outline:2px solid var(--primary);outline-offset:2px}
+.native-viewer .zone-panel{display:grid;gap:6px;padding:8px 12px 10px 16px}
+.native-viewer .zone-panel-hint{margin:0;font:var(--md-body-s);color:var(--muted)}
+.native-viewer .zone-chips{display:flex;gap:8px;min-width:0;overflow-x:auto;scrollbar-width:none}
+.native-viewer .zone-chips .selected{background:var(--selection);color:var(--on-selection);border-color:transparent}
+.zone-comment{display:grid;gap:4px}
+.zone-comment span{font:var(--md-label-l);color:var(--muted)}
+.zone-comment textarea,.zone-comment input{width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid var(--native-outline);border-radius:var(--md-shape-sm);background:var(--md-surface-container-highest);color:var(--ink);font:400 16px/1.4 var(--md-font);resize:none}
+.zone-comment textarea:focus,.zone-comment input:focus{outline:2px solid var(--primary);outline-offset:-1px}
+.native-viewer .zone-panel-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.zone-whole{flex:1;min-width:0;display:flex;align-items:center;gap:8px;min-height:48px;font:var(--md-body-m)}
+.zone-whole input{flex:none;width:20px;height:20px;margin:0}
+.zone-panel-error,.admin-recos-error{margin:0;font:var(--md-body-m);color:var(--danger)}
+.zone-panel-actions,.admin-recos-actions{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:8px}
+:is(.zone-panel-actions,.admin-recos-actions)>*{flex:none;width:auto;margin:0}
+.native-viewer .zone-panel-actions{flex-wrap:nowrap}
+.native-viewer .zone-panel .m3-filled-button{min-height:48px;padding:0 24px;border-radius:var(--shape-pill-48)}
+
+/* Axustes, admin only: the list exactly as Inicio will show it, then Publicar. */
+.admin-recos-help,.admin-recos-empty{margin:4px 0 0;font:var(--md-body-m);color:var(--muted)}
+.admin-recos-preview{display:flex;gap:12px;overflow-x:auto;margin:12px -20px 0;padding:0 20px 4px;scrollbar-width:none;overscroll-behavior-x:contain}
+.admin-reco{flex:0 0 min(264px,calc(100vw - 88px));display:grid;gap:6px;align-content:start}
+.admin-reco .house-rec{cursor:default}
+.admin-reco-foot{display:flex;align-items:center;gap:2px;margin:0 -8px}
+.admin-reco-foot small{flex:1;min-width:0;text-align:center;text-wrap:balance;font:var(--md-label-m);color:var(--muted)}.admin-reco-foot small.warn{color:var(--danger)}
+.admin-reco-foot .icon-button{width:44px;height:44px;flex:none}
+.admin-reco.out .house-rec{opacity:.45}
+.admin-reco-foot small strong{font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums}
+.admin-recos-status{min-height:1.4em;margin:10px 0 0;font:var(--md-body-m);color:var(--muted)}
+.admin-key{display:grid;gap:12px}.admin-key p{margin:0;font:var(--md-body-m);color:var(--muted)}
+
+/* «Actualizar»: same size and shape as before; only the inside changes. The colour of the app's own
+   accent, a dot that dips once when it appears (opacity only) and the button filled, so it reads
+   at a glance without moving anything. */
+.update-banner{background:var(--md-primary-container);color:var(--md-on-primary-container)}
+
+.update-banner>span::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:var(--primary);animation:update-dot .2s cubic-bezier(.23,1,.32,1)}
+@keyframes update-dot{50%{opacity:.25}}
+.update-banner .text-button{transition:transform 160ms var(--ease-out)}
+.update-banner .text-button:active{transform:scale(.97)}
+/* 6 dec: the button keeps its 40 px drawing inside the slim band but answers at 48 px, like the chips. */
+.update-banner .text-button::before{content:"";position:absolute;inset:-4px 0}
+@media (hover:hover) and (pointer:fine){}
+@media (prefers-reduced-motion:reduce){.update-banner>span::before{animation:none}
+ /* Colour may still change. The press scale is movement, so it does not. */
+ :is(.on-this-day-card,.day-page-issue,.viewer-action-tile,.archive-segment,.about-link,.archive-folder-row,.archive-found-with,.history-open){transition:background .15s}
+ :is(.on-this-day-card,.day-page-issue,.viewer-action-tile,.archive-segment,.about-link,.archive-folder-row,.archive-found-with,.history-open):active{transform:none}
+ button.house-rec,.update-banner .text-button{transition:none}
+ button.house-rec:active,.update-banner .text-button:active{transform:none}}
+
+/* Recomendacións: text and colours follow docs/recomendacions-guia-tipografica.md exactly. */
+/* Full screen: the zone line goes and comes back exactly as the bars and the note do. */
+.native-viewer .zone-marks{transition:opacity .28s var(--ease-drawer)}.native-viewer.quiet .zone-marks:not(.editing){opacity:0;visibility:hidden;transition:opacity .20s var(--ease-out),visibility 0s .20s}
+
+/* 1 dic 2026, layout. Phone only: 16px of air between the last line and the tab bar.
+   From 600px the bar is a rail on the left and this padding stays 0 (the rule above). */
+@media (max-width:599px){
+
+}
+/* The two ways out of the field share its edges: Historial with the label, filters with the clear. */
+.native-search-links{justify-content:space-between;min-height:48px;margin-top:4px}
+/* A section is a group. More air before the next heading than inside the one you are in. */
+
+/* A result heading uses the same step as a saved work, not 36px. */
+.search-screen .work-title{padding-top:24px}
+/* The publication name is the label of the page under it. Two lines, then the page. */
+.archive-saved .archive-work-head h2{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;white-space:normal;font-weight:500;color:var(--muted)}
+/* The note belongs to that page: it starts with the text column, not as a second block lower down. */
+.archive-saved .archive-native-note{margin-top:8px}
+.archive-saved .archive-native-note span{font-size:var(--sp-16,1rem);line-height:1.35}
+/* The one native dropdown, same row as the sheet's other controls. */
+.folder-sheet-parent select{flex:1;min-width:0;border:1px solid var(--md-outline-variant);border-radius:var(--md-shape-sm);background:transparent;color:var(--ink);font:inherit;padding:0 8px;min-height:48px}
+/* Explorar was the only tab floating in the middle. The hole under the title weighed as much as the list, and the first row started late. It now starts under the bar, like the others; the free space stays below. */
+.app>main>.content.explore{margin-block:0}
+
+.explore .destination{padding-top:16px;padding-bottom:16px}
+
+/* 1 dic 2026, layout 2. The block above added 16px on top of each screen's own
+   bottom padding, so the air above the bar was 40, 48 or 56px depending on the
+   page. The documented group step is 24px, and it is the same on every phone tab.
+   From 600px the rail rule still sets this padding to 0. */
+@media (max-width:599px){
+ html{scroll-padding-bottom:calc(var(--nav,80px) + 24px)}
+ .app:not(.reading){padding-bottom:calc(var(--nav,80px) + var(--bottom-inset,0px))}
+ .app:not(.reading) :is(.native-home-content,.content,.archive){padding-bottom:24px}
+}
+/* Home sections use the group step, not 32px. */
+.native-home :is(.house-recs,.native-reading,.native-saved){margin-top:24px}
+.on-this-day{margin-top:24px}
+/* Two groups on the day page. 36px is not on the scale. */
+.day-page section+section{margin-top:24px}
+/* Explorar starts one row under the bar. */
+.content.explore{padding-top:16px}
+/* The catalogue toolbar action matches the other 48px buttons. */
+.catalogue-shell .toolbar .button{min-height:48px}
+
+/* Recorte (1 dic 2026): el recuadro es el fragmento. La referencia no se pinta aquí. */
+.native-viewer.cropping :is(.viewer-bottom,.ocr-overlay,.zone-marks,.zone-draw){display:none}
+.native-viewer.cropping .facsimile-stage{padding-bottom:var(--crop-clearance,var(--frame-bottom))}
+.native-viewer.cropping .facsimile-stage.zoomed{flex:none;padding-left:28px;padding-right:28px}
+.crop-layer{position:absolute;left:0;right:0;bottom:var(--bottom-inset,0px);z-index:6;overflow:hidden;touch-action:none}
+.crop-dim{position:absolute;left:0;top:0;background:rgba(28,26,23,.55)}
+.crop-frame{position:absolute;left:0;top:0;box-sizing:border-box;border:3px solid var(--md-primary);cursor:move;touch-action:none;outline:1px solid var(--paper-ink)}
+
+.crop-handle.nw{left:0;top:0}
+.crop-handle.nw::before{left:0;top:0}
+.crop-handle.ne{right:0;top:0}
+.crop-handle.ne::before{right:0;top:0}
+.crop-handle.sw{left:0;bottom:0}
+.crop-handle.sw::before{left:0;bottom:0}
+.crop-handle.se{right:0;bottom:0}
+.crop-handle.se::before{right:0;bottom:0}
+.crop-handle.n,.crop-handle.s{left:50%;margin-left:-22px;z-index:1;cursor:ns-resize}
+.crop-handle.n{top:0}
+.crop-handle.s{bottom:0}
+.crop-handle.e,.crop-handle.w{top:50%;margin-top:-22px;z-index:1;cursor:ew-resize}
+.crop-handle.w{left:0}
+.crop-handle.e{right:0}
+.crop-handle.n::before,.crop-handle.s::before{width:28px;height:12px;left:8px}
+.crop-handle.n::before{top:0}
+.crop-handle.s::before{bottom:0}
+.crop-handle.e::before,.crop-handle.w::before{width:12px;height:28px;top:8px}
+.crop-handle.w::before{left:0}
+.crop-handle.e::before{right:0}
+.crop-handle.nw,.crop-handle.se{z-index:2;cursor:nwse-resize}
+.crop-handle.ne,.crop-handle.sw{z-index:2;cursor:nesw-resize}
+.crop-handle{position:absolute;width:44px;height:44px;padding:0;border:0;background:transparent;touch-action:none}
+
+.crop-handle::before{content:"";position:absolute;width:12px;height:12px;background:var(--md-primary);outline:1px solid var(--paper-ink)}
+.crop-bar{position:absolute;left:max(24px,env(safe-area-inset-left,0px));right:max(24px,env(safe-area-inset-right,0px));bottom:calc(20px + var(--bottom-inset,0px));z-index:7;display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 8px 8px 16px;border-radius:var(--md-shape-xl);background:var(--surface);box-shadow:inset 0 0 0 1px var(--glass-rim),0 10px 28px rgba(0,0,0,.4),0 2px 6px rgba(0,0,0,.25);pointer-events:none}
+.native-viewer.cropping .viewer-aside{display:none}
+.crop-cite{flex:1 1 100%;margin:0;color:var(--muted);font:400 var(--sp-14,.875rem)/1.35 var(--md-font,Roboto,sans-serif)}
+.crop-ref{flex:1 1 100%;display:flex;gap:4px;padding:4px;border-radius:var(--shape-pill-48);background:rgba(255,255,255,.06)}
+.crop-bar .text-button,.crop-bar .m3-filled-button{pointer-events:auto}
+.crop-bar .crop-steps-toggle{flex:1 1 100%;min-height:44px;justify-content:flex-start;padding-inline:8px;pointer-events:auto}
+.crop-steps{flex:1 1 100%;display:flex;align-items:center;gap:8px;min-width:0;pointer-events:auto}
+.crop-steps[hidden]{display:none}
+.crop-steps select{flex:1;min-width:0;min-height:44px;font:var(--md-label-l);color:var(--ink);background:var(--muted-surface)}
+.crop-steps button{flex:none;width:48px;height:48px;border:1px solid var(--outline);border-radius:var(--md-shape-md);background:var(--muted-surface);color:var(--primary);font:var(--md-title-l)}
+.crop-steps button:active:not(:disabled){background:var(--selection)}
+.crop-steps :is(select,button):focus-visible,.crop-steps-toggle:focus-visible,.crop-handle:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+.crop-bar .text-button{flex:none;min-height:48px}
+
+/* Explorar: each entry's icon sits on the same tonal tile as Coleccións (6 dec, from Pedro's Pixel captures). */
+.explore .destination>:first-child{flex:none;display:grid;place-items:center;width:48px;height:48px;border-radius:var(--md-shape-md);background:var(--muted-surface);color:var(--primary)}
+/* A result with no OCR text has nothing to read beside it: a smaller thumbnail keeps the row compact. */
+/* (6 dec): a page with no text extract is one compact line, small thumbnail beside its label and actions, not a tall empty card. */
+.search-screen .hit:not(:has(.snippet)){display:grid;grid-template-columns:48px 1fr;column-gap:16px;align-items:center}
+.search-screen .hit:not(:has(.snippet))>.hit-content{display:contents}
+.search-screen .hit:not(:has(.snippet)) .thumb-button{grid-row:1/span 2;flex:none}
+.search-screen .hit:not(:has(.snippet)) .thumbnail{width:48px;height:68px}
+.search-screen .hit:not(:has(.snippet)) .snippets>p{margin:0;font-size:var(--sp-14,.875rem)}
+.search-screen .hit:not(:has(.snippet))>.row{padding-top:0}
+.explore .destination>svg:first-child{box-sizing:border-box;padding:11px}
+
+/* Secondary lines never weigh as much as their title (6 dec, Pixel captures). */
+.native-continue small{color:color-mix(in srgb,var(--on-selection) 72%,transparent)}
+.native-saved-item small{font-weight:400;color:var(--muted)}
+/* Blue means «tap me»: dates and «hai N anos» are information, not actions (6 dec). */
+.house-rec-source small{color:var(--muted)}
+/* Copia shares the common frame: the 64 px title bar and the 20 px margin of every other screen. */
+.archive:not(.archive-saved)>.archive-section-bar{min-height:64px}
+/* Hemeroteca: «Buscar» as tall as its field; the alphabet lets the next letter peek so it reads as scrollable. */
+.letter-strip{gap:6px}
+.letter-chip{width:var(--letter-w,48px)}
+/* Gardados: «Ler extracto completo» starts on the extract's own edge. */
+.archive-saved .archive-excerpts-toggle{padding-inline-start:0}
+/* (6 dec): one search pattern on every catalogue screen, a field and a filled «Buscar» as tall as it, never grey while waiting for text. */
+/* (6 dec): blue only for text that does something; the catalogue link reads as one. */
+
+/* Inicio (6 dec): the search key is a tonal rounded square at the end of the field, radius 8 inside the field's 12 (concentric), the same tone as the active tab below; the field stays one full-width bar. */
+.native-search-field>.icon-button.home-search-go{right:6px;width:44px;height:44px;min-width:44px;min-height:44px;padding:8px;border-radius:var(--md-shape-sm);background:var(--selection);color:var(--primary);transition:transform .12s var(--ease-out)}
+.native-search-field>.icon-button.home-search-go:active{transform:translateY(-50%) scale(.97)}
+.native-search-field:has(> .home-search-go) input{padding-right:104px!important}
+.native-search-field>.icon-button:has(+ .home-search-go){right:52px}
+/* Secondary links under the field: small icon first and 14 px, so they read as shortcuts, not as blue headings next to the search. */
+.native-search-links>.text-button{font-size:var(--sp-14,.875rem);gap:6px}
+/* (6 dec): in every catalogue search the field takes the rest of the row. */
+/* 9 dec: at 320 px with larger text the field kept a cut placeholder («Título de la p»); below ~11 characters of room the button moves to its own line instead. */
+.catalogue-search>:first-child{flex:1 1 calc(var(--sp-16,1rem) * 11.5);min-width:0}
+.catalogue-search>:last-child:not(:first-child){margin-left:auto}
+/* (6 dec): blue is for what is tapped. The page label in Results and the section titles in Axustes are labels. */
+.search-screen .hit-page{color:var(--ink)}
+.search-screen .hit-page.visited{color:var(--muted)}
+.about-group h2{color:var(--muted);font-size:var(--sp-14,.875rem);font-weight:600}
+/* (6 dec): the install/update strip keeps its place, but its button is tonal, so the strongest blue on a screen is the screen's own action. */
+/* Adapt (audit 6 dec): the 40 px search square keeps its look but answers a 48 px touch. */
+.native-search-field>.icon-button.home-search-go::before{content:"";position:absolute;inset:-4px}
+/* (6 dec, 0.6.46): the first document's page number keeps its place, empty, until the work's own index says which page it is. */
+.hit-page-wait{visibility:hidden;font-variant-numeric:tabular-nums}
+/* (6 dec): the install strip is a quiet neutral band, lower, and its tonal button reads at AA on it. */
+.update-banner{background:var(--muted-surface);color:var(--ink);min-height:52px;padding-block:6px}
+.update-banner>span{display:flex;align-items:center;gap:8px;font-weight:500}
+.update-banner .text-button{position:relative;background:color-mix(in srgb,var(--primary) 8%,var(--muted-surface));color:var(--primary);min-height:40px}
+@media (hover:hover) and (pointer:fine){.update-banner .text-button:hover{background:color-mix(in srgb,var(--primary) 10%,var(--muted-surface))}}
+/* (6 dec): the viewer sheet keeps only what the header does not already do; the tiles share the row whatever their number. */
+.viewer-action-tiles{grid-template-columns:repeat(auto-fit,minmax(0,1fr))}
+/* (6 dec): the match arrows wear the search pill's tone, so they read as the search's, and the page arrows stay bare. */
+.native-viewer .viewer-matchbar>.icon-button.match-step{background:var(--glass-soft);width:44px;height:44px;margin-inline:2px}
+/* (6 dec): an empty Gardados says what lands here and where to start. */
+.archive-first{display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px;padding:48px 24px 32px;color:var(--muted)}
+.archive-first>svg,.archive-first>.shell-icon,.archive-first>.material-icon{color:var(--muted)}
+.archive-first>h2{margin:4px 0 0;color:var(--ink);font-size:var(--sp-20,1.25rem);font-weight:600}
+.archive-first>p{margin:0;max-width:34ch;text-wrap:pretty}
+.archive-first>.m3-filled-button{margin-top:8px}
+/* (6 dec): paragraphs never leave a single word on their last line. */
+p{text-wrap:pretty}
+/* Explorar como estante (frontend-design, 6 dec): the archive's own material is the decoration. */
+.explore-shelf-page{display:flex;flex-direction:column;gap:32px;padding-top:16px}
+.explore-day{display:grid;gap:8px}
+.explore-masthead{display:block;position:relative;width:100%;aspect-ratio:16/7;padding:0;border:0;border-radius:var(--shape-paper);overflow:hidden;background:var(--reader-paper);cursor:pointer}
+.explore-masthead>img{position:absolute;inset:0;width:100%;height:auto;min-height:100%;object-fit:cover;object-position:top;opacity:0;transition:opacity .2s var(--ease-out)}
+.explore-masthead.loaded>img{opacity:1}
+.explore-masthead:active{transform:scale(.985);transition-duration:100ms}
+.explore-day-head{display:flex;align-items:center;gap:8px;margin-top:8px;position:relative}
+.explore-day-head>.icon-button{flex:none;margin-right:-12px;color:var(--primary)}
+.explore-day-date{flex:1;min-width:0;margin:0;font-size:var(--sp-18,1.125rem);line-height:var(--sp-24,1.5rem);font-weight:600;color:var(--ink);text-wrap:balance}
+.explore-day-paper{margin:0;color:var(--muted);font-size:var(--sp-14,.875rem);line-height:var(--sp-20,1.25rem)}
+.explore-day-actions{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin-top:8px}
+.explore-day-actions>.m3-filled-button{margin-right:4px}
+.explore-day-actions>.text-button{display:inline-flex;align-items:center;gap:6px;min-height:48px}
+.explore-day-field{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.explore-part{display:grid;gap:12px}
+.explore-part-head{position:relative;display:flex;align-items:center;gap:12px;width:100%;min-height:56px;color:var(--ink)}
+/* The heading's button is the row's hit area (a button cannot hold a heading); the ring goes round the row. */
+.explore-part-link{padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.explore-part-link::after{content:"";position:absolute;inset:0}
+.explore-part-link:focus-visible{outline:none}
+.explore-part-head:has(.explore-part-link:focus-visible){outline:2px solid var(--primary);outline-offset:4px;border-radius:var(--md-shape-sm)}
+.explore-part-head>span{flex:1;min-width:0;display:grid;gap:2px}
+.explore-part-head h2{margin:0;font-size:var(--sp-18,1.125rem);line-height:var(--sp-24,1.5rem);font-weight:600}
+.explore-part-head small{color:var(--muted);font-size:var(--sp-14,.875rem);line-height:var(--sp-20,1.25rem)}
+.explore-part-head>.material-icon,.explore-part-head>.svg-icon{color:var(--primary);flex:none}
+.explore-part+.explore-part{border-top:1px solid var(--outline);padding-top:20px}
+.explore-shelf{display:flex;gap:12px;overflow-x:auto;margin:0 -20px;padding:0 20px 4px;list-style:none;scroll-snap-type:x proximity;scroll-padding-inline:20px;scrollbar-width:none;overscroll-behavior-x:contain}
+.explore-shelf::-webkit-scrollbar{display:none}
+/* No ordenador cun rato de roda non hai xeito de mover a balda de lado: unha barra fina, como .catalogue-chips. */
+@media (hover:hover) and (pointer:fine){.explore-shelf{scrollbar-width:thin;scrollbar-color:var(--outline) transparent}.explore-shelf::-webkit-scrollbar{display:block;height:6px}.explore-shelf::-webkit-scrollbar-thumb{background:var(--outline);border-radius:3px}}
+.explore-shelf>li{flex:none;display:flex;scroll-snap-align:start}
+.explore-shelf-item{flex:none;width:112px;display:grid;gap:8px;align-content:start;padding:0;border:0;background:none;color:var(--ink);text-align:left;scroll-snap-align:start;font-size:var(--sp-14,.875rem);line-height:var(--sp-20,1.25rem)}
+.explore-shelf-item>.thumbnail,.explore-shelf-item .thumb,.explore-shelf-item img{width:112px;height:148px;object-fit:cover;border-radius:var(--shape-paper);background:var(--muted-surface);display:block}
+.explore-cover-kind{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;width:100%;height:100%;padding:8px;color:var(--primary);text-align:center}
+.explore-cover-kind small{font-size:var(--sp-12,.75rem);line-height:1.2;font-weight:600}
+.explore-shelf-item.waiting .thumb{animation:none}
+.explore-shelf-item:active{transform:scale(.97)}
+/* 13 dic: a mesma resposta ao toque que o resto da app (afúndese en 160 ms, non de golpe). */
+@media (prefers-reduced-motion:no-preference){:is(.explore-masthead,.explore-shelf-item){transition:transform .26s var(--ease-drawer)}}
+.explore-doors{display:flex;flex-wrap:wrap;gap:8px}
+@media (prefers-reduced-motion:reduce){.explore-masthead>img{transition:opacity .15s linear}.explore-masthead:active,.explore-shelf-item:active{transform:none}}
+/* In the viewer the connection notice floats under the header, in the viewer's own colours: it moves nothing,
+   so the page and its bottom controls stay where they were (6 dec 2026). */
+.app.reading .connection{position:fixed;z-index:var(--z-connection);top:calc(env(safe-area-inset-top,0px) + 72px);left:12px;right:12px;justify-content:flex-start;padding:10px 14px;border-radius:var(--md-shape-md);background:var(--reader-snackbar);color:var(--reader-snackbar-ink);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08),0 8px 24px rgba(0,0,0,.45);font-size:var(--sp-14,.875rem);line-height:1.35;pointer-events:none}
+.app.reading .connection>svg{flex:none}
+/* 17 dec (critique F2): with the viewer's own error on screen the floating notice covered it; the error already names the connection. */
+.app.reading:has(.native-viewer .error) .connection{display:none}
+/* (6 dec): the works with no recognised text, folded at the end of the results. */
+.search-screen .silent-works{margin-top:8px;border-top:1px solid var(--outline-variant,var(--outline))}
+.search-screen .silent-toggle{width:100%;min-height:48px;justify-content:flex-start;gap:8px;margin:0;color:var(--muted)}
+.search-screen .silent-toggle[aria-expanded="true"]{color:var(--ink)}
+/* (6 dec): an excerpt is a tap target too. */
+.search-screen .snippets>.snippet{min-height:48px}
+/* (6 dec): how to explore is a segmented choice, as in Gardados; the chips below only narrow the index. */
+.data-tabs>.data-modes{flex:1 1 220px;grid-template-columns:repeat(2,minmax(0,1fr));margin:0}
+/* Auditoría 6 dec: a text button that starts or ends a line sits on the 20px gutter; its padding stays as touch area, outside the column. */
+.native-search-links>.text-button:first-child{margin-inline-start:-12px}
+.native-search-links>.text-button:last-child{margin-inline-end:-12px}
+.search-form .search-form-links>.text-button:first-child{margin-inline-start:-8px}
+.search-form .search-form-links>.text-button:last-child{margin-inline-end:-8px}
+.search-form .search-form-body+.text-button{margin-inline-start:-8px}
+.search-form .search-form-toggle{margin-inline-start:-12px;gap:8px}
+/* Auditoría 6 dec: one radius per control type. Every chip (filter, suggestion, choice) is the M3 8px; pills stay for buttons. */
+.search-form .native-chip,.catalogue-data .data-tabs .select-chip,.install-gate-language .select-chip{border-radius:var(--md-shape-sm)}
+/* Gardados, arquitectura A (6 dec): the shelf of cartafoles, the «Con nota» filter and a page that carries its own work line. */
+/* Redesign 13 dec (Pedro: «parece una lista apilada sin más»): a lead card with the last pages, then the cartafoles as one group with covers. */
+.archive-saved .archive-folders.archive-shelf{display:flex;flex-direction:column;margin:16px 0 0;border:0}
+.archive-shelf-row.archive-shelf-lead{position:relative;min-height:0;padding:16px 8px 16px 16px;gap:12px;border-radius:var(--md-shape-lg);background:var(--surface-high);border:0}
+.archive-shelf-lead .archive-folder-row-name{gap:4px}
+.archive-shelf-lead .archive-folder-row-name>span{font-size:var(--sp-18,1.125rem);line-height:1.3;font-weight:600}
+.archive-shelf-lead .archive-folder-row-name small{font-size:var(--sp-14,.875rem);line-height:1.35}
+.archive-shelf-stack{flex:none;position:relative;width:88px;height:76px}
+.archive-shelf-stack>.thumbnail{position:absolute;top:4px;width:50px;height:68px;object-fit:cover;object-position:top;border-radius:var(--shape-paper);border:1px solid var(--outline);box-shadow:0 2px 6px rgba(0,0,0,.28)}
+.archive-shelf-stack>:nth-child(1){right:0;z-index:3;transform:rotate(3deg)}
+.archive-shelf-stack>:nth-child(2){right:19px;z-index:2;transform:rotate(-2deg)}

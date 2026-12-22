@@ -1,0 +1,684 @@
+/* ==== parity.css ==== */
+/* Parity with Android 0.4.5 (2026-11-19). Loaded last. Values are the
+   Compose dp of the app; at the Pixel's density 1 dp = 1 CSS px.
+   The few rules still written «html body …» need it to win over another rule; the rest dropped it on
+   19 dec 2026 with no visual change. */
+
+/* The one header of the three tab roots: 64 dp, vieira in a 48 box 8 dp from the edge,
+   title 22/600 in the light ink. */
+.tab-root-bar{display:flex;align-items:center;min-height:64px;padding:0 8px;background:var(--surface)}
+.tab-root-mark{display:inline-flex;align-items:center;justify-content:center;width:48px;height:48px;flex:none}
+.tab-root-bar h1,.tab-root-bar .tab-root-title{flex:1;min-width:0;margin:0;padding:0 8px 0 4px;font-size:var(--sp-22,1.375rem);line-height:var(--sp-28,1.75rem);font-weight:600;letter-spacing:0;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tab-root-bar .icon-button{width:48px;height:48px;min-width:48px;min-height:48px;padding:12px;color:var(--muted)}
+.tab-root-menu{position:relative;display:inline-flex}
+.content.explore{padding-left:20px;padding-right:20px}
+
+/* Section bars (Resultados, Hemeroteca, Copia…) are 64 dp as Android's TopAppBar. */
+.page-title,.archive-section-bar,.catalogue-shell .catalogue-page>.page-title{min-height:64px}
+
+/* Text buttons keep Android's 48 dp touch height. */
+.text-button{min-height:48px}
+
+/* Home: Buscar shows only with text; the field carries its own search icon. */
+
+/* Search form and results. */
+.search-form .field{font-size:var(--sp-16,1rem)}
+
+/* Hemeroteca: 20 dp margin, 48 dp letters without outline 4 dp apart, filled Buscar. */
+.hemeroteca-content{padding:16px 20px}
+
+.letter-chip{min-width:48px;min-height:48px;border:0}
+
+/* Gardados: SelectChip tabs with a tick, folders as Android's chips, 56 dp field, sort as a
+   14/500 text button. */
+.archive-saved .archive-native-content>.field{min-height:56px}
+
+.native-viewer .viewer-heading strong{font-weight:600}
+.native-viewer .viewer-footer{box-sizing:border-box}
+.native-viewer .viewer-vieira{width:48px;height:48px;min-width:48px;padding:12px}
+.svg-icon{display:inline-block;flex:none;vertical-align:middle}
+
+/* Gardar en (FolderPickSheet.kt) and its M3 sheet, dialog, checkbox, field and snackbar.
+   Measured on the Pixel: sheet from y 554, handle strip 48, content 20 dp from the sides. */
+/* The shade fades by opacity on its own layer: no full-screen repaint per frame. */
+.m3-sheet-scrim{position:fixed;inset:0;z-index:var(--z-sheet);background:transparent;display:flex;align-items:flex-end;justify-content:center}
+.m3-sheet-veil{position:absolute;inset:0;z-index:-1;background:var(--scrim);opacity:1;transition:opacity var(--motion-sheet) var(--ease-drawer)}
+/* A drag or a close-button exit writes its current position and transition directly. */
+.m3-sheet-scrim.leaving>.m3-sheet-veil{pointer-events:none}
+/* Pulled up past the top, the sheet shows its own surface below, not a gap. */
+.m3-sheet{width:100%;max-width:640px;max-height:calc(100dvh - 72px);display:flex;flex-direction:column;background:var(--surface);color:var(--ink);border-radius:var(--md-shape-xl) var(--md-shape-xl) 0 0;padding-bottom:var(--bottom-inset,env(safe-area-inset-bottom));outline:0;transform:translateY(0);transition:transform var(--motion-sheet) var(--ease-drawer);touch-action:pan-y;position:relative}.m3-sheet::after{content:'';position:absolute;left:0;right:0;top:100%;height:60%;background:var(--surface);pointer-events:none}
+.m3-sheet[data-entering]{transform:translateY(100%);transition:none}
+.m3-sheet-veil[data-entering]{opacity:0;transition:none}
+@keyframes m3-scrim-in{from{opacity:0}}
+@media (prefers-reduced-motion:reduce){.m3-sheet{transition:none}.m3-sheet-veil{transition:opacity .15s linear}}
+.m3-sheet-handle{flex:none;height:48px;display:flex;justify-content:center;touch-action:none;cursor:grab}
+.m3-sheet-handle button{width:48px;height:48px;padding:0;border:0;background:none;display:flex;align-items:center;justify-content:center}
+.m3-sheet-handle span{display:block;width:32px;height:4px;border-radius:2px;background:var(--muted)}
+.m3-sheet-body{overflow:auto;padding:0 20px 16px;overscroll-behavior:contain}
+/* A heading for the field below, not a link: ink, not primary, and tapping it focuses the field.
+   The list and the new-folder group are separated (24); the heading sits close to its field (8). */
+.folder-sheet-error{color:var(--danger);font-size:var(--sp-14,.875rem);margin:8px 0 0}
+/* Checkbox: an 18 dp box with 2 dp corners, outlined var(--muted), filled var(--primary) with the tick in var(--on-primary). */
+.m3-checkbox{appearance:none;-webkit-appearance:none;width:18px;height:18px;margin:3px;flex:none;border:2px solid var(--muted);border-radius:2px;background:transparent;display:grid;place-content:center;cursor:pointer}
+.m3-checkbox:checked{background:var(--primary);border-color:var(--primary)}
+.m3-checkbox:checked::after{content:'';width:10px;height:5px;border:solid var(--on-primary);border-width:0 0 2px 2px;transform:translateY(-1px) rotate(-45deg)}
+/* Filled TextField: var(--md-surface-container-highest), 4 dp top corners, 1 dp indicator (2 dp primary when focused), floating label. */
+.m3-text-button{min-height:48px;min-width:48px;padding:0 12px;border:0;background:none;border-radius:var(--shape-pill-48);color:var(--primary);font-size:var(--sp-14,.875rem);line-height:var(--sp-20,1.25rem);letter-spacing:var(--sp-0_1,.00625rem);font-weight:500;background-clip:content-box}
+.m3-text-button:disabled{color:color-mix(in srgb,var(--md-on-surface) 38%,transparent);opacity:1}
+.m3-text-button.danger{color:var(--danger)}
+.m3-filled-button{display:block;width:100%;min-height:48px;margin:16px 0 8px;border:0;border-radius:var(--shape-pill-48);background:var(--primary);color:var(--on-primary);font-size:var(--sp-14,.875rem);line-height:var(--sp-20,1.25rem);letter-spacing:var(--sp-0_1,.00625rem);font-weight:500;padding:8px 24px}
+/* One filled button that sits in a row (search, day picker, crop bar, update, PDF): sized by its text, never the full-width block above. Audit 6 dec: the scattered per-screen copies lost to the block's width:100% (Hemeroteca, 0.6.41). */
+.m3-filled-button.inline{display:inline-flex;align-items:center;justify-content:center;gap:8px;flex:none;width:auto;min-width:0;margin:0;min-height:48px;padding:0 24px;border-radius:var(--shape-pill-48)}
+.m3-filled-button:active,.m3-text-button:active{filter:brightness(1.1)}
+/* AlertDialog. */
+.m3-dialog-scrim{position:fixed;inset:0;z-index:var(--z-dialog);background:var(--scrim);display:flex;align-items:safe center;justify-content:center;padding:24px;overflow-y:auto}
+.m3-dialog:focus{outline:none}
+.m3-dialog{width:min(100%,560px);min-width:280px;max-height:calc(100dvh - 48px);overflow-y:auto;background:var(--surface-high);color:var(--ink);border-radius:var(--md-shape-xl);padding:24px 24px 16px}
+.m3-dialog h2{margin:0 0 16px;font-size:var(--sp-24,1.5rem);line-height:var(--sp-32,2rem);font-weight:400}
+.m3-dialog p{margin:0 0 24px;color:var(--muted);font-size:var(--sp-14,.875rem);line-height:var(--sp-20,1.25rem);letter-spacing:var(--sp-0_25,.015625rem)}
+.m3-dialog-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px}
+/* Snackbar. */
+.m3-snackbar{position:fixed;left:12px;right:12px;z-index:var(--z-snackbar);max-width:600px;margin:0 auto;min-height:48px;display:flex;align-items:center;gap:8px;padding:0 8px 0 16px;border-radius:var(--md-shape-xs);background:var(--ink);color:var(--surface);box-shadow:0 3px 5px rgba(0,0,0,.2),0 6px 10px rgba(0,0,0,.14);font-size:var(--sp-14,.875rem);line-height:var(--sp-20,1.25rem);letter-spacing:var(--sp-0_25,.015625rem);transition:opacity .30s var(--ease-drawer),transform .32s var(--ease-drawer)}
+.m3-snackbar span{flex:1;min-width:0;padding:12px 0}
+.m3-snackbar button{flex:none;min-height:36px;padding:0 8px;border:0;border-radius:18px;background:none;color:var(--container);font-size:var(--sp-14,.875rem);line-height:var(--sp-20,1.25rem);letter-spacing:var(--sp-0_1,.00625rem);font-weight:500}
+/* Opacity and the rise share one curve, so the ink and the bar arrive together. */
+@starting-style{.m3-snackbar{opacity:0;transform:translateY(50%)}}
+/* A later notice snaps here (transition off) and the rule above carries it back in. */
+.m3-snackbar[data-enter]{opacity:0;transform:translateY(50%);transition:none}
+@media (prefers-reduced-motion:reduce){.m3-snackbar{transition:opacity .15s linear}.m3-snackbar[data-enter]{transform:none}@starting-style{.m3-snackbar{transform:none}}.native-search-field>span{transition:none}}
+.folder-action{color:var(--folder-amber)}
+
+/* ClearableField without a label (Resultados: «Modificar busca»). */
+.clearable-field.no-label:focus-within,.clearable-field.no-label.has-value{padding-top:16px;padding-bottom:16px}
+.clearable-field.no-label input::placeholder{opacity:1}
+.clearable-field.no-label input{padding-top:0}
+.native-search-field:focus-within{outline-offset:1px;outline:0}
+/* M3 DropdownMenu: surfaceContainer, 4 dp corners, 48 dp items with 12 dp padding, ✓ in primary. */
+.m3-menu-anchor{position:relative;display:inline-flex}
+.m3-menu-scrim{position:fixed;inset:0;z-index:var(--z-menu)}
+.m3-menu{position:absolute;min-width:200px;max-width:calc(100vw - 16px);max-height:calc(100dvh - 16px);overflow-y:auto;padding:8px 0;background:var(--md-surface-container);border-radius:var(--md-shape-xs);box-shadow:0 2px 6px rgba(0,0,0,.3),0 1px 2px rgba(0,0,0,.3)}
+.m3-menu button{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:48px;padding:0 12px;border:0;background:none;color:var(--ink);text-align:left;font-size:var(--sp-14,.875rem);line-height:var(--sp-20,1.25rem);letter-spacing:var(--sp-0_1,.00625rem);font-weight:500}
+.m3-menu button .material-icon{color:var(--primary)}
+.m3-menu button.danger{color:var(--danger)}
+.m3-menu button:disabled{opacity:.38}
+.m3-menu:focus{outline:0}
+@media (hover:hover) and (pointer:fine){.m3-menu button:hover{background:color-mix(in srgb,var(--md-on-surface) 8%,transparent)}}
+/* Resultados as SearchScreen: status line, controls row, progress bar, tiers and hint. */
+.search-screen .result-status{margin:8px 0 0;font-size:var(--sp-14,.875rem);line-height:var(--sp-20,1.25rem);letter-spacing:var(--sp-0_25,.015625rem)}
+.search-screen .result-controls{display:flex;flex-wrap:wrap;align-items:center;column-gap:4px}
+.search-screen .result-controls .text-button{padding:0 8px;min-height:48px;font-size:var(--sp-14,.875rem);font-weight:500}
+.search-screen .result-note{margin:0;color:var(--muted);font-size:var(--sp-12,.75rem);line-height:var(--sp-16,1rem);letter-spacing:var(--sp-0_4,.025rem)}
+html body .m3-linear-progress{position:relative;height:4px;overflow:hidden;background:var(--selection);border-radius:2px}
+.m3-linear-progress::after{content:'';position:absolute;top:0;bottom:0;left:0;width:40%;background:var(--primary);border-radius:2px;animation:m3-linear 1.5s var(--ease-loop) infinite}
+/* Same travel as left:-40%→100%, moved by transform so a busy page cannot stall it. */
+@keyframes m3-linear{from{transform:translateX(-100%)}to{transform:translateX(250%)}}
+.search-screen .tier-heading{margin:16px 0 4px;font-size:var(--sp-16,1rem);line-height:var(--sp-24,1.5rem);font-weight:500;letter-spacing:var(--sp-0_15,.009375rem)}
+.search-screen .tier-heading+.result-note{margin-bottom:8px}
+/* 9 dec: Results name the paper like Gardados, with the date and number under it */
+.search-screen .work-title .work-when{display:block;margin-top:2px;font-size:var(--sp-14,.875rem);line-height:var(--sp-20,1.25rem);font-weight:400;color:var(--md-on-surface-variant)}
+.search-screen .hit-page{flex:1;font-size:var(--sp-14,.875rem);line-height:var(--sp-20,1.25rem);font-weight:500;letter-spacing:var(--sp-0_1,.00625rem)}
+
+/* Consello da vieira (4 dec): un globo sobre a primeira vieira que flota sobre a lista en vez de empuxala. Sae unha vez; vaise con «Entendido» ou ao tocar a vieira. */
+.search-screen .hit>.row{align-items:center;position:relative}
+.search-screen .actions-tip{display:flex;align-items:center;gap:8px;margin:0 0 12px;padding:4px 8px 4px 12px;border:1px solid var(--outline);border-radius:var(--md-shape-md);background:var(--muted-surface);color:var(--ink)}
+.search-screen .actions-tip p{flex:1;min-width:0;margin:0;padding:8px 0;font-size:var(--sp-14,.875rem);line-height:var(--sp-20,1.25rem)}
+.search-screen .actions-tip .text-button{flex:none;color:var(--primary);min-height:48px}
+.search-screen .load-more{position:relative;display:block;width:100%;margin:12px 0;min-height:40px;border:0;border-radius:var(--shape-pill-40);background:var(--primary);color:var(--on-primary);font-size:var(--sp-14,.875rem);font-weight:500}
+/* Pixel 10, 21 dec: the pill stays 40 px tall, as drawn; the finger gets 48 (its 12 px margins hold the 4 px each side). */
+.search-screen .load-more::before{content:'';position:absolute;inset:-4px 0}
+:is(.search-screen,.archive) .pick-bar{position:sticky;bottom:var(--nav);display:flex;align-items:center;min-height:56px;margin:0 -20px;padding:4px 20px 0;background:var(--canvas);border-top:1px solid var(--outline)}
+:is(.search-screen,.archive) .pick-bar .pick-save{width:auto;margin:0;flex:none}
+:is(.search-screen,.archive) .pick-bar span{flex:1;font-size:var(--sp-14,.875rem)}
+.search-screen .hit .m3-checkbox{margin:15px}
+mark{background:var(--match);color:var(--on-match);font-weight:700}
+
+/* Buscar con filtros (SearchScreen form). */
+.search-form .search-form-links{display:flex;justify-content:space-between;flex-wrap:wrap}
+.search-form .search-form-links .text-button{gap:6px}
+.search-form .search-form-label{margin:12px 0 0;font-size:var(--sp-14,.875rem);line-height:var(--sp-20,1.25rem);font-weight:500;letter-spacing:var(--sp-0_1,.00625rem)}
+.search-form .search-scope-chips{display:flex;gap:8px;margin-top:4px}
+.search-form .search-scope-chips .select-chip{min-height:48px}
+.search-form .search-form-body{margin:0;color:var(--muted);font-size:var(--sp-14,.875rem);line-height:var(--sp-20,1.25rem);letter-spacing:var(--sp-0_25,.015625rem)}
+.search-form .search-theme-title{margin:8px 0 0;font-size:var(--sp-12,.75rem);line-height:var(--sp-16,1rem);font-weight:500;letter-spacing:var(--sp-0_5,.03125rem);color:var(--ink)}
+.search-form .search-form-small{margin:0;color:var(--muted);font-size:var(--sp-14,.875rem);line-height:var(--sp-20,1.25rem);letter-spacing:0}
+.search-form .search-theme-chips{display:flex;flex-wrap:wrap;gap:8px 12px;margin:4px 0 12px}
+.search-form .search-theme-chips .native-chip[aria-pressed="true"]{background:var(--container);border-color:var(--container);color:var(--on-selection)}
+.search-form .search-form-toggle{display:flex;padding:0 12px}
+.search-form .search-form-fields{display:flex;flex-direction:column;gap:12px;margin-bottom:12px}
+.search-form .search-form-years{display:flex;gap:12px}
+.search-form .search-form-years>*{flex:1;min-width:0}
+.search-form .search-form-footer{position:sticky;bottom:var(--nav);margin:16px -20px 0;padding:8px 20px 12px;background:var(--canvas)}
+.search-form .search-active-filters{padding:8px 0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+/* Keep the focused control clear of the sticky header and the variable-height filter summary. */
+.search-form :focus-visible{scroll-margin-block-start:80px}
+.search-form:has(:focus-visible) .search-form-footer,
+.search-form .search-form-footer.invalid-period{position:static}
+.search-form .error-text{color:var(--danger)}
+.search-form .correct-period{display:flex;margin-inline-start:-12px;padding-inline:12px;min-height:48px}
+.search-form .search-submit{margin:0;min-height:48px}
+
+/* SelectChip (FilterChip): selected in secondaryContainer var(--selection) with var(--on-selection) and a ✓. */
+.select-chip.selected{background:var(--selection);border-color:var(--selection);color:var(--on-selection)}
+
+/* Viewer page actions as ViewerScreen's ModalBottomSheet: «Páxina N» headlineSmall, publication below. */
+.viewer-actions-title{margin:0;font-size:var(--sp-24,1.5rem);line-height:var(--sp-32,2rem);font-weight:400;color:var(--ink)}
+.m3-sheet .viewer-actions .viewer-action-publication{margin:4px 0 20px}
+html body .m3-sheet .viewer-actions .destination{display:flex;align-items:center;gap:8px;min-height:64px;padding:10px 0;border:0;background:none;color:var(--ink);text-decoration:none;width:100%;text-align:left}
+.m3-sheet .viewer-actions .viewer-action-icon{width:48px;height:48px;display:flex;align-items:center;justify-content:center;color:var(--muted);flex:none}
+.m3-sheet .viewer-actions .destination strong{display:block;font-weight:400;font-size:var(--sp-16,1rem);line-height:var(--sp-24,1.5rem)}
+.m3-sheet .viewer-actions .destination small{display:block;color:var(--muted);font-size:var(--sp-12,.75rem);line-height:var(--sp-16,1rem)}
+.m3-sheet .viewer-bibliography{padding:0 0 16px 56px;user-select:text}
+.m3-sheet .viewer-bibliography p{margin:4px 0 0;font-size:var(--sp-12,.75rem)}
+.m3-sheet .viewer-bibliography p:first-child{font-size:var(--sp-14,.875rem);margin:0}
+.m3-sheet .viewer-help{margin:0;padding:0 0 16px 56px}
+.m3-sheet .viewer-help dt{margin:12px 0 0;font-size:var(--sp-14,.875rem);line-height:var(--sp-20,1.25rem);color:var(--ink)}
+.m3-sheet .viewer-help dt:first-child{margin-top:0}
+.m3-sheet .viewer-help dd{margin:2px 0 0;font-size:var(--sp-12,.75rem);line-height:var(--sp-16,1rem);color:var(--muted);max-width:60ch}
+.viewer-page-count{color:var(--ink);font-weight:500;white-space:nowrap}/* Pedro, 9 dec: «4 / 4» never splits in two lines in the capsule */
+/* OutlinedTextField in dialogs. */
+.m3-outlined-field{position:relative;display:block;margin:8px 0 0}
+.m3-outlined-field input{width:100%;min-height:56px;padding:16px;border:1px solid var(--native-outline);border-radius:var(--md-shape-xs);background:none;color:var(--ink);font-size:var(--sp-16,1rem);outline:0}
+.m3-outlined-field input:focus{border:2px solid var(--primary);padding:15px}
+.m3-outlined-field span{position:absolute;left:12px;top:-8px;padding:0 4px;background:var(--surface-high);color:var(--muted);font-size:var(--sp-12,.75rem);line-height:var(--sp-16,1rem)}
+.m3-outlined-field:focus-within span{color:var(--primary)}
+.m3-outlined-field.error input{border-color:var(--danger)}
+.m3-outlined-field.error span{color:var(--danger)}
+.m3-sheet.tall{height:90dvh}
+.m3-sheet.tall .m3-sheet-body{flex:1;display:flex;flex-direction:column;padding-bottom:24px}
+.viewer-text-sheet{display:flex;flex-direction:column;min-height:0;flex:1}
+.viewer-text-head{display:flex;align-items:center}
+.viewer-text-head>div{flex:1;min-width:0}
+.viewer-text-head h2{margin:0;font-size:var(--sp-22,1.375rem);line-height:var(--sp-28,1.75rem);font-weight:400}
+.viewer-text-head p{margin:0;color:var(--muted);font-size:var(--sp-12,.75rem);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.viewer-text-sheet hr{border:0;border-top:1px solid var(--outline);margin:16px 0;width:100%}
+.viewer-text-sheet .ocr-text{flex:1;overflow:auto;margin:0;font-size:var(--sp-16,1rem);line-height:var(--sp-24,1.5rem);letter-spacing:var(--sp-0_1, 0.00625rem);user-select:text}
+.viewer-text-status{margin:12px 0 0}
+
+/* Gardados (FavScreen): count + sort «Título ↑» + Seleccionar; selection row; progress; dialogs. */
+html body .archive-sort-row{justify-content:space-between;flex-wrap:wrap}
+.archive-sort-row .archive-count{font-size:var(--sp-12,.75rem);color:var(--ink)}
+.archive-sort-row .text-button{gap:4px;font-size:var(--sp-14,.875rem);font-weight:500;white-space:nowrap}
+/* The count gives way (it is the dynamic text); the order and Seleccionar keep the room of their longest label. */
+.archive-saved .archive-sort-row>.archive-count{flex:1 0 auto;white-space:nowrap;display:flex;align-items:center;min-height:48px}html body .archive-saved .archive-sort-row>.row{flex-wrap:wrap;max-width:100%}/* break-ui 6 dec: a count is never cut; the row wraps instead */
+.archive-saved .archive-sort-row>span.row{flex:none;flex-wrap:nowrap}
+.archive-sort-row .m3-menu-anchor>.text-button{min-width:calc(var(--sp-14,.875rem) * 7.5);justify-content:flex-end}
+.archive-sort-row .m3-menu-anchor+.text-button{min-width:calc(var(--sp-14,.875rem) * 6.5)}
+.archive-empty{margin:12px 0 0;color:var(--muted);font-size:var(--sp-14,.875rem);line-height:var(--sp-20,1.25rem)}
+.archive-select-all{padding:0 12px}
+.m3-outlined-button{min-height:48px;padding:0 24px;border:1px solid var(--native-outline);border-radius:var(--shape-pill-48);background:none;color:var(--primary);font-size:var(--sp-14,.875rem);font-weight:500}
+.m3-outlined-button:disabled{color:color-mix(in srgb,var(--md-on-surface) 38%,transparent);border-color:color-mix(in srgb,var(--md-on-surface) 12%,transparent);opacity:1}
+.m3-filled-button:disabled{background:color-mix(in srgb,var(--md-on-surface) 12%,transparent);color:color-mix(in srgb,var(--md-on-surface) 38%,transparent);opacity:1}
+.m3-linear-progress.determinate::after{animation:none;left:0;width:100%;transform:scaleX(var(--progress-scale,0));transform-origin:left center;transition:transform .2s linear}
+.archive-downloading .row{justify-content:space-between}
+.archive-downloading span{font-size:var(--sp-14,.875rem)}
+.archive-download-message{margin:8px 0}
+.archive-page-label{flex:1;color:var(--primary);font-size:var(--sp-14,.875rem);line-height:var(--sp-20,1.25rem);font-weight:500}
+.m3-dialog-actions.stacked{flex-direction:column;align-items:flex-end;gap:0}
+.m3-dialog-actions.stacked>button:first-child{order:9}
+.m3-dialog .m3-outlined-field{margin-bottom:8px}
+.m3-field-error{margin:0 0 8px 16px!important;color:var(--danger)!important;font-size:var(--sp-12,.75rem)!important}
+/* 17 dec (critique F1): under «Ir á páxina», which image the printed number leads to. */
+.m3-field-help{margin:4px 0 8px 16px;color:var(--muted);font-size:var(--sp-12,.75rem);font-variant-numeric:tabular-nums}
+
+/* Coleccións (ColeccionesScreen.Tile): equal 88 dp tiles, outline, symbol box and name side by side. */
+.catalogue-grid.section-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:0;padding:0 12px 8px;margin:0}
+/* A section is its picture with the name under it (6 dec 2026): the name has the whole width, so no word is cut. */
+.section-tile{display:grid;gap:8px;align-content:start;margin:8px 8px 16px;padding:0;border:0;background:none;color:var(--ink);text-align:left}
+.section-tile-image{position:relative;display:flex;align-items:center;justify-content:center;aspect-ratio:4/3;border-radius:var(--md-shape-md);overflow:hidden;background:var(--muted-surface);color:var(--primary)}
+.section-tile-image>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top}
+.section-tile strong{min-width:0;font-size:var(--sp-14,.875rem);line-height:var(--sp-20,1.25rem);font-weight:600;letter-spacing:var(--sp-0_1,.00625rem);overflow-wrap:break-word}
+.catalogue-grid-heading{margin:0;padding:12px 20px;font-size:var(--sp-16,1rem);line-height:var(--sp-24,1.5rem);font-weight:600}
+
+/* Materias e datos do catálogo (DatosScreen). */
+.catalogue-data .data-intro{padding:12px 20px 0}
+.catalogue-data .data-intro>p{margin:0 0 12px;color:var(--muted);font-size:var(--sp-14,.875rem);line-height:var(--sp-20,1.25rem)}
+.catalogue-data .data-tabs{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.catalogue-data .data-tabs .select-chip{min-height:48px;border-radius:var(--shape-pill-40)}
+.catalogue-data .data-content{padding:8px 20px}
+.catalogue-data .data-search{display:flex;align-items:center;gap:8px;margin-top:8px}
+.catalogue-data .data-search .native-search-field{flex:1}
+.catalogue-data .data-label{margin:16px 0 4px;color:var(--muted);font-size:var(--sp-12,.75rem);line-height:var(--sp-16,1rem);font-weight:500;letter-spacing:var(--sp-0_5,.03125rem)}
+.catalogue-data .data-examples{display:flex;flex-wrap:wrap;gap:8px}
+.suggestion-chip{min-height:44px;margin:8px 0;padding:0 16px;border:1px solid var(--outline);border-radius:var(--md-shape-sm);background:none;color:var(--ink);font-size:var(--sp-14,.875rem);line-height:var(--sp-20,1.25rem);font-weight:500;position:relative}
+.suggestion-chip::before{content:'';position:absolute;inset:-8px 0}
+.catalogue-data .data-small{margin:0;color:var(--muted);font-size:var(--sp-12,.75rem);line-height:var(--sp-16,1rem)}
+.catalogue-data .data-applied{padding:12px 0}
+.catalogue-data .data-error{padding:8px 20px}
+.catalogue-data .data-error p{color:var(--danger);margin:0 0 8px}
+.catalogue-data .data-heading{margin:16px 0 0;font-size:var(--sp-16,1rem);font-weight:500}
+.catalogue-data .data-body{margin:8px 0 16px;color:var(--muted);font-size:var(--sp-14,.875rem)}
+.catalogue-data .data-concept{margin:16px 0 0;font-size:var(--sp-24,1.5rem);line-height:var(--sp-32,2rem);font-weight:400}
+.catalogue-data .data-record h2{font-size:var(--sp-24,1.5rem);font-weight:400;margin:16px 0 0}
+.catalogue-data .data-record .m3-filled-button{margin-top:24px}
+.catalogue-data .data-wide{width:100%;margin-top:8px}
+.catalogue-data .data-rights{margin-top:20px}
+
+/* Nota de referencia (NoteRelevance editor). */
+.note-editor .toolbar .icon-button{color:var(--ink)}
+.note-editor .note-save{font-weight:600}
+.note-editor .note-field[aria-invalid=true]{border-color:var(--danger)}
+.note-editor .note-label.error,.note-editor .note-counter.error{color:var(--danger)}
+.note-editor .note-counter{text-align:right}
+.note-editor .note-delete{gap:8px;color:var(--danger)}
+.note-editor .m3-dialog-scrim{position:fixed}
+
+/* Copia dos teus datos (BackupScreen): 20 dp margins, 16 dp rhythm. */
+.backup-screen{padding:24px 0}
+.backup-screen p{margin:12px 0 0}
+.backup-screen>p:first-child{margin-top:0}
+.backup-small{color:var(--muted);font-size:var(--sp-12,.75rem);line-height:var(--sp-16,1rem)}
+.backup-actions{margin-top:16px}
+.backup-actions .m3-filled-button{margin:0;min-height:48px}
+.backup-wide{width:100%;min-height:48px;margin-top:8px}
+.backup-screen h3{margin:16px 0 0;font-size:var(--sp-22,1.375rem);line-height:var(--sp-28,1.75rem);font-weight:400}
+.backup-counts{white-space:pre-line;margin:12px 0!important}
+.backup-replace{display:flex;align-items:center;gap:8px;min-height:48px;margin-top:8px}
+.backup-radio{display:flex;align-items:center;gap:12px;min-height:48px}
+.backup-radio input{accent-color:var(--primary);width:20px;height:20px}
+.backup-screen hr{border:0;border-top:1px solid var(--outline);margin:16px 0 0}
+.backup-comparison{padding:12px 0}
+.backup-comparison h4{margin:0;font-size:var(--sp-16,1rem);font-weight:500}
+.backup-context{color:var(--primary);margin:8px 0 0}
+.backup-label{font-size:var(--sp-14,.875rem);font-weight:500;margin:8px 0 0!important}
+.backup-version{margin:4px 0 0!important;white-space:pre-wrap;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden;user-select:text}
+.backup-manual{display:grid;gap:8px;margin-block:8px}.backup-manual textarea{max-width:100%;user-select:text}
+.backup-version.open{display:block}
+.backup-report .m3-filled-button,.backup-preview>.m3-filled-button{margin-top:16px;min-height:48px}
+/* The archive keeps 40px under its last button for the tab bar. This block is the next group, so it gives 16 back and the step stays 24. */
+.archive+.storage-safety{margin-top:-16px}
+.storage-safety .storage-label{margin:0;font-size:var(--sp-14,.875rem);line-height:var(--sp-20,1.25rem);font-weight:500;color:var(--ink)}
+.storage-safety p.muted{margin:8px 0 0}
+.storage-safety .text-button{justify-content:flex-start;margin:4px 0 0 -8px;max-width:calc(100% + 8px);height:auto;white-space:normal;text-align:left}
+
+/* Screen transitions: App.tsx withTransition (the new screen arrives; nothing blocks taps). */
+/* The arriving screen travels a few pixels sideways: that must not widen the page, or a phone
+   rescales it under the finger. clip, not hidden, so the sticky bars keep working. */
+.app{overflow-x:clip}
+@keyframes gdp-fade-in{from{opacity:0}}
+
+/* Pantalla completa: the Acerca de section and its M3 Switch (52 × 32 track, 16 → 24 dp thumb). */
+html body .m3-switch-row{display:flex;align-items:center;gap:16px;min-height:56px;margin:0;cursor:pointer}
+.m3-switch-row>span{flex:1;min-width:0}
+html body .m3-switch-row strong{display:block;font-weight:400;font-size:var(--sp-16,1rem);line-height:var(--sp-24,1.5rem);letter-spacing:var(--sp-0_1, 0.00625rem)}
+html body .m3-switch-row small{display:block;color:var(--muted);font-size:var(--sp-14,.875rem);line-height:var(--sp-20,1.25rem);letter-spacing:var(--sp-0_25,.015625rem)}
+html body .m3-switch{appearance:none;-webkit-appearance:none;position:relative;flex:none;width:52px;height:32px;margin:0;border:2px solid var(--native-outline);border-radius:var(--md-shape-lg);background:var(--md-surface-container-highest);cursor:pointer;transition:background .15s,border-color .15s}
+.m3-switch::after{content:'';position:absolute;top:50%;left:22px;width:24px;height:24px;border-radius:50%;background:var(--native-outline);transform:translateY(-50%) translateX(-20px) scale(.6667);transition:transform .2s var(--ease-out),background .15s}
+.m3-switch:checked{background:var(--primary);border-color:var(--primary)}
+.m3-switch:checked::after{transform:translateY(-50%);background:var(--on-primary)}
+.m3-switch:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){html body .m3-switch,html body .m3-switch::after{transition:none}}
+/* In full screen nothing sits under the camera cutout or the gesture strip. */
+/* One top margin only (home.css pads .app), painted in the bar colour so bar and cutout read as one, as in the app. */
+html:fullscreen body .app{background:linear-gradient(var(--surface) 0 var(--fullscreen-top,0px),var(--canvas) 0)}
+html:fullscreen body .bottom-nav{padding-bottom:calc(8px + env(safe-area-inset-bottom,0px))}
+
+/* ClearableField with its own search button: ✕ then 🔍, side by side (MatteControls trailing Row). */
+.native-search-field>.icon-button:has(+ .icon-button){right:60px}
+.native-search-field:has(> .icon-button + .icon-button) input{padding-right:96px!important}
+
+/* Install first (InstallGate): the night-blue canvas, content centred in a 20 dp gutter,
+   the decision at the thumb's reach. */
+.install-gate{position:fixed;inset:0;z-index:var(--z-gate);display:flex;flex-direction:column;background:var(--canvas);color:var(--ink);padding:max(24px,env(safe-area-inset-top)) 20px max(16px,env(safe-area-inset-bottom));overflow:auto;animation:gdp-fade-in .2s linear both}
+.install-gate-body{flex:1;width:100%;max-width:480px;margin:0 auto;display:flex;flex-direction:column;justify-content:center;padding:24px 0}
+.install-gate-mark{display:flex;margin-bottom:20px}
+.install-gate-mark .shell-icon{transform:none}
+.install-gate h1{margin:0;font-size:var(--sp-32,2rem);line-height:var(--sp-40,2.5rem);font-weight:600;letter-spacing:0}
+.install-gate-tagline{margin:4px 0 0;color:var(--muted);font-size:var(--sp-16,1rem)}
+.install-gate-lead{margin:24px 0 0;font-size:var(--sp-16,1rem);line-height:var(--sp-24,1.5rem)}
+.install-gate-points{list-style:none;margin:24px 0 0;padding:0;display:grid;gap:12px}
+.install-gate-points li{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:var(--sp-14,.875rem);line-height:var(--sp-20,1.25rem)}
+.install-gate-points .material-icon,.install-gate-points .svg-icon{color:var(--primary);flex:none}
+.install-gate-actions{width:100%;max-width:480px;margin:0 auto;display:flex;flex-direction:column;align-items:stretch;gap:4px}
+.install-gate-primary{margin:0;min-height:48px;font-size:var(--sp-16,1rem)}
+
+.install-gate-continue{min-height:48px;border:0;background:none;color:var(--muted);font-size:var(--sp-14,.875rem)}
+.install-gate-done{display:flex;align-items:center;gap:8px;margin:0 0 8px;padding:16px 16px;border-radius:var(--md-shape-md);background:var(--container);color:var(--on-selection);font-size:var(--sp-14,.875rem);line-height:var(--sp-20,1.25rem)}
+.install-gate-note{margin:0 0 8px;color:var(--muted);font-size:var(--sp-14,.875rem);text-align:center}
+.install-guide h2{margin:0 0 8px;font-size:var(--sp-22,1.375rem);line-height:var(--sp-28,1.75rem);font-weight:400}
+.install-guide ol{list-style:none;margin:0;padding:0}
+.install-guide li{display:flex;align-items:center;gap:12px;min-height:64px;padding:8px 0;border-bottom:1px solid var(--outline)}
+.install-guide-number{width:24px;height:24px;flex:none;display:flex;align-items:center;justify-content:center;border-radius:var(--md-shape-md);background:var(--selection);color:var(--on-selection);font-size:var(--sp-12,.75rem);font-weight:600}
+.install-guide-icon{width:44px;height:44px;flex:none;display:flex;align-items:center;justify-content:center;border:1px solid var(--outline);border-radius:var(--md-shape-md);background:var(--muted-surface);color:var(--ink)}
+.install-guide-text{flex:1;font-size:var(--sp-16,1rem);line-height:var(--sp-24,1.5rem)}
+.install-guide-text strong{color:var(--primary);font-weight:500}
+.install-guide-note{margin:12px 0 0;color:var(--muted);font-size:var(--sp-14,.875rem)}
+.install-guide .m3-filled-button{margin-top:20px}
+.install-gate-language{display:flex;justify-content:flex-end;gap:8px;width:100%;max-width:480px;margin:0 auto}
+.install-gate-language .select-chip{min-height:48px;margin:8px 0;border-radius:var(--shape-pill-40)}
+
+/* Fluid loading (audit 2026-11-20): nothing half-made is ever drawn. */
+.native-viewer .facsimile>img{opacity:0;transition:opacity .26s var(--ease-out)}
+.native-viewer .facsimile>img.ready{opacity:1}
+.native-viewer .facsimile>img:not(.ready){color:transparent}
+.native-viewer .facsimile>.page-standin{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;opacity:1;pointer-events:none}
+.native-viewer .facsimile>.page-standin.leaving{animation:gdp-standin-out .26s var(--ease-out) forwards}
+.page-skeleton{position:absolute;inset:0;border-radius:2px;background:var(--reader-wait);overflow:hidden}
+.page-skeleton::before{content:'';position:absolute;inset:8% 9%;background:repeating-linear-gradient(var(--reader-skeleton) 0 6px,transparent 6px 14px);opacity:.55}
+.page-skeleton::after{content:'';position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.06) 50%,transparent 70%);transform:translateX(-100%);animation:gdp-shimmer 1.4s var(--ease-loop) infinite}
+@keyframes gdp-shimmer{to{transform:translateX(100%)}}
+/* The page arrives as one change: stand-in out, text layer and zone marks in, all 160 ms on the same curve (13 dec). */
+.native-viewer .ocr-overlay{animation:gdp-fade-in .26s var(--ease-out) both;mix-blend-mode:multiply}
+.native-viewer .viewer-progress{position:absolute;top:auto;left:0;right:0;bottom:0;height:4px;border-radius:0;background:var(--selection);z-index:7}
+.native-viewer .viewer-top{position:absolute}
+@media (prefers-reduced-motion:reduce){.native-viewer .facsimile>img{transition:none}.native-viewer .facsimile>.page-standin.leaving{animation:none}.native-viewer .ocr-overlay{animation:gdp-fade-in .15s linear both}}
+
+/* Designed waits in lists: a fine bar, then rows shaped like the coming content, breathing softly. */
+.list-skeleton{display:flex;flex-direction:column;gap:0;padding:0 0 8px}
+/* Under a search form the silhouette keeps the 16 px a group gets from its neighbour (6 dec). */
+.catalogue-search~.list-skeleton{margin-top:16px}
+.list-skeleton>.m3-linear-progress{margin:0 0 8px;height:2px}
+.skeleton-row{display:flex;align-items:center;gap:16px;min-height:72px;padding:12px 0;border-bottom:1px solid var(--muted-surface);animation:gdp-breathe 1.6s ease-in-out infinite}
+.skeleton-row.with-thumb{min-height:132px}
+.skeleton-thumb{width:92px;height:132px;flex:none;border-radius:var(--shape-paper);background:var(--muted-surface)}
+.skeleton-lines{flex:1;display:flex;flex-direction:column;gap:8px}
+.skeleton-line{display:block;height:14px;border-radius:7px;background:var(--muted-surface)}
+.skeleton-line.short{height:11px;background:var(--md-surface-container)}
+@keyframes gdp-breathe{50%{opacity:.55}}
+/* 17 dec (critique F4): a picture on its way breathes like the skeletons; the image-off mark is only for one that failed. */
+.thumbnail.waiting{animation:gdp-breathe 1.6s ease-in-out infinite}
+.search-screen .list-skeleton>.m3-linear-progress{display:none}
+
+/* Touch screens: no hover background left behind after a tap (the vieira kept a circle). */
+
+@media (hover:hover) and (pointer:fine){.icon-button:active{background:color-mix(in srgb,var(--md-on-surface) 12%,transparent)}}
+
+/* The viewer's document title is its h1, drawn as before. */
+.viewer-heading .viewer-title{margin:0;min-width:0;font:inherit;color:inherit;letter-spacing:inherit}
+/* native-chip is a 48px control. select-chip, catalogue, suggestion, archive and page chips keep their own box. The short ones grow their hit area by 8px. */
+:is(.match-page-chip,.catalogue-chip,.suggestion-chip){position:relative}
+:is(.match-page-chip,.catalogue-chip,.suggestion-chip)::before{content:"";position:absolute;inset:-8px 0}
+/* Page chips: a 44px box. The row's gap is 4px, so an invisible margin would overlap the next chip. */
+.native-viewer .match-page-chip::before{inset:0}
+/* GalicianaApp.kt: from 600 dp wide the bar becomes a NavigationRail on the left, 80 dp, items from
+   the top after 8 dp, same surface; the reader keeps the whole screen. */
+@media (min-width:600px){
+ .app:not(.reading){padding-bottom:0;padding-left:calc(80px + env(safe-area-inset-left,0px))}
+ .bottom-nav{top:0;right:auto;bottom:0;left:0;width:calc(80px + env(safe-area-inset-left,0px));height:auto;flex-direction:column;justify-content:flex-start;gap:12px;padding:calc(8px + env(safe-area-inset-top,0px)) 0 env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
+ .bottom-nav button{flex:none;height:auto;min-height:56px;min-width:80px;padding:4px 0;font-size:var(--sp-12,.75rem);line-height:var(--sp-16,1rem)}
+ .bottom-nav button>span{padding:4px 16px;border-radius:var(--md-shape-lg)}
+ .app:not(.reading) .pick-bar{left:80px;bottom:env(safe-area-inset-bottom,0px)}
+}
+/* Rows that scroll sideways clip what sticks out: 8 px of room above and below the chips, the
+   same height as before (the room comes out of the margin). */
+.search-form .search-theme-chips{margin-top:0;padding-top:8px}
+
+/* ── Touch like the APK ─────────────────────────────────────────────────────────────────────
+   Theme.kt: RippleConfiguration(color = primary at 16 %). Every control answers the finger with
+   that colour over the whole control the instant it lands, as Apple does (src/ripple.ts); hover keeps a flat 8 % layer. No grey browser flash, no double-tap zoom wait, no text
+   selection or callout on controls, and the page does not bounce or pull to refresh. */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;-webkit-tap-highlight-color:transparent;touch-action:manipulation;overscroll-behavior-y:contain}
+html body :where(button,[role=button],[role=tab],a[href],summary,label:has(>input[type=checkbox]),.bottom-nav,.m3-sheet-handle,[data-ripple]){-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+:where(img){-webkit-touch-callout:none;-webkit-user-drag:none}
+@media (hover:hover) and (pointer:fine){
+ :where(button,[role=button],[role=tab],a[href],summary):not(:disabled):not(:active):hover{background-image:linear-gradient(var(--md-state-hover),var(--md-state-hover))}
+}
+/* The pressed layer belongs to the pill in the bar and the rail, as NavigationBarItem draws it. */
+@media (hover:hover) and (pointer:fine){.bottom-nav button:hover{background-image:none}.bottom-nav button:hover>span{background-image:linear-gradient(var(--md-state-hover),var(--md-state-hover))}}
+/* Text the reader may want to copy stays selectable. */
+:where(.ocr-text,textarea,input,[contenteditable]){-webkit-user-select:text;user-select:text}
+@media (pointer:coarse){:where(input:not([type=checkbox]):not([type=radio]),textarea,select){font-size:max(16px,1em)}}
+.m3-sheet-body,.catalogue-chips{overscroll-behavior:contain}
+html:not(:fullscreen) body .app{--bottom-inset:env(safe-area-inset-bottom,0px)}
+@media (display-mode:standalone){
+ html:not(:fullscreen) body .app{padding-top:env(safe-area-inset-top,0px)}
+ html:not(:fullscreen) body .app.reading .viewer{height:calc(var(--visible-height,100dvh) - env(safe-area-inset-top,0px))}
+ /* Since 0.6.77 the iPhone status bar is opaque («black»): iOS blurred the viewer title under the translucent one (Pedro, 12 dec), so env() is 0 there too and this strip only shows if a translucent bar ever comes back. Before: the strip under the clock wears the colour of the bar below it, not the canvas,
+    so the top reads as one band (the iPhone captures, 12 dec). On Android env() is 0 and nothing is drawn. */
+ html:not(:fullscreen) body .app::after{content:'';position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);z-index:var(--z-edge);pointer-events:none;background:var(--surface)}
+ html:not(:fullscreen) body .app.reading::after{background:var(--reader-bar);opacity:1}
+ /* A zona de xestos que o navegador entrega á PWA comparte a superficie dos controis. */
+ html:not(:fullscreen){background-color:var(--surface)}
+ html:not(:fullscreen) body .bottom-nav{background:var(--surface);box-shadow:0 -1px 0 var(--outline);-webkit-backdrop-filter:none;backdrop-filter:none}
+ #root::after{content:'';position:fixed;inset:auto 0 0;height:env(safe-area-inset-bottom,0px);background:var(--surface);pointer-events:none;z-index:5}
+}
+.native-viewer .viewer-header,.native-viewer .viewer-footer{padding-left:max(4px,env(safe-area-inset-left,0px));padding-right:max(4px,env(safe-area-inset-right,0px))}
+.m3-sheet-body{padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px))}
+
+/* Press highlight (src/ripple.ts): a fixed layer over the touched control, with its corners. */
+.gdp-ripple-layer{position:fixed;z-index:var(--z-ripple);pointer-events:none;contain:strict;opacity:0;background:var(--md-state-pressed)}
+
+/* A result is one clickable card, as in SearchScreen.kt. */
+.hit[data-ripple]{cursor:pointer}
+
+/* Read by a screen reader, not drawn. */
+.sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+/* A work title is a heading; its drawing belongs to the button inside. */
+.work-heading{margin:0;font:inherit;letter-spacing:inherit}
+/* Chips and links drawn under 48 dp answer the finger over 48 dp, like the rest. */
+:is(.select-chip,.catalogue-provenance .external,.catalogue-data .data-search .m3-filled-button,.native-about>.text-button){position:relative}
+
+:is(.catalogue-provenance .external,.catalogue-data .data-search .m3-filled-button)::before{content:"";position:absolute;inset:-4px 0}
+.native-about>.text-button{min-height:48px}
+/* On a wide screen every title bar runs edge to edge, and what it holds stays over its column.
+   The colour is painted outside the box, so it adds no width to scroll. */
+@media (min-width:600px){
+ :is(.page-title,.archive-section-bar,.tab-root-bar){border-image:linear-gradient(var(--surface) 0 0) fill 0/0/0 100vmax}
+ .app{overflow-x:clip}
+}
+/* Messages over the page keep the same margin as the rest of the reader. */
+.native-viewer .viewer-image-wait{padding:0 16px 8px}
+.native-viewer .viewer-too-large>.row{flex-wrap:wrap;gap:8px}
+.native-viewer .viewer-top>.error{padding:8px 16px 12px;max-width:760px;margin:0 auto}
+.pdf-reader,.pdf-loading{position:absolute;inset:var(--frame-pad,64px) 0 0;background:var(--reader-viewport)}
+.pdf-reader{display:flex;flex-direction:column;z-index:1}
+.pdf-reader-pages{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:12px;box-sizing:border-box}
+.pdf-reader-pages canvas:not([hidden]){display:block;margin-inline:auto;border-radius:var(--shape-paper);background:var(--page-white)}
+.pdf-reader-notice,.pdf-loading{margin:0;padding:24px;text-align:center;color:var(--ink)}
+.pdf-reader-controls{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;padding:4px 8px max(4px,var(--bottom-inset,0px));background:var(--surface);color:var(--ink)}
+.pdf-reader-controls .pdf-page-count{padding-inline:6px;text-align:center;min-width:0;white-space:normal;overflow-wrap:anywhere}
+.pdf-page-controls,.pdf-zoom-controls{display:flex;align-items:center;justify-content:center;min-width:0;gap:4px}
+.pdf-page-controls{flex:1 1 200px}
+.pdf-zoom-controls{flex:0 0 auto}
+.pdf-reader-controls .icon-button{flex:none;min-width:48px;min-height:48px}
+.pdf-reader-notice,.pdf-loading{background:var(--surface)}
+.pdf-error{display:flex;flex-direction:column;align-items:center;gap:8px}
+.pdf-error p{margin:0}
+.app.reading:has(.pdf-error) .connection{display:none}
+.pdf-reader-controls button:disabled{opacity:.42}
+.native-viewer.quiet .pdf-reader{top:0}
+/* A work kept as one PDF: said plainly, with its cover and one way to open it. */
+/* With a mouse there is no swiping sideways: the alphabet shows whole, on as many lines as it needs. */
+@media (min-width:600px){}
+/* (13 dec): wrapped, the 27 letters left the Z alone on a third line; three even rows of nine read as one index. */
+@media (min-width:600px){.letter-strip{flex-wrap:wrap;overflow:visible;row-gap:4px;display:grid;grid-template-columns:repeat(9,minmax(48px,1fr))}.letter-strip .letter-chip{width:auto}}
+/* The heading takes the focus when a screen opens, to be read; it is not a control. */
+:is(h1[tabindex="-1"],.backup-screen h3[tabindex="-1"],.m3-sheet,.m3-dialog,.modal):focus{outline:0}
+/* Drawn at 36 or 40 dp, as in Android, and touched over 48 dp. */
+:is(.m3-filled-button,.m3-outlined-button,.m3-snackbar button){position:relative}
+:is(.m3-filled-button,.m3-outlined-button)::before{content:"";position:absolute;inset:-4px 0}
+.m3-snackbar button::before{content:"";position:absolute;inset:-6px 0}
+/* High contrast: what colour alone was saying gets an edge. */
+@media (forced-colors:active){
+ :is(.page-title,.archive-section-bar,.tab-root-bar){border-image:none}
+ html body :is(.field,.native-search-field,.m3-menu,.m3-sheet,.m3-dialog,.modal,.m3-snackbar,.m3-filled-button,.button,.select-chip,.catalogue-chip,.letter-chip){border:1px solid CanvasText}
+ :is(.select-chip.selected,.archive-segment[aria-pressed="true"],.catalogue-chip[aria-pressed="true"],.letter-chip.selected,.bottom-nav button.active>span){outline:2px solid Highlight;outline-offset:-2px}
+}
+/* Archive: marker that brings the next batch of works before the reader reaches it. */
+.archive-more{height:1px}
+/* Menu and dialog: the fade and the settle share one clock and one curve, and so does the shade.
+   Exits are a fading copy (layers.ts useFadeOut). */
+/* A shared motion scale keeps route changes and the viewer's layered tools in step. */
+:root{--motion-route:380ms;--motion-route-tab:280ms;--motion-viewer-arrival:420ms;--motion-menu:260ms;--motion-dialog:300ms;--motion-sheet:460ms;--motion-sheet-exit:300ms;--motion-handoff:320ms;--motion-note:340ms}
+@keyframes m3-fade-in{from{opacity:0}}
+/* Interruptible transitions (DESIGN.md 0.7.50+): menus, dialogs and modals transition from @starting-style instead of locked keyframes. */
+.m3-menu{transition:transform var(--motion-menu) var(--ease-out),opacity var(--motion-menu) var(--ease-out)}
+@starting-style{.m3-menu{opacity:0;transform:translateY(-8px) scale(.92)}}
+.modal-backdrop,.m3-dialog-scrim{transition:opacity var(--motion-dialog) var(--ease-drawer)}
+@starting-style{.modal-backdrop,.m3-dialog-scrim{opacity:0}}
+.modal,.m3-dialog{transition:transform var(--motion-dialog) var(--ease-drawer),opacity var(--motion-dialog) var(--ease-out)}
+@starting-style{.modal,.m3-dialog{opacity:0;transform:translateY(18px) scale(.94)}}
+@media (prefers-reduced-motion:reduce){.m3-menu{transition:opacity .1s linear}:is(.m3-dialog,.modal,.m3-dialog-scrim,.modal-backdrop){transition:opacity .15s linear}@starting-style{:is(.m3-menu,.m3-dialog,.modal){transform:none}}}
+/* Press feedback, only with motion on. Results appear together: the list is opened many times a day. */
+@media (prefers-reduced-motion:no-preference){
+:is(.m3-filled-button,.m3-outlined-button,.m3-text-button,.text-button,.icon-button,.select-chip,.catalogue-chip,.button,.load-more,.match-query){transition:transform .16s var(--ease-out),background-color .15s,border-color .15s}
+:is(.m3-filled-button,.m3-outlined-button,.m3-text-button,.text-button,.icon-button,.select-chip,.catalogue-chip,.button,.load-more,.match-query):active:not(:disabled){transform:scale(.97)}
+/* Cards that open something sink a touch less: a big surface moving 3 % reads as a lurch. Rows that fill
+   the width (results, lists, menus, the bottom bar) only light up: they are pressed many times in a row. */
+:is(.native-continue,.section-tile){transition:transform .16s var(--ease-out)}
+:is(.native-continue,.section-tile):active{transform:scale(.985);transition-duration:100ms}
+}
+@media (pointer:coarse){.search-screen :is(.text-button,.icon-button,.select-chip,.button,.load-more):active:not(:disabled){transform:none}}
+html[data-input=keyboard] body :is(.m3-filled-button,.m3-outlined-button,.m3-text-button,.text-button,.icon-button,.select-chip,.catalogue-chip,.button,.load-more,.match-query,.native-continue,.section-tile):active:not(:disabled){transition:none!important;transform:none!important}
+html[data-input=keyboard] body .m3-snackbar,html[data-input=keyboard] body .m3-snackbar[data-enter]{transition:none!important;opacity:1!important;transform:none!important}
+@starting-style{html[data-input=keyboard] body .m3-snackbar{opacity:1;transform:none}}
+html[data-input=keyboard] body .passage-layer:not(.editing){transition:none!important}
+
+/* «Datos da publicación» opens like a drawer inside the sheet instead of jumping in; it is
+   hidden from touch and screen readers while closed. Reduced motion: it only fades. */
+html body .viewer-bibliography-wrap{display:grid;grid-template-rows:0fr;opacity:0;visibility:hidden;transition:grid-template-rows .2s var(--ease-out),opacity .2s var(--ease-out),visibility 0s .2s}
+.viewer-bibliography-wrap.open{grid-template-rows:1fr;opacity:1;visibility:visible;transition:grid-template-rows .2s var(--ease-out),opacity .2s var(--ease-out),visibility 0s}
+.viewer-bibliography-wrap>div{min-height:0;overflow:hidden}
+@media (prefers-reduced-motion:reduce){.viewer-bibliography-wrap,.viewer-bibliography-wrap.open{transition:opacity .1s linear,visibility 0s}}
+/* Entering selection in Gardados and a folder just created arrive instead of popping in. */
+@keyframes gdp-arrive{from{opacity:0;transform:scale(.9)}}@keyframes gdp-arrive-row{from{opacity:0;transform:scale(.95)}}
+@media (prefers-reduced-motion:no-preference){.archive-page-actions>.m3-checkbox{animation:gdp-arrive .15s var(--ease-out)}.shelf-pick.fresh{animation:gdp-arrive-row .15s var(--ease-out);transform-origin:left center}}
+/* Opened, closed or turned with the keyboard: no motion. */
+html[data-input=keyboard] body :is(.m3-menu,.m3-dialog,.m3-dialog-scrim,.m3-sheet,.m3-sheet-veil,.modal,.modal-backdrop){animation:none!important;transition:none}
+html[data-input=keyboard] body .viewer-bibliography-wrap{transition:none!important}
+/* More contrast asked by the system: floating surfaces get a defined edge (Apple, Increase Contrast). */
+@media (prefers-contrast:more){:is(.m3-sheet,.m3-menu,.m3-dialog,.m3-snackbar){outline:1px solid var(--ink);outline-offset:-1px}}
+
+/* The bar of Buscar and Explorar stays on top while the page scrolls under it, like the others. */
+.tab-root-bar{position:sticky;top:0;z-index:var(--z-sticky)}
+/* Top bars that stay while the page scrolls float over it (Apple): a touch translucent, with what
+   passes under them blurred, and a hairline that appears only once something is underneath. At
+   the top the bar looks as before. The blur stays at 16 px: heavier blur costs frames. */
+@supports (backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px)){
+ :is(.page-title,.archive>.archive-section-bar,.tab-root-bar){background:color-mix(in srgb,var(--surface) 82%,transparent);-webkit-backdrop-filter:blur(16px) saturate(160%);backdrop-filter:blur(16px) saturate(160%)}
+ /* The viewer's bars are opaque: a blur over a page that is being dragged or zoomed repaints every frame (Pedro, 1 dec). */
+ /* The tab bar is the same material as the top bars, with the hairline Apple draws over it. */
+ .bottom-nav{background:color-mix(in srgb,var(--surface) 82%,transparent);-webkit-backdrop-filter:blur(16px) saturate(160%);backdrop-filter:blur(16px) saturate(160%);box-shadow:0 -1px 0 var(--native-outline-variant,var(--outline))}
+ @media (min-width:600px){:is(.page-title,.archive>.archive-section-bar,.tab-root-bar){border-image:linear-gradient(color-mix(in srgb,var(--surface) 82%,transparent) 0 0) fill 0/0/0 100vmax}}
+}
+/* The hairline is its own 1 px layer that only changes opacity: no repaint of the bar while scrolling. */
+@supports (animation-timeline:scroll()){
+ :is(.page-title,.archive>.archive-section-bar,.tab-root-bar)::after{content:'';position:absolute;left:0;right:0;bottom:-1px;height:1px;background:var(--native-outline-variant,var(--outline));pointer-events:none;animation:gdp-bar-edge linear both;animation-timeline:scroll(root);animation-range:0 24px}
+}
+@keyframes gdp-bar-edge{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-transparency:reduce),(prefers-contrast:more){:is(.page-title,.archive>.archive-section-bar,.bottom-nav,.tab-root-bar,.native-viewer .viewer-top,.native-viewer .viewer-bottom){background:var(--surface);-webkit-backdrop-filter:none;backdrop-filter:none}}
+@media (prefers-reduced-transparency:reduce) and (min-width:600px),(prefers-contrast:more) and (min-width:600px){:is(.page-title,.archive>.archive-section-bar,.tab-root-bar){border-image:linear-gradient(var(--surface) 0 0) fill 0/0/0 100vmax}}
+
+/* Modo claro, explícito ou elixido polo sistema. */
+@media (prefers-color-scheme:light){
+ :root:not([data-theme="dark"]){color-scheme:light;
+ --md-primary:#225F7C;--md-on-primary:#FFFFFF;
+ --md-primary-container:#D7E8EF;--md-on-primary-container:#132F3C;
+ --md-secondary:#565D5C;--md-on-secondary:#FFFFFF;
+ --md-secondary-container:#DCEAF0;--md-on-secondary-container:#1B3744;
+ --md-tertiary:#585E50;--md-on-tertiary:#FFFFFF;
+ --md-tertiary-container:#E2E6DA;--md-on-tertiary-container:#22291D;
+ --md-background:#F3F3EF;--md-on-background:#202323;
+ --md-surface:#FCFCF9;--md-on-surface:#202323;
+ --md-surface-variant:#E4E5DF;--md-on-surface-variant:#505658;
+ --md-outline:#717777;--md-outline-variant:#C9CCC6;
+ --md-surface-dim:#D7D9D3;--md-surface-container-lowest:#FFFFFF;--md-surface-container-low:#F7F7F2;
+ --md-surface-container:#EDEEE8;--md-surface-container-high:#E7E9E3;--md-surface-container-highest:#E0E3DC;
+ --md-surface-bright:#FFFFFF;
+ --md-inverse-surface:#303433;--md-inverse-on-surface:#EDEEE8;--md-inverse-primary:#8DCAE6;
+ --md-error:#B3261E;
+ --reader-stage:#D9D5CB;--reader-viewport:var(--reader-stage);--reader-wait:var(--reader-paper);--reader-skeleton:#C7C4BA;
+ --folder-amber:#A06E00;--glass-rim:rgb(0 0 0/.08);--glass-soft:rgb(0 0 0/.05);
+}
+}
+/* Axustes › Tema: «Claro» elixido aínda que o teléfono estea en escuro. */
+:root[data-theme="light"]{color-scheme:light;
+ --md-primary:#225F7C;--md-on-primary:#FFFFFF;
+ --md-primary-container:#D7E8EF;--md-on-primary-container:#132F3C;
+ --md-secondary:#565D5C;--md-on-secondary:#FFFFFF;
+ --md-secondary-container:#DCEAF0;--md-on-secondary-container:#1B3744;
+ --md-tertiary:#585E50;--md-on-tertiary:#FFFFFF;
+ --md-tertiary-container:#E2E6DA;--md-on-tertiary-container:#22291D;
+ --md-background:#F3F3EF;--md-on-background:#202323;
+ --md-surface:#FCFCF9;--md-on-surface:#202323;
+ --md-surface-variant:#E4E5DF;--md-on-surface-variant:#505658;
+ --md-outline:#717777;--md-outline-variant:#C9CCC6;
+ --md-surface-dim:#D7D9D3;--md-surface-container-lowest:#FFFFFF;--md-surface-container-low:#F7F7F2;
+ --md-surface-container:#EDEEE8;--md-surface-container-high:#E7E9E3;--md-surface-container-highest:#E0E3DC;
+ --md-surface-bright:#FFFFFF;
+ --md-inverse-surface:#303433;--md-inverse-on-surface:#EDEEE8;--md-inverse-primary:#8DCAE6;
+ --md-error:#B3261E;
+ --reader-stage:#D9D5CB;--reader-viewport:var(--reader-stage);--reader-wait:var(--reader-paper);--reader-skeleton:#C7C4BA;
+ --folder-amber:#A06E00;--glass-rim:rgb(0 0 0/.08);--glass-soft:rgb(0 0 0/.05);
+}
+
+/* El botón se ve a 40 (Material) pero se toca a 48, como los de la línea de datos */
+/* Tabular figures only where numbers change in place or line up (see the note at the token block). */
+:is(.result-status,.viewer-page-count,.match-query small,.match-page-chip,.work-count,.archive-count,.catalogue-count,.catalogue-year,.catalogue-year-row,.backup-counts,.install-guide-number,.archive-page-label,.search-form-years,.viewer-footer select,input[type=number],.m3-linear-progress){font-variant-numeric:tabular-nums}
+/* Safari draws Apple's font with its optical sizes only when it is allowed to. */
+@supports (font:-apple-system-body){html body,.native-home{font-optical-sizing:auto}}
+/* Entering the reader dims the room: the light screens do not cut to the dark stage, the stage
+   fades in under the page as it arrives (and out again on leaving), with the same curve and about
+   the same time as the screen change. Opacity only, so it costs nothing on a slow phone. */
+.app::before{content:'';position:fixed;inset:0;background:var(--reader-stage);opacity:0;pointer-events:none;transition:opacity var(--motion-viewer-arrival) var(--ease-drawer)}
+.app.reading::before{opacity:1}
+@media (prefers-reduced-motion:reduce){.app::before{transition-duration:.15s;transition-timing-function:linear}}
+html[data-input=keyboard] body .app::before{transition:none}
+html.apple{--app-font:-apple-system,system-ui,'Native Roboto',Roboto,Arial,sans-serif}
+
+/* Tracking by size, as Apple does it: the bigger the title, the closer its letters. Large titles
+   (24–32 px) close in 2.2 %, bar and section titles (22 px) 1.2 %, with tighter leading on the large
+   ones. Body text keeps its tracking. On Apple devices the system font (San Francisco) already
+   carries Apple's own tracking for every size, so nothing is added there: every letter-spacing
+   goes back to normal, including the Material values of the small text. */
+:is(.native-home-search h1,.about-name,.hemeroteca-content>h2){letter-spacing:-.022em;line-height:1.2}
+:is(.tab-root-bar h1,.tab-root-bar .tab-root-title,.page-title h1,.archive-section-bar h1){letter-spacing:-.012em}
+html.apple body *{letter-spacing:normal!important}
+/* Escritorio con barras de desprazamento clásicas (Windows, Linux): reservar o oco sempre para que a páxina non brinque ao cambiar entre pantallas curtas e longas. O visor ocupa a pantalla enteira e non o necesita. En móbil e Mac as barras flotan e isto non cambia nada. */
+@media (pointer:fine){html:not(:has(.native-viewer)){scrollbar-gutter:stable}}
+/* Reducir movemento: os cargadores quedan estáticos. A barra enche o ancho e o esqueleto conserva a forma da páxina ata que chega o contido. */
+@media (prefers-reduced-motion:reduce){.m3-linear-progress::after{width:40%;transform:none;animation:none}.page-skeleton::after{animation:none;opacity:0}.page-skeleton,.skeleton-row,.thumbnail.waiting{animation:none}}
+.native-viewer{color:var(--ink)}
+
+/* Rediseño 28 nov 2026 (maqueta aprobada por Pedro): cada cosa en un solo sitio, «Tal día como hoxe»,
+   Gardados con pestañas. Sólo estructura y color: el movimiento sigue siendo el de arriba. */
+.native-home-search{margin-top:0}
+
+.on-this-day{margin:20px -20px 0;padding:20px 0 24px;background:var(--md-surface-container-low)}
+.on-this-day-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:0 20px}
+.on-this-day-head h2{margin:0;font:var(--md-title-l);color:var(--ink)}
+.on-this-day-head span{font:var(--md-body-m);color:var(--muted);white-space:nowrap}
+.on-this-day-row{display:flex;gap:16px;overflow-x:auto;padding:16px 20px 4px;scroll-snap-type:x mandatory;scroll-padding-inline:20px;scrollbar-width:none;overscroll-behavior-x:contain}
+.on-this-day-row::-webkit-scrollbar{display:none}
+.on-this-day-card{flex:0 0 min(196px,calc((100vw - 82px)/2));display:flex;flex-direction:column;gap:8px;padding:0;border:0;background:none;color:var(--ink);text-align:left;scroll-snap-align:start;cursor:pointer;font:inherit}
+.on-this-day-card .thumbnail{display:block;width:100%;aspect-ratio:2/2.9;height:auto;object-fit:cover;object-position:top;border-radius:var(--shape-paper);background:var(--paper)}
+.on-this-day-placeholder .thumbnail{background:var(--md-surface-container-high);animation:gdp-breathe 1.6s ease-in-out infinite}
+.on-this-day-year{display:flex;flex-direction:column;align-items:flex-start;min-width:0;gap:0}
+.on-this-day-year strong{font:600 var(--sp-22,1.375rem)/1.2 var(--md-font)}
+.on-this-day-year span{font:var(--md-label-l);color:var(--primary);text-wrap:balance;overflow-wrap:anywhere}
+.on-this-day-card small{margin-top:-6px;font:var(--md-body-m);color:var(--muted)}
+.on-this-day-placeholder .on-this-day-year strong{color:var(--md-outline-variant)}
+.on-this-day-error{margin:12px 20px 0;font:var(--md-body-m);color:var(--muted)}
+.on-this-day-card:focus-visible{outline:2px solid var(--primary);outline-offset:4px;border-radius:calc(var(--shape-paper) + 4px)}
+.native-saved-heading{justify-content:space-between}
+.native-saved-heading h2{margin:0}
+
+/* Explorar: sin frase de entrada; «Un día na hemeroteca» bajo la Hemeroteca. */
+.day-picker{display:flex;flex-direction:column;gap:6px;margin:24px 0 0;padding:20px;border-radius:var(--md-shape-lg);background:var(--md-surface-container)}
+.day-picker strong{font:var(--md-title-m);color:var(--ink)}
+.day-picker>span{font:var(--md-body-m);color:var(--muted)}
+.day-picker-row{display:flex;gap:8px;margin-top:8px}
+.day-picker input{flex:1;min-width:0;min-height:48px;box-sizing:border-box;padding:0 16px;border-radius:var(--md-shape-md);border:1px solid var(--md-outline-variant);background:var(--canvas);color:var(--ink);font:400 16px var(--md-font);color-scheme:inherit}
+.day-page-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(124px,1fr));gap:20px 16px}
+.day-page-issue{display:flex;flex-direction:column;gap:6px;padding:0;border:0;background:none;color:var(--ink);text-align:left;font:inherit;cursor:pointer}
+.day-page-issue .thumbnail{width:100%;aspect-ratio:2/2.9;height:auto;object-fit:cover;object-position:top;border-radius:var(--shape-paper);background:var(--paper)}
+.day-page-issue strong{font:var(--md-title-s)}
+.day-page-issue small{font:var(--md-body-s);color:var(--muted)}
+
+/* Gardados: tres pestañas, la búsqueda tras la lupa, y en cada página un solo menú. */
+.archive-segments{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));height:48px;margin:4px 0 0;border:1px solid var(--md-outline-variant);border-radius:var(--md-shape-full);overflow:hidden}
+.archive-segment{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;border-left:1px solid var(--md-outline-variant);background:transparent;color:var(--muted);font:var(--md-label-l);cursor:pointer}
+.archive-segment:first-child{border-left:0}
+.archive-segment[aria-pressed="true"]{background:var(--selection);color:var(--on-selection);font-weight:600}/* tonal, como os chips con ✓ (DESIGN.md, «Selección tonal»), non un segundo recheo azul */
+.archive-segment:focus-visible{outline:2px solid var(--primary);outline-offset:-2px}
+.archive-saved .archive-native-content>.field{margin-bottom:12px}
+.archive-saved .archive-work-head{padding:24px 0 8px}
+.archive-saved .archive-native-hit{padding:16px 0;border-bottom:1px solid var(--md-outline-variant)}
+.archive-saved .archive-native-hit-content{gap:16px}
+.archive-saved .archive-preview .thumbnail,.search-screen .thumb-button .thumbnail{width:92px;height:132px;border-radius:var(--shape-paper);object-fit:cover;object-position:top}
+.search-screen .thumb-button{flex:0 0 92px}
+.archive-saved .archive-page-actions{padding:0;margin:-8px -8px 4px 0;min-height:40px}
+.archive-saved .archive-page-label{font:var(--md-title-s);color:var(--ink)}
+.archive-item-menu{position:relative}
+.archive-item-menu .icon-button{color:var(--muted)}
+.archive-item-folders{display:flex;align-items:center;gap:4px;margin:8px 0 0;font:var(--md-body-s);color:var(--muted)}
+.archive-item-folders .material-icon{color:var(--folder-amber)}

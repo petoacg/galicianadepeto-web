@@ -1,0 +1,683 @@
+/* 15 dec (worst-case test): offline, the cards behind showed slivers of the «no image» icon; only the front card carries it */
+.archive-shelf-stack>.thumbnail.no-image:not(:first-child)>*{visibility:hidden}
+.archive-shelf-stack>:nth-child(3){right:38px;z-index:1;transform:rotate(-6deg)}
+.archive-shelf-stack>.thumbnail.no-image>*{width:18px;height:18px}
+.archive-shelf-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:28px 0 8px;min-height:40px}
+.archive-shelf-head h2{margin:0;font-size:var(--sp-18,1.125rem);line-height:1.3;font-weight:600}
+.archive-shelf-head .text-button{margin-inline-end:-8px;min-height:40px}
+.archive-shelf-group{display:flex;flex-direction:column;border-radius:var(--md-shape-lg);background:var(--surface);border:1px solid var(--outline);overflow:hidden}
+/* Audit 14 dec (R6): the empty «Novo cartafol» card is only told apart by its edge, so it gets the 3:1 outline (not the divider tone). */
+.archive-shelf-group:has(>.archive-shelf-row.new){border-color:var(--native-outline,var(--md-outline))}
+.archive-shelf-group>.archive-shelf-row{position:relative;gap:16px;min-height:72px;padding:8px 4px 8px 12px;border:0}
+.archive-shelf-group>.archive-shelf-row+.archive-shelf-row::before{content:"";position:absolute;top:0;right:0;left:72px;border-top:1px solid var(--outline)}
+.archive-shelf-cover{flex:none;position:relative;display:grid;place-items:center;box-sizing:border-box;width:44px;height:52px;padding:0;margin:0;border-radius:var(--shape-paper);background:var(--muted-surface)}
+.archive-shelf-cover>.thumbnail{width:100%;height:100%;border-radius:var(--shape-paper);object-fit:cover;object-position:top}
+.archive-shelf-cover>.thumbnail.no-image>*{width:18px;height:18px}
+.archive-shelf-cover>.material-icon{color:var(--folder-amber)}
+.archive-shelf-cover:not(.empty)>.material-icon{position:absolute;right:-5px;bottom:-5px;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--surface);box-shadow:0 0 0 1px var(--outline)}
+.archive-shelf-row.new .archive-shelf-cover>.material-icon{color:var(--primary)}
+.archive-shelf-group>.archive-shelf-row .archive-folder-row-name>span{font-weight:500}
+.archive-shelf-group>.archive-shelf-row:active:not(:disabled){transform:none;background:color-mix(in srgb,var(--ink) 7%,transparent)}
+@media (hover:hover) and (pointer:fine){.archive-shelf-group>.archive-shelf-row:hover{background:color-mix(in srgb,var(--ink) 4%,transparent)}}
+/* 14 dic (Pedro: «o mesmo estilo de bloque dentro de cada cartafol»): os subcartafoles, no bloque do estante, coa súa
+   miniatura e o seu despregable; cada obra, un bloque coas súas páxinas dentro. */
+.archive-shelf-head:first-child{margin-top:4px}
+.archive-saved .archive-folders.archive-tree-block{margin:0;border:1px solid var(--outline);border-radius:var(--md-shape-lg);background:var(--surface);overflow:hidden}
+.archive-tree-block .archive-tree-row{position:relative;padding-inline:calc(12px + var(--depth,0)*20px) 4px}
+.archive-tree-block .archive-tree-row::before{content:"";position:absolute;top:0;right:0;left:calc(72px + var(--depth,0)*20px);border-top:1px solid var(--outline)}
+.archive-tree-block>.archive-tree-node:first-child>.archive-tree-row::before{display:none}
+.archive-tree-block .archive-tree-row>.archive-folder-row{gap:16px;min-height:72px;padding-block:8px}
+.archive-tree-block .archive-folder-row-name>span{font-weight:500}
+.archive-tree-block .archive-tree-row>.archive-folder-row:active:not(:disabled){transform:none}
+.archive-tree-block .archive-tree-row:has(>.archive-folder-row:active){background:color-mix(in srgb,var(--ink) 7%,transparent)}
+.archive-saved .archive-work{margin-top:16px;padding:0 16px;border:1px solid var(--outline);border-radius:var(--md-shape-lg);background:var(--surface)}
+.archive-saved .archive-work>.archive-work-head{padding:16px 0 12px;margin:0}
+.archive-saved .archive-work>.archive-native-hit{padding:16px 0}
+.archive-saved .archive-work>.archive-native-hit:last-child{border-bottom:0}
+.archive-filter-row{margin:4px 0 0}
+.archive-page-work{display:flex;flex-direction:column;gap:2px;min-width:0}
+.archive-page-work>strong{font:var(--md-title-s);color:var(--ink);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.archive-page-work>small{color:var(--muted);font-size:var(--sp-14,.875rem);line-height:var(--sp-20,1.25rem);font-weight:400}
+.history-kept h2{margin-top:8px}
+
+/* break-ui 6 dec: one line per page for its cartafol; a long cartafol name in the title stops at two lines (the trail below shows it whole) */
+.archive-item-folders>span[title]{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.archive-item-folders-more{flex:none;font-variant-numeric:tabular-nums}
+.archive .page-title h1{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
+/* 9 dec: a cartafol with no subfolders leaves no empty ruled box above its pages */
+.archive-tree:empty{display:none}
+
+/* Audit 10 dec: the match bar sits 4 px inside the 28 px capsule; with square corners its top corners showed past the curve. Inner radius = 28 − 4. */
+.viewer-bottom>.viewer-matchbar{border-radius:var(--shape-pill-48) var(--shape-pill-48) 0 0}
+
+/* 12 dec F16: while the search is edited the capsule has nothing to hold, so its 8 px of padding does not stay as a sliver. */
+
+.archive .archive-pick-bar{justify-content:flex-start}.archive .archive-pick-bar .pick-save{margin-left:auto}
+
+/* F4 (0.6.70): «Dentro de» as a list inside the sheet, not the system picker. */
+.folder-sheet-parent{display:block;min-height:0}
+.folder-sheet-parent-toggle{display:flex;align-items:center;gap:8px;width:100%;min-height:48px;padding:0 4px;border:0;border-radius:var(--md-shape-sm);background:none;color:var(--muted);font:inherit;font-size:var(--sp-14,.875rem);text-align:left}
+.folder-sheet-parent-toggle>strong{flex:1;min-width:0;color:var(--ink);font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.folder-sheet-parent-list{display:flex;flex-direction:column;padding:0 0 8px}
+.folder-sheet-parent-option{display:flex;align-items:center;gap:8px;min-height:48px;padding:0 12px 0 calc(12px + var(--level,0)*16px);border:0;border-radius:var(--md-shape-sm);background:none;color:var(--ink);font:inherit;font-size:var(--sp-14,.875rem);text-align:left}
+.folder-sheet-parent-option>span{flex:1;min-width:0}
+.folder-sheet-parent-option[aria-checked=true]{background:var(--selection);color:var(--on-selection)}
+.folder-sheet-parent-option>svg,.folder-sheet-parent-option>.material-icon{color:inherit}
+
+/* audit (0.6.70): Volver comes after the title in the DOM (tab order), first on screen. */
+.viewer-header>.viewer-back{order:-1}
+/* audit (0.6.70): «Instalar» on the light banner, at 4.6:1 with its tint, gets the deep blue. */
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]) .update-banner .text-button{color:color-mix(in srgb,var(--primary) 80%,var(--ink))}}
+:root[data-theme="light"] .update-banner .text-button{color:color-mix(in srgb,var(--primary) 80%,var(--ink))}
+/* F10 (0.6.70) */
+.archive-sort-row{gap:8px 12px;flex-wrap:wrap}
+.archive-sort-row>.row{margin-left:auto}
+.archive-count.selecting{color:var(--ink);font-weight:600}
+/* Overdrive A (12 dec): «Recorte de prensa». A cutting laid on the desk, slightly askew, over a dim scrim. */
+.clip-scrim{position:fixed;inset:0;z-index:var(--z-clip);display:flex;align-items:center;justify-content:center;padding:24px 20px calc(24px + env(safe-area-inset-bottom));background:rgba(12,15,17,.84);transition:opacity 180ms var(--ease-out)}@starting-style{.clip-scrim{opacity:0}}.native-viewer.clipping :is(.viewer-bottom,.viewer-matchbar){opacity:0;pointer-events:none;transition:opacity 140ms var(--ease-out)}
+.clip-box{display:flex;flex-direction:column;align-items:center;gap:28px;width:min(100%,440px);max-height:100%;outline:none}
+.clip-card{--clip-tilt:-1.2deg;margin:0;min-height:0;max-width:100%;transform:rotate(var(--clip-tilt));transform-origin:center;box-shadow:0 16px 40px rgb(0 0 0 / .45);background:var(--paper);opacity:0}
+.clip-card.ready{opacity:1}
+.clip-card>img{display:block;max-width:100%;max-height:calc(var(--visible-height,100dvh) - 200px);width:auto;height:auto;object-fit:contain}
+.clip-actions{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 12px;width:100%}
+.clip-actions>button{flex:none;width:auto;margin:0}
+.clip-actions .m3-filled-button,.clip-actions .m3-outlined-button{gap:8px}
+.clip-actions .m3-text-button{color:var(--dark-ink)}
+@media (prefers-reduced-motion:reduce){.clip-card{--clip-tilt:0deg}}
+/* Overdrive B (12 dec): «Liña do tempo» under Hemeroteca. */
+.timeline{min-width:0;max-width:100%;padding:4px 0 8px}
+.timeline-readout{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 12px;padding:0 0 8px}
+.timeline-readout>strong{font:var(--md-headline-s);font-variant-numeric:tabular-nums;color:var(--ink)}
+.timeline-readout>span{white-space:nowrap;font:var(--md-body-m);font-variant-numeric:tabular-nums;color:var(--muted)}
+.timeline-track{position:relative;min-width:0;overflow:hidden;margin:0 calc(-1 * var(--md-margin,20px))}
+.timeline-strip{display:flex;align-items:flex-end;gap:4px;height:104px;overflow-x:auto;overflow-y:hidden;padding:0 calc(50% - 3px) 24px;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;touch-action:pan-x pan-y;outline-offset:-2px;-webkit-mask:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);mask:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
+.timeline-strip::-webkit-scrollbar{display:none}
+.timeline-year{position:relative;flex:none;width:6px;height:var(--h);border-radius:3px 3px 1px 1px;background:var(--md-outline-variant);scroll-snap-align:center;cursor:pointer;transition:background .15s}
+.timeline-year.decade{background:color-mix(in srgb,var(--md-outline-variant) 60%,var(--muted))}
+.timeline-year.near{background:color-mix(in srgb,var(--primary) 45%,var(--md-outline-variant))}
+.timeline-year.on{background:var(--primary)}
+.timeline-year>small{position:absolute;top:calc(100% + 6px);left:50%;transform:translateX(-50%);font:var(--md-label-s);font-variant-numeric:tabular-nums;color:var(--muted);pointer-events:none}
+.timeline-centre{position:absolute;left:50%;top:0;bottom:22px;width:2px;margin-left:-1px;border-radius:1px;background:color-mix(in srgb,var(--primary) 40%,transparent);pointer-events:none}
+.timeline-go{margin-inline-start:-8px}
+@media (prefers-reduced-motion:reduce){.timeline-year{transition:none}}
+/* Overdrive C (12 dec): the reading loupe. Paper under glass: a thin rim and a soft shadow that lifts it off the page. */
+.loupe{position:fixed;z-index:var(--z-loupe);overflow:hidden;border-radius:50%;background:var(--reader-paper);box-shadow:0 0 0 2px rgb(255 255 255 / .9),0 10px 28px rgb(0 0 0 / .45);pointer-events:none;contain:strict}
+.loupe-page{position:absolute;left:0;top:0;transform-origin:0 0}
+.loupe-page>img{display:block;width:100%;height:100%;max-width:none;user-select:none}
+.loupe-marks,.loupe-marks>svg{position:absolute;inset:0;width:100%;height:100%}
+/* 15 dec (layout-shift test): measured, 205 px (228 below 360 px, where the labels wrap); 208 left a 3 px jump */
+.timeline-wait{height:205px}@media (max-width:359px){.timeline-wait{height:228px}}
+
+/* Las capturas del iPhone (12 dec): the list of one collection keeps the page margin like every other screen;
+   the grid already insets its cards. An empty answer from Galiciana is said, with Reintentar. */
+.catalogue-collections>:is(.catalogue-search,.catalogue-count,.catalogue-empty,.catalogue-nodata,.list-skeleton,.error,.text-button.full){margin-inline:var(--md-margin,20px)}
+.catalogue-collections>.catalogue-search{margin-top:8px}
+.catalogue-nodata{display:flex;flex-direction:column;align-items:flex-start;gap:12px;padding:20px 0}
+.catalogue-nodata>p{margin:0;font:var(--md-body-l);color:var(--muted)}
+.native-viewer .viewer-bottom:empty{display:none}
+/* audit 12 dec: the strip's edge fade would eat its own focus ring, so the ring is drawn on the track around it. */
+.timeline-strip:focus-visible{outline:none}
+.timeline-track:has(>.timeline-strip:focus-visible){outline:2px solid var(--primary);outline-offset:-2px;border-radius:var(--md-shape-md)}
+/* audit 12 dec: the work grid's outer edge (8 px + the card's 8 px) lines up with the field and the count at 20 px. */
+.catalogue-grid.work-grid{padding:8px 12px}
+/* 13 dec F3: «Reintentar» follows the sentence that offers it. */
+.viewer-search-status .inline-retry{display:inline-flex;min-height:44px;padding:0 8px;vertical-align:middle}
+/* 13 dec F8: on a wide screen the capsule spanned 1416 px and its controls drifted apart; it stays one reading width, centred under the page. */
+@media (min-width:840px){.native-viewer .viewer-bottom{left:0;right:0;margin-inline:auto;width:min(720px,calc(100% - 24px))}}
+/* 13 dec F10: arrows under a sideways row, for a mouse only; touch keeps the swipe and nothing else. */
+.row-arrows{display:none}
+@media (hover:hover) and (pointer:fine){.row-arrows{display:flex;justify-content:flex-end;gap:4px;padding:4px 8px 0}}
+.row-arrows[data-idle]{visibility:hidden}
+/* 13 dec F13: a group label belongs to the actions under it: more room above than below. */
+.viewer-actions>h3{margin:16px 0 4px}
+/* 13 dec F14 (Pedro: «Vieira con color»): in the results the unsaved vieira is drawn in the primary ink, so it reads as the first action beside «Nota», not as a disabled grey. */
+/* 13 dec F15: the label of these text buttons lines up with the sentence above (the button keeps its touch padding). */
+.search-screen :is(.result-empty-guide,.result-broaden){margin-inline-start:-8px}
+/* 13 dec F16. */
+.explore-day-note{margin:2px 0 0;font-size:var(--sp-14,.875rem);color:var(--muted)}
+.timeline-readout .timeline-hint{margin-left:auto;white-space:nowrap;font-style:normal;font-size:var(--sp-12,.75rem);color:var(--muted)}
+/* 13 dec F17: the Arquivador's fixed tick sits where the boxes are, in the primary ink. */
+
+/* 13 dec night F13: a failure of Galiciana is not the reader's fault: neutral ink, an icon, and what is safe. */
+.error.remote-error{color:var(--ink)}
+.error.remote-error>p{display:flex;gap:12px;align-items:flex-start}
+.error.remote-error>p>:first-child{flex:none;color:var(--muted);margin-top:1px}
+.error.remote-error>p small{display:block;margin-top:2px;color:var(--muted);font-size:var(--sp-14,.875rem)}
+.hit-saved-mark{display:inline-flex;align-items:center;justify-content:center;width:40px;height:48px;flex:none}
+.snack-room{height:96px}
+.archive-item-menu{display:inline-flex;align-items:center}
+.archive-item-menu .icon-button.folder-action{color:var(--folder-amber)}
+.archive-saved .archive-native-content>.archive-search{margin-bottom:12px}
+/* Audit 13 dic: Resultados escondida baixo o visor conserva a súa maquetación; ao volver só se volve mostrar. */
+.kept-search.away{content-visibility:hidden;contain-intrinsic-size:0}
+@supports not (content-visibility:hidden){.kept-search.away{display:none}}
+
+/* Audit 13 dic: transparencias repetidas como variables, cos mesmos valores de antes. */
+
+/* 13 dic: liña do tempo — pan-x só deixaba mover a franxa; cun dedo que empeza enriba e vai cara arriba a páxina tamén ten que ir. O navegador xa bloquea o eixe el só. */
+/* 13 dic: o botón de buscar de Inicio afúndese co mesmo tempo ca todos (160 ms). */
+.native-search-field>.icon-button.home-search-go{transition-duration:.16s}
+@media (prefers-reduced-motion:reduce){.native-search-field>.icon-button.home-search-go:active{transform:translateY(-50%)}}
+/* 13 dic (Pedro aprobou): nas pantallas táctiles as barras son opacas, da mesma cor. O desenfoque
+   recalculábase en cada fotograma do scroll e daba tirones en Android. Os filetes que separan a barra
+   do contido quedan. Co rato segue o material translúcido. */
+@media (pointer:coarse){
+ :is(.page-title,.archive>.archive-section-bar,.tab-root-bar,.bottom-nav){background:var(--surface);-webkit-backdrop-filter:none;backdrop-filter:none}
+ @media (min-width:600px){:is(.page-title,.archive>.archive-section-bar,.tab-root-bar){border-image:linear-gradient(var(--surface) 0 0) fill 0/0/0 100vmax}}
+ /* 14 dic (captura de Pedro, app instalada): as regras da app instalada e da pantalla completa son máis concretas e deixaban o 82 %. */
+ html:not(:fullscreen) body .bottom-nav{background:var(--surface)}
+ html:fullscreen .app:not(.reading)::after{background:var(--surface);-webkit-backdrop-filter:none;backdrop-filter:none}
+}
+/* «Arriba» en Resultados (13 dic): píldora tonal centrada sobre a barra inferior, co ton do botón de buscar de Inicio.
+   Entra e sae en 160 ms (opacidade e 8 px); con «reducir movemento» só cambia a opacidade. */
+.back-to-top{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(var(--nav,80px) + var(--bottom-inset,0px) + 16px);z-index:var(--z-top);display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 20px 0 12px;border:0;border-radius:var(--shape-pill-40);background:var(--selection);color:var(--primary);font:600 var(--sp-14,.875rem)/1 var(--app-font,inherit);letter-spacing:.01em;box-shadow:0 2px 6px rgba(0,0,0,.3);translate:0 14px;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .28s var(--ease-drawer),translate .30s var(--ease-drawer),transform .24s var(--ease-drawer),visibility 0s .28s}
+.back-to-top .material-icon{font-size:18px}
+.back-to-top[data-shown]{translate:0 0;opacity:1;visibility:visible;pointer-events:auto;transition-delay:0s}
+@media (prefers-reduced-motion:no-preference){.back-to-top:active{transform:scale(.97)}}
+@media (prefers-reduced-motion:reduce){.back-to-top{translate:0 0;transition:opacity .15s linear,visibility 0s .15s}.back-to-top[data-shown]{transition-delay:0s}}
+@media (min-width:600px){.app:not(.reading) .back-to-top{right:max(24px,env(safe-area-inset-right,0px));bottom:calc(16px + var(--bottom-inset,0px))}}
+
+/* 14 dic: ao entrar en pantalla completa, o botón de saír chega xunto coas barras que se van
+   (mesmos 120 ms e a mesma curva), en vez de aparecer de golpe mentres elas se esvaen. Só opacidade: vale tamén con «reducir movemento». */
+.native-viewer .restore-controls{transition:opacity .12s var(--ease-out),transform 160ms var(--ease-out)}
+/* 14 dec: the one button of full screen answers the press like every other button. */
+.native-viewer .restore-controls:active{transform:scale(.97)}
+@media (prefers-reduced-motion:reduce){.native-viewer .restore-controls:active{transform:none}}
+@starting-style{.native-viewer .restore-controls{opacity:0}}
+/* 14 dic (Pedro, «Engadir a Conde»): na folla «Gardar en», o cartafol no que estás traballando vai primeiro, nunha fila tonal, a un toque. */
+/* 14 dic (Pedro: «todas las carpetas con el mismo formato»): as mesmas pezas en todas as vistas de Gardados,
+   como en Resultados: o número enriba; debaixo «Con nota», «Orde» e, ao final, «Seleccionar». */
+.archive-saved .archive-sort-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"count count select" "chip tools tools";align-items:center;gap:4px 12px;min-height:0}
+.archive-saved .archive-sort-row>.archive-count{grid-area:count}
+.archive-saved .archive-sort-row>.select-chip{grid-area:chip}
+.archive-saved .archive-sort-row>.row{grid-area:tools;justify-content:flex-start;gap:4px;min-width:0}
+/* 14 dic (115 % no Pixel): «Seleccionar» vai na liña do número, á dereita; así a fila de abaixo nunca se amorea. */
+.archive-saved .archive-sort-row>.archive-select{grid-area:select;justify-self:end;margin-inline-end:-8px}.archive-saved .archive-sort-row>.row{margin-inline-end:-8px}
+.archive-saved .archive-sort-row:not(:has(>.select-chip))>.row{grid-column:1/-1}
+/* As tarxetas de obra: o título e a data ocupan todo o ancho da columna; as accións van na súa fila, o ⋮ ao final. */
+.archive-saved .archive-page-actions{flex-wrap:wrap;row-gap:0;align-items:flex-start}
+.archive-saved .archive-page-actions>.archive-page-label{flex:1 1 100%;min-width:0}
+.archive-saved .archive-page-actions>.archive-item-menu{display:flex;align-items:center;flex:1 1 100%;margin:4px 0 -8px -12px}
+.archive-saved .archive-page-actions>.archive-item-menu>.icon-button:last-of-type{margin-inline-start:auto}
+/* 14 dic (Pedro: «añada la opción de reorganizar y mover las carpetas arriba, abajo o dentro de otras»): «Reorganizar»
+   no título do nivel; mentres, cada fila deixa de abrir o cartafol e leva ↑ ↓ e «Mover a…». A orde gardada non se move soa. */
+.archive-shelf-tools{display:flex;align-items:center;gap:4px;margin-inline-end:-8px}
+.archive-shelf-head .archive-shelf-tools>.text-button{margin-inline-end:0}
+.archive-saved .archive-arrange-row{display:flex;align-items:center;position:relative;gap:16px;min-height:72px;padding:8px 4px 8px 12px;border:0;cursor:default}
+.archive-saved .archive-arrange-row:active{transform:none;background:none}
+.archive-tree-block>.archive-arrange-row+.archive-arrange-row::before{content:"";position:absolute;top:0;right:0;left:72px;border-top:1px solid var(--outline)}
+.archive-arrange-row .archive-folder-row-name{flex:1 1 auto;min-width:0}
+/* 15 dec (worst-case test): one line left «Prensa agraria e …»; two lines name the cartafol being moved */
+.archive-arrange-row .archive-folder-row-name>span{font-weight:500;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
+.archive-arrange-tools{display:flex;flex:none;align-items:center}
+/* 22 dec: at 320 px the three 48 px buttons left 44 px for the name and «Prensa» broke in two. The name wins over the cover. */
+@media (max-width:359px){
+ .archive-saved .archive-arrange-row{gap:0;padding-inline-end:0}
+ .archive-arrange-row>.archive-shelf-cover{display:none}
+ .archive-saved .archive-arrange-row+.archive-arrange-row::before{left:12px}
+}
+.archive-arrange-tools>.icon-button:disabled{opacity:.32}
+.archive-shelf-head .archive-arrange-done{color:var(--primary);font-weight:600}
+/* 14 dic: «Arriba» en toda lista larga; cede o sitio a un aviso ou á barra de selección, que van no mesmo lugar. */
+body:has(.m3-snackbar,.pick-bar) .back-to-top{opacity:0;visibility:hidden;pointer-events:none}
+/* (14 dic): en pantallas anchas «Tal día como hoxe» xa non toca os bordos, así que leva o radio dos bloques (16);
+   o cursor de escritura colle o azul da app; os parágrafos evitan deixar unha palabra soa na última liña. */
+@media (min-width:860px){.on-this-day{border-radius:var(--md-shape-lg)}}
+input,textarea{caret-color:var(--primary)}
+p,li,small{text-wrap:pretty}
+/* (14 dic): co teclado, o anel do campo de busca só cando o foco está no texto; se está nun botón de dentro
+   (axuda, borrar, buscar), ese botón leva o seu anel e o campo non debuxa un segundo. */
+html[data-input=keyboard] body .native-search-field:focus-within:not(:has(input:focus)){outline:0}
+/* Na app instalada (14 dic): «Borrar o historial» aliña o seu texto co da lista (o botón ten 8 px de recheo). */
+.history-clear{margin-inline-start:-8px}
+
+/* Atajos de teclado (14 dic): sólo donde manda un ratón o un teclado; en el móvil no se ven */
+.about-shortcuts{display:none}
+@media (hover:hover) and (pointer:fine){.about-shortcuts{display:block}}
+.about-shortcuts-note{display:block;font:var(--md-body-m);color:var(--muted);margin-bottom:4px}
+.about-row>span.about-keys{flex:none;flex-direction:row;gap:4px}
+.about-keys kbd{min-width:32px;padding:2px 8px;border:1px solid var(--md-outline-variant);border-radius:var(--md-shape-sm);font:var(--md-body-m);color:var(--ink);text-align:center}
+:is(button,a,[role="button"],.archive-folder-row,.shelf-pick):focus:not(:focus-visible){outline:none;box-shadow:none}
+/* «Gardar en» and «Mover a…» as the shelf of Gardados (14 dec): the page heads
+   the sheet as a clipping, «Todo o gardado» is a quiet always-on card, then «Cartafoles» with «Novo» and one rounded
+   block of cartafoles with their covers; subcartafoles fold behind a trailing toggle, as on the shelf. */
+.shelf-sheet-head{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:16px;margin:0 -20px;padding:4px 20px 16px;background:var(--surface)}
+.shelf-name{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.shelf-name>span{font-size:var(--sp-16,1rem);line-height:var(--sp-24,1.5rem);font-weight:500;color:var(--ink);overflow-wrap:anywhere}
+.shelf-name>strong{font-size:var(--sp-18,1.125rem);line-height:var(--sp-24,1.5rem);font-weight:600;color:var(--ink);overflow-wrap:anywhere}
+.shelf-name>small{font-size:var(--sp-12,.75rem);line-height:var(--sp-16,1rem);color:var(--muted);font-variant-numeric:tabular-nums}
+.shelf-sheet-head .shelf-name>small{font-size:var(--sp-14,.875rem);line-height:var(--sp-20,1.25rem)}
+.shelf-sheet-head .shelf-name>small:not(.shelf-sheet-page){display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
+.shelf-clip{flex:none;position:relative;width:52px;height:68px}
+.shelf-clip>.thumbnail{position:absolute;top:2px;right:2px;width:46px;height:62px;object-fit:cover;object-position:top;border-radius:var(--shape-paper);border:1px solid var(--outline);box-shadow:0 2px 6px rgba(0,0,0,.28);transform:rotate(-3deg)}
+.shelf-clip.many{width:76px}
+.shelf-clip.many>:nth-child(1){z-index:3;transform:rotate(3deg)}
+.shelf-clip.many>:nth-child(2){right:14px;z-index:2;transform:rotate(-2deg)}
+.shelf-clip.many>:nth-child(3){right:28px;z-index:1;transform:rotate(-6deg)}
+.shelf-clip>.thumbnail.no-image>*{width:18px;height:18px}
+.shelf-always{display:flex;align-items:center;gap:16px;min-height:64px;padding:8px 16px;border-radius:var(--md-shape-lg);background:var(--md-surface-container-high);color:var(--primary)}
+.shelf-always .shelf-name>span{font-weight:600}
+.shelf-current{margin:8px 0 0;border-radius:var(--md-shape-lg);background:color-mix(in srgb,var(--primary) 10%,transparent)}
+.shelf-sheet-section{margin:24px 0 8px}
+.shelf-sheet-section h3{margin:0;font-size:var(--sp-18,1.125rem);line-height:1.3;font-weight:600}
+.shelf-sheet-group{border-radius:var(--md-shape-lg);background:var(--md-surface-container-high);overflow:hidden}
+.shelf-row{position:relative;display:flex;align-items:center}
+:is(.shelf-node+.shelf-node,.shelf-row+.shelf-node)>.shelf-row::before{content:"";position:absolute;top:0;right:0;left:calc(72px + var(--depth,0) * 20px);border-top:1px solid var(--outline)}
+.shelf-pick{flex:1;min-width:0;display:flex;align-items:center;gap:16px;min-height:72px;margin:0;padding:8px 4px 8px calc(12px + var(--depth,0) * 20px);border:0;background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.shelf-current>.shelf-pick{padding-left:12px}
+.shelf-pick>.m3-checkbox{margin:3px 12px 3px 3px}
+.shelf-pick:active:not(:disabled){background:color-mix(in srgb,var(--ink) 7%,transparent)}
+@media (hover:hover) and (pointer:fine){.shelf-pick:hover:not(:disabled){background:color-mix(in srgb,var(--ink) 4%,transparent)}}
+.shelf-pick:disabled{cursor:default;opacity:1}
+.shelf-pick:disabled>.material-icon,.shelf-pick:disabled>.svg-icon{color:var(--primary);margin-inline-end:12px}
+.shelf-pick:disabled .shelf-name>small{color:var(--primary)}
+.shelf-pick:focus-visible{outline:2px solid var(--primary);outline-offset:-2px;border-radius:var(--md-shape-lg)}
+.shelf-pick .archive-shelf-cover.empty>.material-icon{color:var(--folder-amber)}
+.shelf-empty{margin:0;padding:16px;border-radius:var(--md-shape-lg);background:var(--md-surface-container-high);color:var(--muted);font-size:var(--sp-14,.875rem);line-height:var(--sp-20,1.25rem)}
+.shelf-row>.shelf-tick{margin:3px 15px 3px 3px}
+.shelf-row>.archive-tree-toggle+.shelf-tick{margin-inline-start:-4px}
+/* Audit 14 dec: a long address in the legal text breaks inside the column instead of running off the screen. */
+.native-legal :is(p,h2){overflow-wrap:break-word}
+.on-this-day-year span{color:var(--primary);font-weight:600}
+/* (14 dec): without a connection, the way out to what is saved sits under the error, left with its text. */
+.offline-way-out{gap:8px}
+/* 17 dec (critique F11): «Copiar detalles do erro» gets its own line and its text, not its box, starts on the error's column. */
+.error>.copy-error-details{display:flex;width:fit-content;padding-inline:8px;margin-inline-start:-8px}
+/* 17 dec (critique F11): the year button no longer stretches and centres its icon 17 px in; the icon starts on the 20 px margin. */
+.catalogue-year-row>.catalogue-year{flex:none;justify-content:flex-start;padding-inline:8px;margin-inline-start:-8px}
+.error .offline-note{font:var(--md-body-m);color:var(--muted);margin-top:-4px}
+/* «Organizar» (14 dec, Pedro): one page, its Nota and its cartafoles in one sheet. The sheet keeps one height
+   however many cartafoles there are (its list scrolls inside) and closes with «Feito» in its fixed head. */
+.m3-sheet.fixed{height:min(78dvh,calc(100dvh - 72px))}
+.m3-sheet.fixed .m3-sheet-body{flex:1}
+.shelf-sheet-head>.shelf-done{flex:none;align-self:center;min-height:48px;margin-inline-end:-12px}
+.shelf-note{display:flex;align-items:center;gap:16px;width:100%;min-height:64px;margin:0 0 8px;padding:8px 16px;border:0;border-radius:var(--md-shape-lg);background:var(--md-surface-container-high);color:var(--primary);font:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.shelf-note .shelf-name>small{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
+.shelf-note.filled .shelf-name>small{color:var(--reco-voice,var(--ink));font-size:var(--sp-14,.875rem);line-height:var(--sp-20,1.25rem)}
+.shelf-note-action{flex:none;font-weight:500;font-size:var(--sp-14,.875rem);color:var(--primary)}
+.shelf-note:active{background:color-mix(in srgb,var(--ink) 7%,var(--md-surface-container-high))}
+.shelf-note:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+.native-viewer .match-scope{min-height:48px;overflow:hidden}
+.native-viewer .viewer-footer>.icon-button{width:48px;height:48px}
+/* Compact search capsule at 320–390 px, including Android's 115% text scale. */
+.native-viewer .viewer-matchbar .match-query>span:not(.sr-only):not(.material-icon){min-width:0}
+.native-viewer .viewer-matchbar .match-query>small{width:5.5ch;min-width:5.5ch;max-width:5.5ch;overflow:hidden;white-space:nowrap}
+.native-viewer .viewer-matchbar .match-query>small>:not(.sr-only){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.explore-day-field.visible{position:static;width:auto;height:44px;min-width:0;max-width:100%;opacity:1;pointer-events:auto;color:var(--ink);background:var(--surface);border:1px solid var(--outline);border-radius:var(--md-shape-sm);padding:0 6px}
+.explore-day-head:has(.explore-day-field.visible){flex-wrap:wrap}
+.search-active-filters,.result-applied-filters{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
+.search-active-filters p{flex:1;min-width:0}
+.result-applied-filters{color:var(--muted);font-size:var(--sp-14,.875rem);line-height:var(--sp-20,1.25rem);overflow-wrap:anywhere}
+.result-applied-filters>span{flex:1;min-width:15ch}
+.explore-masthead.waiting{animation:gdp-breathe 1.6s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){.explore-masthead.waiting{animation:none}}
+.search-form .search-active-filters{display:flex;flex-wrap:wrap;-webkit-line-clamp:unset;overflow:visible}
+
+/* Controls stay in their groups on narrow mobile screens, including enlarged text. */
+@media (max-width:380px){
+ .search-screen .result-controls{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:stretch;column-gap:4px}
+ .search-screen .result-controls .m3-menu-anchor{min-width:0}
+ .search-screen .result-controls .m3-menu-anchor>.text-button{white-space:normal;overflow-wrap:anywhere;text-align:left;width:100%;padding-inline:4px}
+ .native-viewer .viewer-matchbar .match-query{gap:6px;padding-inline:8px;min-height:48px}
+ .native-viewer .viewer-matchbar .match-query>span:not(.sr-only):not(.material-icon){white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:anywhere;line-height:var(--sp-20,1.25rem);max-height:calc(2 * var(--sp-20,1.25rem))}
+}
+
+/* The archive's actions fit the small phone at enlarged type without giving up the 48px touch areas. */
+@media (max-width:380px){
+ .archive-saved .archive-sort-row>.row{margin-inline-end:0;justify-self:stretch;min-width:0}
+ .archive-saved .archive-sort-row .m3-menu-anchor{flex:1;min-width:0}
+ .archive-saved .archive-sort-row .m3-menu-anchor>.text-button{min-width:0;width:100%;padding-inline:4px;justify-content:flex-start;white-space:normal;text-align:left;overflow-wrap:anywhere}
+ .archive .archive-pick-bar{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:4px;padding-inline:16px}
+ .archive .archive-pick-bar>button{min-width:48px;padding-inline:4px;white-space:normal;font-size:var(--sp-14,.875rem);line-height:var(--sp-20,1.25rem);min-height:48px}
+ .archive .archive-pick-bar>.pick-save{min-width:0;width:100%;margin-inline:0;text-align:center;overflow-wrap:anywhere}
+}
+.viewer-text-copy{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;margin-top:8px}
+.viewer-text-copy .text-button{min-height:48px;padding-inline:8px}
+.viewer-text-copy [role=status]{flex:1;min-width:0;overflow-wrap:anywhere}
+.viewer-action-tile>span{max-width:100%;overflow-wrap:anywhere;text-align:center;line-height:var(--sp-16,1rem)}
+
+.native-continue strong,.native-continue small{min-height:2lh}
+.native-viewer .match-scope .match-scope-note{white-space:normal;overflow-wrap:anywhere;line-height:1.2}
+@media (max-width:380px){
+ .native-viewer .match-scope{flex-wrap:wrap;gap:0;padding:4px 12px}
+ .native-viewer .match-scope .match-scope-note{flex-basis:100%;overflow-wrap:normal}
+}
+.search-screen p.result-status.waiting{display:flex;align-items:center;min-height:48px;padding:0}
+.result-placeholder .result-tip-space{height:66px;display:grid;align-content:center;gap:8px;padding-inline:12px;border:1px solid var(--outline);border-radius:var(--md-shape-md);box-sizing:border-box}
+.result-placeholder .result-tip-space::before,.result-placeholder .result-tip-space::after{content:"";height:9px;width:62%;border-radius:6px;background:var(--muted-surface)}
+.result-placeholder .result-tip-space::after{width:44%}
+.result-placeholder .work-placeholder{width:53%;margin:36px 0 36px}
+.result-placeholder .result-delay{margin:0;padding:12px 0}
+.result-placeholder .skeleton-row{padding-block:16px 52px}
+@media(max-width:359px){
+ .result-placeholder .result-tip-space{height:50px}
+ .result-placeholder .result-tip-space+.work-placeholder{margin-top:12px}
+ .result-placeholder .skeleton-thumb{width:76px;height:108px}
+}
+.collection-work[aria-hidden] > strong{width:80%}
+.collection-work[aria-hidden] .skeleton-line{display:block;width:100%;margin-top:4px}
+
+/* Móbil: a páxina, a nota e a referencia comparten unha soa fila de lectura. */
+.archive-saved .archive-work{margin:0;padding:0;border:0;border-radius:0;background:transparent}
+.archive-saved .archive-work+.archive-work{border-top:1px solid var(--outline)}
+/* Long lists: rows off screen are not laid out until near; `auto` remembers each row's real height once seen. */
+.archive-saved .archive-work{content-visibility:auto;contain-intrinsic-size:auto 150px}
+.archive-saved .archive-work-head{border:0}
+.archive-saved .archive-native-hit.picked{outline:2px solid var(--primary);outline-offset:-2px;background:var(--selection)}
+.archive-saved .archive-native-note{display:flex;align-items:baseline;gap:8px;min-height:48px;margin:0;padding:12px 0;background:transparent}
+.archive-saved .archive-native-note>.svg-icon{flex:none;color:var(--muted)}
+.archive-saved .archive-native-note span{-webkit-line-clamp:2}
+.archive-saved .archive-native-note.add-note span{font:var(--md-label-l)}
+.archive-details-toggle{display:inline-flex;align-items:center;gap:4px;min-height:44px;margin:0 0 2px -8px}
+.archive-page-details{padding:4px 0 8px}
+.search-screen .result-status-row{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:48px;margin-top:4px}
+.search-screen .result-status-row .result-status{min-width:0;margin:0;padding:0}
+.search-screen .result-status-row .result-status-toggle{flex:none;margin:0}
+.search-form .search-theme-chips{margin-bottom:0;padding-bottom:0}
+.search-form .search-themes-toggle{display:inline-flex;align-items:center;gap:4px;min-height:44px;margin:0 0 8px -8px}
+.viewer-actions .viewer-actions-group{margin:16px 0 8px;font-size:var(--sp-14,.875rem);line-height:var(--sp-20,1.25rem);font-weight:600;color:var(--muted)}
+.viewer-actions .viewer-action-publication+.viewer-actions-group{margin-top:0}
+.viewer-actions .viewer-action-tiles{margin:0 0 8px}
+.viewer-actions .viewer-action-tile{min-height:72px}
+.viewer-quick-zoom{display:flex;align-items:center;justify-content:space-between;gap:4px;min-height:56px;padding:0 4px;color:var(--muted)}
+.viewer-quick-zoom>.text-button{min-width:64px}
+.viewer-quick-zoom>span{min-width:48px;text-align:right;font-size:var(--sp-14,.875rem);font-variant-numeric:tabular-nums}
+.explore-timeline-toggle{display:inline-flex;align-items:center;justify-self:start;gap:4px;margin-left:-8px}
+.explore-part-head small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.explore-shelf-page .explore-shelf-item{width:96px}
+.explore-shelf-page .explore-shelf-item>.thumbnail,.explore-shelf-page .explore-shelf-item .thumb,.explore-shelf-page .explore-shelf-item img{width:96px;height:127px}
+
+/* A more open first fold still lets the archival fragment lead the recommendation. */
+.house-recs-heading{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.house-recs-heading h2{min-width:0}
+.house-recs-position{flex:none;color:var(--muted);font:var(--md-label-l);font-variant-numeric:tabular-nums}
+
+@media(min-width:600px){
+ .explore-shelf-page .explore-shelf-item,.explore-shelf-page .explore-shelf-item :is(.thumbnail,.thumb,img){width:112px}
+ .explore-shelf-page .explore-shelf-item :is(.thumbnail,.thumb,img){height:149px}
+}
+.explore-shelf-page .explore-shelf-item:not(.waiting)>span:last-child{overflow-wrap:anywhere}
+.archive-shelf-group{border:0;background:transparent;border-radius:0}
+.search-screen .work-count{border:0;margin:4px 0;padding:0}
+.search-screen .work-heading{margin-bottom:6px}
+.search-screen .work-title .work-when{white-space:normal;text-wrap:pretty}
+.search-screen .excerpt-count{display:inline-block;margin-inline-end:8px;color:var(--muted);font:var(--md-body-s)}
+.house-recs-row .house-rec{gap:4px}
+.house-recs-row .house-rec-image{margin-bottom:4px}
+.house-recs-row .house-rec-note{font:400 var(--sp-14,.875rem)/1.4 var(--md-font);text-wrap:balance;margin:0;overflow-wrap:anywhere}
+.house-recs-row .house-rec-source{flex-flow:row wrap;align-items:baseline;gap:0 12px;margin-top:0}
+.house-recs-row .house-rec-source :is(strong,small){font:400 var(--sp-14,.875rem)/1.4 var(--md-font);white-space:normal;overflow-wrap:anywhere}
+.house-recs-row .house-rec-source strong{font-weight:500}
+.house-rec-source strong,.house-rec-source small{color:var(--muted);font:var(--md-body-m)}
+.native-about summary,.day-criteria summary{color:var(--ink);display:flex;align-items:center;gap:12px;min-height:48px;cursor:pointer;list-style:none}
+.native-about summary::-webkit-details-marker,.day-criteria summary::-webkit-details-marker{display:none}
+.native-about summary::after,.day-criteria summary::after{content:'';flex:none;width:7px;height:7px;margin-inline:4px;border:solid var(--muted);border-width:0 1.5px 1.5px 0;transform:rotate(-45deg)}
+.native-about details[open]>summary::after,.day-criteria[open]>summary::after{transform:rotate(45deg)}
+.native-about details.about-preference::details-content{content-visibility:visible;height:auto;overflow:visible}
+.native-about .about-preference>.about-disclosure{display:grid;grid-template-rows:0fr;opacity:0;visibility:hidden;padding:0;transition:grid-template-rows .32s var(--ease-drawer),opacity .28s var(--ease-out),visibility 0s .32s}
+.native-about .about-preference[open]>.about-disclosure{grid-template-rows:1fr;opacity:1;visibility:visible;transition-delay:0s}
+.native-about .about-disclosure-inner{min-height:0;overflow:hidden;padding-block-end:8px}
+.native-about details.about-preference>summary::after{transition:transform .30s var(--ease-drawer)}
+html[data-input=keyboard] body .native-about details.about-preference>.about-disclosure,html[data-input=keyboard] body .native-about details.about-preference>summary::after{transition:none}
+@media(prefers-reduced-motion:reduce){.native-about details.about-preference>.about-disclosure,html[data-input=keyboard] body .native-about details.about-preference>.about-disclosure{transition:none}.native-about details.about-preference>summary::after{transition:none}}
+.native-about summary small{color:var(--muted);font:var(--md-body-m);margin-inline-start:auto}
+.native-about details+details{border-top:1px solid var(--outline)}
+.native-about .about-version{display:block;text-align:start;min-height:44px;padding:4px 0;background:none;border:0}
+.native-about .about-language-chips{padding-block-end:8px}
+.day-criteria{margin-bottom:12px;color:var(--muted);font:var(--md-body-m)}
+.viewer-action-tiles{display:flex;gap:0;background:var(--surface-high);border-radius:var(--md-shape-lg)}
+.viewer-action-tiles .viewer-action-tile{flex:1;min-width:0;background:transparent}
+.viewer-action-tiles .viewer-action-tile.on{color:var(--primary)}
+.native-viewer .viewer-matchbar>.icon-button.match-step{width:48px;height:48px;margin:0;background:transparent}
+.native-viewer .viewer-matchbar>.icon-button.match-step:active:not(:disabled),.viewer-action-tile:active:not(:disabled){background:var(--md-state-pressed)}
+.native-viewer .viewer-bottom>.viewer-matchbar{border-bottom:0}
+.crop-bar .crop-ref{min-height:48px;align-items:center;justify-content:space-between;padding:0 8px;background:transparent;color:var(--ink);pointer-events:auto}
+.crop-bar .crop-steps-toggle{flex:1 0 100%;color:var(--muted)}
+.crop-bar>.text-button:not(.crop-steps-toggle){margin-inline-start:auto}
+
+.native-home .text-button,.search-screen .result-controls .text-button,.search-screen .hit-note,.archive-saved .archive-select,.archive-sort-row .m3-menu-anchor>.text-button,.archive-shelf-tools .text-button{color:var(--muted)}
+.search-screen .result-controls :is(.filters-active,[aria-pressed=true]),.archive-count.selecting{color:var(--primary)}
+.search-screen .work>.work-parent{border:0;padding:0}
+.archive-saved .archive-work-head h2{color:var(--ink);font-weight:600}
+.house-recs-head p{font-weight:400}
+
+/* A narrow phone keeps the section's date range and update action readable. */
+.explore-part-head small{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}
+@media (max-width:380px){
+ .on-this-day-head{flex-wrap:wrap;gap:0 12px}
+ .on-this-day-head h2{flex:1 1 100%;min-width:0}
+ .on-this-day-head span{white-space:normal}
+
+ .on-this-day{padding-top:12px}
+ .about-update{flex-wrap:wrap}
+ .about-update>span{flex:1 1 100%;min-width:0}
+ .about-update>button{margin-top:8px}
+}
+
+/* The shell already shows the saved state. Keep its description for screen readers
+   on phones without changing the height used to fit the facsimile. */
+@media(max-width:599px){
+ /* The recommendation remains a legible preview, while reclaiming one short line of scroll on phones. */
+ .house-rec-image{aspect-ratio:2.25/1}
+ .native-viewer .viewer-heading .viewer-saved-state{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+}
+
+.search-screen .tip-long{display:none}
+
+.search-screen .hit .icon-button:has(.save-label){width:auto;gap:4px;padding-inline:6px;font:var(--md-label-l);color:var(--primary)}
+@media(max-width:359px){
+ .search-screen .actions-tip{margin-bottom:0;padding-block:0}
+ .search-screen .actions-tip p{padding-block:4px}
+ .search-screen .actions-tip+.work-heading .work-title{padding-top:12px}
+
+ .search-screen .hit .thumb-button{flex-basis:76px}
+ .search-screen .hit .thumb-button .thumbnail{width:76px;height:108px}
+}
+.search-screen .hit .thumb-button .thumbnail.no-image:not(.waiting){height:56px}
+
+.native-viewer.quiet .turn-quiet{bottom:calc(16px + var(--bottom-inset,0px));z-index:6}
+
+.today-edition{flex:0 0 min(196px,calc((100vw - 82px)/2));min-width:0;scroll-snap-align:start;display:flex;flex-direction:column}
+.today-edition .on-this-day-card{width:100%;flex:auto;scroll-snap-align:none}
+.today-covers,.native-viewer .viewer-covers{display:block;color:var(--primary);background:none;border:0;text-align:start;padding:0;cursor:pointer;min-height:44px;font:var(--md-label-l);white-space:normal}
+.native-viewer .viewer-covers{font-size:.8125rem;line-height:1.3;min-height:36px;font-weight:500;text-wrap:balance;position:relative}
+/* The finger gets 44 px; what is drawn stays the same. */
+.native-viewer .viewer-covers::before{content:'';position:absolute;inset:-4px 0}
+.today-covers:active,.viewer-covers:active{opacity:.7}
+.archive-preview:has(.passage-flag){position:relative}
+.passage-flag{position:absolute;left:2px;top:15%;border:7px solid transparent;border-left:11px solid var(--passage-line);filter:drop-shadow(0 0 1px white)}
+.passage-layer{position:absolute;inset:0;pointer-events:none;z-index:3}
+.passage-layer.editing{pointer-events:auto;touch-action:none;cursor:crosshair;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.passage-layer i{position:absolute;box-sizing:border-box;pointer-events:none;border-left:3px solid var(--passage-line);box-shadow:-1px 0 var(--passage-edge)}
+.passage-layer i:before{content:'';position:absolute;top:-2px;left:-13px;border:6px solid transparent;border-left:9px solid var(--passage-line);filter:drop-shadow(0 0 1px white)}
+.passage-layer i.pin{border:none}
+.passage-layer i.pin:before{top:-6px;left:-10px}
+/* 20 dec (Pedro's video): under the pen the passages keep their fill, so what a tap would take is seen; the selected one adds its outline. */
+.passage-layer.editing i:not(.pin){background:var(--passage-fill)}
+.passage-layer.editing .selected:not(.pin){outline:1px solid var(--passage-line)}
+/* The stroke being drawn: written straight from the pointer, without a render per move. */
+.passage-layer .passage-ghost{position:absolute;box-sizing:border-box;pointer-events:none;border-left:3px solid var(--passage-line);box-shadow:-1px 0 var(--passage-edge);background:var(--passage-fill);outline:1px solid var(--passage-line)}
+.passage-layer .passage-ghost[hidden]{display:none}
+.passage-layer:not(.editing) i{border:none;box-shadow:none;outline:none}
+.passage-layer:not(.editing) i:not(.pin){background:var(--passage-fill);border-radius:2px}
+.passage-layer:not(.editing) i:not(.selected):before{opacity:.55}
+.passage-layer:not(.editing) i:not(.pin):before{top:0;left:-9px;border-width:4px;border-left-width:7px}
+.passage-layer:not(.editing) i.edge:not(.pin):before{left:0}
+.passage-layer[data-hidden]{opacity:0}
+@media(prefers-reduced-motion:no-preference){.passage-layer:not(.editing){transition:opacity 150ms ease-out}}
+.passage-layer.editing i:not(.selected):before{opacity:.55}
+.m3-snackbar:has(button+button){flex-wrap:wrap;justify-content:flex-end;gap:2px}
+.m3-snackbar:has(button+button) span{min-width:105px}
+.pdf-paper{position:relative;width:max-content;margin:auto}
+.passage-layer i.edge:before{left:0;transform:rotate(180deg)}
+.native-viewer.drawing .ocr-overlay{visibility:hidden}
+
+/* Reading tools share their position across facsimile and PDF. */
+.native-viewer .source-title{display:block;width:100%;text-align:start;font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;position:relative}
+.source-title:before{content:"";position:absolute;inset:-6px 0 -12px}
+.research-tools,.single-tools{display:flex;align-items:center;justify-content:center}
+.research-tools{position:relative;margin-inline-start:4px;padding-inline-start:4px}
+.research-tools:before{content:"";position:absolute;left:0;height:24px;width:1px;background:var(--outline)}
+.single-tools .research-tools:before{display:none}
+.native-viewer .research-tools .icon-button{width:48px;height:48px;min-width:48px}
+.native-viewer .research-tools .open-kit{color:var(--primary);background:color-mix(in srgb,var(--primary) 14%,transparent);border:3px solid transparent;background-clip:padding-box}
+.native-viewer .ink svg{color:var(--pen-ink)}
+.native-viewer .ink{background:color-mix(in srgb,var(--pen-wash) 15%,transparent)}
+.native-viewer .ink:not(:disabled) svg{color:var(--ink);border-bottom:3px solid var(--pen-line)}
+.native-viewer .research-tools .passage-loading-button{position:relative}
+.native-viewer .research-tools .passage-load-progress{position:absolute;inset:auto 5px 2px;height:2px;pointer-events:none}
+.estoxo,.research-quote{max-width:500px;margin:auto;padding:0 12px 12px;color:var(--ink)}
+.estoxo-head{display:flex;align-items:center;justify-content:space-between;padding-inline-start:8px}
+.estoxo-head h2,.research-quote h2{font:var(--md-title-m);margin:0}
+.estoxo-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+.estoxo-grid .viewer-action-tile{min-width:0;min-height:72px;gap:5px;border-radius:var(--md-shape-lg);font:var(--md-label-l);line-height:1.2;text-wrap:balance;overflow-wrap:anywhere}
+.estoxo-grid .viewer-action-tile>span:not(.material-icon){display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;min-height:2.4em;overflow:hidden;overflow-wrap:anywhere;text-align:center}
+.estoxo-grid .viewer-action-tile:not(.on,.ink){background:transparent}
+.estoxo-grid .viewer-action-tile:focus-visible{background:var(--surface-high)}
+@media (hover:hover) and (pointer:fine){.estoxo-grid .viewer-action-tile:hover{background:var(--surface-high)}}
+.estoxo-grid .on svg{color:var(--primary)}
+.research-quote p{font:var(--md-body-m);color:var(--muted);white-space:pre-line;overflow-wrap:anywhere}
+.research-quote textarea{display:block;width:100%;margin-block:8px;resize:vertical;font:var(--md-body-l)}
+.research-quote label{display:block;margin-block:12px}
+.native-viewer .match-query,.native-viewer .match-scope{min-height:44px}
+.native-viewer.cropping .pdf-reader-controls,.native-viewer.cropping .passage-layer{visibility:hidden}
+@media(max-width:359px){
+ .native-viewer .viewer-footer>.icon-button,.native-viewer .research-tools .icon-button{width:44px;min-width:44px}
+ .estoxo{padding-inline:0}
+ .estoxo-grid .viewer-action-tile{font-size:var(--sp-13,.8125rem)}
+}
+.m3-sheet:has(.estoxo){max-width:520px}
+.m3-sheet-body:has(.estoxo){padding:0 12px max(8px,var(--bottom-inset,0px))}
+.estoxo{padding:0}
+.estoxo-grid .viewer-action-tile{min-height:64px}
+.estoxo-head .icon-button{width:44px;height:44px}
+@media(max-height:540px){.crop-bar{max-height:55dvh;overflow-y:auto}}
+
+.estoxo-grid{font:var(--md-label-l);grid-template-columns:repeat(auto-fit,minmax(min(100%,max(7em,30%)),1fr))}
+@media(max-width:359px){.estoxo-grid{font-size:var(--sp-13,.8125rem)}}
+.quote-original{margin-top:4px}
+.quote-original>div{max-height:23dvh;overflow:auto;background:var(--surface-high);border-radius:var(--md-shape-sm);overscroll-behavior:contain}
+.quote-original canvas{display:block;width:100%;max-height:23dvh;object-fit:contain;margin:auto}
+.quote-original button[aria-expanded=true]+div{max-height:42dvh}
+.quote-original button[aria-expanded=true]+div canvas{width:200%;max-height:none}
+.research-quote label.quote-check{display:flex;align-items:center;gap:12px;min-height:48px}
+.quote-check input{flex:none;width:24px;height:24px;accent-color:var(--primary)}
+.research-quote textarea{min-height:72px;max-height:32dvh}
+.research-quote .text-button{min-height:44px;white-space:normal}
+
+/* Document consultation above. Page work stays within thumb reach. */
+.native-viewer .doc-search{max-height:calc(100dvh - var(--frame-pad) - 12px);overflow:auto;padding:4px 16px 10px}
+.doc-heading{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:4px 10px;margin-bottom:8px}
+.doc-heading strong{font-weight:500}
+.doc-heading span,.doc-search [role=status]{color:var(--muted);font-size:var(--sp-14,.875rem)}
+.doc-search [role=status]:not(:empty){padding:4px 0}
+.doc-pages{position:relative;display:flex;gap:4px;overflow-x:auto;overscroll-behavior-x:contain;margin-top:6px;align-items:center;padding:3px}
+.doc-pages-label{color:var(--muted);font-size:var(--sp-14,.875rem);flex:none}
+.doc-pages:empty{display:none}
+.doc-pages .match-page-chip{background:none;color:var(--ink);border:0;min-width:44px;min-height:44px;flex:none;padding-inline:12px;border-radius:var(--md-shape-lg)}
+.doc-pages .match-page-chip[aria-current]{background:var(--selection);color:var(--primary);font-weight:700}
+.native-viewer .local-search{background:none;padding:4px 6px}
+.native-viewer .viewer-query-form .field{min-width:0;width:100%}
+.native-viewer .viewer-query-form .button{padding-inline:14px}
+.native-viewer .viewer-bottom:has(.local-search){bottom:calc(12px + var(--keyboard-gap,0px) + var(--bottom-inset,0px))}
+.native-viewer .viewer-footer:has(.desk-nav),.native-viewer .single-tools{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-evenly;min-height:56px;row-gap:4px}
+.desk-nav{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;grid-template-rows:auto auto;flex:1 0 calc(88px + 4.2rem);align-items:center}
+.desk-name{grid-column:1/-1;color:var(--muted);text-align:center;line-height:1.25;font-size:var(--sp-12,.75rem);letter-spacing:.015em}
+.native-viewer .desk-nav button{height:auto;min-height:44px;min-width:0;width:100%;margin:0;padding:0;line-height:1.1}
+.native-viewer .desk-nav .viewer-page-count{color:var(--ink);font-size:var(--sp-16,1rem);white-space:normal;overflow-wrap:anywhere}
+.native-viewer .desk-nav .queued{color:var(--primary)}
+.native-viewer .viewer-footer>.page-find{color:var(--primary);width:44px;min-width:44px}
+.viewer-bottom .research-tools{gap:4px;margin:0;padding:0 2px;max-width:100%;flex-wrap:wrap}
+.viewer-bottom .research-tools:before{display:none}
+.native-viewer .viewer-bottom .research-tools .icon-button{width:auto;height:auto;min-height:54px;min-width:60px;padding:4px 9px;margin:0;display:flex;flex-direction:column;justify-content:center;align-items:center;border:0;border-radius:21px;gap:3px}
+.viewer-bottom .research-tools span:not(.material-icon){font:500 var(--sp-13,.8125rem)/1.2 'Native Roboto',sans-serif;letter-spacing:normal;color:inherit}
+.native-viewer .viewer-bottom>.viewer-matchbar{border-bottom:1px solid var(--glass-rim)}
+.match-query svg{flex:none}
+.native-viewer .viewer-bottom:has(>.viewer-zoom-hint:only-child){padding:0;box-shadow:none;background:none}
+.native-viewer .viewer-bottom .desk-name{position:relative;top:4px}
+.native-viewer .desk-nav .viewer-page-count.pending:disabled{opacity:1}
+.doc-results{display:flex;flex-wrap:wrap;align-items:center;gap:0 12px}
+.doc-pages{flex:1 1 124px;min-width:0}
+.doc-results [role=status]{margin-top:6px}
+.doc-results [role=status]:empty{display:none}
+.native-viewer .viewer-bottom .match-query>svg{margin:0}
+/* Compact workbench: keep the page controls and tools together, with the
+   caption belonging to the page number rather than spanning the arrows. */
+.native-viewer .viewer-footer:has(.desk-nav){min-height:66px;padding:3px 4px}
+.native-viewer .desk-nav .desk-name{grid-column:2;grid-row:1;position:static}
+.native-viewer .desk-nav button:first-of-type{grid-column:1;grid-row:1 / 3}
+.native-viewer .desk-nav .viewer-page-count{grid-column:2;grid-row:2}
+.native-viewer .desk-nav button:last-of-type{grid-column:3;grid-row:1 / 3}
+/* The editor reads as one task: selection, contextual actions, then save. */
+@media(max-width:365px){
+ .native-viewer .viewer-bottom:has(.desk-nav){left:6px;right:6px}
+ .native-viewer .viewer-bottom .research-tools{gap:2px;padding:0}
+ .native-viewer .viewer-bottom .research-tools .icon-button{padding-inline:3px;min-width:50px}
+ /* Keep the tool labels in their own full-width row on narrow phones. When
+    the page counter, local search and both tools share one flex line, their
+    labels collide at enlarged text sizes. */
+ .native-viewer .viewer-footer:has(.desk-nav) .research-tools{display:grid;grid-template-columns:repeat(2,minmax(0,112px));gap:8px;flex:1 0 100%;justify-content:center;min-width:0}
+ .native-viewer .viewer-footer:has(.desk-nav) .research-tools .icon-button{min-width:0;max-width:none}
+ .native-viewer .viewer-footer:has(.desk-nav) .research-tools span:not(.material-icon){white-space:normal;overflow-wrap:anywhere;text-align:center}
+ .native-viewer .viewer-footer:has(.page-find) .research-tools .icon-button{padding-inline:1px;min-width:48px}
+ .native-viewer .desk-nav{flex-basis:max(132px, 8rem)}
+ .native-viewer .desk-nav .viewer-page-count{font-size:var(--sp-14,.875rem)}
+ .native-viewer .viewer-footer>.page-find:focus-visible{outline-offset:-3px}
+}
+.viewer-text-sheet .ocr-note{margin:0 0 12px;flex:none}
+.list-skeleton .skeleton-wait{margin:12px 16px 0}
+
+
+.archive-shelf-insights{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-top:4px;min-height:48px}
+.archive-shelf-insights>.text-button{font-size:var(--sp-14,.875rem);gap:6px;padding:8px 12px;min-height:48px;color:var(--primary)}
+.archive-shelf-insights>.text-button:first-child{margin-inline-start:-12px}
+.archive-shelf-insights>.text-button:last-child{margin-inline-end:-12px}
+.collection-work.contain .collection-preview{background:var(--page-white)}
+.collection-work.contain .collection-preview>.thumbnail{object-fit:contain;padding:6px}
+.native-viewer .viewer-header{padding-block:8px 12px}
+
+/* 20 dic 2026: pulido editorial de movemento (post-Cloud Run · 0.7.52). Só transform/opacity/backdrop-filter. */
+@keyframes gdp-empty-in{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:none}}
+.route-suspense{opacity:0;animation:gdp-fade-in 140ms var(--ease-out) 150ms forwards}
+.bottom-nav button>span{transition:background-color 180ms var(--ease-out),transform 160ms var(--ease-drawer),color 180ms var(--ease-out)}
+.bottom-nav button:active>span{transform:scale(.97);transition-duration:100ms}
+@media (pointer:coarse){
+ .app:has(.native-home-search input:focus)>.bottom-nav{opacity:0;pointer-events:none;transform:translateY(100%);transition:opacity 140ms var(--ease-out),transform 160ms var(--ease-out)}
+}
+@supports (backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px)){
+ :is(.m3-sheet-veil,.m3-dialog-scrim,.modal-backdrop){-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+ .clip-scrim{-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+}
+@media (prefers-reduced-transparency:reduce),(prefers-contrast:more){
+ :is(.m3-sheet-veil,.m3-dialog-scrim,.modal-backdrop,.clip-scrim){-webkit-backdrop-filter:none;backdrop-filter:none}
+}
+:is(.skeleton-thumb,.skeleton-line){position:relative;overflow:hidden}
+:is(.skeleton-thumb,.skeleton-line)::after{content:'';position:absolute;inset:0;background:linear-gradient(100deg,transparent 25%,color-mix(in srgb,var(--ink) 7%,transparent) 50%,transparent 75%);transform:translateX(-100%);animation:gdp-shimmer 1.35s var(--ease-loop) infinite}
+.skeleton-row{animation:none}
+:is(.empty,.archive-empty,.catalogue-empty){animation:gdp-empty-in 360ms var(--ease-drawer) both}
+.house-rec-image{transition:transform 260ms var(--ease-drawer),box-shadow 260ms var(--ease-drawer)}
+@media (hover:hover) and (pointer:fine){
+ .house-rec:hover .house-rec-image{transform:translateY(-2px);box-shadow:0 6px 18px color-mix(in srgb,var(--ink) 12%,transparent)}
+ :is(.on-this-day-card,.explore-masthead,.explore-shelf-item,.native-continue,.archive-folder-row):hover{filter:brightness(1.03)}
+}
+@media (prefers-reduced-motion:no-preference){
+ .on-this-day-card{transition:transform 260ms var(--ease-drawer)}
+ .on-this-day-card:active{transform:scale(.97);transition-duration:100ms}
+ :is(.native-continue,.archive-folder-row,.day-page-issue){transition:transform 240ms var(--ease-drawer)}
+ :is(.native-continue,.archive-folder-row,.day-page-issue):active:not(:disabled){transition-duration:100ms}
+}
+@media (prefers-reduced-motion:reduce){
+ :is(.native-continue,.archive-folder-row,.day-page-issue,.clip-scrim,.native-viewer.clipping :is(.viewer-bottom,.viewer-matchbar)){transition:none}
+ .app:has(.native-home-search input:focus)>.bottom-nav{transform:none;transition:none}
+ .gdp-ripple-layer{display:none}
+ .route-suspense{animation:gdp-fade-in 120ms linear 150ms forwards}
+ .bottom-nav button{transition:color 140ms linear}
+ .bottom-nav button>span{transition:background-color 140ms linear}
+ .bottom-nav button:active>span,.on-this-day-card:active{animation:none;transform:none}
+ :is(.skeleton-thumb,.skeleton-line)::after{animation:none;opacity:0}
+ :is(.empty,.archive-empty,.catalogue-empty){animation:m3-fade-in 140ms linear both}
+ .house-rec-image{transition:none}
+ .house-rec:hover .house-rec-image{transform:none;box-shadow:none}
+}
+html[data-input=keyboard] :is(.empty,.archive-empty,.catalogue-empty){animation:none}
+html[data-input=keyboard] :is(.on-this-day-card,.native-continue,.archive-folder-row,.day-page-issue,.bottom-nav button,.bottom-nav button>span,.house-rec,.house-rec-image,.clip-scrim){transition:none}
