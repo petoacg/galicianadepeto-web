@@ -1628,7 +1628,7 @@ html[data-input=keyboard] body .native-viewer .guide-card{animation:none!importa
 .crop-steps{flex:1 1 100%;display:flex;align-items:center;gap:8px;min-width:0;pointer-events:auto}
 .crop-steps[hidden]{display:none}
 .crop-steps select{flex:1;min-width:0;min-height:44px;font:var(--md-label-l);color:var(--ink);background:var(--muted-surface)}
-.crop-steps button{flex:none;width:48px;height:48px;border:1px solid var(--outline);border-radius:14px;background:var(--muted-surface);color:var(--primary);font:var(--md-title-l)}
+.crop-steps button{flex:none;width:48px;height:48px;border:1px solid var(--outline);border-radius:var(--md-shape-md);background:var(--muted-surface);color:var(--primary);font:var(--md-title-l)}
 .crop-steps button:active:not(:disabled){background:var(--selection)}
 .crop-steps :is(select,button):focus-visible,.crop-steps-toggle:focus-visible,.crop-handle:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
 .crop-bar .text-button{flex:none;min-height:48px}
@@ -2299,7 +2299,7 @@ html[data-input=keyboard] body .native-about details.about-preference>.about-dis
 .estoxo-head{display:flex;align-items:center;justify-content:space-between;padding-inline-start:8px}
 .estoxo-head h2,.research-quote h2{font:var(--md-title-m);margin:0}
 .estoxo-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
-.estoxo-grid .viewer-action-tile{min-width:0;min-height:72px;gap:5px;border-radius:14px;font:var(--md-label-l);line-height:1.2;text-wrap:balance;overflow-wrap:anywhere}
+.estoxo-grid .viewer-action-tile{min-width:0;min-height:72px;gap:5px;border-radius:var(--md-shape-lg);font:var(--md-label-l);line-height:1.2;text-wrap:balance;overflow-wrap:anywhere}
 .estoxo-grid .viewer-action-tile>span:not(.material-icon){display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;min-height:2.4em;overflow:hidden;overflow-wrap:anywhere;text-align:center}
 .estoxo-grid .viewer-action-tile:not(.on,.ink){background:transparent}
 .estoxo-grid .viewer-action-tile:focus-visible{background:var(--surface-high)}

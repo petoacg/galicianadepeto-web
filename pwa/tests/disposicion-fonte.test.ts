@@ -48,5 +48,5 @@ test('as cores e os radios saen das variables, non soltos nas regras', () => {
     .filter(([, name]) => !name.startsWith('--') && !/(shadow|mask)$/.test(name));
   assert.deepEqual(loose.map(([all]) => all.trim()), []);
   const radii = [...rules.matchAll(/border(?:-\w+)*-radius:([^;}]+)/g)].map(match => match[1]);
-  assert.deepEqual(radii.filter(value => /\b(?:4|8|12|16|20|22|24|28|999)px/.test(value.replace(/calc\([^)]*\)[^)]*\)/g, ''))), []);
+  assert.deepEqual(radii.filter(value => /\b(?:4|8|12|14|16|20|22|24|28|999)px/.test(value.replace(/calc\([^)]*\)[^)]*\)/g, ''))), []);
 });
