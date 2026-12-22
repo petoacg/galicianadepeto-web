@@ -502,6 +502,8 @@ test('Estoxo conserva o encadre e permite revisar unha cita antes de gardar',asy
   await page.locator('.hit').first().click();
   await page.locator('.facsimile img.ready').first().waitFor();
   const nav=page.locator('.desk-nav');
+  // Since 0.7.47 the screen arrives with a slight scale (.988 → 1): measure once it has landed, not mid-way.
+  await page.waitForFunction(()=>document.getElementById('main')?.getAnimations().length===0);
   const [previous,number,next]=await nav.locator('button').all();
   const [beforeBox,numberBox,afterBox]=await Promise.all([previous.boundingBox(),number.boundingBox(),next.boundingBox()]);
   expect(beforeBox.width).toBeGreaterThanOrEqual(43.99);
