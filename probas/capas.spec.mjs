@@ -118,7 +118,7 @@ test('las hojas y diálogos del visor retienen el foco y lo devuelven', async ({
   await go.focus(); await page.keyboard.press('Enter'); await encerrado(page, '.m3-dialog', 12);
   await page.keyboard.press('Escape'); await expect(page.getByRole('alertdialog')).toHaveCount(0); await expect(go).toBeFocused();
   // De la hoja a otra cosa: al cerrarla, el foco vuelve al botón de la hoja y nada queda bloqueado.
-  for (const [name, selector] of [[/^Nota de referencia/, '.note-editor'], [/^Cartafol/, '.m3-sheet'], [/^Descargar páxina/, '.m3-dialog'], [/^Ler e copiar texto/, '.m3-sheet']]) {
+  for (const [name, selector] of [[/^Nota de referencia/, '.note-editor'], [/^Cartafol/, '.m3-sheet'], [/^Descargar páxina/, '.m3-dialog'], [/^Ler texto/, '.m3-sheet']]) {
     await page.getByRole('button',{name:'Estoxo'}).focus(); await page.keyboard.press('Enter');
     await page.getByRole('dialog').getByRole('button', {name}).press('Enter');
     await expect(page.locator(selector)).toBeVisible(); await expect(page.locator('.estoxo')).toHaveCount(0);

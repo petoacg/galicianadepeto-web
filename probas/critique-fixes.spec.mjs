@@ -197,7 +197,7 @@ test('Nota: descartar e un fallo da animación non bloquean a saída', async ({p
   await expect(page.locator('#reference-note')).toHaveValue('Nota gardada malia fallar a animación');
 });
 
-for (const name of [/^Cartafol/,/^Ler e copiar texto/]) test(`Estoxo entrega ${name} á nova folla sen bloquear o destino`, async ({page,context}) => {
+for (const name of [/^Cartafol/,/^Ler texto/]) test(`Estoxo entrega ${name} á nova folla sen bloquear o destino`, async ({page,context}) => {
   await simulate(context, []);
   await page.goto(site.url + route);
   await page.locator('.hit').first().click();

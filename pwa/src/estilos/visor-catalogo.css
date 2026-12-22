@@ -43,8 +43,8 @@ a.catalogue-list-row{box-sizing:border-box;text-decoration:none}
 .hemeroteca-content>.text-button{margin-left:-8px}
 .catalogue-end{height:1px}
 .hemeroteca-content>.publication-title~p{font-size:var(--sp-14, 0.875rem);line-height:calc(var(--native-lh-proportional, 0) * var(--sp-14, 0.875rem) * 1.428571428571429 + var(--native-lh-independent, 1) * var(--sp-20, 1.25rem));color:var(--muted)}
-.catalogue-year-row{display:flex;align-items:center;gap:8px;margin-top:12px}
-.catalogue-year-row>*{flex:1}
+.catalogue-year-row{display:flex;flex-wrap:wrap;align-items:center;gap:0 8px;margin-top:12px}
+.catalogue-year-row>*{flex:1 1 auto}
 .catalogue-year-row>span{font-size:var(--sp-12, 0.75rem);line-height:calc(var(--native-lh-proportional, 0) * var(--sp-12, 0.75rem) * 1.333333333333333 + var(--native-lh-independent, 1) * var(--sp-16, 1rem));color:var(--muted)}
 .catalogue-year{gap:8px}
 .catalogue-chips{display:flex;align-items:center;gap:8px;overflow-x:auto;white-space:nowrap;scrollbar-width:thin;scrollbar-color:var(--outline) transparent;margin-inline:-20px;padding:8px 20px;overscroll-behavior-x:contain}
@@ -70,6 +70,8 @@ a.catalogue-list-row{box-sizing:border-box;text-decoration:none}
 .cover-note{margin:-8px 0 16px;color:var(--muted);font-size:var(--sp-12,.75rem);line-height:var(--sp-16,1rem)}
 .record-cover.film{width:100%;height:auto;aspect-ratio:16/9}
 .record-cover.film>.thumbnail{width:100%}
+/* The failure notice may need more than 16:9: without a scroll box, the ratio becomes the minimum and the box grows. */
+.record-cover.film:has(>.media-failed){overflow:visible}
 .record-cover.photo{width:100%;height:auto;background-size:cover}
 .record-cover.photo>.thumbnail{width:100%;height:auto;max-height:420px;object-fit:contain}
 .issue-row{width:100%;border-bottom:1px solid var(--native-outline-variant,var(--outline))}

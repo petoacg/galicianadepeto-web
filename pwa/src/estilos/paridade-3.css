@@ -2,7 +2,7 @@
 .archive-shelf-stack>.thumbnail.no-image:not(:first-child)>*{visibility:hidden}
 .archive-shelf-stack>:nth-child(3){right:38px;z-index:1;transform:rotate(-6deg)}
 .archive-shelf-stack>.thumbnail.no-image>*{width:18px;height:18px}
-.archive-shelf-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:28px 0 8px;min-height:40px}
+.archive-shelf-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0 12px;margin:28px 0 8px;min-height:40px}
 .archive-shelf-head h2{margin:0;font-size:var(--sp-18,1.125rem);line-height:1.3;font-weight:600}
 .archive-shelf-head .text-button{margin-inline-end:-8px;min-height:40px;position:relative}.archive-shelf-head .text-button::after{content:"";position:absolute;inset:-2px 0}
 .archive-shelf-group{display:flex;flex-direction:column;border-radius:var(--md-shape-lg);background:var(--surface);border:1px solid var(--outline);overflow:hidden}
@@ -52,7 +52,7 @@
 
 /* 12 dec F16: while the search is edited the capsule has nothing to hold, so its 8 px of padding does not stay as a sliver. */
 
-.archive .archive-pick-bar{justify-content:flex-start}.archive .archive-pick-bar .pick-save{margin-left:auto}
+.archive .archive-pick-bar{justify-content:flex-start;flex-wrap:wrap}.archive .archive-pick-bar .pick-save{margin-left:auto}
 
 /* F4 (0.6.70): «Dentro de» as a list inside the sheet, not the system picker. */
 .folder-sheet-parent{display:block;min-height:0}
@@ -196,6 +196,8 @@
 /* 14 dic (115 % no Pixel): «Seleccionar» vai na liña do número, á dereita; así a fila de abaixo nunca se amorea. */
 .archive-saved .archive-sort-row>.archive-select{grid-area:select;justify-self:end;margin-inline-end:-8px}.archive-saved .archive-sort-row>.row{margin-inline-end:-8px}
 .archive-saved .archive-sort-row:not(:has(>.select-chip))>.row{grid-column:1/-1}
+/* With the phone's largest letter the order goes down a line instead of leaving the screen. */
+.archive-saved .archive-sort-row .m3-menu-anchor{min-width:0}.archive-saved .archive-sort-row .m3-menu-anchor>.text-button{white-space:normal;text-align:end;overflow-wrap:anywhere}
 /* As tarxetas de obra: o título e a data ocupan todo o ancho da columna; as accións van na súa fila, o ⋮ ao final. */
 .archive-saved .archive-page-actions{flex-wrap:wrap;row-gap:0;align-items:flex-start}
 .archive-saved .archive-page-actions>.archive-page-label{flex:1 1 100%;min-width:0}
@@ -203,7 +205,7 @@
 .archive-saved .archive-page-actions>.archive-item-menu>.icon-button:last-of-type{margin-inline-start:auto}
 /* 14 dic: «Reorganizar»
    no título do nivel; mentres, cada fila deixa de abrir o cartafol e leva ↑ ↓ e «Mover a…». A orde gardada non se move soa. */
-.archive-shelf-tools{display:flex;align-items:center;gap:4px;margin-inline-end:-8px}
+.archive-shelf-tools{display:flex;align-items:center;gap:4px;margin-inline:auto -8px}
 .archive-shelf-head .archive-shelf-tools>.text-button{margin-inline-end:0}
 .archive-saved .archive-arrange-row{display:flex;align-items:center;position:relative;gap:16px;min-height:72px;padding:8px 0;border:0;cursor:default}
 .archive-saved .archive-arrange-row:active{transform:none;background:none}
@@ -372,10 +374,12 @@ html[data-input=keyboard] body .native-search-field:focus-within:not(:has(input:
 /* Long lists: rows off screen are not laid out until near; `auto` remembers each row's real height once seen. */
 .archive-saved .archive-work{content-visibility:auto;contain-intrinsic-size:auto 150px}
 .archive-saved .archive-work-head{border:0}
+/* How far .archive-work may paint outside itself (a plain length: Chrome refuses calc() there); the frame reaches 2 px less. */
+:is(.search-screen,.archive-saved){--pick-reach:12px}
 /* One frame for what is chosen, in Resultados and in Gardados. It is drawn inside the row's own place, with 8 px of air to the
    picture and to the next frame: choosing moves nothing. content-visibility would cut it at the margin. */
 :is(.search-screen .hit,.archive-saved .archive-native-hit).picked{position:relative;content-visibility:visible;border-bottom-color:transparent}
-:is(.search-screen .hit,.archive-saved .archive-native-hit).picked::after{content:'';position:absolute;inset:6px -10px 1px;border:2px solid var(--primary);border-radius:var(--md-shape-sm);pointer-events:none}
+:is(.search-screen .hit,.archive-saved .archive-native-hit).picked::after{content:'';position:absolute;inset:6px calc(2px - var(--pick-reach)) 1px;border:2px solid var(--primary);border-radius:var(--md-shape-sm);pointer-events:none}
 .archive-saved .archive-native-note{display:flex;align-items:baseline;gap:8px;min-height:48px;margin:0;padding:12px 0;background:transparent}
 .archive-saved .archive-native-note>.svg-icon{flex:none;color:var(--muted)}
 .archive-saved .archive-native-note span{-webkit-line-clamp:2}
@@ -696,6 +700,6 @@ html[data-input=keyboard] .folds>summary::after{transition:none}
 html[data-input=keyboard] :is(.empty,.archive-empty,.catalogue-empty){animation:none}
 html[data-input=keyboard] :is(.on-this-day-card,.native-continue,.archive-folder-row,.day-page-issue,.bottom-nav button,.bottom-nav button>span,.house-rec,.house-rec-image,.clip-scrim){transition:none}
 /* Zonas de toque de 44 px sen mudar o que se ve. */
-.archive-saved .archive-work{overflow-clip-margin:8px}
+.archive-saved .archive-work{overflow-clip-margin:var(--pick-reach)}
 .search-screen .work-title{position:relative}.search-screen .work-title::after{content:"";position:absolute;inset:0 0 -8px}
 .native-viewer select{min-height:44px}

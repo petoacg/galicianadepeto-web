@@ -629,7 +629,7 @@ test('o PDF conserva a páxina interna, a súa nota e o texto, mesmo ao volver',
   await page.locator('.note-editor .note-save').click();
   await expect(page.getByRole('dialog')).toHaveCount(0);
   await page.getByRole('button', {name:'Estoxo'}).click();
-  await page.getByRole('button', {name:/Ler e copiar texto/}).click();
+  await page.getByRole('button', {name:/^Ler texto$/}).click();
   await expect(page.locator('.ocr-text')).toHaveText('Segunda');
   await page.getByRole('button',{name:'Copiar texto',exact:true}).click();
   await expect(page.getByRole('status').filter({hasText:'Texto copiado'})).toBeVisible();
@@ -715,7 +715,7 @@ test('abrir otra página no pide el texto, que se pide al abrirlo; y un fallo no
   await expect(page.getByText('Páxina 2 de 6')).toBeVisible();
   expect(log.filter(x => /alto:[23]$/.test(x))).toHaveLength(2);
   await page.getByRole('button', {name: 'Estoxo'}).click();
-  await page.getByRole('button', {name: /Ler e copiar texto/}).click();
+  await page.getByRole('button', {name: /^Ler texto$/}).click();
   await expect(page.getByText('Non se puido cargar o texto desta páxina')).toBeVisible();
   falla = false;
   await page.getByRole('button', {name: 'Reintentar'}).click();

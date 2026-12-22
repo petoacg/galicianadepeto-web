@@ -258,7 +258,7 @@ test('o visor táctil permite ampliar e copiar o texto de toda a páxina', async
     await expect.poll(async()=>(await img.boundingBox()).width).toBeGreaterThan(before);
     await expect(page.getByRole('dialog')).toHaveCount(0);
     await page.getByRole('button',{name:'Estoxo'}).click();
-    await page.getByRole('button',{name:/Ler e copiar texto/}).click();
+    await page.getByRole('button',{name:/^Ler texto$/}).click();
     await expect(page.locator('.ocr-text')).toHaveText('O mestre canteiro');
     await page.getByRole('button',{name:'Copiar texto',exact:true}).click();
     await expect(page.getByRole('status').filter({hasText:'Texto copiado'})).toBeVisible();

@@ -8,12 +8,12 @@
 .about-row small.about-backup-pending{color:var(--ink)}
 .about-link{width:100%;background:none;border:0;border-bottom:1px solid var(--md-outline-variant);justify-content:space-between;text-align:left;cursor:pointer;color:var(--ink)}
 /* Axustes: the second part, «Acerca de», and the reading history. */
-.native-about .about-part{margin:32px 0 8px;padding-top:24px;border-top:1px solid var(--md-outline-variant);font-size:1.375rem;font-weight:600;color:var(--ink)}
-.native-about .about-identity .about-name{font-size:1.25rem;line-height:1.4}
+.native-about .about-part{margin:32px 0 8px;padding-top:24px;border-top:1px solid var(--md-outline-variant);font-size:var(--sp-22,1.375rem);font-weight:600;color:var(--ink)}
+.native-about .about-identity .about-name{font-size:var(--sp-20,1.25rem);line-height:1.4}
 .native-about .about-tagline,.native-about .about-version{margin:0;color:var(--muted)}
 /* 14 dic: a versión sepárase un pouco do lema e o parágrafo, da versión. */
 .native-about .about-identity .about-version{margin-top:4px}.native-about .about-identity>p:not(.about-name,.about-tagline,.about-version){margin-top:16px}
-.native-about .about-note{margin:8px 0 0;color:var(--muted);font-size:.875rem;line-height:1.45}
+.native-about .about-note{margin:8px 0 0;color:var(--muted);font-size:var(--sp-14,.875rem);line-height:1.45}
 /* Visor, rediseño 28 nov 2026 (maqueta «Visor: só deseño»). Sólo aspecto: las transiciones, los gestos,
  * el zoom, el círculo que localiza la palabra y las cargas son los de la versión de referencia y no se tocan aquí. */
 .native-viewer .viewer-bottom{left:12px;right:12px;bottom:calc(12px + var(--bottom-inset,0px));border-radius:var(--md-shape-xl);padding:4px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--glass-rim),0 10px 28px rgba(0,0,0,.4),0 2px 6px rgba(0,0,0,.25)}
@@ -449,6 +449,8 @@ html[data-input=keyboard] body .native-viewer .guide-card{animation:none!importa
    bottom padding, so the air above the bar was 40, 48 or 56px depending on the
    page. The documented group step is 24px, and it is the same on every phone tab.
    From 600px the rail rule still sets this padding to 0. */
+/* A field that takes the focus stops below the sticky title bar, not under it. */
+html{scroll-padding-top:calc(var(--md-top-bar) + env(safe-area-inset-top,0px) + 16px)}
 @media (max-width:599px){
  html{scroll-padding-bottom:calc(var(--nav,80px) + 24px)}
  .app:not(.reading){padding-bottom:calc(var(--nav,80px) + var(--bottom-inset,0px))}

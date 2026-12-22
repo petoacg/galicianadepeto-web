@@ -149,8 +149,7 @@ mark{background:var(--match);color:var(--on-match);font-weight:700}
 .search-form .search-form-years>*{flex:1;min-width:0}
 .search-form .search-form-footer{position:sticky;bottom:var(--nav);margin:16px -20px 0;padding:8px 20px 12px;background:var(--canvas)}
 .search-form .search-active-filters{padding:8px 0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-/* Keep the focused control clear of the sticky header and the variable-height filter summary. */
-.search-form :focus-visible{scroll-margin-block-start:80px}
+/* The variable-height filter summary goes back into the flow; html's scroll-padding keeps the focus clear of the header. */
 .search-form:has(:focus-visible) .search-form-footer,
 .search-form .search-form-footer.invalid-period{position:static}
 .search-form .error-text{color:var(--danger)}
@@ -439,7 +438,7 @@ html:not(:fullscreen) body .app{--bottom-inset:env(safe-area-inset-bottom,0px)}
 .gdp-ripple-layer{position:fixed;z-index:var(--z-ripple);pointer-events:none;contain:strict;opacity:0;background:var(--md-state-pressed)}
 
 /* A result is one clickable card, as in SearchScreen.kt. */
-.hit[data-ripple]{cursor:pointer}
+:is(.hit,.archive-native-hit)[data-ripple]{cursor:pointer}
 
 /* Read by a screen reader, not drawn. */
 .sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}

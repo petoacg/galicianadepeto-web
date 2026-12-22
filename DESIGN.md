@@ -130,6 +130,7 @@ La persona responsable eligió cada escala con las respuestas de Emil, Impeccabl
 - **Espacios de 4 en 4**, con 2 y 6 sólo dentro de lo pequeño (sellos, etiquetas, pares de icono y dato). **De la miniatura al texto, 16 en todas las listas**, y el filete empieza donde el texto. El margen de pantalla sigue en 20.
 - **Radios:** 4, 8, 12, 16, 28 y la cápsula, siempre por variable (`--md-shape-*`, `--shape-pill-*`), y 6 para el papel (`--shape-paper`). El 14 desaparece: la tarjeta de Estoxo pasa a 16 y los botones de Recortar, a 12.
 - **Letra:** nada por debajo de 12 ni a 13. El dato de «Gardado hai pouco» sube a 14 y el de las obras sin portada, a 12.
+- **La letra crece con la del teléfono (22 dic):** todo tamaño se escribe con su variable `--sp-*`, y esa variable tiene que estar en la lista de `main.tsx`; si falta, ese texto se queda quieto. Lo que no quepa baja de línea: nada se sale ni se corta al 200 %. El 13 de la Mesa y del visor queda fuera a propósito. Lo vigilan `disposicion-fonte.test.ts` y `probas/audit-0.7.75.spec.mjs`.
 - **Colores:** los que se repetían sueltos tienen variable (`--page-white`, `--scrim-plain`, `--passage-*`, `--pen-*`). La paleta no cambia.
 - **Excepciones a propósito:** en la Mesa y el visor, la letra de 13, el radio 21 y los espacios de 3, 5 y 9; los 11 y 15 que compensan un borde de 1 px; los 3 alrededor de la casilla; los radios diminutos (1, 2, 3 y 7), el 10 de los focos sobre papel, el 6 de las teclas y el 18 del botón del aviso; los negros de máscaras y sombras.
 
@@ -142,7 +143,7 @@ La persona responsable eligió cada escala con las respuestas de Emil, Impeccabl
   Por qué: había ocho medidas entre 0 y 52, y al pasar de una pantalla a otra el contenido subía y bajaba. Lo vigila `probas/pulido-final.spec.mjs`.
 - **El texto de un botón sin caja empieza y acaba en el margen; lo que sobresale es su zona de toque.** Vale también para la primera columna de «Lectura e fonte», donde el icono va en el margen.
 - **Las filas de una lista no llevan caja:** cartafoles, subcartafoles, Hemeroteca, Índices, Historial y números comparten margen, filete y «›». Las filas que se deslizan a los lados llegan al borde de la pantalla, también el abecedario y los meses de la Hemeroteca.
-- **Lo seleccionado lleva el mismo marco en Resultados y en Gardados:** 2 px del color principal y radio 8, sin fondo, con 8 px de aire hasta la miniatura y hasta el marco siguiente. Se dibuja dentro del hueco de la fila: al elegir no se mueve nada.
+- **Lo seleccionado lleva el mismo marco en Resultados y en Gardados:** 2 px del color principal y radio 8, sin fondo, con 8 px de aire hasta la miniatura y hasta el marco siguiente. Se dibuja dentro del hueco de la fila: al elegir no se mueve nada. Al seleccionar, en las dos pantallas responde la fila entera, no sólo la casilla.
 - **En Axustes toda fila mide al menos 64 px,** plegada o no, con un filete entre filas y la flecha en el margen derecho. El dato va a la derecha si es corto y debajo del título si es una frase.
 - **Un fondo al pasar por encima (`:hover`) va siempre dentro de `@media (hover:hover)`:** en el móvil la última fila tocada se quedaba marcada.
 

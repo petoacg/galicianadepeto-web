@@ -1,5 +1,7 @@
 # Impeccable audit · PWA 0.7.75 (22 dic 2026)
 
+> **Después (22 dic 2026):** A1, A2, A3, A4, A5, A6 y A8 están aplicados, con sus pruebas en `probas/audit-0.7.75.spec.mjs` (A5, en las que ya abrían «Ler texto»). Al crecer los títulos (A2), la cabecera «Cartafoles» se salía con la letra al 200 %, y la barra «Descargar» ya lo hacía: ahora bajan de línea. El 13 de la Mesa sigue sin crecer, a propósito. A7 espera a la tanda de lector de pantalla. El selector de fecha de Explorar lleva su letra escrita a mano (16 px) y tampoco crece: queda anotado.
+
 **17/20, buena.** La misma nota que la [0.7.62](2026-12-22-impeccable-audit-0.7.62.md). No hay fallos P0 ni P1. Hay tres P2 y cinco P3. Es un informe: no se ha cambiado código de la app.
 
 La nota no sube, aunque los dos P2 anteriores están arreglados, porque esta vez se probó lo que entonces quedó fuera (letra del sistema por encima del 115 %, son y vídeo, foco atrapado en las hojas) y ahí aparecieron fallos. Uno de los tres P2 es nuevo de la 0.7.75.

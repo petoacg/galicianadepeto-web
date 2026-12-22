@@ -72,3 +72,17 @@ test('fóra do visor ningún texto baixa de 12 nin queda en 13', () => {
     .filter(([, selector, body]) => !/viewer|estoxo|native-viewer/.test(selector) && /--sp-1[13],|\.6875rem|\.8125rem/.test(body.replace(/--sp-1[13]:/g, '')));
   assert.deepEqual(small.map(([, selector]) => selector.trim()), []);
 });
+
+test('todos os tamaños da escala medran coa letra do sistema', () => {
+  // main.tsx leva a lista a man: un tamaño novo que non se apunte alí queda quieto (pasou co 18). O 13 só é da Mesa e do visor.
+  const list = read('main.tsx').match(/startNativeTextScale\(\[([^\]]+)\]/)![1].split(',').map(n => String(Number(n)).replace('.', '_'));
+  const used = new Set([...css.matchAll(/var\(--sp-([\d_]+)/g)].map(match => match[1]));
+  assert.deepEqual([...used].filter(size => !list.includes(size)), ['13']);
+  // En Axustes ningún texto leva o tamaño escrito a man.
+  assert.deepEqual([...rules.matchAll(/([^{};]*about[^{};]*)\{([^{}]*)\}/g)].filter(([, , body]) => /font-size:[\d.]/.test(body)).map(([, selector]) => selector.trim()), []);
+});
+
+test('a obra de Gardados pinta fóra de si máis do que sobresae o marco do elixido', () => {
+  assert.match(css, /\.picked::after\{[^}]*inset:6px calc\(2px - var\(--pick-reach\)\) 1px/);
+  assert.match(css, /\.archive-work\{overflow-clip-margin:var\(--pick-reach\)\}/);
+});
