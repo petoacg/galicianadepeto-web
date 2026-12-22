@@ -50,3 +50,13 @@ test('as cores e os radios saen das variables, non soltos nas regras', () => {
   const radii = [...rules.matchAll(/border(?:-\w+)*-radius:([^;}]+)/g)].map(match => match[1]);
   assert.deepEqual(radii.filter(value => /\b(?:4|8|12|14|16|20|22|24|28|999)px/.test(value.replace(/calc\([^)]*\)[^)]*\)/g, ''))), []);
 });
+
+test('fóra do visor os espazos van de 4 en 4, con 2 e 6 só para o pequeno', () => {
+  // As axudas ópticas (11 e 15 ao lado dun bordo de 1 px, 3 arredor da casilla) quedan á parte; a Mesa e o visor teñen as súas medidas.
+  const own = /viewer|passage|crop-|m3-checkbox|shelf-tick|research|zone-|admin-|doc-|match-|pdf-|reading|loupe|timeline-strip|estoxo/;
+  const off = [...rules.matchAll(/([^{};]*)\{([^{}]*)\}/g)].filter(([, selector]) => !own.test(selector)).flatMap(([, selector, body]) =>
+    [...body.matchAll(/(?<![-\w])(?:padding|margin|gap|row-gap|column-gap)[\w-]*:([^;}]+)/g)]
+      .filter(([, value]) => /(?<![\w.])-?(?:5|7|9|10|13|14|18|22)px/.test(value)).map(([all]) => `${selector.trim()} ${all}`));
+  assert.deepEqual(off, []);
+  assert.match(css, /\.archive-shelf-group>\.archive-shelf-row\{position:relative;gap:16px/);
+});
