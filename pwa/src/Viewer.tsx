@@ -232,7 +232,8 @@ export default function Viewer({onMedia,onDay,archiveRef,hit,onBack,onChange,qui
     }else if(retry){
      timer=setTimeout(()=>void open(false),700);
     }else{
-     setImageError(tr('Non se puido abrir a páxina. Comproba a conexión e téntao de novo.','No se pudo abrir la página. Comprueba la conexión y vuelve a intentarlo.'));
+     // 22 dec: the connection is named only when there is none; with network, the fault is not the reader's to check.
+     setImageError(navigator.onLine===false?tr('Non se puido abrir a páxina. Comproba a conexión e téntao de novo.','No se pudo abrir la página. Comprueba la conexión y vuelve a intentarlo.'):tr('Non se puido abrir a páxina. Téntao de novo.','No se pudo abrir la página. Vuelve a intentarlo.'));
     }
    }
   };

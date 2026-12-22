@@ -2,7 +2,7 @@
 import {test, expect} from '@playwright/test';
 import {fileURLToPath} from 'node:url';
 import {serve} from './servidor.mjs';
-import {simulate} from './galiciana.mjs';
+import {obra, simulate} from './galiciana.mjs';
 
 let site;
 test.beforeAll(async () => { site = await serve(fileURLToPath(new URL(process.env.GDP_SITE ?? '../', import.meta.url))); });
@@ -28,4 +28,23 @@ test('en Axustes, a frecha cara abaixo desprega e a lateral cambia de pantalla',
   // A frecha é un canto xirado: 45° mira abaixo e 225° arriba.
   const xiro = () => idioma.evaluate(e => { const m = new DOMMatrix(getComputedStyle(e, '::after').transform); return Math.round(Math.atan2(m.b, m.a) * 180 / Math.PI + 360) % 360; });
   await expect.poll(xiro).toBe(45); await idioma.click(); await expect.poll(xiro).toBe(225);
+});
+
+test('nos Índices, o fallo leva o mesmo bloque dentro das marxes', async ({page, context}) => {
+  await simulate(context, []);
+  await context.route(url => url.hostname.endsWith('.run.app'), route => route.request().method() === 'POST' ? route.abort() : route.fallback());
+  await page.goto(site.url + '#screen=data&mode=indices&category=materias&q=canteiros');
+  const erro = page.locator('.catalogue-data .error.remote-error');
+  await expect(erro).toBeVisible({timeout: 25000}); await expect(page.locator('.catalogue-data [role="alert"]')).toHaveCount(1);
+  await expect(erro.getByRole('button', {name: 'Reintentar'})).toBeVisible();
+  expect((await erro.boundingBox()).x).toBeGreaterThanOrEqual(16);
+});
+
+test('no visor, a conexión só se nomea cando non a hai', async ({page, context}) => {
+  await simulate(context, []);
+  await context.route(url => url.hostname !== '127.0.0.1' && (/idImagen(=|%3D)7002/.test(url.search) || /^\/(media|image)$/.test(url.pathname)), route => route.abort());
+  await page.goto(site.url + `#screen=viewer&path=${obra.path}&page=2&imageId=7002&title=${encodeURIComponent(obra.title)}`);
+  const erro = page.locator('.native-viewer .error');
+  await expect(erro).toBeVisible({timeout: 25000});
+  await expect(erro).toContainText('Non se puido abrir a páxina. Téntao de novo.'); await expect(erro).not.toContainText('conexión');
 });

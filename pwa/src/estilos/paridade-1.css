@@ -244,7 +244,6 @@ html body .archive-sort-row{justify-content:space-between;flex-wrap:wrap}
 .catalogue-data .data-small{margin:0;color:var(--muted);font-size:var(--sp-12,.75rem);line-height:var(--sp-16,1rem)}
 .catalogue-data .data-applied{padding:12px 0}
 .catalogue-data .data-error{padding:8px 20px}
-.catalogue-data .data-error p{color:var(--danger);margin:0 0 8px}
 .catalogue-data .data-heading{margin:16px 0 0;font-size:var(--sp-16,1rem);font-weight:500}
 .catalogue-data .data-body{margin:8px 0 16px;color:var(--muted);font-size:var(--sp-14,.875rem)}
 .catalogue-data .data-concept{margin:16px 0 0;font-size:var(--sp-24,1.5rem);line-height:var(--sp-32,2rem);font-weight:400}
