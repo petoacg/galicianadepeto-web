@@ -77,6 +77,7 @@ for (const [width, escala] of [[320, 1], [360, 1.5], [390, 2]]) for (const lingu
   await letra(context, escala);
   await simulate(context, []);
   await page.goto(site.url + '#screen=record&media=video&path=501&title=Filme');
+  await expect(page.locator('#main')).not.toBeEmpty(); await expect(page.locator('.native-home')).toHaveCount(0); // recargar xusto ao abrir podía coller a entrada de Inicio, que vai debaixo da ficha
   await context.route(/\.run\.app|galiciana\.gal/, route => route.abort());
   await page.reload();
   const caixa = page.locator('.video-player'), saída = caixa.getByRole('link', {name: /Abrir en Galiciana/});

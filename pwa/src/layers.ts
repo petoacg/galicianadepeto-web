@@ -90,8 +90,10 @@ const EXITS={
  notice:{token:'--motion-notice-exit',ms:180,to:'translateY(50%)',part:''},
  bar:{token:'--motion-notice-exit',ms:180,to:'translateY(100%)',part:''},
 };
+/** Where the copies of what leaves go: beside the screens, never inside the one that is moving, or they would move with it. */
+const stage=()=>document.querySelector('.app')??document.body;
 export function useExit(ref:RefObject<HTMLElement|null>,kind:keyof typeof EXITS){
- useLayoutEffect(()=>()=>{const el=ref.current;if(!el?.isConnected||typeof el.animate!=='function'||keyboardInput())return;
+ useLayoutEffect(()=>()=>{const el=ref.current;if(!el?.isConnected||typeof el.animate!=='function'||keyboardInput()||systemMoved())return;
   const {token,ms,to,part}=EXITS[kind],inner=part?el.querySelector<HTMLElement>(part):null,moving=inner??el;
   const live=(n:HTMLElement)=>{const s=getComputedStyle(n);return {opacity:s.opacity,transform:s.transform}};
   const whole=live(el),piece=live(moving);
@@ -102,7 +104,9 @@ export function useExit(ref:RefObject<HTMLElement|null>,kind:keyof typeof EXITS)
   const copied=part?copy.querySelector<HTMLElement>(part)??copy:copy;
   // Inside the copy the surface would enter again (@starting-style) while it is leaving.
   if(copied!==copy)Object.assign(copied.style,{transition:'none',opacity:piece.opacity});
-  (document.getElementById('main')??document.body).append(copy);
+  stage().append(copy);
+  // Another aviso takes its place at once: two would be read one over the other.
+  if(kind==='notice')queueMicrotask(()=>{if(document.querySelector('#main .m3-snackbar'))copy.remove()});
   const all=[el,...el.querySelectorAll('*')],same=[copy,...copy.querySelectorAll('*')];all.forEach((n,i)=>{if(n.scrollTop&&same[i])same[i].scrollTop=n.scrollTop});
   const duration=motionDuration(token,ms);
   if(to&&!reducedMotion())copied.animate([{transform:piece.transform},{transform:to}],{duration,easing:EASE.out,fill:'forwards'});
@@ -117,4 +121,8 @@ export function useExit(ref:RefObject<HTMLElement|null>,kind:keyof typeof EXITS)
 export function trackInputModality(){const root=document.documentElement;
  document.addEventListener('keydown',e=>{if(['Shift','Control','Alt','Meta','CapsLock'].includes(e.key))return;const t=e.target as Element|null;if(e.key!=='Escape'&&t?.closest?.('input,textarea,select,[contenteditable="true"]'))return;root.dataset.input='keyboard'},true);
  document.addEventListener('pointerdown',e=>{delete root.dataset.input;pressed=(e.target as Element|null)?.closest?.<HTMLElement>('button,a[href],[tabindex]')??null;pressedAt=performance.now()},true)}
+/** The phone has just moved the screens itself (its Back gesture slides them under the finger): moving them again would show it twice. */
+let movedBySystem=false;
+if(typeof window!=='undefined')window.addEventListener('popstate',e=>{movedBySystem=(e as PopStateEvent&{hasUAVisualTransition?:boolean}).hasUAVisualTransition===true;if(movedBySystem)setTimeout(()=>{movedBySystem=false},100)},true);
+export const systemMoved=()=>movedBySystem;
 export const keyboardInput=()=>typeof document!=='undefined'&&document.documentElement.dataset.input==='keyboard';

@@ -18,7 +18,7 @@ test('ningunha pantalla ensina «/*» nin «*/»', async ({page, context}) => {
   await context.route(url => url.hostname !== '127.0.0.1' && !/galiciana|google|\.run\.app$/.test(url.hostname), route => route.abort());
   for (const screen of pantallas) {
     await page.goto(site.url + '#screen=' + screen);
-    await expect(page.locator('main')).not.toBeEmpty();
+    await expect(page.locator('#main')).not.toBeEmpty();
     await page.waitForTimeout(400);
     expect(await page.locator('body').innerText(), screen).not.toMatch(restos);
   }

@@ -52,7 +52,7 @@ test('renomear conserva o nome e a navegación se falla e permite reintentar', a
   await input.press('Enter'); await expect(dialog.getByRole('alert')).toBeVisible();
   await expect(input).toHaveValue('Destino'); await expect(input).toBeFocused(); await expect(page).toHaveURL(/folder=Origem/);
   await input.press('Enter'); await expect(dialog).toHaveCount(0); await expect(page).toHaveURL(/folder=Destino/);
-  await expect(page.locator('.page-title h1')).toHaveText('Destino');
+  await expect(page.locator('#main .page-title h1')).toHaveText('Destino');
   await page.goBack(); await expect(page.getByRole('button',{name:/^Destino/})).toBeVisible();
 });
 
@@ -70,7 +70,7 @@ test('a orde dos cartafoles non cambia ao entrar e volver; Reorganizar sobe, bai
   const rows = page.locator('.archive-shelf-group .archive-folder-row-name>span:first-child');
   await expect(rows).toHaveText(['Cine', 'Gaitas', 'Quesos']);
   await page.getByRole('button', {name: /^Quesos/}).click();
-  await expect(page.locator('.page-title h1')).toHaveText('Quesos');
+  await expect(page.locator('#main .page-title h1')).toHaveText('Quesos');
   await page.goBack();
   await expect(rows).toHaveText(['Cine', 'Gaitas', 'Quesos']);
 

@@ -354,6 +354,7 @@ html[data-input=keyboard] body .native-search-field:focus-within:not(:has(input:
 .result-placeholder .result-tip-space::after{width:44%}
 .result-placeholder .work-placeholder{width:53%;margin:36px 0 36px}
 .result-placeholder .result-delay{margin:0;padding:12px 0}
+.result-placeholder .result-delay.in-tip{box-sizing:border-box;min-height:58px;margin-top:8px;padding:0}
 .result-placeholder .skeleton-row{padding-block:16px 52px}
 /* The page number and its two actions, where the real row has them: what is coming can be read in the shape. */
 .result-placeholder .skeleton-row{position:relative}
@@ -660,7 +661,7 @@ html[data-input=keyboard] .folds>summary::after{transition:none}
 .bottom-nav button>span{transition:background-color 180ms var(--ease-out),transform 160ms var(--ease-drawer),color 180ms var(--ease-out)}
 .bottom-nav button:active>span{transform:scale(.97);transition-duration:100ms}
 @media (pointer:coarse){
- .app:has(.native-home-search input:focus)>.bottom-nav{opacity:0;pointer-events:none;transform:translateY(100%);transition:opacity 140ms var(--ease-out),transform 160ms var(--ease-out)}
+ html[data-typing] .app>.bottom-nav{opacity:0;pointer-events:none;transform:translateY(100%);transition:opacity 140ms var(--ease-out),transform 160ms var(--ease-out)}
 }
 @supports (backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px)){
  :is(.m3-sheet-veil,.m3-dialog-scrim,.modal-backdrop){-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
@@ -686,7 +687,7 @@ html[data-input=keyboard] .folds>summary::after{transition:none}
 }
 @media (prefers-reduced-motion:reduce){
  :is(.native-continue,.archive-folder-row,.day-page-issue,.clip-scrim,.native-viewer.clipping :is(.viewer-bottom,.viewer-matchbar)){transition:none}
- .app:has(.native-home-search input:focus)>.bottom-nav{transform:none;transition:none}
+ html[data-typing] .app>.bottom-nav{transform:none;transition:none}
  .gdp-ripple-layer{display:none}
  .route-suspense{animation:gdp-fade-in 120ms linear 150ms forwards}
  .bottom-nav button{transition:color 140ms linear}

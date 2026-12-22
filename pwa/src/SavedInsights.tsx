@@ -59,7 +59,7 @@ function DecadePages({hits, onOpen}: {hits: Hit[]; onOpen: (hit: Hit) => void}) 
   return (
     <div className="saved-decade-hits">
       {hits.map(hit => (
-        <button key={hitKey(hit)} data-place={hitKey(hit)} type="button" className="saved-gallery-card" onClick={() => onOpen(hit)}>
+        <button key={hitKey(hit)} data-place={hitKey(hit)} data-cover={`saved:${hitKey(hit)}`} type="button" className="saved-gallery-card" onClick={() => onOpen(hit)}>
           <span className="saved-gallery-thumb">
             <Thumbnail src={thumb(hit)} title={hit.title} />
           </span>
@@ -178,7 +178,7 @@ export function SavedGallery({
       ) : (
         <div className="saved-gallery-list">
           {filtered.map(entry => (
-            <button key={entry.id} data-place={entry.id} type="button" className="saved-gallery-card" onClick={() => onOpen(entry.hit)}>
+            <button key={entry.id} data-place={entry.id} data-cover={`saved:${entry.id}`} type="button" className="saved-gallery-card" onClick={() => onOpen(entry.hit)}>
               <span className="saved-gallery-thumb">
                 <Thumbnail src={thumb(entry.hit)} title={entry.hit.title} />
               </span>

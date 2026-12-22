@@ -39,7 +39,7 @@ test('os controis baixos das auditorías responden en 44 px', async ({page, cont
   await page.goto(site.url + '#screen=saved');
   for (const name of ['Novo cartafol']) {
     const boton = page.getByRole('button', {name}).first();
-    await expect(boton).toBeVisible();
+    await expect(boton).toBeVisible(); await expect(page.locator('#main.arriving')).toHaveCount(0);
     expect(await alcance(boton, 'y')).toBeGreaterThanOrEqual(44);
   }
   await page.getByRole('button', {name: /^Todo/}).click();

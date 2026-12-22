@@ -13,5 +13,5 @@ export function anchoredScroll(anchor:Point,point:Point,viewport:Size,image:Size
  };
 }
 
-/** Android and iOS take a swipe that starts this close to a side of the screen as «back»: the frame keeps its edges and handles out of it (14 dec). */
+/** Android and iOS take a swipe that starts this close to a side of the screen as «back»: the frame keeps its edges and handles out of it (14 dec), and in the viewer it does not turn the page (22 dec). */
 export const CROP_GUTTER=28;

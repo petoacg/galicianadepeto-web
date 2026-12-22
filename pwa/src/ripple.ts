@@ -15,12 +15,17 @@ import {EASE} from './motion';
  *   data-ripple; buttons inside it that only repeat its action carry data-ripple-parent.
  */
 const HOSTS = 'button,[role=button],[role=tab],a[href],summary,label:has(>input[type=checkbox]),[data-ripple]';
-const FADE_OUT = 150, TOUCH_GRACE = 60;
+const FADE_OUT = 150, TOUCH_GRACE = 60, STILL_GLIDING = 50;
 
 export function startRipples() {
   if (typeof document === 'undefined' || !('animate' in Element.prototype)) return;
 
+  // A finger that stops a list still gliding is not pressing what happens to be under it.
+  let scrolled = -Infinity;
+  document.addEventListener('scroll', () => { scrolled = performance.now(); }, {capture: true, passive: true});
+
   document.addEventListener('pointerdown', down => {
+    if (down.pointerType === 'touch' && performance.now() - scrolled < STILL_GLIDING) return;
     if (down.button !== 0 || !down.isPrimary || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     let target = (down.target as Element | null)?.closest?.(HOSTS) as HTMLElement | null;
     // A button that only does what its card does (a result's thumbnail or excerpt) ripples the whole

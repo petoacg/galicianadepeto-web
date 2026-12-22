@@ -510,6 +510,14 @@ html:not(:fullscreen) body .app{--bottom-inset:env(safe-area-inset-bottom,0px)}
 @media (prefers-reduced-motion:reduce){.m3-menu{transition:opacity .1s linear}:is(.m3-dialog,.modal,.m3-dialog-scrim,.modal-backdrop){transition:opacity .15s linear}@starting-style{:is(.m3-menu,.m3-dialog,.modal){transform:none}}}
 /* One way to unfold in place, whatever opens it (Moves.tsx Reveal, a <details class="folds">, the record in the viewer):
    the height opens like a drawer and pushes what is below, and folds back the same way, faster. Turned halfway, it goes back from there. */
+/* One screen gives way to another (travel.ts): the copy of the one that goes, the shade over the one below, the one that arrives. */
+.page-copy{position:fixed;inset:0;z-index:1;overflow:clip;background:var(--canvas);pointer-events:none;will-change:transform,opacity}
+.page-copy-view{position:absolute;inset:0;overflow:hidden}
+.page-shade{position:fixed;inset:0;z-index:2;background:var(--scrim-plain);opacity:0;pointer-events:none}
+main.arriving{position:relative;z-index:3;background:var(--canvas)}
+.page-copy[data-top]{z-index:calc(var(--z-nav) - 1)}
+.page-copy[data-top][data-over=bar]{z-index:var(--z-edge)}
+.page-shade:has(~.page-copy[data-top]){z-index:calc(var(--z-nav) - 2)}
 .reveal,.folds>.fold{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:0fr;opacity:0;transition:grid-template-rows var(--motion-reveal-exit) var(--ease-drawer),opacity var(--motion-reveal-exit) var(--ease-out),visibility 0s var(--motion-reveal-exit)}
 .folds>.fold{visibility:hidden;padding:0}
 .reveal[data-open],.folds[open]>.fold{grid-template-rows:1fr;opacity:1;visibility:visible;transition-duration:var(--motion-reveal),var(--motion-reveal),0s;transition-delay:0s}

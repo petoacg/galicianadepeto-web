@@ -7,7 +7,7 @@ import {MaterialIcon,useBackDismiss} from './components';
 import {pageName} from './works';
 import {store,storageCause,hitKey,failureText} from './storage';
 import {AlertDialog} from './Dialogs';
-import {keyboardInput,useLayer} from './layers';
+import {keyboardInput,systemMoved,useLayer} from './layers';
 import './NoteEditor.css';
 
 /** The Nota de referencia editor. Lives apart from Gardados so that Resultados and the viewer do not load the whole Archive screen for it. */
@@ -17,7 +17,7 @@ export function NoteEditor({hit,onClose,onSaved}:{hit:Hit;onClose:()=>void;onSav
  const key='gdpeto-note-draft:'+hitKey(hit),dirty=draft!==original
  const finish=(done:()=>void)=>{const el=ref.current;
   let copy:HTMLDialogElement|undefined;
-  try{if(el&&!keyboardInput()&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&typeof el.animate==='function'){
+  try{if(el&&!keyboardInput()&&!systemMoved()&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&typeof el.animate==='function'){
    const r=el.getBoundingClientRect(),style=getComputedStyle(el),matrix=new DOMMatrixReadOnly(style.transform==='none'?undefined:style.transform);copy=el.cloneNode(true) as HTMLDialogElement;
    copy.setAttribute('aria-hidden','true');copy.setAttribute('inert','');copy.dataset.noteExit=key;
    copy.querySelectorAll('.m3-dialog-scrim').forEach(n=>n.remove());

@@ -68,13 +68,15 @@ export function useSnackbarBottom(){
    if(!nav){setBottom(0);return}
    setBottom(nav.offsetHeight>nav.offsetWidth?0:nav.offsetHeight);
   };
-  measure();
-  const nav=document.querySelector<HTMLElement>('.bottom-nav');
-  if(!nav)return;
-  const observer=new ResizeObserver(measure);
-  observer.observe(nav);
+  // The viewer takes the bar away and brings another one back while this screen is kept: whichever is there now is the one measured.
+  let watched:HTMLElement|null=null;
+  const size=new ResizeObserver(measure);
+  const follow=()=>{const nav=document.querySelector<HTMLElement>('.bottom-nav');if(nav!==watched){size.disconnect();watched=nav;if(nav)size.observe(nav)}measure()};
+  follow();
+  const app=document.querySelector('.app'),bars=new MutationObserver(follow);
+  if(app)bars.observe(app,{childList:true});
   window.addEventListener('resize',measure);
-  return()=>{observer.disconnect();window.removeEventListener('resize',measure)};
+  return()=>{size.disconnect();bars.disconnect();window.removeEventListener('resize',measure)};
  },[]);
  return bottom;
 }

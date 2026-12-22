@@ -50,6 +50,7 @@ test('H1: unha colección lenta énchese de ocos e aos 3 s di que Galiciana tard
 test('H2: con rede, ningún fallo manda mirar a conexión; sen rede, si', async ({page, context}) => {
   await simulate(context, []);
   await page.goto(site.url + '#screen=record&media=audio&path=501&title=Son');
+  await expect(page.locator('#main')).not.toBeEmpty(); await expect(page.locator('.native-home')).toHaveCount(0); // recargar xusto ao abrir podía coller a entrada de Inicio, que vai debaixo da ficha
   await context.route(/\.run\.app|galiciana\.gal/, route => route.abort());
   await page.reload();
   const fallo = page.locator('.media-failed p');

@@ -134,7 +134,7 @@ test.describe('quien visita', () => {
     const {page} = app;
     await page.goto(app.site.url);
     await page.getByRole('region', {name: 'Recomendacións da casa'}).getByRole('button').first().click();
-    await expect(page.locator('.guide-card')).toBeVisible();
+    await expect(page.locator('.guide-card')).toBeVisible(); await expect(page.locator('#main.arriving')).toHaveCount(0);
     const box = await page.locator('.viewer-viewport').boundingBox();
     await page.mouse.click(box.x + box.width / 2, box.y + box.height * .4);
     await expect(page.locator('.native-viewer.quiet')).toHaveCount(1);

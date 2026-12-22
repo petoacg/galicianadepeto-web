@@ -233,9 +233,11 @@ Esta sección manda sobre las notas de movimiento anteriores de este archivo. La
 
 | Qué pasa | Cómo se mueve | Pieza | Tiempo |
 |---|---|---|---|
-| Se entra en un sitio (otra pantalla, una colección, una publicación, un índice, un cartafol) | La vieja se apaga desde el toque; la nueva llega de la derecha. Atrás, desde la izquierda | `withTransition` + `placeKey` | `--motion-route` 380 |
-| Se cambia de pestaña | Asentamiento corto, sin dirección | `withTransition` | `--motion-route-tab` 280 |
-| Se abre una portada | Vuela a su sitio y vuelve a su tarjeta | vuelo compartido | `--motion-viewer-arrival` 420 |
+| Se entra en un sitio (otra pantalla, una colección, una publicación, un índice, un cartafol, el visor) | La nueva entra por la derecha y pasa por encima; la vieja cede un cuarto y se oscurece un poco | `withTransition` (`travel.ts`) + `placeKey` | `--motion-route` 380 |
+| Se vuelve con el botón | La de arriba se aparta hacia la derecha; la de abajo ya estaba | `withTransition` | `--motion-route` 380 |
+| Se vuelve con el gesto del teléfono | Lo mueve el teléfono; la app no añade nada | `systemMoved` (`layers.ts`) | el del sistema |
+| Se cambia de pestaña | Una se funde sobre la otra, sin dirección | `withTransition` | `--motion-route-tab` 280 |
+| Se abre una portada | Toda miniatura a la vista viaja a su sitio y vuelve a su tarjeta, esté o no cargada la página | `data-cover` | `--motion-viewer-arrival` 420 |
 | Llegan datos que faltaban | Una ola: seis filas como mucho, con separaciones que menguan (`WAVE`) | `useContentArrival` | `--motion-route` 380 |
 | Algo se despliega bajo su botón | La altura se abre como un cajón y empuja lo de abajo; la flecha gira a la vez | `Reveal` + `Chevron`; `<details class="folds">` con `.fold` | `--motion-reveal` 320 / `--motion-reveal-exit` 240 |
 | Una fila se quita, vuelve o cambia de orden | Las demás se deslizan a su sitio; la que se va se apaga donde estaba | `Glide` | `--motion-glide` 320 / `--motion-leave` 160 |
@@ -254,7 +256,12 @@ Reglas:
 6. **Transform y opacidad.** La única excepción es la altura de lo que se despliega (`grid-template-rows`), porque lo de abajo tiene que moverse con ello.
 7. **Lo que no se mueve, a propósito:** cambiar el orden, el filtro o la letra de una lista entera (es otra lista: un baile de filas no se puede seguir); las filas de un menú; cada miniatura al terminar de cargar (parpadeo); los datos que se están leyendo.
 
-Lo vigilan `pwa/tests/movemento-criterio.test.ts` y `probas/movemento.spec.mjs`. Un desplegable, una lista o una capa nuevos usan estas piezas, no otras.
+8. **Las pantallas son hojas sobre una mesa.** Nunca se pasa por una pantalla vacía ni por negro: mientras se monta la nueva se ve una copia quieta de la vieja (`pageCopy.ts`). Una portada se entrega cuando ya se ha posado, con la página entera debajo.
+9. **Una acción, una animación.** Una tarjeta nueva que abra el visor o una ficha lleva `data-cover`. Lo que el sistema ya movió no se mueve otra vez.
+10. **Un aviso, un sitio.** Hay uno como mucho, siempre sobre la barra de abajo, y no se mueve con la pantalla que cambia. Con el teclado abierto, la barra se aparta en cualquier campo (`typing.ts`).
+11. **Los bordes laterales son del teléfono.** Un dedo que empieza a menos de 28 px de un lado no pasa página en el visor (`CROP_GUTTER`). Un dedo que frena una lista no ilumina lo que tiene debajo.
+
+Lo vigilan `pwa/tests/movemento-criterio.test.ts`, `probas/movemento.spec.mjs` y `probas/viaxe.spec.mjs`. Un desplegable, una lista o una capa nuevos usan estas piezas, no otras.
 
 ## Interacción
 
@@ -281,7 +288,7 @@ Lo vigilan `pwa/tests/movemento-criterio.test.ts` y `probas/movemento.spec.mjs`.
 - **Actualizaciones (18 dic):** la PWA busca versiones al entrar y al volver. Aplica una que esté lista en el arranque o cuando Inicio/Axustes estén disponibles y sin edición, publicación, capas o pantalla completa. El worker exige ser el único cliente de su ámbito antes de activarse automáticamente. Una versión instalada se confirma una vez con el aviso y el número. La comprobación manual sigue en Axustes. El shell almacenado abre sin esperar a la red. Desde el 22 dic, el cambio espera a que Inicio no esté pidiendo nada, y lo que se pide de fondo (`inBackground`, en `updates.ts`) espera al cambio: si coinciden, Chrome deja la versión nueva atascada. La pantalla no queda bloqueada más de 2 s; si el cambio llega más tarde, se recarga en el siguiente momento libre.
 - **En el paso de página u otro arrastre directo, el contenido sigue al dedo.** Al soltar, continúa desde la posición alcanzada. El scroll conserva la física nativa. Tocar una pestaña utiliza la transición de navegación definida para las pestañas. El objetivo es que se perciba continuidad entre la mano y lo que se mueve en pantalla.
 - **Navegación, listas, desplegables y capas:** véase «Movimiento: un solo criterio (22 dic 2026)». Las listas recuperadas desde memoria no repiten la espera ni la entrada escalonada, y Gardados enseña un esqueleto mientras se lee la primera copia local.
-- **Arranque en el toque (0.7.53, 21 dic):** al tocar, la pantalla vieja empieza a fundirse en ese mismo fotograma (140 ms, hasta 0,25; 0,18 si vuela una portada, que se queda quieta en su sitio hasta despegar) y la nueva se monta en la tarea siguiente, partiendo de esa opacidad. Nada espera a que React termine para empezar a moverse. Con teclado y con «reducir movimiento», cambio inmediato como antes. Medido en el [informe de fluidez](docs/auditorias/2026-12-21-fluidez-animaciones.md).
+- **Arranque en el toque (21 dic, revisado el 22):** al tocar, la pantalla vieja empieza a irse en ese mismo fotograma y la nueva se monta en la tarea siguiente; una copia quieta sigue el movimiento desde donde iba. Si vuela una portada, la portada espera en su sitio hasta despegar; al volver, las barras del visor se van primero. Nada espera a que React termine para empezar a moverse. Con teclado, cambio inmediato; con «reducir movimiento», un fundido de 140 ms. Medido en el [informe de fluidez](docs/auditorias/2026-12-21-fluidez-animaciones.md) y en [ir y volver](docs/auditorias/2026-12-22-ir-y-volver.md).
 - **Pantalla completa (pulido del 14 dic, `/impeccable polish` + `mobile-native`, `gestures`, `fix-layout-shift`, `emil-design-eng`):**
   - Lo que hay bajo la cámara lleva el color de lo que tiene debajo: en el visor, en la pantalla completa del navegador, la franja de arriba es la barra del visor (`--reader-bar`), no el escenario, y la barra y la franja se leen como una sola banda. Con los controles ocultos (`quiet`) la franja se funde con las barras, con los mismos tiempos (se van en 0,12 s y vuelven en 0,16 s, `--ease-out`), y el escenario llega arriba del todo. `.app` lleva la clase `quiet` para eso.
   - Nada del visor suma otra vez `env(safe-area-inset-top)`: el visor ya empieza debajo de la zona segura (instalada, por el relleno de `.app`; en pantalla completa, por `--fullscreen-top`). El botón de salir de `quiet` va a 12 px del borde de arriba del visor y respeta el recorte lateral al girar.

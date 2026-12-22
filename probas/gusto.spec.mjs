@@ -31,10 +31,10 @@ test('a reixa dunha colección aliña co buscador', async ({page, context}) => {
     await page.setViewportSize({width: 412, height: 900});
     await page.goto(site.url + '#screen=collections&code=MONOGRAFIA&title=Libros');
     const first = page.locator('.collection-work').first();
-    await expect(first).toBeVisible({timeout: 15000});
-    const [field, work] = await Promise.all([page.locator('.catalogue-collections .catalogue-search').boundingBox(), first.boundingBox()]);
-    expect(Math.abs(field.x - work.x)).toBeLessThanOrEqual(1);
-    expect(field.x).toBeCloseTo(20, 0);
+    await expect(first).toBeVisible({timeout: 15000}); await expect(page.locator('#main.arriving')).toHaveCount(0);
+    // Nunha soa lectura: a lista pode volver pintarse entre dúas.
+    const lados = () => page.evaluate(() => ['.catalogue-collections .catalogue-search', '.collection-work'].map(q => Math.round(document.querySelector(q)?.getBoundingClientRect().x ?? -1)));
+    await expect.poll(lados).toEqual([20, 20]);
   } finally { await site.close(); }
 });
 

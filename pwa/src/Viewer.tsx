@@ -471,7 +471,7 @@ export default function Viewer({onMedia,onDay,archiveRef,hit,onBack,onChange,qui
   const timer=window.setTimeout(()=>whenSettled(()=>{if(!cancelled&&pending.key===hitKey(fullHit))frame=requestAnimationFrame(()=>zoomTo(pending.value))}),0);
   return()=>{cancelled=true;clearTimeout(timer);cancelAnimationFrame(frame)};
  },[actions,hit.path,hit.position,hit.pdfPage]);
- const loupeTimer=useRef<ReturnType<typeof setTimeout>>(undefined),loupeOn=useRef(false),loupeFrame=useRef(0),loupeMove=useRef<((x:number,y:number)=>void)|null>(null),[loupe,setLoupe]=useState<{x:number;y:number;src:string;marks:string;box:DOMRect}|null>(null),pinchPending=useRef<(()=>void)|null>(null),pinchFrame=useRef(0),holdStill=useRef(false);
+ const loupeTimer=useRef<ReturnType<typeof setTimeout>>(undefined),loupeOn=useRef(false),loupeFrame=useRef(0),loupeMove=useRef<((x:number,y:number)=>void)|null>(null),[loupe,setLoupe]=useState<{x:number;y:number;src:string;marks:string;box:DOMRect}|null>(null),pinchPending=useRef<(()=>void)|null>(null),pinchFrame=useRef(0),holdStill=useRef(false),/** The finger landed on the strip of the phone's own Back gesture: it never drags or turns the page. */fromEdge=useRef(false);
  function flushPinch(){cancelAnimationFrame(pinchFrame.current);pinchFrame.current=0;const run=pinchPending.current;pinchPending.current=null;run?.()}
  useEffect(()=>()=>cancelAnimationFrame(pinchFrame.current),[]);
  function startGesture(area:HTMLDivElement){
@@ -633,7 +633,7 @@ export default function Viewer({onMedia,onDay,archiveRef,hit,onBack,onChange,qui
  function onCropZoomAt(){const focus=cropFocus();if(focus)applyZoom(zoomLive.current>1?1:2.5,focus.anchor,focus.point)}
  function onCropWheel(_x:number,_y:number,deltaY:number){const focus=cropFocus();if(focus)applyZoom(zoom*Math.exp(-deltaY*.01),focus.anchor,focus.point)}
  /** Where a finger lands on the page. The leaving page of a turn hands its touches here too (see turn-layer). */
- function pointerDown(area:HTMLDivElement,e:{pointerId:number;clientX:number;clientY:number;pointerType:string}){if(cropping)return;clearTimeout(tapTimer.current);area.setPointerCapture(e.pointerId);if(!pointers.current.size)holdStill.current=!imgReady;if(holdStill.current){pointers.current.set(e.pointerId,{x:e.clientX,y:e.clientY});gesture.current={x:e.clientX,y:e.clientY,left:area.scrollLeft,top:area.scrollTop,zoom:zoomLive.current,moved:false};return}if(!pointers.current.size){track.current=[{x:e.clientX,t:performance.now()}];if(!turn&&dragRef.current)setDragX(catchPage())}pointers.current.set(e.pointerId,{x:e.clientX,y:e.clientY});startGesture(area);
+ function pointerDown(area:HTMLDivElement,e:{pointerId:number;clientX:number;clientY:number;pointerType:string}){if(cropping)return;clearTimeout(tapTimer.current);area.setPointerCapture(e.pointerId);if(!pointers.current.size){holdStill.current=!imgReady;fromEdge.current=e.pointerType==='touch'&&(e.clientX<=CROP_GUTTER||e.clientX>=innerWidth-CROP_GUTTER)}if(holdStill.current){pointers.current.set(e.pointerId,{x:e.clientX,y:e.clientY});gesture.current={x:e.clientX,y:e.clientY,left:area.scrollLeft,top:area.scrollTop,zoom:zoomLive.current,moved:false};return}if(!pointers.current.size){track.current=[{x:e.clientX,t:performance.now()}];if(!turn&&dragRef.current)setDragX(catchPage())}pointers.current.set(e.pointerId,{x:e.clientX,y:e.clientY});startGesture(area);
   // Overdrive C (12 dec): a finger held still on the page for 450 ms brings up a reading loupe over it.
   clearTimeout(loupeTimer.current);if(e.pointerType==='touch'&&pointers.current.size===1&&imgReady){const id=e.pointerId;loupeTimer.current=setTimeout(()=>{const g=gesture.current,pt=pointers.current.get(id),img=imgRef.current;if(!pt||!img||pointers.current.size!==1||g.moved||swiping.current)return;loupeOn.current=true;navigator.vibrate?.(6);setLoupe({x:pt.x,y:pt.y,src:img.currentSrc||img.src,marks:img.parentElement?.querySelector('.ocr-overlay')?.outerHTML??'',box:img.getBoundingClientRect()})},450)}}
  const kitName=tr('Estoxo','Estuche'),penName=tr('Subliñador','Subrayador')
@@ -678,7 +678,7 @@ export default function Viewer({onMedia,onDay,archiveRef,hit,onBack,onChange,qui
   if(holdStill.current){const g=gesture.current,dx=e.clientX-g.x,dy=e.clientY-g.y;if(Math.hypot(dx,dy)>=6)g.moved=true;
    // 14 dec: right after a turn the arriving page is still loading, and a swipe then was lost. Turning needs no
    // image (the next page comes in attached even while it loads), so a clearly horizontal drag becomes a swipe; pan, pinch and the loupe still wait for the image.
-   if(pointers.current.size!==1||zoomLive.current>1.02||Math.abs(dx)<=8||Math.abs(dx)<=Math.abs(dy))return;
+   if(pointers.current.size!==1||fromEdge.current||zoomLive.current>1.02||Math.abs(dx)<=8||Math.abs(dx)<=Math.abs(dy))return;
    holdStill.current=false;track.current=[{x:g.x,t:performance.now()}]}
   const values=[...pointers.current.values()],g=gesture.current,area=e.currentTarget;
   if(values.length>=2&&g.distance&&g.anchor&&imgReady){dismissZoomHint();
@@ -687,7 +687,7 @@ export default function Viewer({onMedia,onDay,archiveRef,hit,onBack,onChange,qui
    const next=g.zoom*distance/g.distance,anchor=g.anchor,point={x:(values[0].x+values[1].x)/2-(g.viewLeft??area.getBoundingClientRect().left),y:(values[0].y+values[1].y)/2-(g.viewTop??area.getBoundingClientRect().top)};
    pinchPending.current=()=>{if(pinchPreview.current)pinchPreviewApi.current?.update(pinchPreview.current,next,point);else applyZoom(next,anchor,point,false)};if(!pinchFrame.current)pinchFrame.current=requestAnimationFrame(flushPinch);
   }else if(values.length===1){const dx=e.clientX-g.x,dy=e.clientY-g.y;if(Math.hypot(dx,dy)>=6)g.moved=true;
-   if(zoomLive.current<=1.02&&(swiping.current||(Math.abs(dx)>8&&Math.abs(dx)>Math.abs(dy)))){if(!swiping.current){swipeBase.current=catchPage();setTurn(null)}swiping.current=true;const now=performance.now();track.current=[...track.current.filter(p=>now-p.t<100),{x:e.clientX,t:now}];const side=dx<0?1:-1,x=swipeBase.current+(canTurn(side)||canQueue(side)?dx:Math.sign(dx)*rubberband(Math.abs(dx),area.clientWidth));
+   if(zoomLive.current<=1.02&&(swiping.current||(!fromEdge.current&&Math.abs(dx)>8&&Math.abs(dx)>Math.abs(dy)))){if(!swiping.current){swipeBase.current=catchPage();setTurn(null)}swiping.current=true;const now=performance.now();track.current=[...track.current.filter(p=>now-p.t<100),{x:e.clientX,t:now}];const side=dx<0?1:-1,x=swipeBase.current+(canTurn(side)||canQueue(side)?dx:Math.sign(dx)*rubberband(Math.abs(dx),area.clientWidth));
    // The finger produces this motion, so it follows even with reduced motion; only the release is instant.
    setDragX(x);return}
    area.scrollLeft=g.left-dx;area.scrollTop=g.top-dy;

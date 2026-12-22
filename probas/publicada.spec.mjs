@@ -58,7 +58,7 @@ test('la primera carga no trae las piezas del PDF', async ({app}) => {
   expect(app.site.state.requests.filter(path => /NotoSans|\/pdf-/.test(path))).toEqual([]);
   const scripts = app.site.state.requests.filter(path => path.endsWith('.js'));
   const sizes = await Promise.all([...new Set(scripts)].map(async path => (await stat(root + path.slice(scope.length))).size));
-  expect(sizes.reduce((a, b) => a + b, 0)).toBeLessThan(829_000); // 828,2 KB (22 dec, avisos de espera e textos da crítica 0.7.74). 827 KB (22 dec, imaxe para cada gravación). 822,5 KB (22 dec, un só criterio de movemento). 820 KB (22 dec, son e vídeo na ficha, portadas e fichas de Explorar). 806,6 KB (22 dec, volver á mesma fila 0.7.61). 803,7 KB (22 dec, pulido de movemento 0.7.52, arranque no toque 0.7.53 e arranxos do Pixel 0.7.54). 798,0 KB (20 dec, vistas de gardados, compartir ZIP, exportacións e atallos). 792,0 KB (20 dec, tras la ayuda de gestos y la persistencia). 791,4 KB (20 dec, persistencia pedida al gardar por primeira vez). 790,1 KB (20 dec, Subliñador «un xesto»: acciones extra del aviso). 789,4 KB (20 dec, snapshot compartido, memos de Gardados): 788,4 KB (19 dec): includes the separately loaded pinch-preview module, the «Última copia» reminder (2,1 KB) and the error report (3,3 KB; the report loads only on pressing its button) in the install cache.
+  expect(sizes.reduce((a, b) => a + b, 0)).toBeLessThan(837_000); // 834,7 KB (22 dec, ir e volver coma follas sobre unha mesa, barra que cede ao teclado). 828,2 KB (22 dec, avisos de espera e textos da crítica 0.7.74). 827 KB (22 dec, imaxe para cada gravación). 822,5 KB (22 dec, un só criterio de movemento). 820 KB (22 dec, son e vídeo na ficha, portadas e fichas de Explorar). 806,6 KB (22 dec, volver á mesma fila 0.7.61). 803,7 KB (22 dec, pulido de movemento 0.7.52, arranque no toque 0.7.53 e arranxos do Pixel 0.7.54). 798,0 KB (20 dec, vistas de gardados, compartir ZIP, exportacións e atallos). 792,0 KB (20 dec, tras la ayuda de gestos y la persistencia). 791,4 KB (20 dec, persistencia pedida al gardar por primeira vez). 790,1 KB (20 dec, Subliñador «un xesto»: acciones extra del aviso). 789,4 KB (20 dec, snapshot compartido, memos de Gardados): 788,4 KB (19 dec): includes the separately loaded pinch-preview module, the «Última copia» reminder (2,1 KB) and the error report (3,3 KB; the report loads only on pressing its button) in the install cache.
 });
 test('para pintar Inicio sólo se precarga lo de Inicio', async () => {
   const html = await readFile(root + 'index.html', 'utf8');
@@ -67,7 +67,7 @@ test('para pintar Inicio sólo se precarga lo de Inicio', async () => {
   const texts = await Promise.all(first.map(path => readFile(root + path, 'utf8')));
   // 19 dec: Gardar en, la nota y la copia ZIP llegan con la pantalla que los usa, no al abrir la app.
   expect(first.filter((_, i) => /gdpeto-primeira-gardada|"manifest\.json"/.test(texts[i]))).toEqual([]);
-  expect(sizes.reduce((a, b) => a + b, 0)).toBeLessThan(448_000); // 446,2 KB (22 dec, un só criterio de movemento: despregar, deslizar e saír). 440 KB (22 dec, son e vídeo na lectura do catálogo); 431 KB (19 dec); antes, 480 KB.
+  expect(sizes.reduce((a, b) => a + b, 0)).toBeLessThan(455_000); // 453 KB (22 dec, ir e volver coma follas sobre unha mesa). 446,2 KB (22 dec, un só criterio de movemento: despregar, deslizar e saír). 440 KB (22 dec, son e vídeo na lectura do catálogo); 431 KB (19 dec); antes, 480 KB.
 });
 test('abre sin conexión', async ({app, context}) => {
   await app.page.goto(app.site.url); await app.ready(); await app.controlled();
@@ -333,7 +333,7 @@ for (const reducedMotion of ['no-preference', 'reduce']) test(`a entrada dos res
     globalThis.__arrivals = [];
     const animate = Element.prototype.animate;
     Element.prototype.animate = function(frames, options) {
-      if(this.id==='main'||this.matches('.work-heading,.hit,.actions-tip')) globalThis.__arrivals.push({target:this.id||this.className,frames,options});
+      if(this.id==='main'||this.matches('.page-copy,.work-heading,.hit,.actions-tip')) globalThis.__arrivals.push({target:this.id||this.className,frames,options});
       return animate.call(this,frames,options);
     };
   });
@@ -342,23 +342,22 @@ for (const reducedMotion of ['no-preference', 'reduce']) test(`a entrada dos res
   await nav.getByRole('button',{name:'Gardados',exact:true}).click();
   await expect(page.getByRole('heading',{name:'Gardados',exact:true})).toBeVisible();
   const tab = await page.evaluate(()=>globalThis.__arrivals.filter(a=>a.target==='main'));
-  // Since 0.7.52 a tab arrives in 280 ms with a 10 px lift; since 0.7.53 the screen left behind starts fading on the tap.
+  // Since 0.7.52 a tab arrives in 280 ms with a 10 px lift; the screen left behind is a still copy that starts fading on the tap (22 dec).
   // With reduced motion, a single 140 ms fade and nothing moves.
   if(reducedMotion==='reduce') {
     expect(tab).toHaveLength(1);
     expect(tab[0].frames.every(frame=>!frame.transform)).toBe(true);
     expect(tab[0].options.duration).toBe(140);
   } else {
-    expect(tab[0].frames.map(f=>f.opacity)).toEqual([1,.25]);
-    const fade = tab.find((a,i)=>i>0&&a.frames[0].opacity!==undefined), lift = tab.find(a=>a.frames[0].transform);
-    expect(fade.frames[0].opacity).toBeLessThanOrEqual(.25);
-    expect(fade.options.duration).toBeLessThanOrEqual(280);
+    const fades = await page.evaluate(()=>globalThis.__arrivals.filter(a=>/page-copy/.test(a.target))), lift = tab.find(a=>a.frames[0].transform);
+    expect(fades.length).toBeGreaterThan(0); expect(Number(fades.at(-1).frames[1].opacity)).toBe(0);
+    expect(fades.every(a=>a.options.duration<=280)).toBe(true); expect(lift.options.duration).toBeLessThanOrEqual(280);
     expect(lift.frames[0].transform).toBe('translateY(10px) scale(.992)');
   }
   await nav.getByRole('button',{name:'Buscar',exact:true}).click();
   await busca(page,'mestre canteiro');
   await expect(page.locator('.hit')).toHaveCount(2);
-  const arrivals = () => page.evaluate(()=>globalThis.__arrivals.filter(a=>a.target!=='main'));
+  const arrivals = () => page.evaluate(()=>globalThis.__arrivals.filter(a=>a.target!=='main'&&!/page-copy/.test(a.target)));
   const first = await arrivals();
   if(reducedMotion==='reduce') expect(first).toHaveLength(0);
   else {
@@ -680,7 +679,7 @@ test('o PDF conserva a páxina interna, a súa nota e o texto, mesmo ao volver',
   await page.getByRole('button', {name:/Abrir a páxina 2/}).click();
   const notice=page.locator('.pdf-error');
   await expect(notice).toContainText('Non se puido abrir o PDF aquí.');
-  await expect(page.locator('.connection')).toBeHidden();
+  await expect(page.locator('#root .connection')).toBeHidden();
   await notice.getByRole('button', {name:'Ver a nota'}).click();
   await expect(page.getByRole('dialog').getByRole('textbox')).toHaveValue('Pista que aparece no folio 2');
 });

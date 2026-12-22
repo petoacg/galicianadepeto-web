@@ -35,6 +35,7 @@ for (const saida of ['Atrás', 'botón']) test(`lectura sen controis (${saida}):
   await simulate(context, []); const page = await context.newPage();
   await page.goto(site.url + resultados); await page.locator('.thumb-button').first().click();
   await expect(page).toHaveURL(/page=2/);
+  await expect(page.locator('.viewer-viewport')).toBeVisible(); await expect(page.locator('#main.arriving')).toHaveCount(0);
   const box = await page.locator('.viewer-viewport').boundingBox();
   await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
   await expect(page.locator('.restore-controls')).toBeVisible();
@@ -55,7 +56,7 @@ for (const width of [320, 412]) test(`a páxina ampliada deixa ler os cantos e d
   await simulate(context, []); const page = await context.newPage();
   await page.goto(site.url + resultados); await page.locator('.thumb-button').first().click();
   await expect(page).toHaveURL(/page=2/); await expect(page.locator('.facsimile img.ready')).toBeVisible();
-  await page.waitForTimeout(250);
+  await page.waitForTimeout(250); await expect(page.locator('#main.arriving')).toHaveCount(0);
   const box = await page.locator('.viewer-viewport').boundingBox(), cx = box.x + box.width / 2, cy = box.y + box.height / 2;
   const anchor = await page.locator('.facsimile').evaluate((image, point) => {const r=image.getBoundingClientRect();return {x:(point.x-r.left)/r.width,y:(point.y-r.top)/r.height}}, {x:cx,y:cy});
   await page.mouse.dblclick(cx, cy);

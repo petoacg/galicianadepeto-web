@@ -80,7 +80,7 @@ export default function Home({initialArchive, initialReading, onOpen, onOpenReco
       {/* Retomar a lectura queda despois de Explorar e antes das páxinas gardadas recentemente. */}
       {reading && <section className="native-reading" data-place="lendo">
         <h2>{tr('Continuar lendo','Continuar leyendo')}</h2>
-        <button className="native-continue" onClick={() => onOpen(reading)}>
+        <button className="native-continue" data-cover="lendo" onClick={() => onOpen(reading)}>
           {/* DESIGN.md › Contenido (14 dec): the page's picture always, or its «Sen miniatura» frame, never a card without one */}<Thumbnail src={thumb(reading)}/>
           <span className="native-continue-copy"><strong>{publicationIdentity(reading.title, reading.parentTitle).shortTitle || 'Documento'}</strong>
             <small>{publicationDetails(reading)}</small></span>
@@ -103,7 +103,7 @@ export default function Home({initialArchive, initialReading, onOpen, onOpenReco
           </div>}
           {saved.slice(0, 6).map(hit => {
             const identity = publicationIdentity(hit.title, hit.parentTitle);
-            return <button className="native-saved-item" key={hitKey(hit)} onClick={() => onOpen(hit)}>
+            return <button className="native-saved-item" data-cover={`hai-pouco:${hitKey(hit)}`} key={hitKey(hit)} onClick={() => onOpen(hit)}>
               <Thumbnail src={thumb(hit)}/>
               <strong>{identity.shortTitle || 'Documento'}</strong>
               {identity.dateLabel && <small>{identity.dateLabel}</small>}

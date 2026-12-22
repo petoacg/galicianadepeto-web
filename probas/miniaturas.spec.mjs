@@ -20,7 +20,7 @@ test('sen miniaturas de Galiciana non queda ningunha imaxe rota á vista', async
   await context.route(url => /object-miniature/.test(url.pathname), route => route.abort('blockedbyclient'));
   for (const hash of ['', '#screen=explore', '#screen=collections', '#screen=search&preset=' + encodeURIComponent(JSON.stringify({query: 'mestre canteiro', fullText: true}))]) {
     await page.goto(site.url + hash);
-    await expect(page.locator('main')).not.toBeEmpty();
+    await expect(page.locator('#main')).not.toBeEmpty();
     await page.waitForTimeout(1500);
     expect(await rotas(page), hash || 'Inicio').toEqual([]);
   }

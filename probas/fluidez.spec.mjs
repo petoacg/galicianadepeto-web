@@ -21,21 +21,21 @@ async function inicio(context, page) {
     window.__main = [];
     const animate = Element.prototype.animate;
     Element.prototype.animate = function(frames, options) {
-      if (this.id === 'main') window.__main.push({inicio: !!this.querySelector('.native-home'), opacidade: frames.map(f => f.opacity ?? null)});
+      if (this.id === 'main' || this.classList.contains('page-copy')) window.__main.push({copia: this.id !== 'main', chegou: !document.querySelector('#main .native-home'), inicio: !!this.querySelector('.native-home'), camiño: frames.map(f => f.transform ?? null)});
       return animate.call(this, frames, options);
     };
   });
 }
 
-test('ao tocar Axustes, Inicio xa se está fundindo antes de que chegue a pantalla nova', async ({context, page}) => {
+test('ao tocar Axustes, Inicio xa se está movendo antes de que chegue a pantalla nova', async ({context, page}) => {
   await inicio(context, page);
   await page.getByRole('button', {name: 'Axustes'}).first().tap();
   await expect(page.locator('.native-home')).toHaveCount(0);
-  const [primeira, ...resto] = await page.evaluate(() => window.__main);
-  // Lo primero que se mueve es Inicio, que se funde antes de que exista la pantalla nueva; la llegada no empieza más clara.
-  expect(primeira).toEqual({inicio: true, opacidade: [1, .25]});
-  expect(resto.find(a => a.opacidade[0] !== null)).toMatchObject({inicio: false});
-  expect(resto.find(a => a.opacidade[0] !== null).opacidade[0]).toBeLessThanOrEqual(.32);
+  const todas = await page.evaluate(() => window.__main), primeira = todas.find(a => a.camiño[1]);
+  // O primeiro que se move é o propio Inicio, cando a pantalla nova aínda non existe; despois entra a nova desde a dereita.
+  expect(primeira).toMatchObject({copia: false, inicio: true, chegou: false});
+  expect(primeira.camiño[1]).toMatch(/translateX\(-\d/);
+  expect(todas.find(a => !a.copia && a.chegou && a.camiño[0])).toMatchObject({chegou: true, camiño: [expect.stringMatching(/translateX\(\d/), 'none']});
   await expect(page.locator('#main')).not.toHaveCSS('pointer-events', 'none');
   // Atrás: un solo paso, aunque se tocase dúas veces mentres marchaba.
   await page.goBack();
@@ -54,7 +54,7 @@ test('dous toques seguidos nunha pestana só abren un paso', async ({context, pa
   await expect(page.locator('#main')).toHaveCSS('opacity', '1');
 });
 
-test('con movemento reducido a pantalla cambia no mesmo toque, sen fundido previo', async ({browser}) => {
+test('con movemento reducido a pantalla cambia no mesmo toque, sen nada previo', async ({browser}) => {
   const context = await browser.newContext({viewport: {width: 390, height: 844}, isMobile: true, hasTouch: true, reducedMotion: 'reduce', serviceWorkers: 'block'});
   const page = await context.newPage();
   await inicio(context, page);

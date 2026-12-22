@@ -80,7 +80,8 @@ function analyse(ev){
     if(e.ph==='b'){open[id]={ts:e.ts,node:e.args?.data?.nodeName||'',prop:e.args?.data?.displayName||''};}
     else if(e.ph==='e'&&open[id]){wins.push({...open[id],end:e.ts});delete open[id];} }
   for(const id in open) wins.push({...open[id],end:Infinity});
-  const big=wins.filter(w=>/MAIN|cover-flight|facsimile|m3-sheet|menu|dialog|turn-layer|bottom-nav|toast|snackbar|note/i.test(w.node)&&w.end-w.ts>60000);
+  // The screen that leaves moves only until the next one is built, so a short run of MAIN or of the viewer's bars counts too (22 dec).
+  const big=wins.filter(w=>/MAIN|page-copy|viewer-(?:top|bottom)|cover-flight|facsimile|m3-sheet|menu|dialog|turn-layer|bottom-nav|toast|snackbar|note/i.test(w.node)&&w.end-w.ts>(/MAIN|viewer-(?:top|bottom)/.test(w.node)?16000:60000));
   const frames=ev.filter(e=>e.name==='PipelineReporter'&&e.ph==='b').map(e=>({ts:e.ts,state:(e.args?.frame_reporter||{}).state})).sort((a,b)=>a.ts-b.ts);
   // Desde el dedo: el primer «pointerdown». Antes contaba desde cualquier evento anterior y sumaba esperas que no eran de la app
   // (el vuelo de portada daba 122 ms cuando eran 52). Sin toque (teclado, Atrás), desde el primer evento, como antes.

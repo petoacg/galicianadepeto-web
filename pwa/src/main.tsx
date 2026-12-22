@@ -7,6 +7,7 @@ import App from './App';
 import './app.css';
 import {startRipples} from './ripple';
 import {trackInputModality} from './layers';
+import {trackTyping} from './typing';
 import {startLaunches} from './launch';
 import {updateAtLaunch} from './updates';
 startNativeTextScale([0.1, 0.15, 0.2, 0.25, 0.4, 0.5, 11.0, 12.0, 12.8, 13.6, 14.0, 14.4, 14.8, 15.2, 16, 16.8, 17.2, 17.6, 18.0, 18.4, 19.2, 20.0, 20.8, 22.0, 23.2, 24, 28.0, 30.4, 32.0, 34.0, 36.0, 40.0, 57.0, 64.0]);
@@ -54,3 +55,4 @@ startRipples();
 // 13 dic: en Android, manter o dedo nunha miniatura que é un botón abría o menú do navegador («Descargar imaxe»). Un control non ofrece iso; o texto e as imaxes de contido seguen como estaban.
 document.addEventListener('contextmenu',e=>{const t=e.target as Element|null;if(t instanceof HTMLImageElement&&t.closest('button,[role=button],[data-ripple]'))e.preventDefault()});
 trackInputModality();
+trackTyping();
