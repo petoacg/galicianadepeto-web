@@ -17,3 +17,9 @@ test('the manifest has no user_preferences (Chrome ignores it and paints the lig
 test('the installed window starts with the dark surface colour', () => {
   assert.equal(manifest.theme_color, '#212425');
 });
+
+// Mac, 22 dec: Chrome warned that share_target had no enctype. With GET it is the form encoding.
+test('sharing into the app declares its encoding', () => {
+  assert.equal(manifest.share_target.method, 'GET');
+  assert.equal(manifest.share_target.enctype, 'application/x-www-form-urlencoded');
+});
