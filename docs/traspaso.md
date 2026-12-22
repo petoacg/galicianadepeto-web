@@ -2,7 +2,7 @@
 
 **Este es el único sitio donde se apuntan la versión publicada, sus SHA y el respaldo.** Los demás documentos enlazan aquí. Lo más reciente, arriba.
 
-- PWA publicada: **0.7.72** (22 dic 2026). Compilación `e02162d`. Respaldo: 0.7.71, `b75de78`, con la etiqueta pendiente. Unitarias 123/123. Batería 358/358. Comprobada en la web real.
+- PWA publicada: **0.7.73** (22 dic 2026). Compilación `af157a2`. Respaldo: 0.7.72, `e02162d`, con la etiqueta pendiente. Unitarias 123/123. Batería 363/365: fallan de forma intermitente las dos de actualización del service worker (`publicada.spec.mjs:92` y `:104`), con la misma frecuencia en la 0.7.72 (5 de 80 repeticiones, frente a 6 de 80). Comprobada en la web real.
 - Servidor: Google Cloud Run, servicio `gdpeto-api` (`europe-southwest1`), código en [`gateway/`](../gateway/). La pasarela anterior de Apps Script está retirada.
 - Sin encargos abiertos anteriores al 19 dic 2026: lo pendiente de informes más antiguos es histórico.
 
@@ -12,6 +12,7 @@ El respaldo de una versión es el SHA de su compilación. Para volver a ella: [r
 
 | Versión | Compilación | Qué cambió |
 |---|---|---|
+| 0.7.73 | `af157a2` | Pulido final: un solo margen lateral, 16 o 24 px bajo la cabecera, papel con radio 6 y filas sin caja en toda la app; Axustes y Reorganizar ya no se descolocan a 320 px (`90204c5`) |
 | 0.7.72 | `e02162d` | Toda grabación lleva imagen con un solo criterio, la ficha dice cuál es si es prestada, y Gravacións sonoras tiene portada (`46817ca`) |
 | 0.7.71 | `b75de78` | «Arquivos persoais» explica que la Biblioteca sólo publica dos y enlaza el listado de fondos del Arquivo Dixital de Galicia (`faec813`) |
 | 0.7.70 | `77d8786` | Un solo criterio de movimiento: entrar en colecciones, publicaciones e índices, desplegables, filas que se quitan o cambian de orden, barra de selección, menús, diálogos y avisos ([mapa](auditorias/2026-12-22-movimiento-un-criterio.md)) (`42b12b0`) |
