@@ -5,7 +5,8 @@ import {createPortal} from 'react-dom';
 import {CloudOff,ExternalLink,ImageOff,X} from 'lucide-react';
 import {proxy,lastFailure} from './api';
 import {APP_VERSION} from './version';
-import {focusables,useFadeOut,useLayer,useScrollLock,keyboardInput} from './layers';
+import {focusables,useExit,useLayer,useScrollLock} from './layers';
+import {EASE,WAVE,motionDuration,reducedMotion,stillMotion} from './motion';
 /** Icon sizes by role: 16 beside 12 px text or on a seal, 18 beside text, 24 alone or opening a row, 28 on a tile, 48 in an empty state. */
 export type IconSize=16|18|24|28|48;
 /** The shell also has 22 beside «Gardar» in Resultados and 96 on the welcome screen. */
@@ -16,7 +17,7 @@ export function ShellIcon({size=24,selected=true,still=false}:{size?:IconSize|22
  const ink=selected?'var(--shell-ink,#12384F)':'var(--shell-idle,var(--muted))';
  // Saving (not removing, not drawing a saved list) gives the shell a small grow as confirmation.
  const svg=useRef<SVGSVGElement>(null),was=useRef(selected);
- useEffect(()=>{if(selected&&!was.current&&!still&&svg.current?.animate&&!keyboardInput()&&!matchMedia('(prefers-reduced-motion: reduce)').matches){svg.current.animate([{transform:'scale(.84)'},{transform:'scale(1.06)',offset:.62},{transform:'scale(1)'}],{duration:320,easing:'cubic-bezier(.33,.86,.45,1)'});/* (0.6.70): the shell fills as it grows */svg.current.querySelector('path')?.animate([{fillOpacity:0},{fillOpacity:1}],{duration:260,easing:'cubic-bezier(.16,1,.3,1)'})}was.current=selected},[selected]);
+ useEffect(()=>{if(selected&&!was.current&&!still&&svg.current?.animate&&!stillMotion()){svg.current.animate([{transform:'scale(.84)'},{transform:'scale(1.06)',offset:.62},{transform:'scale(1)'}],{duration:320,easing:EASE.move});/* (0.6.70): the shell fills as it grows */svg.current.querySelector('path')?.animate([{fillOpacity:0},{fillOpacity:1}],{duration:260,easing:EASE.out})}was.current=selected},[selected]);
  return <svg ref={svg} className="shell-icon" width={size} height={size} viewBox="0 0 28 28" aria-hidden="true"><path d={outline} style={{stroke:ink,fill:selected?'var(--shell-fill)':'none'}} strokeWidth={Math.max(1.05,1.6/dpr)} strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke"/>{Array.from({length:7},(_,i)=>{const a=Math.PI+i*Math.PI/6.2;return <path key={i} d={`M${cx},${28*.78} L${cx+r*.78*Math.cos(a)},${cy+r*.72*Math.sin(a)}`} style={{stroke:ink}} strokeWidth={Math.max(.85,1.15/dpr)} strokeLinecap="round" vectorEffect="non-scaling-stroke"/>})}</svg>
 }
 /** Material Symbols paths for the few icons the bundled icon font subset lacks. */
@@ -88,7 +89,7 @@ export function RowArrows({row,label}:{row:React.RefObject<HTMLDivElement|null>;
  useEffect(()=>{const el=row.current;if(!el)return;const check=()=>{const max=el.scrollWidth-el.clientWidth;const next:[boolean,boolean]|null=max>2?[el.scrollLeft<=2,el.scrollLeft>=max-2]:null;/* same value, same state: no new render */setEnds(was=>was?.[0]===next?.[0]&&was?.[1]===next?.[1]&&!was===!next?was:next)};check();el.addEventListener('scroll',check,{passive:true});const ro=new ResizeObserver(check);ro.observe(el);/* cards that arrive later widen the row */const mo=new MutationObserver(check);mo.observe(el,{childList:true});return()=>{el.removeEventListener('scroll',check);ro.disconnect();mo.disconnect()}},[row]);
  // 15 dec (layout-shift test): it appeared once the row was measured and pushed what follows 52 px down on a desktop.
  // Its place is there from the start; with nothing to scroll it stays, invisible and out of reach.
- const step=(dir:number)=>{const el=row.current;if(!el)return;el.scrollBy({left:dir*el.clientWidth*.85,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})};
+ const step=(dir:number)=>{const el=row.current;if(!el)return;el.scrollBy({left:dir*el.clientWidth*.85,behavior:reducedMotion()?'auto':'smooth'})};
  return <div className="row-arrows" role="group" aria-label={label} aria-hidden={!ends||undefined} data-idle={!ends||undefined}><button type="button" className="icon-button" disabled={!ends||ends[0]} onClick={()=>step(-1)} aria-label={'Anteriores'}><MaterialIcon name="chevron_left"/></button><button type="button" className="icon-button" disabled={!ends||ends[1]} onClick={()=>step(1)} aria-label={tr('Seguintes','Siguientes')}><MaterialIcon name="chevron_right"/></button></div>;
 }
 export function TabRootBar({title,children,heading=true}:{title:string;children?:ReactNode;heading?:boolean}){return <header className="tab-root-bar"><span className="tab-root-mark" aria-hidden="true"><ShellIcon size={24}/></span>{heading?<h1>{title}</h1>:<p className="tab-root-title">{title}</p>}{children}</header>}
@@ -136,7 +137,7 @@ export function Thumbnail({src,fallback,title='',className='',eager=false,waitin
 export function External({href,children}:{href:string;children:ReactNode}){return <a href={href} target="_blank" rel="noopener noreferrer" className="external">{children}<ExternalLink size={16}/></a>}
 export function Modal({title,onClose,children}:{title:string;onClose:()=>void;children:ReactNode}) {
  const dialog=useRef<HTMLElement>(null),backdrop=useRef<HTMLDivElement>(null),closeRef=useRef(onClose);closeRef.current=onClose;
- useFadeOut(backdrop,140);
+ useExit(backdrop,'dialog');
  useBackDismiss(()=>closeRef.current());
  useLayer(dialog,()=>closeRef.current(),{first:el=>focusables(el)[0]});
  useScrollLock();
@@ -167,6 +168,12 @@ export function ClearableField({value,onChange,label,placeholder,onSearch,clearL
  </label>
 }
 
+/** The bar of a selection: it comes up from behind the tabs and goes back there. */
+export function PickBar({label,className='',children}:{label:string;className?:string;children:ReactNode}){
+ const bar=useRef<HTMLDivElement>(null);useExit(bar,'bar');
+ return <div ref={bar} className={'pick-bar'+(className&&' '+className)} role="region" aria-label={label}>{children}</div>;
+}
+
 /** Android's "seen" set (LocalStore.visited): pages opened from results read "· Xa aberta". */
 const SEEN='gdp_seen';
 export function visitedPages():Set<string>{try{return new Set(JSON.parse(localStorage.getItem(SEEN)||'[]'))}catch{return new Set()}}
@@ -182,7 +189,7 @@ export interface MenuItem{label:string;active?:boolean;detail?:string;danger?:bo
  */
 export function DropdownMenu({anchor,label,items,radio=false,align='start',onClose}:{anchor:RefObject<HTMLElement|null>;label:string;items:MenuItem[];radio?:boolean;align?:'start'|'end';onClose:()=>void}){
  const box=useRef<HTMLDivElement>(null),close=useRef(onClose);close.current=onClose;
- useFadeOut(box,170);
+ useExit(box,'menu');
  const move=(to:number)=>{const list=focusables(box.current!);list[(to+list.length)%list.length]?.focus({preventScroll:true})};
  useBackDismiss(()=>close.current());
  useLayer(box,()=>close.current(),{
@@ -234,8 +241,8 @@ export function useContentArrival(ready:boolean,selector:string){
  const seen=useRef(ready);
  useLayoutEffect(()=>{
   if(!ready||seen.current)return;seen.current=true;
-  if(keyboardInput()||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
-  Array.from(document.querySelectorAll(selector)).slice(0,6).forEach((row,i)=>row.animate?.([{opacity:0,transform:'translateY(14px)'},{opacity:1,transform:'none'}],{duration:380,delay:i*42,easing:'cubic-bezier(.33,.86,.45,1)',fill:'backwards'}));
+  if(stillMotion())return;
+  Array.from(document.querySelectorAll(selector)).slice(0,WAVE.length).forEach((row,i)=>row.animate?.([{opacity:0,transform:'translateY(14px)'},{opacity:1,transform:'none'}],{duration:motionDuration('--motion-route',380),delay:WAVE[i],easing:EASE.move,fill:'backwards'}));
  },[ready,selector]);
 }
 
@@ -302,5 +309,5 @@ export function BackToTop({hidden}:{hidden:boolean}){
   const on=()=>{if(!frame)frame=requestAnimationFrame(check)};
   addEventListener('scroll',on,{passive:true});return()=>{removeEventListener('scroll',on);cancelAnimationFrame(frame)}},[]);
  const visible=shown&&!hidden;
- return <button type="button" className="back-to-top" data-shown={visible||undefined} tabIndex={visible?0:-1} aria-hidden={!visible||undefined} onClick={e=>{const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;window.scrollTo({top:0,behavior:reduce?'instant':'smooth'});setShown(false);const h=(e.currentTarget.closest('.kept-search')??document.getElementById('main'))?.querySelector<HTMLElement>('h1');if(h){h.tabIndex=-1;h.focus({preventScroll:true})}}}><MaterialIcon name="arrow_upward"/>{'Arriba'}</button>;
+ return <button type="button" className="back-to-top" data-shown={visible||undefined} tabIndex={visible?0:-1} aria-hidden={!visible||undefined} onClick={e=>{const reduce=reducedMotion();window.scrollTo({top:0,behavior:reduce?'instant':'smooth'});setShown(false);const h=(e.currentTarget.closest('.kept-search')??document.getElementById('main'))?.querySelector<HTMLElement>('h1');if(h){h.tabIndex=-1;h.focus({preventScroll:true})}}}><MaterialIcon name="arrow_upward"/>{'Arriba'}</button>;
 }

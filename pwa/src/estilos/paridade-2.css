@@ -104,16 +104,12 @@ html[data-theme-switching] *,html[data-theme-switching] *::before,html[data-them
 .search-help-section>summary::-webkit-details-marker{display:none}
 .search-help-section>summary:active{background:var(--md-state-pressed)}
 .search-help-section>summary:focus-visible{outline:2px solid var(--primary);outline-offset:-2px}
-.search-help-section>summary .material-icon,.search-help-section>summary svg{flex:none;color:var(--muted);transition:transform .2s var(--ease-out)}
+.search-help-section>summary .material-icon,.search-help-section>summary svg{flex:none;color:var(--muted);transition:transform var(--motion-reveal-exit) var(--ease-drawer)}
 .search-help-section[open]>summary .material-icon,.search-help-section[open]>summary svg{transform:rotate(180deg)}
-/* The chevron and the text are one gesture: turn and fade share 200 ms. Closed, the text takes no
+/* The chevron and the text are one gesture (.folds, paridade-1.css). Closed, the text takes no
    space and cannot be focused. The UA hides a closed <details> body; this display wins so the fade can play. */
-.search-help-section>.search-help-body{display:grid;grid-template-rows:0fr;opacity:0;visibility:hidden;padding:0;transition:opacity .2s var(--ease-out),visibility 0s .2s}
-.search-help-section[open]>.search-help-body{grid-template-rows:1fr;opacity:1;visibility:visible;transition:opacity .2s var(--ease-out),visibility 0s}
-/* 6 dec: only the fade moves (DESIGN: transform and opacity; the height drawer is the bibliography's alone), and with the keyboard nothing does. */
-html[data-input=keyboard] body .search-help-section>.search-help-body,html[data-input=keyboard] body .search-help-section>summary :is(.material-icon,svg){transition:none}
-.search-help-section>.search-help-body>div{min-height:0;overflow:hidden;padding:0 0 20px;font-size:var(--sp-16,1rem);line-height:var(--sp-24,1.5rem);color:var(--ink)}
-.search-help-section::details-content{content-visibility:visible;height:auto;overflow:visible}
+html[data-input=keyboard] body .search-help-section>summary :is(.material-icon,svg){transition:none}
+.search-help-section>.search-help-body>div{padding:0 0 20px;font-size:var(--sp-16,1rem);line-height:var(--sp-24,1.5rem);color:var(--ink)}
 .search-help-body p{margin:0 0 12px}
 .search-help-body ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:8px}
 .search-help-example{margin:4px 0 16px}
@@ -122,7 +118,7 @@ html[data-input=keyboard] body .search-help-section>.search-help-body,html[data-
 .search-help-query .material-icon{flex:none;color:var(--primary)}
 @media (prefers-reduced-motion:no-preference){.search-help-query:active{transform:scale(.97)}}
 .search-help-example p{margin:6px 0 0;color:var(--muted);font-size:var(--sp-14,.875rem);line-height:var(--sp-20,1.25rem)}
-@media (prefers-reduced-motion:reduce){.search-help-section>summary .material-icon,.search-help-section>summary svg,.search-help-query{transition:none}.search-help-section>.search-help-body,.search-help-section[open]>.search-help-body{transition:opacity .1s linear,visibility 0s}}
+@media (prefers-reduced-motion:reduce){.search-help-section>summary .material-icon,.search-help-section>summary svg,.search-help-query{transition:none}}
 /* Teclado: el campo de busca enseña dónde está el foco, como el resto de controles. Con el dedo no: ya sube el teclado. */
 html[data-input=keyboard] body .native-search-field:focus-within{outline:2px solid var(--primary);outline-offset:2px}
 /* Los ejemplos de «Como buscar» miden 40 a la vista y 48 al dedo, como los botones Material. */
@@ -253,12 +249,10 @@ html:fullscreen body :is(.page-title,.tab-root-bar,.archive.archive-saved>.toolb
 .archive-tree-node.main>.archive-tree-row>.archive-folder-row{border-bottom:0}
 .archive-tree-node.main>.archive-tree-children{padding-top:4px}
 .archive-tree-toggle{flex:none;display:grid;place-items:center;margin-inline-start:-12px;padding:0;border:0;color:var(--muted);cursor:pointer;-webkit-tap-highlight-color:transparent}
-button.archive-tree-toggle>*{transition:transform .30s var(--ease-drawer)}
+button.archive-tree-toggle>*{transition:transform var(--motion-reveal) var(--ease-drawer)}
 
 button.archive-tree-toggle:focus-visible{outline:2px solid var(--primary);outline-offset:-6px;border-radius:var(--md-shape-md)}
-.archive-tree-children{transition:opacity .18s var(--ease-out,ease-out),transform .18s var(--ease-out,ease-out)}
-@starting-style{.archive-tree-children{opacity:0;transform:translateY(-4px)}}
-@media (prefers-reduced-motion:reduce){button.archive-tree-toggle>*,.archive-tree-children{transition:none}}
+@media (prefers-reduced-motion:reduce){button.archive-tree-toggle>*{transition:none}}
 /* A frase de achegar senta enriba da cápsula, sobre o papel. O papel é claro: vai nun recadro da superficie do visor. */
 .native-viewer .viewer-bottom>.viewer-zoom-hint,.native-viewer .turn-quiet{position:absolute;left:50%;bottom:calc(100% + 8px);z-index:2;transform:translateX(-50%);width:max-content;max-width:calc(100% - 32px);margin:0;padding:8px 16px;border-radius:var(--md-shape-sm);background:var(--surface);color:var(--ink);text-align:center;font-size:var(--sp-14, 0.875rem);line-height:1.35;pointer-events:none;box-shadow:0 2px 8px rgba(0,0,0,.35)}
 /* Cartafol novo igual no visor e en Gardados: o oco do erro xa está reservado (30 nov) */
@@ -293,7 +287,7 @@ button.archive-tree-toggle[aria-expanded="true"]>*{transform:rotate(180deg)}
 /* The Arquivador row unfolds instead of opening a page (30 nov): its chevron lives inside the row
  * on the trailing side and turns 180° when open, like the folders' own toggles. */
 .archive-folder-row.main .archive-tree-chevron{margin-inline-start:auto;display:grid;place-items:center;width:48px;height:48px;margin-inline-end:-4px;color:var(--muted)}
-.archive-folder-row.main .archive-tree-chevron>*{transition:transform .30s var(--ease-drawer)}
+.archive-folder-row.main .archive-tree-chevron>*{transition:transform var(--motion-reveal) var(--ease-drawer)}
 .archive-folder-row.main[aria-expanded="true"] .archive-tree-chevron>*{transform:rotate(180deg)}
 .archive-folder-row.main.static{cursor:default}
 @media (prefers-reduced-motion:reduce){.archive-folder-row.main .archive-tree-chevron>*{transition:none}}
@@ -409,7 +403,7 @@ html[data-input=keyboard] body .native-viewer .guide-card{animation:none!importa
    at a glance without moving anything. */
 .update-banner{background:var(--md-primary-container);color:var(--md-on-primary-container)}
 
-.update-banner>span::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:var(--primary);animation:update-dot .2s cubic-bezier(.23,1,.32,1)}
+.update-banner>span::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:var(--primary);animation:update-dot .2s var(--ease-out)}
 @keyframes update-dot{50%{opacity:.25}}
 .update-banner .text-button{transition:transform 160ms var(--ease-out)}
 .update-banner .text-button:active{transform:scale(.97)}
@@ -596,6 +590,8 @@ p{text-wrap:pretty}
 .explore-day-actions>.text-button{display:inline-flex;align-items:center;gap:6px;min-height:48px}
 .explore-day-field{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
 .explore-part{display:grid;gap:12px}
+/* The gap opens with what unfolds, not a frame before. */
+.explore-part>.reveal{margin-top:-12px}.explore-part>.reveal>div>*{margin-top:12px}
 .explore-part-head{position:relative;display:flex;align-items:center;gap:12px;width:100%;min-height:56px;color:var(--ink)}
 /* The heading's button is the row's hit area (a button cannot hold a heading); the ring goes round the row. */
 .explore-part-link{padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}

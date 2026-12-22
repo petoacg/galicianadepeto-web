@@ -78,7 +78,7 @@
 .m3-dialog p{margin:0 0 24px;color:var(--muted);font-size:var(--sp-14,.875rem);line-height:var(--sp-20,1.25rem);letter-spacing:var(--sp-0_25,.015625rem)}
 .m3-dialog-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px}
 /* Snackbar. */
-.m3-snackbar{position:fixed;left:12px;right:12px;z-index:var(--z-snackbar);max-width:600px;margin:0 auto;min-height:48px;display:flex;align-items:center;gap:8px;padding:0 8px 0 16px;border-radius:var(--md-shape-xs);background:var(--ink);color:var(--surface);box-shadow:0 3px 5px rgba(0,0,0,.2),0 6px 10px rgba(0,0,0,.14);font-size:var(--sp-14,.875rem);line-height:var(--sp-20,1.25rem);letter-spacing:var(--sp-0_25,.015625rem);transition:opacity .30s var(--ease-drawer),transform .32s var(--ease-drawer)}
+.m3-snackbar{position:fixed;left:12px;right:12px;z-index:var(--z-snackbar);max-width:600px;margin:0 auto;min-height:48px;display:flex;align-items:center;gap:8px;padding:0 8px 0 16px;border-radius:var(--md-shape-xs);background:var(--ink);color:var(--surface);box-shadow:0 3px 5px rgba(0,0,0,.2),0 6px 10px rgba(0,0,0,.14);font-size:var(--sp-14,.875rem);line-height:var(--sp-20,1.25rem);letter-spacing:var(--sp-0_25,.015625rem);transition:opacity var(--motion-dialog) var(--ease-drawer),transform var(--motion-dialog) var(--ease-drawer)}
 .m3-snackbar span{flex:1;min-width:0;padding:12px 0}
 .m3-snackbar button{flex:none;min-height:36px;padding:0 8px;border:0;border-radius:18px;background:none;color:var(--container);font-size:var(--sp-14,.875rem);line-height:var(--sp-20,1.25rem);letter-spacing:var(--sp-0_1,.00625rem);font-weight:500}
 /* Opacity and the rise share one curve, so the ink and the bar arrive together. */
@@ -495,18 +495,42 @@ html:not(:fullscreen) body .app{--bottom-inset:env(safe-area-inset-bottom,0px)}
 /* Archive: marker that brings the next batch of works before the reader reaches it. */
 .archive-more{height:1px}
 /* Menu and dialog: the fade and the settle share one clock and one curve, and so does the shade.
-   Exits are a fading copy (layers.ts useFadeOut). */
+   Exits are a fading copy (layers.ts useExit). */
 /* A shared motion scale keeps route changes and the viewer's layered tools in step. */
-:root{--motion-route:380ms;--motion-route-tab:280ms;--motion-viewer-arrival:420ms;--motion-menu:260ms;--motion-dialog:300ms;--motion-sheet:460ms;--motion-sheet-exit:300ms;--motion-handoff:320ms;--motion-note:340ms}
+:root{--motion-route:380ms;--motion-route-tab:280ms;--motion-viewer-arrival:420ms;--motion-menu:260ms;--motion-dialog:300ms;--motion-sheet:460ms;--motion-sheet-exit:300ms;--motion-handoff:320ms;--motion-note:340ms;--motion-reveal:320ms;--motion-reveal-exit:240ms;--motion-glide:320ms;--motion-leave:160ms;--motion-menu-exit:170ms;--motion-dialog-exit:200ms;--motion-notice-exit:180ms}
 @keyframes m3-fade-in{from{opacity:0}}
 /* Interruptible transitions (DESIGN.md 0.7.50+): menus, dialogs and modals transition from @starting-style instead of locked keyframes. */
 .m3-menu{transition:transform var(--motion-menu) var(--ease-out),opacity var(--motion-menu) var(--ease-out)}
-@starting-style{.m3-menu{opacity:0;transform:translateY(-8px) scale(.92)}}
+@starting-style{.m3-menu{opacity:0;transform:scale(.92)}}
 .modal-backdrop,.m3-dialog-scrim{transition:opacity var(--motion-dialog) var(--ease-drawer)}
 @starting-style{.modal-backdrop,.m3-dialog-scrim{opacity:0}}
 .modal,.m3-dialog{transition:transform var(--motion-dialog) var(--ease-drawer),opacity var(--motion-dialog) var(--ease-out)}
 @starting-style{.modal,.m3-dialog{opacity:0;transform:translateY(18px) scale(.94)}}
 @media (prefers-reduced-motion:reduce){.m3-menu{transition:opacity .1s linear}:is(.m3-dialog,.modal,.m3-dialog-scrim,.modal-backdrop){transition:opacity .15s linear}@starting-style{:is(.m3-menu,.m3-dialog,.modal){transform:none}}}
+/* One way to unfold in place, whatever opens it (Moves.tsx Reveal, a <details class="folds">, the record in the viewer):
+   the height opens like a drawer and pushes what is below, and folds back the same way, faster. Turned halfway, it goes back from there. */
+.reveal,.folds>.fold{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:0fr;opacity:0;transition:grid-template-rows var(--motion-reveal-exit) var(--ease-drawer),opacity var(--motion-reveal-exit) var(--ease-out),visibility 0s var(--motion-reveal-exit)}
+.folds>.fold{visibility:hidden;padding:0}
+.reveal[data-open],.folds[open]>.fold{grid-template-rows:1fr;opacity:1;visibility:visible;transition-duration:var(--motion-reveal),var(--motion-reveal),0s;transition-delay:0s}
+@starting-style{.reveal[data-moves]{grid-template-rows:0fr;opacity:0}}
+.reveal>div,.folds>.fold>*{min-width:0;min-height:0;overflow-y:clip}
+/* At rest nothing is cut: focus rings and shadows show whole again. */
+.reveal[data-open]>div{overflow-y:visible;transition:overflow-y 0s var(--motion-reveal) allow-discrete}
+@starting-style{.reveal[data-moves]>div{overflow-y:clip}}
+.folds::details-content{content-visibility:visible;height:auto;overflow:visible}
+.chevron{display:inline-grid;flex:none;transition:transform var(--motion-reveal-exit) var(--ease-drawer)}
+.chevron[data-open]{transform:rotate(180deg);transition-duration:var(--motion-reveal)}
+/* Rows that change place (Moves.tsx Glide). */
+.glide{display:contents}
+.leaving-row{position:fixed;z-index:1;margin:0;pointer-events:none}
+/* The bar for several pages comes up from behind the navigation, and goes back there (useExit). */
+.pick-bar{clip-path:inset(-4px 0 0);transition:transform var(--motion-dialog) var(--ease-drawer),clip-path var(--motion-dialog) var(--ease-drawer)}
+@starting-style{.pick-bar{transform:translateY(100%);clip-path:inset(-4px 0 100%)}}
+/* A record opened inside the same page, and the way back. */
+.data-record,.data-stepped{transition:transform var(--motion-route) var(--ease-drawer),opacity var(--motion-menu) var(--ease-out)}
+@starting-style{.data-record{opacity:0;transform:translateX(24px)}.data-stepped{opacity:0;transform:translateX(-24px)}}
+html[data-input=keyboard] :is(.reveal,.reveal>div,.folds>.fold,.chevron,.pick-bar,.data-record,.data-stepped){transition:none}
+@media (prefers-reduced-motion:reduce){:is(.reveal,.reveal[data-open],.folds>.fold,.folds[open]>.fold,.reveal>div,.reveal[data-open]>div,.chevron,.pick-bar){transition:none}.data-record,.data-stepped{transition:opacity .15s linear}@starting-style{.data-record,.data-stepped{transform:none}}}
 /* Press feedback, only with motion on. Results appear together: the list is opened many times a day. */
 @media (prefers-reduced-motion:no-preference){
 :is(.m3-filled-button,.m3-outlined-button,.m3-text-button,.text-button,.icon-button,.select-chip,.catalogue-chip,.button,.load-more,.match-query){transition:transform .16s var(--ease-out),background-color .15s,border-color .15s}
@@ -524,8 +548,8 @@ html[data-input=keyboard] body .passage-layer:not(.editing){transition:none!impo
 
 /* «Datos da publicación» opens like a drawer inside the sheet instead of jumping in; it is
    hidden from touch and screen readers while closed. Reduced motion: it only fades. */
-html body .viewer-bibliography-wrap{display:grid;grid-template-rows:0fr;opacity:0;visibility:hidden;transition:grid-template-rows .2s var(--ease-out),opacity .2s var(--ease-out),visibility 0s .2s}
-.viewer-bibliography-wrap.open{grid-template-rows:1fr;opacity:1;visibility:visible;transition:grid-template-rows .2s var(--ease-out),opacity .2s var(--ease-out),visibility 0s}
+html body .viewer-bibliography-wrap{display:grid;grid-template-rows:0fr;opacity:0;visibility:hidden;transition:grid-template-rows var(--motion-reveal-exit) var(--ease-drawer),opacity var(--motion-reveal-exit) var(--ease-out),visibility 0s var(--motion-reveal-exit)}
+.viewer-bibliography-wrap.open{grid-template-rows:1fr;opacity:1;visibility:visible;transition:grid-template-rows var(--motion-reveal) var(--ease-drawer),opacity var(--motion-reveal) var(--ease-out),visibility 0s}
 .viewer-bibliography-wrap>div{min-height:0;overflow:hidden}
 @media (prefers-reduced-motion:reduce){.viewer-bibliography-wrap,.viewer-bibliography-wrap.open{transition:opacity .1s linear,visibility 0s}}
 /* Entering selection in Gardados and a folder just created arrive instead of popping in. */

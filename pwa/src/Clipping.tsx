@@ -3,7 +3,8 @@ import {useEffect,useLayoutEffect,useMemo,useRef,useState} from 'react';
 import {createPortal} from 'react-dom';
 import {MaterialIcon,useBackDismiss} from './components';
 import {springFrames} from './spring';
-import {useLayer,useScrollLock,keyboardInput,useFadeOut} from './layers';
+import {EASE,reducedMotion} from './motion';
+import {useLayer,useScrollLock,keyboardInput,useExit} from './layers';
 
 /**
  * Overdrive A (12 dec): «Recorte de prensa». What was cut lifts off the page where it was
@@ -20,14 +21,14 @@ export function Clipping({blob,name,from,cite,onClose,onSaved}:{blob:Blob;name:s
  const box=useRef<HTMLDivElement>(null),card=useRef<HTMLElement>(null),scrim=useRef<HTMLDivElement>(null);
  const [ready,setReady]=useState(false);
  const close=useRef(onClose);close.current=onClose;
- useLayer(box,()=>close.current());useBackDismiss(()=>close.current());useScrollLock();useFadeOut(scrim,120);
+ useLayer(box,()=>close.current());useBackDismiss(()=>close.current());useScrollLock();useExit(scrim,'clip');
  // The lift: from the frame on the page to the clipping, a spring with a little give (damping .78),
  // the shadow deepening as the paper leaves the page and the slight tilt of a cutting laid on a desk.
  const lift=()=>{const el=card.current;if(!el)return;
   if(keyboardInput())return;
-  if(matchMedia('(prefers-reduced-motion: reduce)').matches){el.animate([{opacity:0},{opacity:1}],{duration:150,easing:'ease-out'});return}
+  if(reducedMotion()){el.animate([{opacity:0},{opacity:1}],{duration:150,easing:'ease-out'});return}
   const to=el.getBoundingClientRect();
-  if(!from||!to.width||!from.width){el.animate([{opacity:0,transform:'translateY(16px) rotate(var(--clip-tilt))'},{opacity:1,transform:'rotate(var(--clip-tilt))'}],{duration:220,easing:'cubic-bezier(.23,1,.32,1)'});return}
+  if(!from||!to.width||!from.width){el.animate([{opacity:0,transform:'translateY(16px) rotate(var(--clip-tilt))'},{opacity:1,transform:'rotate(var(--clip-tilt))'}],{duration:220,easing:EASE.out});return}
   const s=from.width/to.width,dx=from.left-to.left,dy=from.top-to.top;
   const {values,duration}=springFrames(0,1,0,{damping:.78,response:.42});
   el.animate(values.map(p=>{const k=s+(1-s)*p;return {transform:`translate(${dx*(1-p)}px,${dy*(1-p)}px) scale(${k}) rotate(calc(var(--clip-tilt) * ${p}))`}}),{duration,easing:'linear'});

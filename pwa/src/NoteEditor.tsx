@@ -1,5 +1,5 @@
 import {reference} from './citation';
-import {motionDuration} from './motion';
+import {EASE,motionDuration} from './motion';
 import {useEffect,useRef,useState} from 'react';
 import {tr} from './i18n';
 import type {Hit} from './types';
@@ -25,7 +25,7 @@ export function NoteEditor({hit,onClose,onSaved}:{hit:Hit;onClose:()=>void;onSav
    const sourceFields=el.querySelectorAll('textarea,input');copy.querySelectorAll('textarea,input').forEach((n,i)=>{const original=sourceFields[i] as HTMLInputElement|HTMLTextAreaElement|undefined;if(original)(n as HTMLInputElement|HTMLTextAreaElement).value=original.value});
    Object.assign(copy.style,{position:'fixed',left:`${r.left-matrix.m41}px`,top:`${r.top-matrix.m42}px`,right:'auto',bottom:'auto',width:`${r.width}px`,height:`${r.height}px`,margin:'0',maxWidth:'none',pointerEvents:'none',zIndex:'200',transition:'none',opacity:style.opacity,transform:style.transform});
    document.body.append(copy);const body=copy.querySelector('.note-editor-body'),originalBody=el.querySelector('.note-editor-body');if(body&&originalBody)body.scrollTop=originalBody.scrollTop;
-   const ghost=copy;copy.animate([{transform:style.transform},{transform:'translateY(100%)'}],{duration:motionDuration('--motion-handoff',220),easing:'cubic-bezier(.23,1,.32,1)',fill:'forwards'}).finished.then(()=>ghost.remove(),()=>ghost.remove());
+   const ghost=copy;copy.animate([{transform:style.transform},{transform:'translateY(100%)'}],{duration:motionDuration('--motion-handoff',220),easing:EASE.out,fill:'forwards'}).finished.then(()=>ghost.remove(),()=>ghost.remove());
   }}catch{copy?.remove()}finally{try{if(el?.open)el.close()}finally{done()}}
  }
  useLayer(ref,()=>{},{native:true})
@@ -37,7 +37,7 @@ export function NoteEditor({hit,onClose,onSaved}:{hit:Hit;onClose:()=>void;onSav
   ghosts.forEach(g=>g.remove());if(!el)return;el.showModal();
   if(top!==undefined&&!keyboardInput()&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
    try{const style=getComputedStyle(el),matrix=new DOMMatrixReadOnly(style.transform==='none'?undefined:style.transform),base=el.getBoundingClientRect().top-matrix.m42;
-    el.animate([{transform:`translateY(${top-base}px)`},{transform:'translateY(0)'}],{duration:motionDuration('--motion-note',240),easing:'cubic-bezier(.23,1,.32,1)'});
+    el.animate([{transform:`translateY(${top-base}px)`},{transform:'translateY(0)'}],{duration:motionDuration('--motion-note',240),easing:EASE.out});
    }catch{/* Still open and usable if animation is unavailable. */}
   }
  },[key]);

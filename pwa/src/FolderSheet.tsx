@@ -6,6 +6,7 @@ import {hitKey} from './keys';
 import type {Hit} from './types';
 import {MaterialIcon,ShellIcon,Thumbnail,useBackDismiss} from './components';
 import {errorText,thumb} from './api';
+import {Chevron,Reveal} from './Moves';
 import {project,rubberband,springFrames} from './spring';
 import {useLayer,useScrollLock,keyboardInput,layerOpener} from './layers';
 
@@ -156,7 +157,7 @@ function ShelfTree({folders,level,depth,show,open,onToggle,row,end}:{folders:str
  return <>{childrenOf(folders,level).filter(show).map(n=>{const kids=childrenOf(folders,n).filter(show),isOpen=kids.length>0&&open.includes(n.toLocaleLowerCase()),label=leafOf(n);
   return <div key={n} className="shelf-node" role="group" aria-label={label}><div className="shelf-row" style={{'--depth':depth} as React.CSSProperties}>{row(n,depth)}
    {kids.length>0&&<button type="button" className="archive-tree-toggle" aria-expanded={isOpen} aria-label={isOpen?tr(`Pregar «${label}»`,`Plegar «${label}»`):tr(`Despregar «${label}»`,`Desplegar «${label}»`)} onClick={()=>onToggle(n)}><MaterialIcon name="expand_more" size={24}/></button>}{end?.(n)}</div>
-   {isOpen&&<ShelfTree folders={folders} level={n} depth={depth+1} show={show} open={open} onToggle={onToggle} row={row} end={end}/>}</div>})}</>}
+   <Reveal open={isOpen}>{()=><ShelfTree folders={folders} level={n} depth={depth+1} show={show} open={open} onToggle={onToggle} row={row} end={end}/>}</Reveal></div>})}</>}
 const toggled=(list:string[],n:string)=>{const k=n.toLocaleLowerCase();return list.includes(k)?list.filter(x=>x!==k):[...list,k]};
 
 /** 9 dec: what «Feito» did, said once it is done: «Gardada en «Seoane»», or in how many cartafoles. */
@@ -251,14 +252,14 @@ export function FolderSheet({hit,hits,onClose,onConfirmed}:{hit?:Hit;hits?:Hit[]
   {/* 14 dec: the cartafol you are working in (open now or in the last half hour) leads, one tap away. */}
   {current&&<div className="shelf-current shelf-row">{pick(current,' current')}{tick(current,' current')}</div>}
   <div className="archive-shelf-head shelf-sheet-section"><h3>{tr('Cartafoles','Carpetas')}</h3>{!adding&&<button type="button" ref={newButton} className="text-button" aria-label={tr('Novo cartafol','Nueva carpeta')} onClick={()=>setAdding(true)}><MaterialIcon name="create_new_folder" size={18}/>{tr('Novo','Nueva')}</button>}</div>
-  {adding&&<form ref={addForm} className="folder-sheet-add" onSubmit={e=>{e.preventDefault();void add()}}>
+  <Reveal open={adding}><form ref={addForm} className="folder-sheet-add" onSubmit={e=>{e.preventDefault();void add()}}>
    <label className={'m3-outlined-field'+(draft?' filled':'')+(clash?' error':'')}><span>{tr('Nome do cartafol','Nombre de la carpeta')}</span><input ref={field} disabled={savingFolder} value={draft} onChange={e=>setDraft(e.target.value)} enterKeyHint="done" autoComplete="off" name="search-cartafol" autoCapitalize="sentences" maxLength={60}/></label>
    <p className="m3-field-error folder-field-error" aria-live="polite">{clash?tr('Xa existe un cartafol con ese nome aquí.','Ya existe una carpeta con ese nombre aquí.'):''}</p>
-   {folders.length>0&&<div className="folder-sheet-parent"><button type="button" className="folder-sheet-parent-toggle" disabled={savingFolder} aria-expanded={picking} onClick={()=>setPicking(!picking)}><span>{tr('Dentro de','Dentro de')}</span><strong>{parent?leafOf(parent):tr('Ningún (primeiro nivel)','Ninguna (primer nivel)')}</strong><MaterialIcon name={picking?'expand_less':'expand_more'} size={18}/></button>
-    {picking&&<div className="folder-sheet-parent-list" role="radiogroup" aria-label={tr('Dentro de','Dentro de')}>{['',...folders].map(n=><button type="button" role="radio" aria-checked={same(n,parent)} key={n||'-'} className="folder-sheet-parent-option" disabled={savingFolder} style={{'--level':n?depthOf(n)+1:0} as React.CSSProperties} onClick={()=>{setParent(n);setPicking(false)}}><span>{n?leafOf(n):tr('Ningún (primeiro nivel)','Ninguna (primer nivel)')}</span>{same(n,parent)&&<MaterialIcon name="check" size={18}/>}</button>)}</div>}
+   {folders.length>0&&<div className="folder-sheet-parent"><button type="button" className="folder-sheet-parent-toggle" disabled={savingFolder} aria-expanded={picking} onClick={()=>setPicking(!picking)}><span>{tr('Dentro de','Dentro de')}</span><strong>{parent?leafOf(parent):tr('Ningún (primeiro nivel)','Ninguna (primer nivel)')}</strong><Chevron open={picking}/></button>
+    <Reveal open={picking}><div className="folder-sheet-parent-list" role="radiogroup" aria-label={tr('Dentro de','Dentro de')}>{['',...folders].map(n=><button type="button" role="radio" aria-checked={same(n,parent)} key={n||'-'} className="folder-sheet-parent-option" disabled={savingFolder} style={{'--level':n?depthOf(n)+1:0} as React.CSSProperties} onClick={()=>{setParent(n);setPicking(false)}}><span>{n?leafOf(n):tr('Ningún (primeiro nivel)','Ninguna (primer nivel)')}</span>{same(n,parent)&&<MaterialIcon name="check" size={18}/>}</button>)}</div></Reveal>
    </div>}
    <div className="folder-sheet-add-actions"><button type="button" className="m3-text-button" disabled={savingFolder} onClick={()=>{setAdding(false);setDraft('');setParent('');setPicking(false)}}>{tr('Cancelar','Cancelar')}</button><button type="submit" className="m3-text-button" disabled={savingFolder||!draft.trim()||clash}>{tr('Crear','Crear')}</button></div>
-  </form>}
+  </form></Reveal>
   {folders.length?<div className="shelf-sheet-group"><ShelfTree folders={folders} level="" depth={0} show={n=>!(current&&same(n,current)&&!childrenOf(folders,n).length)/* a leaf cartafol already shown above is not repeated */} open={open} onToggle={n=>setOpen(o=>toggled(o,n))} row={n=>pick(n)} end={n=>tick(n)}/></div>
    :!adding&&<p className="shelf-empty">{tr('Aínda non tes cartafoles. Con «Novo» fas o primeiro e a páxina entra nel.','Aún no tienes carpetas. Con «Nueva» haces la primera y la página entra en ella.')}</p>}
   {error&&<p className="folder-sheet-error" role="alert">{error}</p>}

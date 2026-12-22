@@ -1,4 +1,5 @@
 import {useEffect,useLayoutEffect,useRef,type RefObject} from 'react';
+import {EASE,motionDuration,reducedMotion} from './motion';
 /**
  * Everything that opens on top of a screen (sheets, dialogs, menus, the note) shares this stack:
  * only the top one answers Escape and keeps Tab, what is behind cannot be reached, and on closing
@@ -77,17 +78,37 @@ let locks=0,overflow='';
 export function useScrollLock(){useEffect(()=>{if(!locks++){overflow=document.body.style.overflow;document.body.style.overflow='hidden'}return()=>{if(!--locks)document.body.style.overflow=overflow}},[])}
 
 /**
- * As Android's menus, dialogs and snackbars, a surface fades out when it goes; but closing is never
- * delayed: a still copy, out of reach of taps and Tab, fades over the next frames while the real one leaves at once, so
- * focus, history and the layer stack move exactly as before.
+ * How each surface goes: back the way it came, faster and simpler. Closing is never delayed: a still copy, out of
+ * reach of taps and Tab, leaves over the next frames while the real one goes at once, so focus, history and the
+ * layer stack move exactly as before. The copy starts from where the surface was, also halfway through its entrance.
+ * With reduced motion it only fades; with the keyboard there is no copy.
  */
-export function useFadeOut(ref:RefObject<HTMLElement|null>,duration:number){
+const EXITS={
+ menu:{token:'--motion-menu-exit',ms:170,to:'scale(.96)',part:''},
+ dialog:{token:'--motion-dialog-exit',ms:200,to:'translateY(12px) scale(.97)',part:'.m3-dialog,.modal'},
+ clip:{token:'--motion-dialog-exit',ms:200,to:'',part:''},
+ notice:{token:'--motion-notice-exit',ms:180,to:'translateY(50%)',part:''},
+ bar:{token:'--motion-notice-exit',ms:180,to:'translateY(100%)',part:''},
+};
+export function useExit(ref:RefObject<HTMLElement|null>,kind:keyof typeof EXITS){
  useLayoutEffect(()=>()=>{const el=ref.current;if(!el?.isConnected||typeof el.animate!=='function'||keyboardInput())return;
+  const {token,ms,to,part}=EXITS[kind],inner=part?el.querySelector<HTMLElement>(part):null,moving=inner??el;
+  const live=(n:HTMLElement)=>{const s=getComputedStyle(n);return {opacity:s.opacity,transform:s.transform}};
+  const whole=live(el),piece=live(moving);
+  el.style.transition='none';el.style.transform='none';
   const r=el.getBoundingClientRect();if(!r.width||!r.height)return;
   const copy=el.cloneNode(true) as HTMLElement;copy.removeAttribute('id');copy.setAttribute('aria-hidden','true');copy.setAttribute('tabindex','-1');copy.querySelectorAll('button,input,textarea,select,a,[tabindex]').forEach(n=>n.setAttribute('tabindex','-1'));
   Object.assign(copy.style,{position:'fixed',left:`${r.left}px`,top:`${r.top}px`,right:'auto',bottom:'auto',width:`${r.width}px`,height:`${r.height}px`,margin:'0',maxWidth:'none',pointerEvents:'none',zIndex:'200',animation:'none',transition:'none'});
+  const copied=part?copy.querySelector<HTMLElement>(part)??copy:copy;
+  // Inside the copy the surface would enter again (@starting-style) while it is leaving.
+  if(copied!==copy)Object.assign(copied.style,{transition:'none',opacity:piece.opacity});
   (document.getElementById('main')??document.body).append(copy);
-  copy.animate([{opacity:1},{opacity:0}],{duration,easing:'linear',fill:'forwards'}).finished.finally(()=>copy.remove()).catch(()=>{})},[]);
+  const all=[el,...el.querySelectorAll('*')],same=[copy,...copy.querySelectorAll('*')];all.forEach((n,i)=>{if(n.scrollTop&&same[i])same[i].scrollTop=n.scrollTop});
+  const duration=motionDuration(token,ms);
+  if(to&&!reducedMotion())copied.animate([{transform:piece.transform},{transform:to}],{duration,easing:EASE.out,fill:'forwards'});
+  // It goes back behind the navigation, not over it.
+  if(kind==='bar'&&!reducedMotion())copy.animate([{clipPath:'inset(-4px 0 0)'},{clipPath:'inset(-4px 0 100%)'}],{duration,easing:EASE.out,fill:'forwards'});
+  copy.animate([{opacity:whole.opacity},{opacity:0}],{duration,easing:'linear',fill:'forwards'}).finished.finally(()=>copy.remove()).catch(()=>{})},[]);
 }
 
 /** Which input moved the interface last. What the keyboard opens or turns appears at once: keyboard

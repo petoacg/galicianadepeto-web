@@ -3,6 +3,7 @@ import {Suspense,lazy,useEffect,useRef,useState} from 'react';
 import type {Route} from './types';
 import {api,identity,localized,thumb} from './api';
 import {MaterialIcon,TabRootBar,NearbyThumbnail} from './components';
+import {Chevron,Reveal} from './Moves';
 import {loadPage,type PageImage} from './pageImages';
 import {uniqueCovers,kindOf} from './covers';
 import {useOnline} from './network';
@@ -121,8 +122,8 @@ export function Explore({navigate}:{navigate:(r:Route)=>void}){
   <OneDay navigate={navigate}/>
   <section className="explore-part" aria-labelledby="explore-hemeroteca">
    <PartHead id="explore-hemeroteca" title={tr('Hemeroteca','Hemeroteca')} onOpen={()=>navigate({screen:'hemeroteca'})} note={tr(`${fmt(range.publications)} xornais e revistas · ${range.from.slice(0,4)}–${range.to.slice(0,4)}`,`${fmt(range.publications)} periódicos y revistas · ${range.from.slice(0,4)}–${range.to.slice(0,4)}`)}/>
-   <button type="button" className="text-button explore-timeline-toggle" aria-expanded={timelineOpen} onClick={()=>{timelineExpanded=!timelineOpen;setTimelineOpen(timelineExpanded)}}>{timelineOpen?tr('Ocultar liña do tempo','Ocultar línea del tiempo'):tr('Explorar por ano','Explorar por año')}<MaterialIcon name={timelineOpen?'expand_less':'expand_more'} size={18}/></button>
-  {timelineOpen&&<Suspense fallback={<div className="timeline timeline-wait" aria-hidden="true"/>}><Timeline navigate={navigate}/></Suspense>}
+   <button type="button" className="text-button explore-timeline-toggle" aria-expanded={timelineOpen} onClick={()=>{timelineExpanded=!timelineOpen;setTimelineOpen(timelineExpanded)}}>{timelineOpen?tr('Ocultar liña do tempo','Ocultar línea del tiempo'):tr('Explorar por ano','Explorar por año')}<Chevron open={timelineOpen}/></button>
+  <Reveal open={timelineOpen}><Suspense fallback={<div className="timeline timeline-wait" aria-hidden="true"/>}><Timeline navigate={navigate}/></Suspense></Reveal>
   </section>
   <Collections navigate={navigate}/>
   <section className="explore-part" aria-labelledby="explore-indices">

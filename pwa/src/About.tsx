@@ -4,6 +4,7 @@ import {backupStatus,type BackupStatus} from './backupReminder';
 import {tr} from './i18n';
 import {useEffect,useState} from 'react';
 import {MaterialIcon, Modal, PageTitle} from './components';
+import {Reveal} from './Moves';
 import {AdminKeyForm, AdminSection, useAdminTaps} from './Recomendacions';
 import {chooseTheme,theme,type Theme} from './theme';
 import {historyOn,setHistoryOn} from './readingHistory';
@@ -57,10 +58,10 @@ export function About({onBack,onLegal,onHistory,onBackup,onSearchHelp}:{onBack:(
   const blocked=()=>setFullscreenError(tr('O navegador non permitiu activala.','El navegador no permitió activarla.'));
   return <><PageTitle title={tr('Axustes','Ajustes')} onBack={onBack}/><div className="native-about">
     <section className="about-group"><h2>Preferencias</h2>
-    <details className="about-preference"><summary>Idioma <small>{lang()==='gl'?'Galego':'Español'}</small></summary><div className="about-disclosure"><div className="about-disclosure-inner"><div className="about-language-chips" role="group" aria-label={tr('Idioma da aplicación','Idioma de la aplicación')}>
+    <details className="about-preference folds"><summary>Idioma <small>{lang()==='gl'?'Galego':'Español'}</small></summary><div className="about-disclosure fold"><div className="about-disclosure-inner"><div className="about-language-chips" role="group" aria-label={tr('Idioma da aplicación','Idioma de la aplicación')}>
       {([['gl','Galego'],['es','Español']] as const).map(([code,label])=><button key={code} type="button" aria-pressed={lang()===code} className={'select-chip'+(lang()===code?' selected':'')} onClick={()=>chooseLang(code)}>{lang()===code&&<MaterialIcon name="check" size={18}/>}{label}</button>)}
     </div></div></div></details>
-    <details className="about-preference"><summary>Tema <small>{current==='system'?tr('Como o teléfono','Como el teléfono'):current==='light'?'Claro':tr('Escuro','Oscuro')}</small></summary><div className="about-disclosure"><div className="about-disclosure-inner"><div className="about-language-chips" role="group" aria-label={'Tema'}>
+    <details className="about-preference folds"><summary>Tema <small>{current==='system'?tr('Como o teléfono','Como el teléfono'):current==='light'?'Claro':tr('Escuro','Oscuro')}</small></summary><div className="about-disclosure fold"><div className="about-disclosure-inner"><div className="about-language-chips" role="group" aria-label={'Tema'}>
       {([['system',tr('Como o teléfono','Como el teléfono')],['light','Claro'],['dark',tr('Escuro','Oscuro')]] as const).map(([code,label])=><button key={code} type="button" aria-pressed={current===code} className={'select-chip'+(current===code?' selected':'')} onClick={()=>{chooseTheme(code);setCurrent(code)}}>{current===code&&<MaterialIcon name="check" size={18}/>}{label}</button>)}
     </div><p className="about-note">{tr('Os controis do visor seguen o tema. O papel conserva a súa cor.','Los controles del visor siguen el tema. El papel conserva su color.')}</p></div></div></details></section>
     <section className="about-group"><h2>{tr('Os teus datos','Tus datos')}</h2>
@@ -69,13 +70,13 @@ export function About({onBack,onLegal,onHistory,onBackup,onSearchHelp}:{onBack:(
       <button className="about-row about-link" onClick={onBackup}><span><strong>{tr('Copia dos teus datos','Copia de tus datos')}</strong><small>{tr('Garda un ZIP coas túas páxinas, cartafoles e notas, ou restáurao. Os datos só viven neste navegador.','Guarda un ZIP con tus páginas, carpetas y notas, o restáuralo. Los datos solo viven en este navegador.')}</small>{backup.last&&<small className="about-backup-last">{backup.last}</small>}{backup.pending&&<small className="about-backup-pending">{backup.pending}</small>}</span><MaterialIcon name="chevron_right"/></button>
     </section>
     <section className="about-group"><h2>Aplicación</h2>
-    <details className="about-preference"><summary>{tr('Axuda e navegación','Ayuda y navegación')}<small>{tr('Buscar, explorar, ler e gardar','Buscar, explorar, leer y guardar')}</small></summary><div className="about-disclosure"><div className="about-disclosure-inner">
+    <details className="about-preference folds"><summary>{tr('Axuda e navegación','Ayuda y navegación')}<small>{tr('Buscar, explorar, ler e gardar','Buscar, explorar, leer y guardar')}</small></summary><div className="about-disclosure fold"><div className="about-disclosure-inner">
       <p className="about-note">{tr('Busca texto recoñecido; en Explorar percorres publicacións; Gardados reúne as túas páxinas, notas e cartafoles. No visor, a Mesa de traballo actúa sobre a páxina aberta.','Busca texto reconocido; en Explorar recorres publicaciones; Guardados reúne tus páginas, notas y carpetas. En el visor, la Mesa de trabajo actúa sobre la página abierta.')}</p>
       <p className="about-note">{tr('Co teclado: Alt+1 Buscar · Alt+2 Explorar · Alt+3 Gardados.','Con teclado: Alt+1 Buscar · Alt+2 Explorar · Alt+3 Guardados.')}</p>
       <button type="button" className="text-button" onClick={onSearchHelp}>{tr('Como funciona a busca','Cómo funciona la búsqueda')}</button>
     </div></div></details>
     <UpdateRow onVersion={admin.tap}/>
-    <details className="about-shortcuts"><summary>{tr('Atallos de teclado','Atajos de teclado')}</summary><small className="about-shortcuts-note">{tr('No visor. Pasar de páxina só co zoom no mínimo.','En el visor. Pasar de página solo con el zoom al mínimo.')}</small>
+    <details className="about-shortcuts folds"><summary>{tr('Atallos de teclado','Atajos de teclado')}</summary><div className="fold"><div><small className="about-shortcuts-note">{tr('No visor. Pasar de páxina só co zoom no mínimo.','En el visor. Pasar de página solo con el zoom al mínimo.')}</small>
       <div className="about-row"><span><strong>{tr('Pasar de páxina','Pasar de página')}</strong></span><span className="about-keys"><kbd>←</kbd><kbd>→</kbd></span></div>
       <div className="about-row"><span><strong>{tr('Ampliar e reducir','Ampliar y reducir')}</strong></span><span className="about-keys"><kbd>+</kbd><kbd>−</kbd></span></div>
       <div className="about-row"><span><strong>{tr('Buscar no documento','Buscar en el documento')}</strong></span><span className="about-keys"><kbd>/</kbd></span></div>
@@ -86,14 +87,14 @@ export function About({onBack,onLegal,onHistory,onBackup,onSearchHelp}:{onBack:(
       <div className="about-row"><span><strong>{tr('Abrir texto OCR','Abrir texto OCR')}</strong></span><span className="about-keys"><kbd>t</kbd></span></div>
       <div className="about-row"><span><strong>{tr('Pantalla completa','Pantalla completa')}</strong></span><span className="about-keys"><kbd>f</kbd></span></div>
       <div className="about-row"><button type="button" className="text-button" onClick={()=>window.dispatchEvent(new Event('gdpeto-open-shortcuts'))}>{tr('Ver todos os atallos','Ver todos los atajos')}</button><span className="about-keys"><kbd>?</kbd></span></div>
-    </details>
+    </div></div></details>
       {!installedApp()&&<div className="about-row"><span><strong>{'Instalar GdPeto'}</strong><small>{tr('Como unha app, coa súa icona.','Como una app, con su icono.')}</small></span><button className="m3-outlined-button" onClick={openInstall}>{'Instalar'}</button></div>}
       {installOfferSupported()&&<label className="m3-switch-row about-row"><span><strong>{tr('Lembrarme instalala','Recordarme instalarla')}</strong><small>{tr('Unha franxa arriba e un aviso ao abrir a aplicación.','Una franja arriba y un aviso al abrir la aplicación.')}</small></span><input type="checkbox" role="switch" className="m3-switch" checked={installOn} onChange={e=>{setInstallOfferOn(e.target.checked);setInstallOn(e.target.checked)}}/></label>}
       {fullscreenSupported()&&!installedApp()&&<div className="about-row"><span><strong>{'Pantalla completa'}</strong><small>{fullscreenError||(isFull?tr('Agora as barras do navegador están agochadas.','Ahora las barras del navegador están ocultas.'):tr('Agocha as barras do navegador.','Oculta las barras del navegador.'))}</small></span><button className="m3-outlined-button" onClick={()=>{setFullscreenError('');if(isFull){void exitFullscreen();return}void enterFullscreen().then(ok=>{if(!ok)blocked()}).catch(blocked)}}>{isFull?tr('Saír','Salir'):'Activar'}</button></div>}
       {fullscreenSupported()&&<label className="m3-switch-row about-row"><span><strong>{tr('Ofrecer pantalla completa ao abrir','Ofrecer pantalla completa al abrir')}</strong><small>{tr('Os botóns da app conservan a pantalla completa. Un xesto do sistema pode pechala.','Los botones de la app mantienen la pantalla completa. Un gesto del sistema puede cerrarla.')}</small></span><input type="checkbox" role="switch" className="m3-switch" checked={offerOn} onChange={e=>{setFullscreenOffer(e.target.checked);setOfferOn(e.target.checked)}}/></label>}
     <AdminSection/>
     {admin.asking&&<Modal title="Modo admin" onClose={admin.close}><AdminKeyForm onDone={admin.close}/></Modal>}
-    <details><summary>Acerca de</summary>
+    <details className="folds"><summary>Acerca de</summary><div className="fold"><div>
     <section className="about-identity"><p className="about-name">Galiciana de Peto</p><p className="about-tagline">{tr('Galiciana, de peto.','Galiciana, de bolsillo.')}</p>
     <p>{tr('Unha aplicación independente para consultar documentos e organizar os teus achados. Non é unha aplicación oficial da Xunta de Galicia.','Una aplicación independiente para consultar documentos y organizar tus hallazgos. No es una aplicación oficial de la Xunta de Galicia.')}</p></section>
     <button className="about-row about-link" onClick={onLegal}><strong>{tr('Aviso legal e licenza','Aviso legal y licencia')}</strong><MaterialIcon name="chevron_right"/></button>
@@ -104,14 +105,14 @@ export function About({onBack,onLegal,onHistory,onBackup,onSearchHelp}:{onBack:(
     <Source title={tr('Datos abertos de Galiciana','Datos abiertos de Galiciana')} url="https://datos-abertos.galiciana.gal/arpad-bibdix-lod/"/>
     <p className="about-source-note">{tr('Estas ligazóns ábrense no teu navegador.','Estos enlaces se abren en tu navegador.')}</p>
     <button className="text-button" onClick={()=>setOther(!other)}>{other?tr('Ocultar outros recursos','Ocultar otros recursos'):tr('Outros recursos de investigación','Otros recursos de investigación')}</button>
-    {other&&<>
+    <Reveal open={other}>
       <Source title="Galiciana Arquivo Dixital" url="https://arquivo.galiciana.gal/arpadweb/es/inicio/inicio.do"/>
       <Source title="Memoria e Concordia" url="https://memoriaeconcordia.galiciana.gal/es"/>
       <Source title="Prensa histórica galega" url="https://prensahistorica.galiciana.gal/es"/>
       <Source title="Hispana" url="https://hispana.mcu.es"/>
       <Source title="Europeana" url="https://www.europeana.eu"/>
       <Source title="Digital Public Library of America" url="https://dp.la"/>
-    </>}</section></details></section>
+    </Reveal></section></div></div></details></section>
   </div></>;
 }
 export function Legal({onBack}:{onBack:()=>void}) {

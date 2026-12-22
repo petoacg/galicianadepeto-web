@@ -134,7 +134,8 @@
 .viewer-bibliography>p:first-child{font-size:var(--sp-14, 0.875rem);line-height:calc(var(--native-lh-proportional, 0) * var(--sp-14, 0.875rem) * 1.428571428571429 + var(--native-lh-independent, 1) * var(--sp-20, 1.25rem))}
 .viewer-browser-controls{margin:0;border-top:1px solid var(--native-outline-variant,var(--outline))}
 .viewer-browser-controls>summary::-webkit-details-marker{display:none}
-.viewer-browser-controls>summary>svg{color:var(--muted);transition:transform .2s var(--ease-out)}
+.viewer-browser-controls>summary::after{content:none}
+.viewer-browser-controls>summary>svg{color:var(--muted);transition:transform var(--motion-reveal) var(--ease-drawer)}
 .viewer-browser-controls[open]>summary>svg{transform:rotate(180deg)}
 html[data-input=keyboard] .viewer-browser-controls>summary>svg{transition:none}
 @media(prefers-reduced-motion:reduce){.viewer-browser-controls>summary>svg{transition:none}}

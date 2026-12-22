@@ -1,13 +1,13 @@
 import {tr} from './i18n';
 import {useEffect,useLayoutEffect,useRef,useState,type ReactNode} from 'react';
 import {useBackDismiss} from './components';
-import {focusables,useFadeOut,useLayer,keyboardInput} from './layers';
+import {focusables,useExit,useLayer,keyboardInput} from './layers';
 
 /** Dialogs and avisos that Inicio, Historial and every other screen share: they open with the app, the sheets of Gardar en load with their screen. */
 export function AlertDialog({title,text,confirm,danger,onConfirm,onCancel,children,confirmDisabled,extra,stacked=false,dismiss}:{dismiss?:string;stacked?:boolean;title:string;text?:string;confirm:string;danger?:boolean;onConfirm:()=>void;onCancel:()=>void;children?:ReactNode;confirmDisabled?:boolean;extra?:ReactNode}){
  const box=useRef<HTMLElement>(null),scrim=useRef<HTMLDivElement>(null);
  const cancel=useRef(onCancel);cancel.current=onCancel;
- useFadeOut(scrim,140);
+ useExit(scrim,'dialog');
  useBackDismiss(()=>cancel.current());
  // Opened by touch, the dialog itself takes the focus, so no button looks pressed; from the keyboard, the first button (30 nov).
  // 17 dec (critique F5): a dialog with a field is there to write in it, so the field takes the focus and the keyboard comes up at once.
@@ -29,7 +29,7 @@ export type SnackExtra={label:string;icon?:ReactNode;name?:string;onClick:()=>vo
 /** `extra`: actions that come before the main one and leave the aviso as it is (the caller decides what follows). */
 export function Snackbar({message,mark,action,onAction,onDismiss,long=false,bottom=0,indefinite=false,extra}:{mark?:()=>void;message:string;action?:string;onAction?:()=>void;onDismiss:()=>void;long?:boolean;bottom?:number;indefinite?:boolean;extra?:SnackExtra[]}){
  const dismiss=useRef(onDismiss),bar=useRef<HTMLDivElement>(null),shown=useRef(message);dismiss.current=onDismiss;
- useFadeOut(bar,75);
+ useExit(bar,'notice');
  // The first show enters from @starting-style. A later message keeps this node, and a
  // transition only replays if we snap to the start with the transition turned off.
  useLayoutEffect(()=>{

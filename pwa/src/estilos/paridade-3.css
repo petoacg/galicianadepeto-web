@@ -421,13 +421,10 @@ html[data-input=keyboard] body .native-search-field:focus-within:not(:has(input:
 .native-about summary::-webkit-details-marker,.day-criteria summary::-webkit-details-marker{display:none}
 .native-about summary::after,.day-criteria summary::after{content:'';flex:none;width:7px;height:7px;margin-inline:4px;border:solid var(--muted);border-width:0 1.5px 1.5px 0;transform:translateY(-2px) rotate(45deg)}
 .native-about details[open]>summary::after,.day-criteria[open]>summary::after{transform:translateY(2px) rotate(225deg)}
-.native-about details.about-preference::details-content{content-visibility:visible;height:auto;overflow:visible}
-.native-about .about-preference>.about-disclosure{display:grid;grid-template-rows:0fr;opacity:0;visibility:hidden;padding:0;transition:grid-template-rows .32s var(--ease-drawer),opacity .28s var(--ease-out),visibility 0s .32s}
-.native-about .about-preference[open]>.about-disclosure{grid-template-rows:1fr;opacity:1;visibility:visible;transition-delay:0s}
-.native-about .about-disclosure-inner{min-height:0;overflow:hidden;padding-block-end:8px}
-.native-about details.about-preference>summary::after{transition:transform .30s var(--ease-drawer)}
-html[data-input=keyboard] body .native-about details.about-preference>.about-disclosure,html[data-input=keyboard] body .native-about details.about-preference>summary::after{transition:none}
-@media(prefers-reduced-motion:reduce){.native-about details.about-preference>.about-disclosure,html[data-input=keyboard] body .native-about details.about-preference>.about-disclosure{transition:none}.native-about details.about-preference>summary::after{transition:none}}
+.native-about .about-disclosure-inner{padding-block-end:8px}
+.folds>summary::after{transition:transform var(--motion-reveal) var(--ease-drawer)}
+html[data-input=keyboard] .folds>summary::after{transition:none}
+@media(prefers-reduced-motion:reduce){.folds>summary::after{transition:none}}
 .native-about summary small{color:var(--muted);font:var(--md-body-m);margin-inline-start:auto}
 .native-about details+details{border-top:1px solid var(--outline)}
 .native-about .about-version{display:block;text-align:start;min-height:44px;padding:4px 0;background:none;border:0}

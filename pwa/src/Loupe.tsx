@@ -1,5 +1,6 @@
 import {useLayoutEffect,useRef,useState} from 'react';
 import type {MutableRefObject} from 'react';
+import {EASE} from './motion';
 
 /**
  * Overdrive C (12 dec): the reading loupe. While a finger rests on the page, a round lens
@@ -14,7 +15,7 @@ export function Loupe({x:x0,y:y0,src,marks,box,move}:{x:number;y:number;src:stri
  // The viewer hands the finger's position straight to the lens, so only the lens is drawn again as it moves.
  useLayoutEffect(()=>{move.current=(nx,ny)=>setAt({x:nx,y:ny});return()=>{move.current=null}},[move]);
  useLayoutEffect(()=>{const el=lens.current;if(!el||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
-  el.animate([{transform:'scale(.9)',opacity:0},{transform:'scale(1)',opacity:1}],{duration:140,easing:'cubic-bezier(.23,1,.32,1)'})},[]);
+  el.animate([{transform:'scale(.9)',opacity:0},{transform:'scale(1)',opacity:1}],{duration:140,easing:EASE.out})},[]);
  const r=SIZE/2,below=y-LIFT-r<8;
  const cx=Math.max(r+4,Math.min(innerWidth-r-4,x)),cy=below?y+LIFT:y-LIFT;
  // The point under the finger, in the page as shown, sits in the middle of the lens.

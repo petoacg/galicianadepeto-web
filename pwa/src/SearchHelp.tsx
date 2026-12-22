@@ -16,9 +16,9 @@ function Example({query,children,onSearch}:{query:string;children:ReactNode;onSe
 }
 
 function Section({title,open=false,children}:{title:string;open?:boolean;children:ReactNode}){
- return <details className="search-help-section" open={open}>
+ return <details className="search-help-section folds" open={open}>
   <summary><span>{title}</span><MaterialIcon name="expand_more" size={24}/></summary>
-  <div className="search-help-body"><div>{children}</div></div>
+  <div className="search-help-body fold"><div>{children}</div></div>
  </details>;
 }
 

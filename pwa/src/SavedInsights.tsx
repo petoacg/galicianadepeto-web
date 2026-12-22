@@ -5,6 +5,7 @@ import {pageName} from './works';
 import {thumb} from './api';
 import type {Hit} from './types';
 import {ClearableField, MaterialIcon, Thumbnail, useStepState} from './components';
+import {Reveal} from './Moves';
 import {groupHitsByDecade, collectGalleryEntries} from './savedInsightsData';
 import './SavedInsights.css';
 
@@ -107,7 +108,7 @@ export function SavedTimeline({hits, onOpen}: {hits: Hit[]; onOpen: (hit: Hit) =
                 </span>
                 <span className="saved-decade-count">{bucket.hits.length}</span>
               </button>
-              {open && <DecadePages hits={bucket.hits} onOpen={onOpen} />}
+              <Reveal open={open}>{() => <DecadePages hits={bucket.hits} onOpen={onOpen} />}</Reveal>
             </div>
           );
         })}
@@ -131,7 +132,7 @@ export function SavedTimeline({hits, onOpen}: {hits: Hit[]; onOpen: (hit: Hit) =
                 </span>
                 <span className="saved-decade-count">{undated.length}</span>
               </button>
-              {open && <DecadePages hits={undated} onOpen={onOpen} />}
+              <Reveal open={open}>{() => <DecadePages hits={undated} onOpen={onOpen} />}</Reveal>
             </div>
           );
         })()}

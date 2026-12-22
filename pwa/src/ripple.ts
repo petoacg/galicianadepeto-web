@@ -1,3 +1,5 @@
+import {EASE} from './motion';
+
 /**
  * Press highlight, as Apple draws it: the whole touched control lights up the moment the finger
  * lands (no circle growing from the touch, which is Android's ripple) and fades when it lifts.
@@ -80,7 +82,7 @@ function draw(host: HTMLElement) {
       // Whatever happens to the animation (a hidden tab draws no frames), the layer goes.
       window.setTimeout(() => layer.remove(), FADE_OUT + 400);
       if (!host.isConnected) { layer.remove(); return; }
-      layer.animate([{opacity: 1}, {opacity: 0}], {duration: FADE_OUT, easing: 'cubic-bezier(.23, 1, .32, 1)', fill: 'forwards'})
+      layer.animate([{opacity: 1}, {opacity: 0}], {duration: FADE_OUT, easing: EASE.out, fill: 'forwards'})
         .finished.then(() => layer.remove(), () => layer.remove());
     },
   };

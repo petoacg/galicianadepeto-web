@@ -4,7 +4,7 @@ import {useEffect,useRef,useState} from 'react';
 import type {Hit} from './types';
 import {api,errorText,identity,thumb} from './api';
 import {holdBackground} from './network';
-import {MaterialIcon,PageTitle,RowArrows,Status,Thumbnail,useRowPlace} from './components';
+import {MaterialIcon,PageTitle,RowArrows,Status,Thumbnail,useContentArrival,useRowPlace} from './components';
 import {store} from './storage';
 import {indexesAhead} from './works';
 import bundled from './hoxe-mes.json';
@@ -218,6 +218,7 @@ export function DayPage({date,coversOnly=false,onBack,onOpen,onPick}:{coversOnly
  const kept=daysRead.get(dayKey(date,coversOnly)),[data,setData]=useState<Found[]|undefined>(kept),[error,setError]=useState(''),[retry,setRetry]=useState(0);
  const valid=/^\d{4}-\d{2}-\d{2}$/.test(date);
  useEffect(()=>{if(!valid)return;let live=true;setData(daysRead.get(dayKey(date,coversOnly)));setError('');void dayContents(date,coversOnly).then(d=>{daysRead.set(dayKey(date,coversOnly),d);if(live){setData(d);/* 15 dec: the day the reader chose: the issues that came out that day get their page index ready, in one batch */indexesAhead(d.filter(i=>i.exact).map(i=>i.path))}}).catch(e=>{if(live)setError(errorText(e))});return()=>{live=false}},[date,coversOnly,retry]);
+ useContentArrival(!!data,'.day-page :is(.day-page-heading,.day-page-issue)');
  const title=valid?dayName(date,true):tr('Un día na hemeroteca','Un día en la hemeroteca');
  const exact=data?.filter(i=>i.exact)??[],before=data?.filter(i=>!i.exact)??[];
  const grid=(items:Found[])=><div className="day-page-grid">{items.map(issue=><IssueCard key={issue.path} issue={issue} year={date.slice(0,4)} onOpen={onOpen}/>)}</div>;
@@ -229,7 +230,7 @@ export function DayPage({date,coversOnly=false,onBack,onOpen,onPick}:{coversOnly
   :!data.length?<p>{tr('A hemeroteca de Galiciana non ten ningún número dese día nin dos anteriores.','La hemeroteca de Galiciana no tiene ningún número de ese día ni de los anteriores.')}</p>
   :<>
    {exact.length>0&&<section aria-labelledby="day-exact"><h2 id="day-exact" className="day-page-heading">{coversOnly?`Portadas · ${exact.length}`:tr(`Saíron ese día · ${exact.length}`,`Salieron ese día · ${exact.length}`)}</h2>{grid(exact)}</section>}
-   {before.length>0&&<section aria-labelledby="day-before"><h2 id="day-before" className="day-page-heading">{tr(`Aínda circulaban · ${before.length}`,`Aún circulaban · ${before.length}`)}</h2><p className="day-page-note">{tr('Exemplares anteriores que seguían en circulación.','Ejemplares anteriores que seguían en circulación.')}</p><details className="day-criteria"><summary>{tr('Como se escolle?','¿Cómo se elige?')}</summary><p>{tr('O último número de antes: do diario, de ata tres días; do semanario, da semana; da revista, do seu mes ou trimestre.','El último número de antes: del diario, de hasta tres días; del semanario, de la semana; de la revista, de su mes o trimestre.')}</p></details>{grid(before)}</section>}
+   {before.length>0&&<section aria-labelledby="day-before"><h2 id="day-before" className="day-page-heading">{tr(`Aínda circulaban · ${before.length}`,`Aún circulaban · ${before.length}`)}</h2><p className="day-page-note">{tr('Exemplares anteriores que seguían en circulación.','Ejemplares anteriores que seguían en circulación.')}</p><details className="day-criteria folds"><summary>{tr('Como se escolle?','¿Cómo se elige?')}</summary><div className="fold"><div><p>{tr('O último número de antes: do diario, de ata tres días; do semanario, da semana; da revista, do seu mes ou trimestre.','El último número de antes: del diario, de hasta tres días; del semanario, de la semana; de la revista, de su mes o trimestre.')}</p></div></div></details>{grid(before)}</section>}
   </>}
  </div></>;
 }

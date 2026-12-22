@@ -1,6 +1,7 @@
 import {pdfPageNumber} from './keys';
 import {activateWaiting,checkIfStale,markUpdateReady,setUpdateRegistration,subscribeUpdate,updateState,versionChanged} from './updates';
 import {keyboardInput} from './layers';
+import {EASE,motionDuration,reducedMotion} from './motion';
 import {tr} from './i18n';
 import {useEffect,useLayoutEffect,useRef,useState,Suspense,lazy,use,createElement,memo,type ComponentType} from 'react';
 import {flushSync} from 'react-dom';
@@ -36,12 +37,9 @@ import {describeOrigin,screenKey,screenTitle,settleFocus} from './screenFocus';
 /** Navigation starts moving on the frame of the tap and stays interactive. A short fade softens
  * tab changes, with a small directional offset for hierarchical steps. The next navigation cancels prior motion.
  * Keyboard actions and reduced motion skip the entrance. Returning to results keeps them still. */
-let pendingRoute=0,lastIndex=0,lastScreen='',lastFolder:unknown,arriving:Animation[]=[],viaTab=false,backFromViewer=false;
+let pendingRoute=0,lastIndex=0,lastScreen='',lastPlace='',arriving:Animation[]=[],viaTab=false,backFromViewer=false;
 /** The bottom bar asks for the next change: tabs are siblings, so they do not move. */
 const markTabChange=()=>{viaTab=true;setTimeout(()=>{viaTab=false},400)};
-const EASE_OUT='cubic-bezier(.22,1,.36,1)';
-const EASE_IOS='cubic-bezier(.33,.86,.45,1)';
-function motionMs(token:string,fallback:number){const raw=getComputedStyle(document.documentElement).getPropertyValue(token).trim();const value=parseFloat(raw);if(!Number.isFinite(value))return fallback;return raw.endsWith('ms')?value:raw.endsWith('s')?value*1000:value}
 // Reuse any decoded card cover (Hoxe, Recomendacións, Search, Gardados) for shared flight into the viewer and back.
 let coverKey='',clickedCover='';
 if(typeof document!=='undefined'){
@@ -60,7 +58,7 @@ function coverTransition(next:Route,back:boolean,from:string){
  if(hit){coverKey=key;clickedCover='';}
  else if(ficha){recordKey=key;clickedCover='';}
  else if(back){if(from==='viewer')coverKey='';else recordKey='';}
- if(!key||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ if(!key||reducedMotion())return;
  const card=`[data-cover="${CSS.escape(key)}"] img`;
  const source=document.querySelector(opening?card:page);
  if(!source)return;
@@ -79,8 +77,8 @@ function coverTransition(next:Route,back:boolean,from:string){
   ghost.className='cover-flight';ghost.alt='';ghost.loading='eager';
   ghost.style.cssText=`position:fixed;pointer-events:none;z-index:${viewer?25:20};object-fit:cover;object-position:${isFragment?'center':'top'};transform-origin:0 0;left:${to.x}px;top:${to.y}px;width:${to.width}px;height:${to.height}px;border-radius:${hit?'6px':page==='.record-cover'?'12px':'4px'};box-shadow:0 12px 32px rgba(0,0,0,.32);will-change:transform,opacity`;
   document.body.append(ghost);
-  const duration=motionMs('--motion-viewer-arrival',420);
-  const a=ghost.animate([{transform:`translate(${start.x-to.x}px,${start.y-to.y}px) scale(${start.width/to.width},${start.height/to.height})`},{transform:'none'}],{duration,easing:EASE_IOS});
+  const duration=motionDuration('--motion-viewer-arrival',420);
+  const a=ghost.animate([{transform:`translate(${start.x-to.x}px,${start.y-to.y}px) scale(${start.width/to.width},${start.height/to.height})`},{transform:'none'}],{duration,easing:EASE.move});
   const fade=ghost.animate([{opacity:1,offset:opening?.72:.66},{opacity:0}],{duration,easing:'ease-out'});
   a.onfinish=a.oncancel=()=>ghost.remove();
   arriving.push(a,fade);
@@ -99,19 +97,19 @@ function coverTransition(next:Route,back:boolean,from:string){
  return Object.assign(fly,{hold,drop});
 }
 function withTransition(next:Route,apply:()=>void){
- const index=Number((history.state as {gdpetoIndex?:number}|null)?.gdpetoIndex??0),changed=next.screen!==lastScreen||next.screen==='saved'&&next.folder!==lastFolder;
+ const index=Number((history.state as {gdpetoIndex?:number}|null)?.gdpetoIndex??0),place=placeKey(next),changed=place!==lastPlace;
  // A newer step replaces one still waiting to be drawn (see below) and gives the taps back.
  const main=document.getElementById('main');main?.style.removeProperty('pointer-events');
  if(!changed){lastIndex=index;pendingRoute++;apply();return}
  const back=index<lastIndex;
  const leavingScreen=lastScreen;backFromViewer=back&&lastScreen==='viewer';
  const tab=viaTab;viaTab=false;
- lastIndex=index;lastScreen=next.screen;lastFolder=next.folder;
+ lastIndex=index;lastScreen=next.screen;lastPlace=place;
  arriving.forEach(a=>a.cancel());arriving=[];pendingRoute++;
  if(keyboardInput()||typeof main?.animate!=='function'){apply();return}
  const navBefore=!!document.querySelector('.bottom-nav');
  const fly=coverTransition(next,backFromViewer||back&&leavingScreen==='record'&&next.screen==='collections',leavingScreen);
- const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const reduce=reducedMotion();
  const token=pendingRoute;
  // Building the next screen takes a few frames on a slow phone. Instead of freezing the old one
  // meanwhile, it starts fading on the compositor in this very frame (with a cover, the cover
@@ -120,7 +118,7 @@ function withTransition(next:Route,apply:()=>void){
  // phone the fade lasts a frame and the arrival is the one it always was. The old screen takes
  // no taps while it leaves, so a double tap cannot open two steps.
  if(!reduce){
-  const leaving=main.animate([{opacity:1},{opacity:fly?.18:.25}],{duration:140,easing:'cubic-bezier(.4,0,1,1)',fill:'forwards'});
+  const leaving=main.animate([{opacity:1},{opacity:fly?.18:.25}],{duration:140,easing:EASE.hold,fill:'forwards'});
   arriving.push(leaving);fly?.hold();main.style.pointerEvents='none';
   requestAnimationFrame(()=>setTimeout(()=>{
    if(token!==pendingRoute){fly?.drop();return}
@@ -139,21 +137,21 @@ function withTransition(next:Route,apply:()=>void){
  // When opening a document, its shared cover flight is the lead; the screen settles on
  // that same beat so the facsimile does not seem to arrive before its viewer.
  const sharedViewer=!!shared&&(next.screen==='viewer'||next.screen==='record'&&!back);
- const routeDuration=tab?motionMs('--motion-route-tab',280):sharedViewer?motionMs('--motion-viewer-arrival',420):motionMs('--motion-route',380);
+ const routeDuration=tab?motionDuration('--motion-route-tab',280):sharedViewer?motionDuration('--motion-viewer-arrival',420):motionDuration('--motion-route',380);
  growFromView();
  const routeStart=Math.min(from??1,sharedViewer?.18:tab?.25:.32);
  if(reduce)arriving.push(main.animate([{opacity:.84},{opacity:1}],{duration:140,easing:'linear'}));
- else arriving.push(main.animate([{opacity:routeStart},{opacity:1}],{duration:routeDuration,easing:sharedViewer?EASE_IOS:EASE_OUT}));
+ else arriving.push(main.animate([{opacity:routeStart},{opacity:1}],{duration:routeDuration,easing:sharedViewer?EASE.move:EASE.out}));
  if(!shared&&!reduce){
-  if(tab)arriving.push(main.animate([{transform:'translateY(10px) scale(.992)'},{transform:'none'}],{duration:routeDuration,easing:EASE_OUT}));
-  else if(!(back&&next.screen==='search'))arriving.push(main.animate([{transform:`translateX(${(back?-24:32)}px) scale(${back?.992:.988})`},{transform:'none'}],{duration:routeDuration,easing:EASE_IOS}));
+  if(tab)arriving.push(main.animate([{transform:'translateY(10px) scale(.992)'},{transform:'none'}],{duration:routeDuration,easing:EASE.out}));
+  else if(!(back&&next.screen==='search'&&leavingScreen!=='search'))arriving.push(main.animate([{transform:`translateX(${(back?-24:32)}px) scale(${back?.992:.988})`},{transform:'none'}],{duration:routeDuration,easing:EASE.move}));
  }
  // The bottom bar stays put between tabs; coming back from the viewer (which has none) it glides in
  // with the screen, same curve and length, so both land on the same frame.
  const nav=document.querySelector<HTMLElement>('.bottom-nav');
  if(nav&&!navBefore){
   if(reduce)arriving.push(nav.animate([{opacity:0},{opacity:1}],{duration:140,easing:'linear'}));
-  else arriving.push(nav.animate([{opacity:0,transform:'translateY(12px)'},{opacity:1,transform:'none'}],{duration:routeDuration,easing:EASE_IOS}));
+  else arriving.push(nav.animate([{opacity:0,transform:'translateY(12px)'},{opacity:1,transform:'none'}],{duration:routeDuration,easing:EASE.move}));
  }
  }
 }
@@ -165,7 +163,7 @@ import {Explore} from './Explore';
 import History from './History';
 const SearchHelp=lazy(()=>import('./SearchHelp').then(m=>({default:m.SearchHelp})));
 const KeyboardHelp=lazy(()=>import('./KeyboardHelp').then(m=>({default:m.KeyboardHelp})));
-import {activeTab,RootHistoryNavigator,type NavigationState} from './navigation';
+import {activeTab,placeKey,RootHistoryNavigator,type NavigationState} from './navigation';
 function routeFromLocation():Route{try{const p=new URLSearchParams(location.hash.slice(1));const screen=p.get('screen')||'home';if(screen==='viewer'){return {screen,hit:{path:p.get('path')||'',position:Math.max(1,Number(p.get('page'))||1),pdfPage:pdfPageNumber(p.get('pdfPage')),imageId:p.get('imageId')||undefined,label:p.get('label')||undefined,...(p.get('provisional')&&p.get('imageId')?{provisional:true}:{}),title:p.get('title')||'Documento de Galiciana',savedQuery:p.get('query')||'',snippets:[]},...(p.get('quiet')?{quiet:true}:{})}}if(screen==='search')return{screen,preset:{...emptyPreset,...JSON.parse(p.get('preset')||'{}')}};return {screen,...Object.fromEntries(p)}}catch{return{screen:'home'}}}
 function routeUrl(route:Route){const p=new URLSearchParams({screen:route.screen});if(route.screen==='viewer'){const h=route.hit as Hit;for(const[k,v]of Object.entries({path:h.path,page:h.position,pdfPage:h.pdfPage,imageId:h.imageId,label:h.label,provisional:h.provisional?'1':'',title:h.title,query:h.savedQuery}))if(v)p.set(k,String(v));if(route.quiet)p.set('quiet','1');}else for(const[k,v]of Object.entries(route))if(k!=='screen'&&v!=null)p.set(k,typeof v==='object'?JSON.stringify(v):String(v));return '#'+p}
 /** What a screen wrote about itself while a sheet, dialog or menu was on top: its own step gets it when that one is left. */
@@ -175,7 +173,7 @@ export default function App(){
  const readerArchive=useRef<ArchiveSnapshot | undefined>(undefined);
  const lastViewerHit=useRef<Hit | undefined>(undefined);const [nav]=useState(()=>new RootHistoryNavigator<Route>({state:()=>history.state,locationRoute:routeFromLocation,routeUrl,replace:(state,next)=>{const covered=!!(history.state as {gdpOverlay?:boolean}|null)?.gdpOverlay,url=routeUrl(next);if(covered)rewritten.set(state.gdpetoIndex,{state,url});else rewritten.delete(state.gdpetoIndex);history.replaceState(covered?{...state,gdpOverlay:true}:state,'',url)},push:(state,next)=>{rewritten.delete(state.gdpetoIndex);if(consumeOverlayEntry())history.replaceState(state,'',routeUrl(next));else history.pushState(state,'',routeUrl(next))},go:delta=>{history.go(consumeOverlayEntry()&&delta<0?delta-1:delta)},scroll:()=>window.scrollY,place:capturePlace,changed:next=>withTransition(next,()=>setRoute(next))},{screen:'home'}));// The screen the app opened on counts as the last one, so a link straight into the viewer does not
  // treat its first page turn as a change of screen (the whole screen would fade in again).
- const [route,setRoute]=useState<Route>(()=>{const first=nav.route;if(!lastScreen){lastScreen=first.screen;lastFolder=first.folder}return first}),[online,setOnline]=useState(navigator.onLine),[askInstall,setAskInstall]=useState(false),[showShortcuts,setShowShortcuts]=useState(false),[updated,setUpdated]=useState(()=>versionChanged(APP_VERSION)),[gate,setGate]=useState(installGateWanted);
+ const [route,setRoute]=useState<Route>(()=>{const first=nav.route;if(!lastScreen){lastScreen=first.screen;lastPlace=placeKey(first)}return first}),[online,setOnline]=useState(navigator.onLine),[askInstall,setAskInstall]=useState(false),[showShortcuts,setShowShortcuts]=useState(false),[updated,setUpdated]=useState(()=>versionChanged(APP_VERSION)),[gate,setGate]=useState(installGateWanted);
  const focusSearchAfterShortcut=useRef(false);
  useEffect(()=>{
   if(route.screen!=='home'||!focusSearchAfterShortcut.current)return;

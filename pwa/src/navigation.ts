@@ -11,6 +11,16 @@ export function activeTab(screen:string,tab?:unknown):'home'|'explore'|'saved' {
   return ['explore','hemeroteca','day','collections','data','record'].includes(screen)?'explore':'home';
 }
 
+/**
+ * Which place a route is. Going from one to another is a step, and moves as one (App.tsx withTransition), also when both
+ * are drawn by the same screen: a collection inside Coleccións, a newspaper inside the Hemeroteca. What only changes
+ * what a place shows (a letter, a filter, the page being read) is the same place: its list moves, not the screen.
+ */
+export function placeKey(route:NavigationRoute):string{
+ const parts:Record<string,unknown[]>={saved:[route.folder,!!route.vista],search:[!!route.form],collections:[route.code,route.parentCode],hemeroteca:[route.id],data:[route.concept],record:[route.url??route.path],day:[route.date]};
+ return [route.screen,...(parts[route.screen]??[]).map(part=>part||'')].join('|');
+}
+
 export type RootTab='home'|'explore'|'saved';
 export interface NavigationRoute {screen:string;[key:string]:unknown}
 export interface NavigationState<R extends NavigationRoute>{route:R;gdpetoIndex:number;gdpetoScroll:number;/** Rows on screen when it was left (place.ts). */gdpetoPlace?:[string,number][];[key:string]:unknown}
