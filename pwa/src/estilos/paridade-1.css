@@ -126,7 +126,7 @@ html body .m3-linear-progress{position:relative;height:4px;overflow:hidden;backg
 .search-screen .load-more{position:relative;display:block;width:100%;margin:12px 0;min-height:40px;border:0;border-radius:var(--shape-pill-40);background:var(--primary);color:var(--on-primary);font-size:var(--sp-14,.875rem);font-weight:500}
 /* Pixel 10, 21 dec: the pill stays 40 px tall, as drawn; the finger gets 48 (its 12 px margins hold the 4 px each side). */
 .search-screen .load-more::before{content:'';position:absolute;inset:-4px 0}
-:is(.search-screen,.archive) .pick-bar{position:sticky;bottom:var(--nav);display:flex;align-items:center;min-height:56px;margin:0 -20px;padding:4px 20px 0;background:var(--canvas);border-top:1px solid var(--outline)}
+:is(.search-screen,.archive) .pick-bar{position:sticky;bottom:var(--nav);display:flex;align-items:center;min-height:56px;margin:0 -20px;padding:4px 20px;background:var(--canvas);border-top:1px solid var(--outline)}
 :is(.search-screen,.archive) .pick-bar .pick-save{width:auto;margin:0;flex:none}
 :is(.search-screen,.archive) .pick-bar span{flex:1;font-size:var(--sp-14,.875rem)}
 .search-screen .hit .m3-checkbox{margin:15px}
@@ -164,13 +164,13 @@ mark{background:var(--match);color:var(--on-match);font-weight:700}
 .viewer-actions-title{margin:0;font-size:var(--sp-24,1.5rem);line-height:var(--sp-32,2rem);font-weight:400;color:var(--ink)}
 .m3-sheet .viewer-actions .viewer-action-publication{margin:4px 0 20px}
 html body .m3-sheet .viewer-actions .destination{display:flex;align-items:center;gap:8px;min-height:64px;padding:10px 0;border:0;background:none;color:var(--ink);text-decoration:none;width:100%;text-align:left}
-.m3-sheet .viewer-actions .viewer-action-icon{width:48px;height:48px;display:flex;align-items:center;justify-content:center;color:var(--muted);flex:none}
+.m3-sheet .viewer-actions .viewer-action-icon{width:48px;height:48px;margin-inline-start:-12px;display:flex;align-items:center;justify-content:center;color:var(--muted);flex:none}
 .m3-sheet .viewer-actions .destination strong{display:block;font-weight:400;font-size:var(--sp-16,1rem);line-height:var(--sp-24,1.5rem)}
 .m3-sheet .viewer-actions .destination small{display:block;color:var(--muted);font-size:var(--sp-12,.75rem);line-height:var(--sp-16,1rem)}
-.m3-sheet .viewer-bibliography{padding:0 0 16px 56px;user-select:text}
+.m3-sheet .viewer-bibliography{padding:0 0 16px 44px;user-select:text}
 .m3-sheet .viewer-bibliography p{margin:4px 0 0;font-size:var(--sp-12,.75rem)}
 .m3-sheet .viewer-bibliography p:first-child{font-size:var(--sp-14,.875rem);margin:0}
-.m3-sheet .viewer-help{margin:0;padding:0 0 16px 56px}
+.m3-sheet .viewer-help{margin:0;padding:0 0 16px 44px}
 .m3-sheet .viewer-help dt{margin:12px 0 0;font-size:var(--sp-14,.875rem);line-height:var(--sp-20,1.25rem);color:var(--ink)}
 .m3-sheet .viewer-help dt:first-child{margin-top:0}
 .m3-sheet .viewer-help dd{margin:2px 0 0;font-size:var(--sp-12,.75rem);line-height:var(--sp-16,1rem);color:var(--muted);max-width:60ch}
@@ -204,7 +204,7 @@ html body .archive-sort-row{justify-content:space-between;flex-wrap:wrap}
 .archive-sort-row .m3-menu-anchor>.text-button{min-width:calc(var(--sp-14,.875rem) * 7.5);justify-content:flex-end}
 .archive-sort-row .m3-menu-anchor+.text-button{min-width:calc(var(--sp-14,.875rem) * 6.5)}
 .archive-empty{margin:12px 0 0;color:var(--muted);font-size:var(--sp-14,.875rem);line-height:var(--sp-20,1.25rem)}
-.archive-select-all{padding:0 12px}
+.archive-select-all{padding:0 12px;margin-inline-start:-12px}
 .m3-outlined-button{min-height:48px;padding:0 24px;border:1px solid var(--native-outline);border-radius:var(--shape-pill-48);background:none;color:var(--primary);font-size:var(--sp-14,.875rem);font-weight:500}
 .m3-outlined-button:disabled{color:color-mix(in srgb,var(--md-on-surface) 38%,transparent);border-color:color-mix(in srgb,var(--md-on-surface) 12%,transparent);opacity:1}
 .m3-filled-button:disabled{background:color-mix(in srgb,var(--md-on-surface) 12%,transparent);color:color-mix(in srgb,var(--md-on-surface) 38%,transparent);opacity:1}
@@ -224,21 +224,22 @@ html body .archive-sort-row{justify-content:space-between;flex-wrap:wrap}
 .catalogue-grid.section-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:0;padding:0 12px 8px;margin:0}
 /* A section is its picture with the name under it (6 dec 2026): the name has the whole width, so no word is cut. */
 .section-tile{display:grid;gap:8px;align-content:start;margin:8px 8px 16px;padding:0;border:0;background:none;color:var(--ink);text-align:left}
-.section-tile-image{position:relative;display:flex;align-items:center;justify-content:center;aspect-ratio:4/3;border-radius:var(--md-shape-md);overflow:hidden;background:var(--muted-surface);color:var(--primary)}
+.section-tile-image{position:relative;display:flex;align-items:center;justify-content:center;aspect-ratio:4/3;border-radius:var(--shape-paper);overflow:hidden;background:var(--muted-surface);color:var(--primary)}
 .section-tile-image>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top}
 .section-tile strong{min-width:0;font-size:var(--sp-14,.875rem);line-height:var(--sp-20,1.25rem);font-weight:600;letter-spacing:var(--sp-0_1,.00625rem);overflow-wrap:break-word}
-.catalogue-grid-heading{margin:0;padding:12px 20px;font-size:var(--sp-16,1rem);line-height:var(--sp-24,1.5rem);font-weight:600}
+.catalogue-grid-heading{margin:0;padding:16px 20px 12px;font-size:var(--sp-16,1rem);line-height:var(--sp-24,1.5rem);font-weight:600}
 
 /* Materias e datos do catálogo (DatosScreen). */
-.catalogue-data .data-intro{padding:12px 20px 0}
-.catalogue-data .data-intro>p{margin:0 0 12px;color:var(--muted);font-size:var(--sp-14,.875rem);line-height:var(--sp-20,1.25rem)}
+.catalogue-data .data-intro{padding:16px 20px 0}
+.catalogue-data .data-intro>p{margin:0 0 16px;color:var(--muted);font-size:var(--sp-14,.875rem);line-height:var(--sp-20,1.25rem)}
 .catalogue-data .data-tabs{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .catalogue-data .data-tabs .select-chip{min-height:48px;border-radius:var(--shape-pill-40)}
-.catalogue-data .data-content{padding:8px 20px}
-.catalogue-data .data-search{display:flex;align-items:center;gap:8px;margin-top:8px}
+.catalogue-data .data-content{padding:16px 20px 8px}.catalogue-data .data-content+.data-content{padding-top:0}
+.catalogue-data .data-intro .m3-menu-anchor>.text-button{margin-inline-end:-8px}.catalogue-data .data-content>.text-button:not(.full,.data-wide){margin-inline-start:-8px}
+.catalogue-data .data-search{display:flex;align-items:center;gap:8px;margin-top:16px}
 .catalogue-data .data-search .native-search-field{flex:1}
 .catalogue-data .data-label{margin:16px 0 4px;color:var(--muted);font-size:var(--sp-12,.75rem);line-height:var(--sp-16,1rem);font-weight:500;letter-spacing:var(--sp-0_5,.03125rem)}
-.catalogue-data .data-examples{display:flex;flex-wrap:wrap;gap:8px}
+.catalogue-data .data-examples{display:flex;flex-wrap:wrap;gap:0 8px}
 .suggestion-chip{min-height:44px;margin:8px 0;padding:0 16px;border:1px solid var(--outline);border-radius:var(--md-shape-sm);background:none;color:var(--ink);font-size:var(--sp-14,.875rem);line-height:var(--sp-20,1.25rem);font-weight:500;position:relative}
 .suggestion-chip::before{content:'';position:absolute;inset:-8px 0}
 .catalogue-data .data-small{margin:0;color:var(--muted);font-size:var(--sp-12,.75rem);line-height:var(--sp-16,1rem)}
@@ -246,7 +247,7 @@ html body .archive-sort-row{justify-content:space-between;flex-wrap:wrap}
 .catalogue-data .data-error{padding:8px 20px}
 .catalogue-data .data-heading{margin:16px 0 0;font-size:var(--sp-16,1rem);font-weight:500}
 .catalogue-data .data-body{margin:8px 0 16px;color:var(--muted);font-size:var(--sp-14,.875rem)}
-.catalogue-data .data-concept{margin:16px 0 0;font-size:var(--sp-24,1.5rem);line-height:var(--sp-32,2rem);font-weight:400}
+.catalogue-data .data-concept{margin:8px 0;font-size:var(--sp-24,1.5rem);line-height:var(--sp-32,2rem);font-weight:400}
 .catalogue-data .data-record h2{font-size:var(--sp-24,1.5rem);font-weight:400;margin:16px 0 0}
 .catalogue-data .data-record .m3-filled-button{margin-top:24px}
 .catalogue-data .data-wide{width:100%;margin-top:8px}
@@ -258,7 +259,8 @@ html body .archive-sort-row{justify-content:space-between;flex-wrap:wrap}
 .note-editor .note-field[aria-invalid=true]{border-color:var(--danger)}
 .note-editor .note-label.error,.note-editor .note-counter.error{color:var(--danger)}
 .note-editor .note-counter{text-align:right}
-.note-editor .note-delete{gap:8px;color:var(--danger)}
+.note-editor .note-label{display:block;margin-bottom:8px}
+.note-editor .note-delete{gap:8px;margin-inline-start:-8px;color:var(--danger)}
 .note-editor .m3-dialog-scrim{position:fixed}
 
 /* Copia dos teus datos (BackupScreen): 20 dp margins, 16 dp rhythm. */

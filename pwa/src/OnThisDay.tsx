@@ -107,7 +107,7 @@ export function TodayInHistory({onDay,onOpen}:{onDay:(date:string)=>void;onOpen:
     <span className="on-this-day-year"><strong>{issue.year}</strong><span>{tr(`hai ${issue.years} anos`,`hace ${issue.years} años`)}</span></span>
     <small>{issue.exact?issue.paper:tr(`${issue.paper} · ${dayName(issue.day)}; o ${dayName(today)} non saíu`,`${issue.paper} · ${dayName(issue.day)}; el ${dayName(today)} no salió`)}</small>
    </button>
-   {issue.exact&&issue.covers&&issue.covers>1?<button className="today-covers" aria-label={`${issue.covers} portadas · ${dayName(issue.day,true)}`} onClick={()=>onDay(issue.day)}>{issue.covers} portadas <span aria-hidden="true">→</span></button>:null}
+   {issue.exact&&issue.covers&&issue.covers>1?<button className="today-covers" aria-label={`${issue.covers} portadas · ${dayName(issue.day,true)}`} onClick={()=>onDay(issue.day)}>{issue.covers} portadas<MaterialIcon name="chevron_right" size={18}/></button>:null}
    </div>):YEARS_AGO.map(years=><span key={years} className="on-this-day-card on-this-day-placeholder" aria-hidden="true"><span className="thumbnail"/><span className="on-this-day-year"><strong>{new Date().getFullYear()-years}</strong><span>{tr(`hai ${years} anos`,`hace ${years} años`)}</span></span><small>&nbsp;</small></span>)}</div>}
  {!error&&<RowArrows row={row} label={tr('Tal día como hoxe','Tal día como hoy')}/>}
  </section>;

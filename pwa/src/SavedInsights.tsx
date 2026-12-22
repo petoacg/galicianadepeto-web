@@ -25,7 +25,7 @@ export function SavedInsightsView({
   onOpen: (hit: Hit) => void;
 }) {
   return (
-    <div className="content">
+    <div>
       <div className="saved-view-switch" role="tablist" aria-label={tr('Vistas de Gardados', 'Vistas de Guardados')}>
         <button
           type="button"
@@ -185,9 +185,11 @@ export function SavedGallery({
               <span className="saved-gallery-body">
                 <span className="saved-gallery-meta">
                   <MaterialIcon name={entry.kind === 'note' ? 'notes' : 'crop'} size={16} />
-                  <span>{entry.kind === 'note' ? tr('Nota de referencia', 'Nota de referencia') : tr('Recorte', 'Recorte')}</span>
-                  <span>· {pageName(entry.hit)}</span>
-                  {entry.folders.length > 0 && <span>· {entry.folders.join(', ')}</span>}
+                  <span>
+                    {[entry.kind === 'note' ? tr('Nota de referencia', 'Nota de referencia') : tr('Recorte', 'Recorte'), pageName(entry.hit), entry.folders.join(', ')]
+                      .filter(Boolean)
+                      .join('\u00a0· ')}
+                  </span>
                 </span>
                 <strong>{entry.hit.title}</strong>
                 <p className="saved-gallery-text">{entry.text}</p>

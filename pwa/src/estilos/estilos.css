@@ -39,7 +39,7 @@
 .archive-saved .archive-page-actions .icon-button{min-width:48px;min-height:48px;padding:8px;background:transparent}
 
 /* SearchScreen: dimensions and hierarchy from the Compose form/results. */
-.search-screen.content{max-width:760px;padding:12px 20px 32px}
+.search-screen.content{max-width:760px;padding:16px 20px 32px}
 .search-screen .search-form-links{justify-content:space-between;margin-bottom:0}
 .search-form .search-theme-chips{padding:4px 0 8px;white-space:nowrap}
 .search-form .native-chip{background:transparent;color:var(--ink);border:1px solid var(--outline);border-radius:var(--shape-pill-40);padding:6px 12px;min-height:48px;font-size:var(--sp-14, 0.875rem);font-weight:500;flex:none}

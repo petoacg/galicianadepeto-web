@@ -1,4 +1,5 @@
-.saved-insights { display: grid; gap: 16px; padding: 8px 0 24px; }
+/* The archive around it already gives the 20 px margin (DESIGN › Espacio); this only stacks. */
+.saved-insights { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; padding: 8px 0 24px; }
 .saved-insights-bars { display: grid; gap: 4px; }
 .saved-decade-group { display: grid; }
 .saved-decade-row {
@@ -6,7 +7,9 @@
   grid-template-columns: 56px 1fr 36px;
   align-items: center;
   gap: 12px;
-  width: 100%;
+  /* The open row's tint goes 8 px past the margin on each side, so its text stays on it. */
+  width: calc(100% + 16px);
+  margin-inline: -8px;
   min-height: 48px;
   background: none;
   border: 0;
@@ -15,7 +18,7 @@
   text-align: left;
   border-radius: var(--md-shape-sm);
 }
-.saved-decade-row:hover, .saved-decade-row[aria-pressed="true"] { background: var(--muted-surface); }
+.saved-decade-row[aria-pressed="true"] { background: var(--muted-surface); }
 .saved-decade-track { height: 10px; border-radius: var(--md-shape-full); background: var(--muted-surface); overflow: hidden; }
 .saved-decade-fill { height: 100%; border-radius: var(--md-shape-full); background: var(--primary); }
 .saved-decade-count { text-align: right; color: var(--muted); font-size: var(--sp-14, .875rem); }
@@ -31,12 +34,15 @@
   border-radius: 0;
   padding: 12px 0;
   display: flex;
-  gap: 12px;
+  gap: 16px;
   align-items: flex-start;
   color: var(--ink);
 }
 .saved-gallery-card:first-child { border-top: 1px solid var(--md-outline-variant); }
-.saved-gallery-card:hover { background: var(--muted-surface); }
+/* Only a mouse hovers: on a phone the last row touched stayed tinted. */
+@media (hover: hover) and (pointer: fine) {
+  .saved-decade-row:hover, .saved-gallery-card:hover { background: var(--muted-surface); }
+}
 .saved-gallery-thumb {
   flex: 0 0 48px;
   width: 48px;
@@ -46,19 +52,19 @@
 }
 .saved-gallery-thumb .thumbnail { width: 48px; height: 66px; border-radius: var(--shape-paper); object-fit: cover; }
 .saved-gallery-body { min-width: 0; flex: 1; display: grid; gap: 4px; }
-.saved-gallery-meta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: var(--sp-12, .75rem); color: var(--muted); }
+.saved-gallery-meta { display: flex; gap: 6px; align-items: flex-start; font-size: var(--sp-12, .75rem); line-height: var(--sp-16, 1rem); color: var(--muted); }
 .saved-gallery-text { margin: 0; font-size: var(--sp-14, .875rem); line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
 .saved-view-switch {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   border: 1px solid var(--outline);
-  border-radius: 10px;
+  border-radius: var(--md-shape-sm);
   overflow: hidden;
-  margin: 4px 0 8px;
+  margin: 0 0 8px;
 }
 .saved-view-switch button {
   min-height: 44px;
-  padding: 8px 12px;
+  padding: 8px;
   border: 0;
   background: none;
   color: var(--muted);

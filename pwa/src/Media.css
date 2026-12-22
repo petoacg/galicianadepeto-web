@@ -18,8 +18,9 @@
 .sound-tracks button>span{min-width:0;overflow-wrap:anywhere}
 .sound-tracks [aria-current]{font-weight:500}
 .sound-tracks [aria-current] .svg-icon{color:var(--primary)}
-.video-player>video{display:block;width:100%;aspect-ratio:16/9;border-radius:var(--md-shape-md);background:var(--muted-surface);object-fit:contain}
+.video-player>video{display:block;width:100%;aspect-ratio:16/9;border-radius:var(--shape-paper);background:var(--muted-surface);object-fit:contain}
 .media-failed{margin-top:12px}
+.video-player>.media-failed{margin:0;padding:16px}
 .media-failed>p{margin:0 0 12px;font-size:var(--sp-14,.875rem);line-height:var(--sp-20,1.25rem)}
 .media-failed>div{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px}
 .media-failed .external{display:inline-flex;align-items:center;gap:8px;min-height:48px}
