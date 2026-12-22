@@ -18,6 +18,9 @@ export function friendlyError(message:string):string{
  if(/\b(?:Exception|TypeError|ReferenceError|SyntaxError|RangeError)\b|^Error:|\bat \w+ \(|undefined|null/.test(m))return tr('Produciuse un erro inesperado. Téntao de novo.','Se produjo un error inesperado. Vuelve a intentarlo.');
  if(/failed to fetch|networkerror|load failed|network request failed|sen conexión|sin conexión/i.test(m))return tr('Non hai conexión con Galiciana. Comproba a rede e téntao de novo.','No hay conexión con Galiciana. Comprueba la red y vuelve a intentarlo.');
  if(/tardando|tarda demasiado|timeout|timed out/i.test(m))return tr('Galiciana tarda demasiado en responder. Téntao de novo.','Galiciana tarda demasiado en responder. Vuelve a intentarlo.');
+ // The server's own network or runtime wording, in English: the reader's connection is not the one to blame.
+ if(/fetch failed|^terminated$|\baborted\b|\bECONN[A-Z]+|ENOTFOUND|EAI_AGAIN|ETIMEDOUT|EHOSTUNREACH|ENETUNREACH|socket|certificate|^\d{3}$/i.test(m))return tr('Galiciana non responde agora. Téntao de novo nuns minutos.','Galiciana no responde ahora. Vuelve a intentarlo en unos minutos.');
+ if(/Unexpected (?:token|end of)|is not a function|is not iterable|Cannot read /i.test(m))return tr('Produciuse un erro inesperado. Téntao de novo.','Se produjo un error inesperado. Vuelve a intentarlo.');
  if(/no disponible en (?:la pasarela|Apps Script)/i.test(m))return tr('Produciuse un erro inesperado. Téntao de novo.','Se produjo un error inesperado. Vuelve a intentarlo.');
  if(/HTTP\s*\d|no está disponible|pasarela/i.test(m))return tr('Galiciana non responde agora. Téntao de novo nuns minutos.','Galiciana no responde ahora. Vuelve a intentarlo en unos minutos.');
  if(/hemeroteca/i.test(m))return tr('Galiciana non devolveu o índice de publicacións. Téntao de novo.','Galiciana no ha devuelto el índice de publicaciones. Vuelve a intentarlo.');

@@ -66,3 +66,12 @@ test('un guardado que falla da la causa probable',async()=>{
  }finally{IDBObjectStore.prototype.put=put;console.warn=quiet}
  assert.match(storageCause(),/espacio.*navegador no bloquea/)
 })
+
+test('a rede do servidor e os fallos internos non se ensinan en inglés',()=>{
+ const rede='Galiciana no responde ahora. Vuelve a intentarlo en unos minutos.'
+ for(const m of ['fetch failed','terminated','This operation was aborted','read ECONNRESET','getaddrinfo ENOTFOUND biblioteca.galiciana.gal','503'])assert.equal(friendlyError(m),rede,m)
+ assert.equal(friendlyError('Unexpected token < in JSON at position 0'),'Se produjo un error inesperado. Vuelve a intentarlo.')
+ assert.equal(friendlyError('The operation was aborted due to timeout'),'Galiciana tarda demasiado en responder. Vuelve a intentarlo.')
+ // The app's own sentences go through unchanged.
+ assert.equal(friendlyError('No se pudo cargar la lista de ese día. Vuelve a intentarlo.'),'No se pudo cargar la lista de ese día. Vuelve a intentarlo.')
+})
