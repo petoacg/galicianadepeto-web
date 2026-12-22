@@ -48,3 +48,11 @@ test('no visor, a conexión só se nomea cando non a hai', async ({page, context
   await expect(erro).toBeVisible({timeout: 25000});
   await expect(erro).toContainText('Non se puido abrir a páxina. Téntao de novo.'); await expect(erro).not.toContainText('conexión');
 });
+
+test('no día da hemeroteca, o fallo leva o mesmo bloque, cos dous botóns á mesma altura', async ({page, context}) => {
+  await simulate(context, []); await context.route(/\/dias\/[\w-]+\.json/, route => route.abort());
+  await page.goto(site.url + '#screen=day&date=1925-02-03');
+  const erro = page.locator('#main .error.remote-error'); await expect(erro).toHaveCount(1);
+  const [reintentar, gardados] = await Promise.all(['Reintentar', 'Abrir Gardados'].map(async name => { const c = await erro.getByRole('button', {name}).boundingBox(); return c.y + c.height / 2; }));
+  expect(Math.abs(reintentar - gardados)).toBeLessThanOrEqual(1);
+});

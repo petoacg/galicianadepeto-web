@@ -284,6 +284,7 @@ html[data-input=keyboard] body .native-search-field:focus-within:not(:has(input:
 /* (14 dec): without a connection, the way out to what is saved sits under the error, left with its text. */
 .offline-way-out{gap:8px}
 /* 17 dec (critique F11): «Copiar detalles do erro» gets its own line and its text, not its box, starts on the error's column. */
+.error>:is(.button,.offline-way-out){vertical-align:middle}
 .error>.copy-error-details{display:flex;width:fit-content;padding-inline:8px;margin-inline-start:-8px}
 /* 17 dec (critique F11): the year button no longer stretches and centres its icon 17 px in; the icon starts on the 20 px margin. */
 .catalogue-year-row>.catalogue-year{flex:none;justify-content:flex-start;padding-inline:8px;margin-inline-start:-8px}

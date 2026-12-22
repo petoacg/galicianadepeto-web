@@ -646,7 +646,7 @@ html.apple body *{letter-spacing:normal!important}
 .on-this-day-year span{font:var(--md-label-l);color:var(--primary);text-wrap:balance;overflow-wrap:anywhere}
 .on-this-day-card small{margin-top:-6px;font:var(--md-body-m);color:var(--muted)}
 .on-this-day-placeholder .on-this-day-year strong{color:var(--md-outline-variant)}
-.on-this-day-error{margin:12px 20px 0;font:var(--md-body-m);color:var(--muted)}
+.on-this-day-error{margin:12px 20px 0}
 .on-this-day-card:focus-visible{outline:2px solid var(--primary);outline-offset:4px;border-radius:calc(var(--shape-paper) + 4px)}
 .native-saved-heading{justify-content:space-between}
 .native-saved-heading h2{margin:0}

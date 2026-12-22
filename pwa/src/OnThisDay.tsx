@@ -4,7 +4,7 @@ import {useEffect,useRef,useState} from 'react';
 import type {Hit} from './types';
 import {api,errorText,identity,thumb} from './api';
 import {holdBackground} from './network';
-import {MaterialIcon,OfflineWayOut,PageTitle,RowArrows,Thumbnail,useRowPlace} from './components';
+import {MaterialIcon,PageTitle,RowArrows,Status,Thumbnail,useRowPlace} from './components';
 import {store} from './storage';
 import {indexesAhead} from './works';
 import bundled from './hoxe-mes.json';
@@ -101,7 +101,7 @@ export function TodayInHistory({onDay,onOpen}:{onDay:(date:string)=>void;onOpen:
  if(data&&!items.length)return null;
  return <section className="on-this-day" data-place="hoxe" aria-labelledby="on-this-day-title">
   <div className="on-this-day-head"><h2 id="on-this-day-title">{tr('Tal día como hoxe','Tal día como hoy')}</h2><span>{dayName(today)}{markedDay(today)&&` · ${markedDay(today)}`}</span></div>
-  {error?<p className="on-this-day-error" role="alert">{error} <button className="text-button" onClick={()=>setRetry(n=>n+1)}>{tr('Reintentar','Reintentar')}</button><OfflineWayOut error={error}/></p>
+  {error?<div className="on-this-day-error"><Status error={error} retry={()=>setRetry(n=>n+1)} remote/></div>
   :<div ref={row} className="on-this-day-row" aria-busy={!data}>{data?items.map((issue,index)=><div key={issue.path} className="today-edition"><button data-cover={issue.path} className="on-this-day-card" onClick={()=>void openIssue(issue,today,onOpen)}>
     <Thumbnail eager={index===0} src={issue.mini&&issue.imageId?`./hoxe/mini/${issue.imageId}.webp?${MINI_VERSION}`:thumb(issue)} fallback={thumb(issue)} title={tr(`Portada de ${issue.paper} do ${dayName(issue.day,true)}`,`Portada de ${issue.paper} del ${dayName(issue.day,true)}`)}/>
     <span className="on-this-day-year"><strong>{issue.year}</strong><span>{tr(`hai ${issue.years} anos`,`hace ${issue.years} años`)}</span></span>
@@ -223,7 +223,7 @@ export function DayPage({date,coversOnly=false,onBack,onOpen,onPick}:{coversOnly
  const grid=(items:Found[])=><div className="day-page-grid">{items.map(issue=><IssueCard key={issue.path} issue={issue} year={date.slice(0,4)} onOpen={onOpen}/>)}</div>;
  return <><PageTitle title={title} onBack={onBack}/><div className="content day-page">
   {!valid?<DayPicker onPick={onPick} titled={false}/>
-  :error?<p role="alert">{error} <button className="text-button" onClick={()=>setRetry(n=>n+1)}>{tr('Reintentar','Reintentar')}</button></p>
+  :error?<Status error={error} retry={()=>setRetry(n=>n+1)} remote/>
   :!data?<p className="muted" role="status">{tr('Buscando o que saíu ese día…','Buscando lo que salió ese día…')}</p>
   :!data.length&&coversOnly?<p>{tr('Non hai portadas dese día.','No hay portadas de ese día.')}</p>
   :!data.length?<p>{tr('A hemeroteca de Galiciana non ten ningún número dese día nin dos anteriores.','La hemeroteca de Galiciana no tiene ningún número de ese día ni de los anteriores.')}</p>
