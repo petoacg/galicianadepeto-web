@@ -183,14 +183,15 @@ async function varietyForDay(today:string,items:DayIssue[],signal:AbortSignal):P
 const COVER='gdpeto-portada-';
 const coverQueue:(()=>Promise<void>)[]=[];let coverBusy=0;
 function nextCover(){while(coverBusy<3&&coverQueue.length){coverBusy++;void coverQueue.shift()!().finally(()=>{coverBusy--;nextCover()})}}
-function useCover(path:string){
+/** Asks for an issue's cover only while its card is near: a card passed at speed gives its turn to the ones on screen. */
+export function useCover(path:string){
  const ref=useRef<HTMLButtonElement>(null);
  const [imageId,setImageId]=useState<string|null>(()=>{try{return localStorage.getItem(COVER+path)}catch{return null}});
  // 17 dec (critique F4): until the cover is asked and answered the card waits; only a cover that cannot come says «Sen miniatura».
  const [settled,setSettled]=useState(()=>!!imageId||holdBackground());
- useEffect(()=>{if(imageId||!ref.current)return;let live=true;const io=new IntersectionObserver(([e])=>{if(!e.isIntersecting)return;io.disconnect();
+ useEffect(()=>{if(imageId||!ref.current)return;let live=true,near=false,queued=false;const io=new IntersectionObserver(entries=>{near=entries[entries.length-1].isIntersecting;if(!near||queued)return;queued=true;
   // 19 dec (critique F1): one failed answer from Galiciana no longer leaves «Sen miniatura» for good; the card keeps waiting and asks again twice (2.5 s, 6 s) before it settles.
-  const ask=async(attempt:number)=>{if(!live)return;try{const w=await api<{pages?:{imageId?:string}[]}>('work?path='+encodeURIComponent(path));const id=w?.pages?.[0]?.imageId;if(id){try{localStorage.setItem(COVER+path,id)}catch{/* only the cache is lost */}if(live)setImageId(id)}if(live)setSettled(true)}catch{if(attempt<2&&live)setTimeout(()=>{if(!live)return;coverQueue.push(()=>ask(attempt+1));nextCover()},attempt?6000:2500);else if(live)setSettled(true)}};
+  const ask=async(attempt:number)=>{if(!live)return;if(!near&&!attempt){queued=false;return}try{const w=await api<{pages?:{imageId?:string}[]}>('work?path='+encodeURIComponent(path));const id=w?.pages?.[0]?.imageId;if(id){try{localStorage.setItem(COVER+path,id)}catch{/* only the cache is lost */}if(live)setImageId(id)}if(live)setSettled(true)}catch{if(attempt<2&&live)setTimeout(()=>{if(!live)return;coverQueue.push(()=>ask(attempt+1));nextCover()},attempt?6000:2500);else if(live)setSettled(true)}};
   coverQueue.push(()=>ask(0));nextCover()},{rootMargin:'200px'});
   io.observe(ref.current);return()=>{live=false;io.disconnect()}},[path,imageId]);
  return [ref,imageId,settled] as const;

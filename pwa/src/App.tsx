@@ -50,45 +50,49 @@ if(typeof document!=='undefined'){
   clickedCover=el?(el.getAttribute('data-cover')||''):'';
  },true);
 }
-function coverTransition(next:Route,back:boolean){
+/** The key of the work whose record is open: its cover goes back to the same card. */
+let recordKey='';
+function coverTransition(next:Route,back:boolean,from:string){
  const hit=next.screen==='viewer'?next.hit as Hit:undefined;
- const leavingKey=back&&next.screen!=='viewer'?coverKey:'';
- const key=hit?(hit.fromToday?.path||clickedCover):leavingKey;
+ const ficha=!back&&next.screen==='record',opening=!!hit||ficha,page=hit||back&&from==='viewer'?'.facsimile':'.record-cover';
+ const leavingKey=!back||hit?'':from==='viewer'?coverKey:recordKey;
+ const key=hit?(hit.fromToday?.path||clickedCover):ficha?clickedCover:leavingKey;
  if(hit){coverKey=key;clickedCover='';}
- else if(back)coverKey='';
+ else if(ficha){recordKey=key;clickedCover='';}
+ else if(back){if(from==='viewer')coverKey='';else recordKey='';}
  if(!key||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
  const card=`[data-cover="${CSS.escape(key)}"] img`;
- const source=document.querySelector(hit?card:'.facsimile');
+ const source=document.querySelector(opening?card:page);
  if(!source)return;
- const from=source.getBoundingClientRect();
- if(!from.width||from.width>innerWidth+1||from.bottom<0||from.top>innerHeight)return;
+ const start=source.getBoundingClientRect();
+ if(!start.width||start.width>innerWidth+1||start.bottom<0||start.top>innerHeight)return;
  const isFragment=!!hit&&!!source.closest('.house-rec-image.fragment');
  let held:HTMLImageElement|undefined;
  const fly=()=>{
   held?.remove();held=undefined;
-  const img=(hit?source:document.querySelector(card)) as HTMLImageElement|null;
+  const img=(opening?source:document.querySelector(card)) as HTMLImageElement|null;
   const viewer=hit?document.querySelector('.native-viewer'):null;
   if(hit&&(!viewer||viewer.querySelector('.facsimile[aria-busy="false"]')))return false;
-  const to=document.querySelector(hit?'.facsimile':card)?.getBoundingClientRect();
+  const to=document.querySelector(opening?page:card)?.getBoundingClientRect();
   if(!img?.naturalWidth||!to?.width||to.bottom<0||to.top>innerHeight)return false;
   const ghost=img.cloneNode() as HTMLImageElement;
   ghost.className='cover-flight';ghost.alt='';ghost.loading='eager';
-  ghost.style.cssText=`position:fixed;pointer-events:none;z-index:${viewer?25:20};object-fit:cover;object-position:${isFragment?'center':'top'};transform-origin:0 0;left:${to.x}px;top:${to.y}px;width:${to.width}px;height:${to.height}px;border-radius:${hit?'6px':'4px'};box-shadow:0 12px 32px rgba(0,0,0,.32);will-change:transform,opacity`;
+  ghost.style.cssText=`position:fixed;pointer-events:none;z-index:${viewer?25:20};object-fit:cover;object-position:${isFragment?'center':'top'};transform-origin:0 0;left:${to.x}px;top:${to.y}px;width:${to.width}px;height:${to.height}px;border-radius:${hit?'6px':page==='.record-cover'?'12px':'4px'};box-shadow:0 12px 32px rgba(0,0,0,.32);will-change:transform,opacity`;
   document.body.append(ghost);
   const duration=motionMs('--motion-viewer-arrival',420);
-  const a=ghost.animate([{transform:`translate(${from.x-to.x}px,${from.y-to.y}px) scale(${from.width/to.width},${from.height/to.height})`},{transform:'none'}],{duration,easing:EASE_IOS});
-  const fade=ghost.animate([{opacity:1,offset:hit?.72:.66},{opacity:0}],{duration,easing:'ease-out'});
+  const a=ghost.animate([{transform:`translate(${start.x-to.x}px,${start.y-to.y}px) scale(${start.width/to.width},${start.height/to.height})`},{transform:'none'}],{duration,easing:EASE_IOS});
+  const fade=ghost.animate([{opacity:1,offset:opening?.72:.66},{opacity:0}],{duration,easing:'ease-out'});
   a.onfinish=a.oncancel=()=>ghost.remove();
   arriving.push(a,fade);
-  if(hit){const dest=document.querySelector<HTMLElement>('.facsimile');if(dest)arriving.push(dest.animate([{opacity:0,offset:0},{opacity:0,offset:.64},{opacity:1,offset:.92}],{duration,easing:'ease-out'}));}
+  if(opening){const dest=document.querySelector<HTMLElement>(page);if(dest)arriving.push(dest.animate([{opacity:0,offset:0},{opacity:0,offset:.64},{opacity:1,offset:.92}],{duration,easing:'ease-out'}));}
   return true;
  };
  /** While the viewer is being built, the cover stays where the finger left it, above the screen that fades. */
  const hold=()=>{
-  if(!hit||!(source as HTMLImageElement).naturalWidth)return;
+  if(!opening||!(source as HTMLImageElement).naturalWidth)return;
   held=source.cloneNode() as HTMLImageElement;
   held.className='cover-flight';held.alt='';
-  held.style.cssText=`position:fixed;pointer-events:none;z-index:20;object-fit:cover;object-position:${isFragment?'center':'top'};left:${from.x}px;top:${from.y}px;width:${from.width}px;height:${from.height}px;border-radius:6px`;
+  held.style.cssText=`position:fixed;pointer-events:none;z-index:20;object-fit:cover;object-position:${isFragment?'center':'top'};left:${start.x}px;top:${start.y}px;width:${start.width}px;height:${start.height}px;border-radius:6px`;
   document.body.append(held);
  };
  const drop=()=>{held?.remove();held=undefined};
@@ -100,13 +104,13 @@ function withTransition(next:Route,apply:()=>void){
  const main=document.getElementById('main');main?.style.removeProperty('pointer-events');
  if(!changed){lastIndex=index;pendingRoute++;apply();return}
  const back=index<lastIndex;
- backFromViewer=back&&lastScreen==='viewer';
+ const leavingScreen=lastScreen;backFromViewer=back&&lastScreen==='viewer';
  const tab=viaTab;viaTab=false;
  lastIndex=index;lastScreen=next.screen;lastFolder=next.folder;
  arriving.forEach(a=>a.cancel());arriving=[];pendingRoute++;
  if(keyboardInput()||typeof main?.animate!=='function'){apply();return}
  const navBefore=!!document.querySelector('.bottom-nav');
- const fly=coverTransition(next,backFromViewer);
+ const fly=coverTransition(next,backFromViewer||back&&leavingScreen==='record'&&next.screen==='collections',leavingScreen);
  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
  const token=pendingRoute;
  // Building the next screen takes a few frames on a slow phone. Instead of freezing the old one
@@ -134,7 +138,7 @@ function withTransition(next:Route,apply:()=>void){
  // Tabs are siblings: a short fade keeps the change legible without moving the controls.
  // When opening a document, its shared cover flight is the lead; the screen settles on
  // that same beat so the facsimile does not seem to arrive before its viewer.
- const sharedViewer=next.screen==='viewer'&&!!shared;
+ const sharedViewer=!!shared&&(next.screen==='viewer'||next.screen==='record'&&!back);
  const routeDuration=tab?motionMs('--motion-route-tab',280):sharedViewer?motionMs('--motion-viewer-arrival',420):motionMs('--motion-route',380);
  growFromView();
  const routeStart=Math.min(from??1,sharedViewer?.18:tab?.25:.32);

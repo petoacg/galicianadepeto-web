@@ -14,7 +14,9 @@ const known=new Map<string,Promise<string[]>>();
 const sourcesOf=(path:string)=>{
  let asked=known.get(path);
  if(!asked){
-  asked=api<Playable>('work?path='+encodeURIComponent(path)).then(w=>{if(!w.sources?.length)throw Error('Galiciana no devolvió la grabación.');return w.sources});
+  // Galiciana sometimes fails the first request of a session: it is asked again twice before the reader is told, as the viewer does.
+  const ask=(attempt:number):Promise<string[]>=>api<Playable>('work?path='+encodeURIComponent(path)).then(w=>{if(!w.sources?.length)throw Error('Galiciana no devolvió la grabación.');return w.sources}).catch(e=>{if(attempt>=2)throw e;return new Promise(r=>setTimeout(r,700*(attempt+1))).then(()=>ask(attempt+1))});
+  asked=ask(0);
   known.set(path,asked);asked.catch(()=>known.delete(path));
  }
  return asked;
@@ -88,7 +90,7 @@ export function SoundPlayer({copies,title,creator}:{copies:MediaCopy[];title:str
 export function VideoPlayer({copy,name,poster}:{copy:MediaCopy;name:string;poster?:string}){
  const {src,failed,retry,next}=useSource(copy.path),video=useRef<HTMLVideoElement>(null);
  useEffect(()=>()=>{video.current?.pause()},[]);
- return <section className="video-player" aria-label={name}>
+ return <section className="video-player record-cover film" aria-label={name}>
   {failed?<Failed path={copy.path} kind="video" retry={retry}/>:<video ref={video} src={src} poster={poster} controls playsInline preload={poster||holdBackground()?'none':'metadata'} aria-label={name} onError={()=>{if(src)next()}} onPlay={e=>{for(const other of document.querySelectorAll<HTMLMediaElement>('audio,video'))if(other!==e.currentTarget)other.pause()}}/>}
  </section>;
 }

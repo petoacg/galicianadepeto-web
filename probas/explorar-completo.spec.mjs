@@ -178,3 +178,95 @@ test('o servidor corta o son polo trozo pedido e só segue fichas da Biblioteca'
   expect(fichaUnica('https://outra.example/es/consulta/registro.do?id=1', from)).toBe(null);
   expect(fichaUnica('../consulta/registro.do?control=<x>', from)).toBe(null);
 });
+
+/** Os números dunha publicación: portada pequena, número e data, coma no Historial. */
+const numero = (n, data) => `<li><a href="grupo.do?path=${600 + n}" data-analytics-grouptitle="Copia dixital" data-analytics-recordtitle="Xornal de proba: Número ${n} - ${data}">Copia dixital</a></li>`;
+async function publicacion(context, total) {
+  const pedidos = [];
+  await simulate(context, []);
+  await context.route(/\.run\.app/, route => {
+    const request = route.request(); if (request.method() !== 'POST') return route.fallback();
+    const {name, args} = JSON.parse(request.postData()), calls = name === 'lote' ? args[0] : [{name, args}];
+    const value = calls.map(c => c.name === 'catalogoReferencia'
+      ? {ok: true, value: `<html><body><p class="publicacion"><span class="valor"><a>Xornal de proba</a></span></p><a href="?anyo=1932">1932</a><ul>${Array.from({length: total}, (_, i) => numero(i + 1, `1932 ${['xaneiro', 'febreiro'][+(i > 27)]} ${i % 28 + 1}`)).join('')}</ul></body></html>`}
+      : (pedidos.push(c.args[1]), {ok: true, value: {mets: Buffer.from(mets(9000 + +c.args[1], 'image/jpeg')).toString('base64')}}));
+    return route.fulfill({json: name === 'lote' ? {ok: true, value} : value[0], headers: cors});
+  });
+  await context.route(/object-miniature\.do/, route => route.fulfill({contentType: 'image/jpeg', body: Buffer.from(paxinaJpeg, 'base64')}));
+  return pedidos;
+}
+for (const lang of ['gl', 'es']) test(`os números dunha publicación levan portada, número e data escrita (${lang})`, async ({context, page}) => {
+  const pedidos = await publicacion(context, 56);
+  await page.addInitScript(l => localStorage.setItem('ui_language', l), lang);
+  await page.setViewportSize({width: 320, height: 740});
+  await page.goto(site.url + '#screen=hemeroteca&id=77&title=Xornal%20de%20proba&year=1932');
+  const rows = page.locator('.issue-row');
+  await expect(rows).toHaveCount(56);
+  await expect(rows.first().locator('strong')).toHaveText('Número 1');
+  await expect(rows.first().locator('small')).toHaveText(lang === 'gl' ? '1 de xaneiro de 1932' : '1 de enero de 1932');
+  await expect(rows.first().locator('img.thumbnail')).toHaveAttribute('src', /id=9601/);
+  await page.waitForTimeout(500);
+  expect(new Set(pedidos).size).toBeLessThan(20); // só as filas próximas piden a súa portada
+  const before = await rows.first().evaluate(el => el.offsetHeight);
+  expect(before).toBeGreaterThanOrEqual(64);
+  await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
+  await expect(rows.last().locator('img.thumbnail')).toBeVisible();
+  expect(await rows.last().evaluate(el => el.offsetHeight)).toBe(before);
+  expect(new Set(pedidos).size).toBeLessThan(40); // as do medio, pasadas de présa, non se piden
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+  await rows.last().click();
+  await expect(page.locator('.native-viewer')).toBeVisible();
+  await page.locator('.viewer-back').click();
+  await expect(rows.last()).toBeInViewport();
+});
+
+/** Conta os voos de portada: cada un é unha copia da imaxe que se move ata o seu sitio. */
+const espiar = page => page.addInitScript(() => { globalThis.voos = []; new MutationObserver(list => { for (const m of list) for (const n of m.addedNodes) if (n.classList?.contains('cover-flight')) requestAnimationFrame(() => { const a = n.getAnimations?.().find(a => a.effect.getKeyframes().some(k => k.transform && k.transform !== 'none')); if (a) globalThis.voos.push({ms: a.effect.getTiming().duration, x: parseFloat(n.style.left), y: parseFloat(n.style.top), w: parseFloat(n.style.width), h: parseFloat(n.style.height)}); }); }).observe(document, {childList: true, subtree: true}); });
+const lista = Array.from({length: 14}, (_, i) => tarxeta(4, 'Obra de proba ' + i, mini(300 + i)).replace('Id: 4', `Id: ${40 + i}`)).join('');
+async function coleccion(context, page) {
+  await galiciana(context); listas.MONOGRAFIA = `<div class="nav_registros">${lista}</div>`;
+  for (let i = 0; i < 14; i++) fichas[40 + i] = ficha('Obra de proba ' + i, `<div class="imagen_favorita">${mini(300 + i)}</div>` + grupo(900001, 'image', 'Copia dixital'));
+  await espiar(page);
+  await page.goto(site.url + '#screen=collections&code=MONOGRAFIA&title=Libros');
+  await expect(page.locator('.collection-work img').first()).toBeVisible();
+}
+test('a portada tocada voa á cabeceira da ficha e volve á súa tarxeta', async ({context, page}) => {
+  await coleccion(context, page);
+  const card = page.locator('.collection-work').nth(9);
+  await card.scrollIntoViewIfNeeded(); await expect(card.locator('img')).toHaveJSProperty('complete', true);
+  await page.waitForTimeout(500);
+  await card.tap();
+  const cover = page.locator('.record-cover');
+  await expect(cover).toBeVisible();
+  await expect(page.getByRole('button', {name: 'Abrir copia dixital'})).toBeVisible();
+  await expect.poll(() => page.evaluate(() => voos.length)).toBe(1);
+  await expect(page.locator('.cover-flight')).toHaveCount(0);
+  const [voo] = await page.evaluate(() => voos), box = await cover.boundingBox();
+  expect(voo.ms).toBe(420);
+  for (const [a, b] of [[voo.x, box.x], [voo.y, box.y], [voo.w, box.width], [voo.h, box.height]]) expect(Math.abs(a - b)).toBeLessThan(3);
+  await page.locator('.page-title .icon-button').tap();
+  await expect.poll(() => page.evaluate(() => voos.length)).toBe(2);
+  await expect(card).toBeInViewport();
+});
+test('da ficha ao visor e volta, cada portada volve ao seu sitio', async ({context, page}) => {
+  await coleccion(context, page);
+  await page.waitForTimeout(400); await page.locator('.collection-work').first().tap();
+  await expect(page.getByRole('button', {name: 'Abrir copia dixital'})).toBeVisible();
+  await page.waitForTimeout(500); await page.locator('.record-cover').tap();
+  await expect(page.locator('.native-viewer')).toBeVisible();
+  await page.waitForTimeout(500); await page.locator('.viewer-back').tap();
+  await expect(page.locator('.record-cover')).toBeVisible();
+  await page.waitForTimeout(500); await page.locator('.page-title .icon-button').tap();
+  await expect(page.locator('.collection-work')).toHaveCount(14);
+  await expect(page.locator('.cover-flight')).toHaveCount(0);
+});
+test('con teclado ou movemento reducido a portada non voa', async ({context, page}) => {
+  await coleccion(context, page);
+  await page.locator('.collection-work').first().focus(); await page.keyboard.press('Enter');
+  await expect(page.locator('.record-cover')).toBeVisible(); await page.waitForTimeout(300);
+  expect(await page.evaluate(() => voos.length)).toBe(0);
+  await page.emulateMedia({reducedMotion: 'reduce'}); await page.goBack();
+  await page.locator('.collection-work').nth(1).tap();
+  await expect(page.locator('.record-cover')).toBeVisible(); await page.waitForTimeout(300);
+  expect(await page.evaluate(() => voos.length)).toBe(0);
+});
