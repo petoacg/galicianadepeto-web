@@ -201,7 +201,7 @@ html[data-input=keyboard] body .native-search-field:focus-within{outline:2px sol
 /* Pantalla completa (29 nov): a franxa da cámara leva a mesma cor que a cabeceira e as
    cabeceiras fixas páranse debaixo dela; antes, ao baixar, o título quedaba baixo a cámara. */
 html:fullscreen .app:not(.reading)::after{content:'';position:fixed;top:0;left:0;right:0;height:var(--fullscreen-top);z-index:var(--z-edge);background:var(--surface);pointer-events:none}
-/* 14 dec (Pedro: «Franja igual que las barras»): in Inicio the «Instala a aplicación» band sits right under the camera strip; there it wears the bar colour, so cutout and band read as one, as in the viewer. Without full screen it keeps its own tone. */
+/* 14 dec: in Inicio the «Instala a aplicación» band sits right under the camera strip; there it wears the bar colour, so cutout and band read as one, as in the viewer. Without full screen it keeps its own tone. */
 html:fullscreen body .update-banner{background:var(--surface)}
 html:fullscreen body .update-banner .text-button{background:color-mix(in srgb,var(--primary) 8%,var(--surface))}
 /* 14 dec (full screen): reading, the strip over the cutout wears the reader bar, so bar and cutout read as one band
@@ -340,9 +340,9 @@ button.house-rec:active .house-rec-crop img{transform:scale(.985)}
 .native-viewer .zone-marks{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
 .native-viewer .zone-marks path{fill:none;vector-effect:non-scaling-stroke;stroke-linecap:square}
 .native-viewer .zone-marks .zone-area{stroke:none}
-/* The zone in the viewer: dashed (Pedro, 30 nov, night), full ochre since gaps thin the line out, over a
+/* The zone in the viewer: dashed (30 nov, night), full ochre since gaps thin the line out, over a
  * whole paper halo that lifts each dash off the print. Marking zones (admin) uses the very same line,
- * halo and dashes, no fill (Pedro, 30 nov), and the number: one mark for the whole feature. */
+ * halo and dashes, no fill (30 nov), and the number: one mark for the whole feature. */
 .native-viewer .zone-marks .zone-line{fill:none;stroke:var(--reco-mark);stroke-opacity:1;stroke-linecap:round;stroke-linejoin:round;animation:zone-line-in .26s var(--ease-out) both}
 @keyframes zone-line-in{from{opacity:0}}
 .native-viewer .zone-marks .zone-halo{fill:none;stroke:var(--reco-halo);stroke-opacity:.5;animation:zone-line-in .26s var(--ease-out) both}
@@ -356,8 +356,8 @@ button.house-rec:active .house-rec-crop img{transform:scale(.985)}
 .native-viewer .zone-draft .zone-halo{fill:none;stroke:var(--reco-halo);stroke-opacity:.5;stroke-width:4px}
 .native-viewer .zone-draw{position:absolute;inset:0;z-index:2;touch-action:none;cursor:crosshair}
 .native-viewer .zone-draft{position:absolute;border-radius:6px;background:none;pointer-events:none}
-/* The comment card: the admin's words and nothing else (Pedro, 30 nov, night). A tap on it or on the
- * page takes it away. Its letter is the one Pedro called perfect: 17/1.5, 400, --reco-voice. */
+/* The comment card: the admin's words and nothing else (30 nov, night). A tap on it or on the
+ * page takes it away. Its letter is the approved one: 17/1.5, 400, --reco-voice. */
 .native-viewer .guide-card{margin:0 4px;padding:14px 18px;border-bottom:1px solid var(--glass-rim);color:var(--ink);transition:opacity .32s var(--ease-drawer),transform .32s var(--ease-drawer)}@starting-style{.native-viewer .guide-card{opacity:0;transform:translateY(12px)}}
 @media (prefers-reduced-motion:reduce){@starting-style{.native-viewer .guide-card{transform:none}}}
 /* Reduced motion keeps a brief opacity cue for page/zone changes; keyboard navigation is immediate. */
@@ -516,7 +516,7 @@ html[data-input=keyboard] body .native-viewer .guide-card{animation:none!importa
 .crop-steps :is(select,button):focus-visible,.crop-steps-toggle:focus-visible,.crop-handle:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
 .crop-bar .text-button{flex:none;min-height:48px}
 
-/* Explorar: each entry's icon sits on the same tonal tile as Coleccións (6 dec, from Pedro's Pixel captures). */
+/* Explorar: each entry's icon sits on the same tonal tile as Coleccións (6 dec). */
 .explore .destination>:first-child{flex:none;display:grid;place-items:center;width:48px;height:48px;border-radius:var(--md-shape-md);background:var(--muted-surface);color:var(--primary)}
 /* A result with no OCR text has nothing to read beside it: a smaller thumbnail keeps the row compact. */
 /* (6 dec): a page with no text extract is one compact line, small thumbnail beside its label and actions, not a tall empty card. */
@@ -646,7 +646,7 @@ p{text-wrap:pretty}
 /* Auditoría 6 dec: one radius per control type. Every chip (filter, suggestion, choice) is the M3 8px; pills stay for buttons. */
 .search-form .native-chip,.catalogue-data .data-tabs .select-chip,.install-gate-language .select-chip{border-radius:var(--md-shape-sm)}
 /* Gardados, arquitectura A (6 dec): the shelf of cartafoles, the «Con nota» filter and a page that carries its own work line. */
-/* Redesign 13 dec (Pedro: «parece una lista apilada sin más»): a lead card with the last pages, then the cartafoles as one group with covers. */
+/* Redesign 13 dec: a lead card with the last pages, then the cartafoles as one group with covers. */
 .archive-saved .archive-folders.archive-shelf{display:flex;flex-direction:column;margin:16px 0 0;border:0}
 .archive-shelf-row.archive-shelf-lead{position:relative;min-height:0;padding:16px 8px 16px 16px;gap:12px;border-radius:var(--md-shape-lg);background:var(--surface-high);border:0}
 .archive-shelf-lead .archive-folder-row-name{gap:4px}

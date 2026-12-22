@@ -6,7 +6,7 @@ import {springFrames} from './spring';
 import {useLayer,useScrollLock,keyboardInput,useFadeOut} from './layers';
 
 /**
- * Overdrive A (12 dec, Pedro): «Recorte de prensa». What was cut lifts off the page where it was
+ * Overdrive A (12 dec): «Recorte de prensa». What was cut lifts off the page where it was
  * framed and settles in the middle as a newspaper clipping, its reference printed underneath, ready
  * to share or keep. It rises on a spring from the frame's own place and size (FLIP), so the eye
  * follows the piece of paper; nothing waits for it: the buttons work from the first frame.

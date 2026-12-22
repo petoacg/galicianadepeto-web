@@ -30,11 +30,11 @@ const trashIcon=<MaterialIcon name="delete" size={18}/>
 type Notice={kind:'saved'|'selected'|'removed';index:number;prev:Passage[];zone?:Passage}
 type Props={crop:(z:Passage)=>void;read?:Reader;page:Hit;area:HTMLElement;edit:boolean;hidden?:boolean;onNotice?:()=>void;onEdit:(v:boolean)=>void;onReady?:(ready:boolean)=>void}
 /**
- * 20 dec (Pedro, variant A «Un xesto»): the Mesa never turns into another card. The Subliñador button
+ * 20 dec (variant A): the Mesa never turns into another card. The Subliñador button
  * is a switch; while it is on, each drag on the paper draws a passage and saves it when the finger lifts.
  * A tap on a drawn passage selects it. What can be done with it (Citar, Quitar, Desfacer) is offered in
  * the aviso over the Mesa, which moves nothing. The page never moves or zooms by itself.
- * 20 dec, after Pedro's video: the switch only turns off when the person turns it off (the pen, Atrás,
+ * 20 dec: the switch only turns off when the person turns it off (the pen, Atrás,
  * Escape or another page). Saving or removing used to turn it off, and the next touch fell on the viewer.
  */
 /** Movement under this many CSS px is still a tap: a finger trembles. */

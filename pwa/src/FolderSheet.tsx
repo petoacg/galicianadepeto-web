@@ -140,8 +140,8 @@ export function BottomSheet({label,onClose,onReopen,beforeClose,children,tall=fa
  * folder whose name is still in the field: tapping it must never lose what was typed.
  */
 /**
- * The cartafoles as Gardados shows them (14 dec, Pedro: «cambiar completamente el concepto como se hizo en
- * la pestaña Gardados»): one rounded block, each cartafol with the newest page it holds as its cover and the
+ * The cartafoles as Gardados shows them (14 dec, the same idea as the
+ * Gardados tab): one rounded block, each cartafol with the newest page it holds as its cover and the
  * amber folder as a stamp, its count below the name, and its subcartafoles folded behind a 48 dp toggle on the
  * trailing side. «Gardar en» and «Mover a…» share it, so the two sheets read like the shelf they file into.
  */
@@ -169,7 +169,7 @@ export function FolderSheet({hit,hits,onClose,onConfirmed}:{hit?:Hit;hits?:Hit[]
  const [folders,setFolders]=useState<string[]>([]),[selected,setSelected]=useState<string[]>([]),[draft,setDraft]=useState(''),[adding,setAdding]=useState(false),[parent,setParent]=useState(''),[error,setError]=useState(''),[fresh,setFresh]=useState(''),[picking,setPicking]=useState(false),[shelf,setShelf]=useState<Shelf>({hits:[],folderMap:{}}),[open,setOpen]=useState<string[]>([]);
  const [note,setNote]=useState<string|null>(null),[writing,setWriting]=useState(false),[savingFolder,setSavingFolder]=useState(false);
  const field=useRef<HTMLInputElement>(null),addForm=useRef<HTMLFormElement>(null);
- // With the keyboard up the sheet is shorter: keep the new folder's «Crear» in sight (Pedro's video, 30 nov).
+ // With the keyboard up the sheet is shorter: keep the new folder's «Crear» in sight (30 nov).
  useEffect(()=>{if(!adding)return;const show=()=>addForm.current?.scrollIntoView({block:'end'});const vv=window.visualViewport;vv?.addEventListener('resize',show);const t=setTimeout(show,350);return()=>{vv?.removeEventListener('resize',show);clearTimeout(t)}},[adding]);
  useEffect(()=>{let alive=true;void store.snapshot().then(s=>{if(!alive)return;const list=treeOrder(s.folders);setFolders(list);setShelf({hits:s.hits,folderMap:s.folderMap});let now:string[]=[];if(hit){now=(s.folderMap[hitKey(hit)]??[]).filter(n=>!same(n,ARCHIVADOR));setSelected(now);latest.current=now;committed.current=now;setNote(Object.hasOwn(s.notes,hitKey(hit))?s.notes[hitKey(hit)]:hit.note??'')}
   // Open only the branches that lead to a ticked cartafol or to the one in use: nothing chosen is ever folded out of sight.
@@ -179,7 +179,7 @@ export function FolderSheet({hit,hits,onClose,onConfirmed}:{hit?:Hit;hits?:Hit[]
  const newButton=useRef<HTMLButtonElement>(null),wasAdding=useRef(false);
  useEffect(()=>{if(adding)field.current?.focus();else if(wasAdding.current)newButton.current?.focus();wasAdding.current=adding},[adding]);
  const on=(name:string)=>selected.some(n=>same(n,name));
- // F3 (0.6.70, Pedro: «Marcas al momento»): every tick is stored as it is made, like Gmail's
+ // F3 (0.6.70): every tick is stored as it is made, like Gmail's
  // labels. Nothing waits for a button, so closing the sheet never loses a choice.
  const latest=useRef<string[]>([]),committed=useRef<string[]>([]),changed=useRef(false),queue=useRef<Promise<void>>(Promise.resolve()),queued=useRef(0),sequence=useRef(0),queueFailed=useRef(false);
  const refreshShelf=async()=>{
@@ -237,7 +237,7 @@ export function FolderSheet({hit,hits,onClose,onConfirmed}:{hit?:Hit;hits?:Hit[]
   </label>};
  const tick=(n:string,tone='')=><input id={checkId(n,tone)} type="checkbox" className="m3-checkbox shelf-tick" aria-label={tone?tr(`${leafOf(n)} (cartafol actual)`,`${leafOf(n)} (carpeta actual)`):undefined} checked={on(n)} onChange={()=>toggle(n)}/>;
  const pages=hit?[hit]:many.slice(0,3);
- // 14 dec (Pedro: «hacer una nota de referencia también significa organizar»): one page is organised in one place, its Nota and its cartafoles together.
+ // 14 dec: one page is organised in one place, its Nota and its cartafoles together.
  const title=hit?tr('Organizar','Organizar'):tr('Gardar en','Guardar en');
  return <><BottomSheet label={title} onClose={finish} beforeClose={savePending} fixed>{close=><>
   {/* The page itself heads the sheet, as a clipping on the shelf: what is being filed, and that it is already in «Todo o gardado». «Feito» closes it where the thumb is, as the handle does. */}
@@ -248,7 +248,7 @@ export function FolderSheet({hit,hits,onClose,onConfirmed}:{hit?:Hit;hits?:Hit[]
   </div>
   {hit&&note!==null&&<button type="button" className={'shelf-note'+(note?' filled':'')} onClick={()=>setWriting(true)}><MaterialIcon name="notes" size={24}/><span className="shelf-name"><span>{tr('Nota de referencia','Nota de referencia')}</span><small>{note||tr('Engade o achado, nomes ou unha pista para seguir','Añade el hallazgo, nombres o una pista para seguir')}</small></span><span className="shelf-note-action">{note?tr('Editar','Editar'):tr('Engadir','Añadir')}</span></button>}
   <div className="shelf-always">{/* 17 dec (critique F12): the outline vieira, as on the tab and the shelf; not an archive box */}<ShellIcon size={24} selected={false} still/><span className="shelf-name"><span>{tr('Todo o gardado','Todo lo guardado')}</span><small>{bulk?tr('Cada cartafol que marques recibe as páxinas ao momento.','Cada carpeta que marques recibe las páginas al momento.'):tr('Sempre está aquí. Cada cambio gárdase ao momento.','Siempre está aquí. Cada cambio se guarda al momento.')}</small></span><MaterialIcon name="check" size={24}/></div>
-  {/* 14 dec (Pedro, «Engadir a Conde»): the cartafol you are working in (open now or in the last half hour) leads, one tap away. */}
+  {/* 14 dec: the cartafol you are working in (open now or in the last half hour) leads, one tap away. */}
   {current&&<div className="shelf-current shelf-row">{pick(current,' current')}{tick(current,' current')}</div>}
   <div className="archive-shelf-head shelf-sheet-section"><h3>{tr('Cartafoles','Carpetas')}</h3>{!adding&&<button type="button" ref={newButton} className="text-button" aria-label={tr('Novo cartafol','Nueva carpeta')} onClick={()=>setAdding(true)}><MaterialIcon name="create_new_folder" size={18}/>{tr('Novo','Nueva')}</button>}</div>
   {adding&&<form ref={addForm} className="folder-sheet-add" onSubmit={e=>{e.preventDefault();void add()}}>
@@ -267,7 +267,7 @@ export function FolderSheet({hit,hits,onClose,onConfirmed}:{hit?:Hit;hits?:Hit[]
 }
 
 /**
- * «Mover a…» (14 dec, Pedro's video: the menu ran off the top of the screen, covered the rows it was moving
+ * «Mover a…» (14 dec: the menu ran off the top of the screen, covered the rows it was moving
  * and made the list jump): a sheet like «Gardar en». It says what moves and where it is now; «Primeiro nivel»
  * leads when the cartafol is inside another; the rest is the shelf, its branches folded, the one it lives in
  * marked «Está aquí» and not tappable. One tap on a destination moves it and closes the sheet.

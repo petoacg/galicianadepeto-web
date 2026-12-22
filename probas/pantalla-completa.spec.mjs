@@ -110,7 +110,7 @@ test('saír de «quiet» co teclado: sen animación e co foco na páxina', async
   await context.close();
 });
 
-// Pedro, 14 dic («1»): xusto despois de xirar, a páxina que chega aínda entra dende un lado; un dedo que pousaba ao seu
+// 14 dic: xusto despois de xirar, a páxina que chega aínda entra dende un lado; un dedo que pousaba ao seu
 // carón caía en .viewer e o navegador cancelaba o xesto. Agora a capa da páxina que sae pásalle o toque ao visor.
 for (const quiet of [false, true]) test(`un deslizamento xusto despois de xirar a páxina non se perde${quiet ? ' (quiet)' : ''}`, async ({browser}) => {
   const {context, page, centro: [cx, cy]} = await abrirVisor(browser);
@@ -133,7 +133,7 @@ async function abrirInicio(browser, {theme = 'dark', android = false} = {}) {
   return {context, page};
 }
 
-// Pedro, 14 dic («Franja igual que las barras»): en Inicio, a pantalla completa del navegador, la franja «Instala a aplicación»
+// 14 dic: en Inicio, a pantalla completa del navegador, la franja «Instala a aplicación»
 // leva a cor da franxa da cámara; sen pantalla completa conserva o seu ton.
 for (const theme of ['dark', 'light']) test(`Inicio a pantalla completa (${theme}): a franja de instalar leva a cor da franxa da cámara`, async ({browser}) => {
   const {context, page} = await abrirInicio(browser, {theme});

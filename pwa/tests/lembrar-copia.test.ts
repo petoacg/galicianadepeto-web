@@ -28,7 +28,7 @@ test('tras la copia: fecha y sin aviso; un gardado nuevo vuelve a avisar',()=>{
  assert.equal(backupStatus(prefs([1,2]),lastBackup(),now).pending,'Hai gardados novos que aínda non están en ningunha copia.')
  const conNota=prefs([1],{notes_json:jsonPref({'123|1':'Nota inventada'})})
  assert.ok(backupStatus(conNota,lastBackup(),now).pending,'una nota nueva también cuenta')
- const conCartafol=prefs([1],{fav_folders:jsonPref(['Conde'])})
+ const conCartafol=prefs([1],{fav_folders:jsonPref(['Cine'])})
  assert.ok(backupStatus(conCartafol,lastBackup(),now).pending,'un cartafol nuevo también cuenta')
 })
 

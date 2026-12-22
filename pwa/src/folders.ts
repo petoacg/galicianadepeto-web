@@ -24,7 +24,7 @@ export function withParents(names:string[]):string[]{
  return out;
 }
 /** The folders directly inside `parent` ('' is the top), the general one never among them, in the order
- * they are kept (14 dec, Pedro: «que no se cambie el orden de las carpetas ya fijo»; Reorganizar changes it). */
+ * they are kept (14 dec; only Reorganizar changes it). */
 export function childrenOf(names:string[],parent:string):string[]{
  return withParents(names).filter(n=>!isArchivador(n)&&same(parentOf(n),parent));
 }

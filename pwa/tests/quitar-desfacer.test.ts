@@ -9,7 +9,7 @@ const b={title:'Diario B',path:'902',position:2,snippets:['Texto'],savedQuery:'G
 test('quitar páxinas coas notas e desfacer devolve páxinas, notas e cartafoles',async()=>{
  await store.toggleSaved(a);await store.toggleSaved(b)
  await store.saveNote(a,'Nota da páxina A')
- await store.createFolder('Conde');await store.setFolders(a,['Conde'])
+ await store.createFolder('Cine');await store.setFolders(a,['Cine'])
  const before=(await store.snapshot()).hits.filter(h=>[a,b].some(p=>hitKey(p as any)===hitKey(h)))
  await store.removeSaved(before.map(hitKey as any),true)
  let s=await store.snapshot()
@@ -18,7 +18,7 @@ test('quitar páxinas coas notas e desfacer devolve páxinas, notas e cartafoles
  s=await store.snapshot()
  assert.equal(s.hits.length,2)
  assert.equal(s.notes[hitKey(a as any)],'Nota da páxina A')
- assert.deepEqual(s.folderMap[hitKey(a as any)],['Conde'])
+ assert.deepEqual(s.folderMap[hitKey(a as any)],['Cine'])
 })
 
 test('desfacer non pisa unha nota máis nova nin duplica unha páxina que volveu a gardarse',async()=>{

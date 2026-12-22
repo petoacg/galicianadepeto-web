@@ -91,7 +91,7 @@ export function setAdminKey(key:string){try{if(key)localStorage.setItem(ADMIN,ke
 
 // What the admin marks on each page, before publishing: zones, a crop of the first one for the
 // card in Inicio, and whether the whole publication is meant. In this browser only, like the key.
-// The order Pedro gives them with the arrows in Axustes: keys of Gardados. A page added to the folder
+// The order the admin gives them with the arrows in Axustes: keys of Gardados. A page added to the folder
 // later, and so not in this list yet, comes first, as it always did (the newest saved first).
 const ORDER='gdp-reco-order';
 function recoOrder():string[]{try{const v=JSON.parse(localStorage.getItem(ORDER)||'[]');return Array.isArray(v)?v.filter((k):k is string=>typeof k==='string'):[]}catch{return []}}

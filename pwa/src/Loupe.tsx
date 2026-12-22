@@ -2,7 +2,7 @@ import {useLayoutEffect,useRef,useState} from 'react';
 import type {MutableRefObject} from 'react';
 
 /**
- * Overdrive C (12 dec, Pedro): the reading loupe. While a finger rests on the page, a round lens
+ * Overdrive C (12 dec): the reading loupe. While a finger rests on the page, a round lens
  * above it shows the print 2.2 times larger, the search marks included, so old small type can be
  * read without zooming the whole page. It follows the finger frame by frame and goes the moment the
  * finger lifts. It is drawn from the page already on screen: nothing is fetched, nothing waits.

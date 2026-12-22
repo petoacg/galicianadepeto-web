@@ -1,4 +1,4 @@
-// Reglas de gusto de Pedro (DESIGN.md › Letra y Color): nunca cursiva ni brillo en el texto.
+// Reglas de gusto (DESIGN.md › Letra y Color): nunca cursiva ni brillo en el texto.
 import {test, expect} from '@playwright/test';
 import {readFileSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
@@ -20,7 +20,7 @@ test('barra de estado do iPhone opaca, nunca black-translucent', () => {
     expect(readFileSync(fileURLToPath(new URL(file, import.meta.url)), 'utf8')).not.toMatch(/black-translucent/);
 });
 
-// DESIGN.md › Espazo: todo bloque dunha pantalla empeza na marxe de 20 px; a reixa de obras tamén (Pedro, 12 dec: «Alinear la rejilla»).
+// DESIGN.md › Espazo: todo bloque dunha pantalla empeza na marxe de 20 px; a reixa de obras tamén (12 dec).
 test('a reixa dunha colección aliña co buscador', async ({page, context}) => {
   const {serve} = await import('./servidor.mjs');
   const {simulate} = await import('./galiciana.mjs');
@@ -38,7 +38,7 @@ test('a reixa dunha colección aliña co buscador', async ({page, context}) => {
   } finally { await site.close(); }
 });
 
-// DESIGN.md › colors › primary-action: en escuro, o texto do botón principal é grafito (#212425), non azul mariño (Pedro, 20 dec).
+// DESIGN.md › colors › primary-action: en escuro, o texto do botón principal é grafito (#212425), non azul mariño (20 dec).
 test('botón principal escuro: texto grafito sobre celeste', async ({page, context}) => {
   const {serve} = await import('./servidor.mjs');
   const {simulate} = await import('./galiciana.mjs');

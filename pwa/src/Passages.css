@@ -1,4 +1,4 @@
-/* 20 dec (Pedro, variant A): the Subliñador is a switch inside the Mesa; the card keeps its size and the
+/* 20 dec (variant A): the Subliñador is a switch inside the Mesa; the card keeps its size and the
    page its place. While it is on, the button is filled and the label over the page number says what to do. */
 .native-viewer .research-tools .pen[aria-pressed=true],.pdf-reader-controls .research-tools .pen[aria-pressed=true]{background:var(--primary);color:var(--surface)}
 .native-viewer .desk-name.drawing-hint{color:var(--primary)}

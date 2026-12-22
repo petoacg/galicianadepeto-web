@@ -1,5 +1,5 @@
 /**
- * Axustes › Tema: dark unless the user picks light or «Como o teléfono» (Pedro, 9 dec: start dark by default).
+ * Axustes › Tema: dark unless the user picks light or «Como o teléfono» (9 dec: start dark by default).
  * The choice is a data-theme on <html>; app.css keys its light palette on it.
  */
 export type Theme = 'system' | 'light' | 'dark';

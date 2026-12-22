@@ -19,7 +19,7 @@
 .archive-shelf-group>.archive-shelf-row .archive-folder-row-name>span{font-weight:500}
 .archive-shelf-group>.archive-shelf-row:active:not(:disabled){transform:none;background:color-mix(in srgb,var(--ink) 7%,transparent)}
 @media (hover:hover) and (pointer:fine){.archive-shelf-group>.archive-shelf-row:hover{background:color-mix(in srgb,var(--ink) 4%,transparent)}}
-/* 14 dic (Pedro: «o mesmo estilo de bloque dentro de cada cartafol»): os subcartafoles, no bloque do estante, coa súa
+/* 14 dic: os subcartafoles, no bloque do estante, coa súa
    miniatura e o seu despregable; cada obra, un bloque coas súas páxinas dentro. */
 .archive-shelf-head:first-child{margin-top:4px}
 .archive-saved .archive-folders.archive-tree-block{margin:0;border:1px solid var(--outline);border-radius:var(--md-shape-lg);background:var(--surface);overflow:hidden}
@@ -130,7 +130,7 @@
 .row-arrows[data-idle]{visibility:hidden}
 /* 13 dec F13: a group label belongs to the actions under it: more room above than below. */
 .viewer-actions>h3{margin:16px 0 4px}
-/* 13 dec F14 (Pedro: «Vieira con color»): in the results the unsaved vieira is drawn in the primary ink, so it reads as the first action beside «Nota», not as a disabled grey. */
+/* 13 dec F14: in the results the unsaved vieira is drawn in the primary ink, so it reads as the first action beside «Nota», not as a disabled grey. */
 /* 13 dec F15: the label of these text buttons lines up with the sentence above (the button keeps its touch padding). */
 .search-screen :is(.result-empty-guide,.result-broaden){margin-inline-start:-8px}
 /* 13 dec F16. */
@@ -158,13 +158,13 @@
 /* 13 dic: o botón de buscar de Inicio afúndese co mesmo tempo ca todos (160 ms). */
 .native-search-field>.icon-button.home-search-go{transition-duration:.16s}
 @media (prefers-reduced-motion:reduce){.native-search-field>.icon-button.home-search-go:active{transform:translateY(-50%)}}
-/* 13 dic (Pedro aprobou): nas pantallas táctiles as barras son opacas, da mesma cor. O desenfoque
+/* 13 dic: nas pantallas táctiles as barras son opacas, da mesma cor. O desenfoque
    recalculábase en cada fotograma do scroll e daba tirones en Android. Os filetes que separan a barra
    do contido quedan. Co rato segue o material translúcido. */
 @media (pointer:coarse){
  :is(.page-title,.archive>.archive-section-bar,.tab-root-bar,.bottom-nav){background:var(--surface);-webkit-backdrop-filter:none;backdrop-filter:none}
  @media (min-width:600px){:is(.page-title,.archive>.archive-section-bar,.tab-root-bar){border-image:linear-gradient(var(--surface) 0 0) fill 0/0/0 100vmax}}
- /* 14 dic (captura de Pedro, app instalada): as regras da app instalada e da pantalla completa son máis concretas e deixaban o 82 %. */
+ /* 14 dic (app instalada): as regras da app instalada e da pantalla completa son máis concretas e deixaban o 82 %. */
  html:not(:fullscreen) body .bottom-nav{background:var(--surface)}
  html:fullscreen .app:not(.reading)::after{background:var(--surface);-webkit-backdrop-filter:none;backdrop-filter:none}
 }
@@ -184,8 +184,8 @@
 .native-viewer .restore-controls:active{transform:scale(.97)}
 @media (prefers-reduced-motion:reduce){.native-viewer .restore-controls:active{transform:none}}
 @starting-style{.native-viewer .restore-controls{opacity:0}}
-/* 14 dic (Pedro, «Engadir a Conde»): na folla «Gardar en», o cartafol no que estás traballando vai primeiro, nunha fila tonal, a un toque. */
-/* 14 dic (Pedro: «todas las carpetas con el mismo formato»): as mesmas pezas en todas as vistas de Gardados,
+/* 14 dic: na folla «Gardar en», o cartafol no que estás traballando vai primeiro, nunha fila tonal, a un toque. */
+/* 14 dic: as mesmas pezas en todas as vistas de Gardados,
    como en Resultados: o número enriba; debaixo «Con nota», «Orde» e, ao final, «Seleccionar». */
 .archive-saved .archive-sort-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"count count select" "chip tools tools";align-items:center;gap:4px 12px;min-height:0}
 .archive-saved .archive-sort-row>.archive-count{grid-area:count}
@@ -199,7 +199,7 @@
 .archive-saved .archive-page-actions>.archive-page-label{flex:1 1 100%;min-width:0}
 .archive-saved .archive-page-actions>.archive-item-menu{display:flex;align-items:center;flex:1 1 100%;margin:4px 0 -8px -12px}
 .archive-saved .archive-page-actions>.archive-item-menu>.icon-button:last-of-type{margin-inline-start:auto}
-/* 14 dic (Pedro: «añada la opción de reorganizar y mover las carpetas arriba, abajo o dentro de otras»): «Reorganizar»
+/* 14 dic: «Reorganizar»
    no título do nivel; mentres, cada fila deixa de abrir o cartafol e leva ↑ ↓ e «Mover a…». A orde gardada non se move soa. */
 .archive-shelf-tools{display:flex;align-items:center;gap:4px;margin-inline-end:-8px}
 .archive-shelf-head .archive-shelf-tools>.text-button{margin-inline-end:0}
@@ -286,7 +286,7 @@ html[data-input=keyboard] body .native-search-field:focus-within:not(:has(input:
 /* 17 dec (critique F11): the year button no longer stretches and centres its icon 17 px in; the icon starts on the 20 px margin. */
 .catalogue-year-row>.catalogue-year{flex:none;justify-content:flex-start;padding-inline:8px;margin-inline-start:-8px}
 .error .offline-note{font:var(--md-body-m);color:var(--muted);margin-top:-4px}
-/* «Organizar» (14 dec, Pedro): one page, its Nota and its cartafoles in one sheet. The sheet keeps one height
+/* «Organizar» (14 dec): one page, its Nota and its cartafoles in one sheet. The sheet keeps one height
    however many cartafoles there are (its list scrolls inside) and closes with «Feito» in its fixed head. */
 .m3-sheet.fixed{height:min(78dvh,calc(100dvh - 72px))}
 .m3-sheet.fixed .m3-sheet-body{flex:1}
@@ -492,7 +492,7 @@ html[data-input=keyboard] body .native-about details.about-preference>.about-dis
 .passage-layer i:before{content:'';position:absolute;top:-2px;left:-13px;border:6px solid transparent;border-left:9px solid var(--passage-line);filter:drop-shadow(0 0 1px white)}
 .passage-layer i.pin{border:none}
 .passage-layer i.pin:before{top:-6px;left:-10px}
-/* 20 dec (Pedro's video): under the pen the passages keep their fill, so what a tap would take is seen; the selected one adds its outline. */
+/* 20 dec: under the pen the passages keep their fill, so what a tap would take is seen; the selected one adds its outline. */
 .passage-layer.editing i:not(.pin){background:var(--passage-fill)}
 .passage-layer.editing .selected:not(.pin){outline:1px solid var(--passage-line)}
 /* The stroke being drawn: written straight from the pointer, without a render per move. */

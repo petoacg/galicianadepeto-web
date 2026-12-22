@@ -767,7 +767,7 @@
     const listing = code === 'FOTOS' ? 'https://www.galiciana.gal/arpadhub/es/' : base;
     const filter = code === 'FOTOS' ? {busq_tipodoc:'Ilustraciones y Fotos',descrip_tipodoc:'Ilustraciones y Fotos',...(q?{busq_general:q}:{})}
       : {busq_secbib:code || '',descrip_secbib:section?.title || '',presentacion:'mosaico',
-         // 12 dec (Pedro): a collection opened without a search shows only works with a digital copy, as the search
+         // 12 dec: a collection opened without a search shows only works with a digital copy, as the search
          // already does; «Libros e monografías» otherwise opened on a wall of entries with nothing to read.
          busq_objetosmultimedia:'true'};
     const post = !p.get('url') && q && code !== 'FOTOS' && section;

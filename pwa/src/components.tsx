@@ -70,7 +70,7 @@ function SvgIcon({name,size=24}:{name:string;size?:number}){return <svg classNam
 /** heading=false where the page has its own h1 (Inicio uses the bar's «Galiciana de Peto» as its h1). */
 /**
  * A row that scrolls sideways (Recomendacións, Tal día) keeps its place for the whole visit: open a card,
- * come back, and the row is where it was (Pedro, 30 nov). Returns the ref for the row; `ready` is true
+ * come back, and the row is where it was (30 nov). Returns the ref for the row; `ready` is true
  * once its cards are there, so the place is put back when there is something to scroll.
  */
 const rowPlaces=new Map<string,number>();
@@ -92,15 +92,15 @@ export function RowArrows({row,label}:{row:React.RefObject<HTMLDivElement|null>;
 export function TabRootBar({title,children,heading=true}:{title:string;children?:ReactNode;heading?:boolean}){return <header className="tab-root-bar"><span className="tab-root-mark" aria-hidden="true"><ShellIcon size={24}/></span>{heading?<h1>{title}</h1>:<p className="tab-root-title">{title}</p>}{children}</header>}
 export function PageTitle({title,onBack,children}:{title:string;onBack?:()=>void;children?:ReactNode}){return <header className="page-title">{onBack&&<button className="icon-button" onClick={onBack} aria-label={'Atrás'}><MaterialIcon name="arrow_back" filled/></button>}<h1>{title}</h1>{children}</header>}
 /** remote: Galiciana failed, not the reader (13 dec night, F13): neutral ink, an icon, and the reassurance that nothing of theirs was lost. Red stays for the reader's own actions. */
-/** «Copiar detalles do erro»: what a person needs to tell Pedro what failed (version, how the app runs, the text shown and the technical one), and nothing of what they read or searched. */
+/** «Copiar detalles do erro»: what a person needs to pass on about what failed (version, how the app runs, the text shown and the technical one), and nothing of what they read or searched. */
 export function CopyErrorDetails({shown}:{shown:string}){
  const [state,setState]=useState<'idle'|'done'|'failed'>('idle');
  const copy=async()=>{const f=lastFailure(),standalone=typeof matchMedia!=='undefined'&&matchMedia('(display-mode: standalone)').matches;
-  const lines=['Galiciana de Peto '+APP_VERSION,new Date().toISOString(),(standalone?'app instalada':'navegador')+' · '+navigator.userAgent,'Mostrado: '+shown,/* 14 dec (Pedro's copy from Índices had no «Técnico»): a screen may word the failure its own way; the technical text of the failure just before still goes with it. */...(f&&f.raw&&(f.shown===shown||Date.now()-f.at<120000)?[...(f.shown!==shown?['Aviso: '+f.shown]:[]),'Técnico: '+f.raw]:[])];
+  const lines=['Galiciana de Peto '+APP_VERSION,new Date().toISOString(),(standalone?'app instalada':'navegador')+' · '+navigator.userAgent,'Mostrado: '+shown,/* 14 dec (a copy from Índices had no «Técnico»): a screen may word the failure its own way; the technical text of the failure just before still goes with it. */...(f&&f.raw&&(f.shown===shown||Date.now()-f.at<120000)?[...(f.shown!==shown?['Aviso: '+f.shown]:[]),'Técnico: '+f.raw]:[])];
   try{await navigator.clipboard.writeText(lines.join('\n'));setState('done')}catch{setState('failed')}
   setTimeout(()=>setState('idle'),3000)};
  return <button type="button" className="text-button copy-error-details" onClick={()=>void copy()}>{state==='done'?'Detalles copiados':state==='failed'?tr('Non se puido copiar','No se pudo copiar'):tr('Copiar detalles do erro','Copiar detalles del error')}</button>}
-/** 17 dec (critique F3, Pedro: «Sí, F3»): a saved page that cannot be seen offline says so and what is safe, and offers its note;
+/** 17 dec (critique F3): a saved page that cannot be seen offline says so and what is safe, and offers its note;
  * «Abrir Gardados» would take the reader back where they came from, to a picture that is not on the device either. */
 export type SavedOffline={line:string;note?:()=>void};
 export function Status({loading,error,retry,remote=false,saved}:{loading?:boolean;error?:string;retry?:()=>void;remote?:boolean;saved?:SavedOffline}){const savedOff=!!error&&!!saved&&offline(error);return <>{loading&&<ListSkeleton/>}{error&&<div className={'error'+(remote?' remote-error':'')} role="alert">{remote?<p><CloudOff size={18} aria-hidden="true"/><span>{error}<small>{savedOff?saved!.line:offline(error)?tr('Os teus Gardados ábrense sen conexión.','Tus Guardados se abren sin conexión.'):tr('O que gardaches segue aquí.','Lo que guardaste sigue aquí.')}</small></span></p>:<p>{error}</p>}{retry&&<button className="button secondary" onClick={retry}>{'Reintentar'}</button>}{savedOff?saved!.note&&<button type="button" className="text-button offline-way-out" onClick={saved!.note}><MaterialIcon name="notes" size={18}/>{tr('Ver a nota','Ver la nota')}</button>:<OfflineWayOut error={error}/>}<CopyErrorDetails shown={error}/></div>}</>}

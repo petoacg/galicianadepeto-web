@@ -528,7 +528,7 @@ test('una obra que solo está en PDF se lee y se amplía en el visor', async ({a
   await expect(second).toBeVisible();
   expect(await second.evaluate(el => el.getContext('2d').getImageData(10, 10, 1, 1).data[0])).toBeGreaterThan(160);
   await page.locator('.viewer-header').getByRole('button',{name:'Gardar páxina'}).click();
-  // 20 dec (Pedro): the aviso of the vieira offers only «Organizar»; the Subliñador is always in sight.
+  // 20 dec: the aviso of the vieira offers only «Organizar»; the Subliñador is always in sight.
   await expect(page.locator('.m3-snackbar').getByRole('button',{name:'Subliñador'})).toHaveCount(0);
   await page.locator('.research-tools .pen').click();
   const sheet=await page.locator('.pdf-paper .passage-layer.editing').boundingBox();

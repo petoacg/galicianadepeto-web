@@ -46,7 +46,7 @@
 .explore h1{line-height:calc(var(--native-lh-proportional, 0) * var(--sp-34, 2.125rem) * 1.176470588235294 + var(--native-lh-independent, 1) * var(--sp-40, 2.5rem));font-weight:700;letter-spacing:0;margin:0 0 8px}
 .explore>p{font-size:var(--sp-16, 1rem);line-height:calc(var(--native-lh-proportional, 0) * var(--sp-16, 1rem) * 1.5 + var(--native-lh-independent, 1) * var(--sp-24, 1.5rem));letter-spacing:var(--sp-0_1, 0.00625rem);margin:0 0 32px}
 .explore .destination{gap:20px;padding:24px 0;border-color:var(--outline)}
-/* Explorar sits in the middle of the room between its title bar and the tab bar, not stuck to the top (Pedro, 30 nov, night):
+/* Explorar sits in the middle of the room between its title bar and the tab bar, not stuck to the top (30 nov, night):
  * the free height is shared out above and below the four entries. Only this screen; the rest scroll from the top. */
 .app:has(>main>.content.explore){display:flex;flex-direction:column}
 .app:has(>main>.content.explore)>main{flex:1;display:flex;flex-direction:column}

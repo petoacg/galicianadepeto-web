@@ -1,4 +1,4 @@
-// Pedro, 14 dic: «en el visor cuando se retrocede tras el zoom se generan paginaciones raras o repetidas».
+// 14 dic: ao retroceder despois do zoom repetíanse páxinas.
 // Atrás desde a pantalla completa só sae dela e queda na páxina que se le; nunca volve a unha páxina xa deixada.
 import {test, expect} from '@playwright/test';
 import {fileURLToPath} from 'node:url';

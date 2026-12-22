@@ -1,4 +1,4 @@
-// Pedro, 14 dic: «Engadir a Conde» saía por unha regra que non se vía. O aviso é sempre «Páxina gardada · Organizar»,
+// 14 dic: «Engadir a [cartafol]» saía por unha regra que non se vía. O aviso é sempre «Páxina gardada · Organizar»,
 // e na folla «Gardar en» o cartafol no que estás traballando vai primeiro, a un toque, sen repetirse debaixo.
 import {test, expect} from '@playwright/test';
 import {fileURLToPath} from 'node:url';
@@ -42,20 +42,20 @@ test('gardar despois de estar nun cartafol ofrece Organizar, co cartafol actual 
   await expect(page.getByRole('button', {name: /^Quitar de Gardados/}).first()).toBeVisible();
   await page.goto(site.url + '#screen=saved');
   await page.getByRole('button', {name: 'Novo cartafol', exact: true}).click();
-  await page.getByRole('alertdialog').getByRole('textbox').fill('Conde');
+  await page.getByRole('alertdialog').getByRole('textbox').fill('Cine');
   await page.getByRole('alertdialog').getByRole('button', {name: 'Crear'}).click();
-  await page.locator('.archive-shelf-row', {hasText: 'Conde'}).click(); await expect(page).toHaveURL(/folder=Conde/);
+  await page.locator('.archive-shelf-row', {hasText: 'Cine'}).click(); await expect(page).toHaveURL(/folder=Cine/);
   await page.goto(site.url + resultados); await expect(page.locator('.hit').first()).toBeVisible();
   await page.getByRole('button', {name: /^Gardar páxina/}).first().click();
   await expect(page.getByRole('button', {name: 'Organizar', exact: true})).toBeVisible();
   await expect(page.getByRole('button', {name: /^Engadir a/})).toHaveCount(0);
   await page.getByRole('button', {name: 'Organizar', exact: true}).click();
-  const actual = page.getByRole('checkbox', {name: 'Conde (cartafol actual)'});
+  const actual = page.getByRole('checkbox', {name: 'Cine (cartafol actual)'});
   await actual.check(); await expect(actual).toBeChecked();
-  await expect(page.locator('.shelf-sheet-group .shelf-pick', {hasText: 'Conde'})).toHaveCount(0);
+  await expect(page.locator('.shelf-sheet-group .shelf-pick', {hasText: 'Cine'})).toHaveCount(0);
 });
 
-// 17 dec: a única excepción, decidida por Pedro: a primeira vez que se garda algo, o aviso di onde queda
+// 17 dec: a única excepción: a primeira vez que se garda algo, o aviso di onde queda
 // («A túa primeira páxina. Está en Gardados · Organizar»); desde a segunda, «Páxina gardada · Organizar».
 test('o primeiro gardado di onde queda; os seguintes, «Páxina gardada»', async ({page, context}) => {
   await simulate(context, []);

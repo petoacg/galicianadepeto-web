@@ -3,7 +3,7 @@ import {fileURLToPath} from 'node:url';
 import {serve} from './servidor.mjs';
 import {obra, simulate} from './galiciana.mjs';
 
-// 20 dec (Pedro's video): the pen stays on until the person turns it off; a trembling tap draws nothing;
+// 20 dec: the pen stays on until the person turns it off; a trembling tap draws nothing;
 // the passages stay visible under the pen; a tap takes the smallest box under it; a stroke is never lost.
 const root=fileURLToPath(new URL(process.env.GDP_SITE??'../',import.meta.url));
 let site;

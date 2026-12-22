@@ -23,7 +23,7 @@ export function printedLabel(label?:string|null):string|undefined{const l=String
 export function knownLabel(path:string,position:number):string|undefined{return printedLabel(cachedWork(path)?.pages?.find((p:any)=>p.position===position)?.label)}
 
 /**
- * Pedro, 9 dec: a page is named by the number printed on it, which is the one a researcher cites;
+ * 9 dec: a page is named by the number printed on it, which is the one a researcher cites;
  * the image follows when the two differ: «Páxina 9 · imaxe 11». Without a printed number, the image's.
  * `position` may still be unknown (a result whose index is on its way): then only the printed number.
  */

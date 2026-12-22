@@ -174,7 +174,7 @@ html body .m3-sheet .viewer-actions .destination{display:flex;align-items:center
 .m3-sheet .viewer-help dt{margin:12px 0 0;font-size:var(--sp-14,.875rem);line-height:var(--sp-20,1.25rem);color:var(--ink)}
 .m3-sheet .viewer-help dt:first-child{margin-top:0}
 .m3-sheet .viewer-help dd{margin:2px 0 0;font-size:var(--sp-12,.75rem);line-height:var(--sp-16,1rem);color:var(--muted);max-width:60ch}
-.viewer-page-count{color:var(--ink);font-weight:500;white-space:nowrap}/* Pedro, 9 dec: «4 / 4» never splits in two lines in the capsule */
+.viewer-page-count{color:var(--ink);font-weight:500;white-space:nowrap}/* 9 dec: «4 / 4» never splits in two lines in the capsule */
 /* OutlinedTextField in dialogs. */
 .m3-outlined-field{position:relative;display:block;margin:8px 0 0}
 .m3-outlined-field input{width:100%;min-height:56px;padding:16px;border:1px solid var(--native-outline);border-radius:var(--md-shape-xs);background:none;color:var(--ink);font-size:var(--sp-16,1rem);outline:0}
@@ -422,7 +422,7 @@ html:not(:fullscreen) body .app{--bottom-inset:env(safe-area-inset-bottom,0px)}
 @media (display-mode:standalone){
  html:not(:fullscreen) body .app{padding-top:env(safe-area-inset-top,0px)}
  html:not(:fullscreen) body .app.reading .viewer{height:calc(var(--visible-height,100dvh) - env(safe-area-inset-top,0px))}
- /* Since 0.6.77 the iPhone status bar is opaque («black»): iOS blurred the viewer title under the translucent one (Pedro, 12 dec), so env() is 0 there too and this strip only shows if a translucent bar ever comes back. Before: the strip under the clock wears the colour of the bar below it, not the canvas,
+ /* Since 0.6.77 the iPhone status bar is opaque («black»): iOS blurred the viewer title under the translucent one (12 dec), so env() is 0 there too and this strip only shows if a translucent bar ever comes back. Before: the strip under the clock wears the colour of the bar below it, not the canvas,
     so the top reads as one band (the iPhone captures, 12 dec). On Android env() is 0 and nothing is drawn. */
  html:not(:fullscreen) body .app::after{content:'';position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);z-index:var(--z-edge);pointer-events:none;background:var(--surface)}
  html:not(:fullscreen) body .app.reading::after{background:var(--reader-bar);opacity:1}
@@ -545,7 +545,7 @@ html[data-input=keyboard] body .viewer-bibliography-wrap{transition:none!importa
    the top the bar looks as before. The blur stays at 16 px: heavier blur costs frames. */
 @supports (backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px)){
  :is(.page-title,.archive>.archive-section-bar,.tab-root-bar){background:color-mix(in srgb,var(--surface) 82%,transparent);-webkit-backdrop-filter:blur(16px) saturate(160%);backdrop-filter:blur(16px) saturate(160%)}
- /* The viewer's bars are opaque: a blur over a page that is being dragged or zoomed repaints every frame (Pedro, 1 dec). */
+ /* The viewer's bars are opaque: a blur over a page that is being dragged or zoomed repaints every frame (1 dec). */
  /* The tab bar is the same material as the top bars, with the hairline Apple draws over it. */
  .bottom-nav{background:color-mix(in srgb,var(--surface) 82%,transparent);-webkit-backdrop-filter:blur(16px) saturate(160%);backdrop-filter:blur(16px) saturate(160%);box-shadow:0 -1px 0 var(--native-outline-variant,var(--outline))}
  @media (min-width:600px){:is(.page-title,.archive>.archive-section-bar,.tab-root-bar){border-image:linear-gradient(color-mix(in srgb,var(--surface) 82%,transparent) 0 0) fill 0/0/0 100vmax}}
@@ -629,7 +629,7 @@ html.apple body *{letter-spacing:normal!important}
 @media (prefers-reduced-motion:reduce){.m3-linear-progress::after{width:40%;transform:none;animation:none}.page-skeleton::after{animation:none;opacity:0}.page-skeleton,.skeleton-row,.thumbnail.waiting{animation:none}}
 .native-viewer{color:var(--ink)}
 
-/* Rediseño 28 nov 2026 (maqueta aprobada por Pedro): cada cosa en un solo sitio, «Tal día como hoxe»,
+/* Rediseño 28 nov 2026: cada cosa en un solo sitio, «Tal día como hoxe»,
    Gardados con pestañas. Sólo estructura y color: el movimiento sigue siendo el de arriba. */
 .native-home-search{margin-top:0}
 

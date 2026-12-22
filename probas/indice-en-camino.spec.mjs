@@ -1,4 +1,4 @@
-// Pedro, 15 dic (vídeo): en Gardados e na Hemeroteca a páxina cargaba, pero non se podía pasar á seguinte e nada
+// 15 dic: en Gardados e na Hemeroteca a páxina cargaba, pero non se podía pasar á seguinte e nada
 // dicía que houbese máis: só «Páx. 4 / …» en gris. Mentres chega o índice de páxinas, a barra segue, o contador
 // non parece desactivado, as frechas seguen vivas e un paso pedido entre tanto gárdase e faise ao chegar o índice.
 import {test, expect} from '@playwright/test';

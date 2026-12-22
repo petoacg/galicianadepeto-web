@@ -1,4 +1,4 @@
-// Pedro, 15 dic (vídeo): ao baixar o teclado, o campo «Buscar nesta páxina» quedaba aberto, tapaba o alto da páxina e
+// 15 dic: ao baixar o teclado, o campo «Buscar nesta páxina» quedaba aberto, tapaba o alto da páxina e
 // agochaba a cápsula, e nada o pechaba. Agora a busca vive mentres se escribe: péchase ao irse o teclado, e o teclado
 // só tapa a páxina, que nin mingua nin salta.
 import {test, expect} from '@playwright/test';

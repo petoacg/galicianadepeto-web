@@ -177,11 +177,11 @@ export function HouseRecs({onOpen}: {onOpen: (hit: Hit, guide: string) => void})
 /* ───────────── Visor: lo que ve quien abre una recomendación ───────────── */
 
 /**
- * A fine dashed line round the zone (Pedro, 30 nov, night: he likes it better than the continuous one),
+ * A fine dashed line round the zone (30 nov, night: chosen over the continuous one),
  * a few pixels clear of the words, in the house ochre, over a soft paper-coloured halo that lifts it
  * off the print without a fill. Marking zones draws the very same line (one mark for the feature).
  * The zoom already brings the eye there, so the line only says «this bit» and leaves the rest of the
- * page as it is, to be read around (no mount nor dimming: it shut the eye in, Pedro, 30 nov).
+ * page as it is, to be read around (no mount nor dimming: it shut the eye in; 30 nov).
  * Drawn in page units from the size on screen, so dashes and width look the same at any zoom and in
  * every browser. While marking: the zones, lightly filled and numbered.
  */
@@ -206,7 +206,7 @@ export function ZoneMarks({zones, active, size, screen, editing = false}: {zones
 
 /**
  * The admin's words for the zone on screen, at the foot of the viewer, and nothing else: no label,
- * no pager, no close mark (Pedro, 30 nov, night). A tap on the page, or on the card, takes the card,
+ * no pager, no close mark (30 nov, night). A tap on the page, or on the card, takes the card,
  * the words and the line away and leaves the page clean to read; a screen reader still finds a close
  * button. The first zone is the one shown.
  */

@@ -7,21 +7,21 @@ const page={title:'Diario sintético',path:'900',position:1,snippets:['Texto'],s
 
 test('eliminar un cartafol y desfacer devolve o cartafol, o seu sitio e as páxinas',async()=>{
  await store.toggleSaved(page)
- for(const n of ['Conde','Gilberto','Quintas'])await store.createFolder(n)
- await store.createFolder('Gilberto › Dentro')
- await store.setFolders(page,['Gilberto','Quintas'])
+ for(const n of ['Cine','Gaitas','Quesos'])await store.createFolder(n)
+ await store.createFolder('Gaitas › Dentro')
+ await store.setFolders(page,['Gaitas','Quesos'])
  const before=(await store.snapshot()).folders
- const undo=await store.deleteFolder('Gilberto')
+ const undo=await store.deleteFolder('Gaitas')
  let after=await store.snapshot()
- assert.ok(!after.folders.some(n=>n.startsWith('Gilberto')))
- assert.deepEqual(after.folderMap[hitKey(page as any)],['Quintas'])
+ assert.ok(!after.folders.some(n=>n.startsWith('Gaitas')))
+ assert.deepEqual(after.folderMap[hitKey(page as any)],['Quesos'])
  // lo que cambie entre medias se conserva: un cartafol novo
  await store.createFolder('Novo')
  await store.restoreFolder(undo)
  after=await store.snapshot()
  assert.deepEqual(after.folders.filter(n=>before.includes(n)),before)
  assert.ok(after.folders.includes('Novo'))
- assert.deepEqual([...after.folderMap[hitKey(page as any)]].sort(),['Gilberto','Quintas'])
+ assert.deepEqual([...after.folderMap[hitKey(page as any)]].sort(),['Gaitas','Quesos'])
 })
 
 test('desfacer non devolve a un cartafol unha páxina que xa non está gardada',async()=>{

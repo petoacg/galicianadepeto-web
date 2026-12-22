@@ -1,4 +1,4 @@
-// Pedro, 14 dic: o × da busca do visor quita busca e marcas; «Organizar» une nota e cartafoles; a cápsula non se move; o recorte non toca os bordos.
+// 14 dic: o × da busca do visor quita busca e marcas; «Organizar» une nota e cartafoles; a cápsula non se move; o recorte non toca os bordos.
 import {test, expect} from '@playwright/test';
 import {fileURLToPath} from 'node:url';
 import {serve} from './servidor.mjs';

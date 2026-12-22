@@ -234,7 +234,7 @@ if(!canSearch&&!yearError){focusSearchProblem(e.currentTarget as HTMLFormElement
  function undoRemoval(page:Hit){setError('');void store.restoreSaved([page]).catch(e=>{setError(errorText(e));setSnack({text:tr('Non se puido desfacer.','No se pudo deshacer.'),action:tr('Reintentar','Reintentar'),run:()=>undoRemoval(page),key:Date.now()})})}
  function toggle(hit:SearchHit){// Saving is one act; the folder icon that appears beside the vieira files it (ResultHitRow).
   // 6 dec: a page with a note asks before going (the note goes with it, «Desfacer» brings both back);
-  // a fresh save always says «Páxina gardada · Organizar», as the viewer does (14 dec, Pedro: «Engadir a Conde» came from a
+  // a fresh save always says «Páxina gardada · Organizar», as the viewer does (14 dec: «Engadir a [cartafol]» came from a
   // rule nobody could see; the cartafol in use is now the first row of the sheet), and taking a page away offers «Desfacer».
   hintDone();// 9 dec: the vieira used is the tip learnt.
   // The tap means what the button said when it was tapped: «Gardar» never takes a page out, even if the marks were still loading.
@@ -338,6 +338,6 @@ if(!canSearch&&!yearError){focusSearchProblem(e.currentTarget as HTMLFormElement
 }
 
 
-/** «Arriba» (Pedro, 13 dic: «cuando se baja mucho luego hay que recorrer todo el scroll contrario»). Aparece só cando,
+/** «Arriba» (13 dic: volver ao principio dunha lista longa non pode obrigar a percorrela enteira). Aparece só cando,
  * despois de baixar máis de dúas pantallas, a persoa empeza a subir; un toque leva ao principio de golpe (sen animar
  * miles de píxeles) e o foco pasa ao título. Non tapa o aviso de abaixo nin a barra de selección. */

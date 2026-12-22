@@ -25,8 +25,8 @@ const page = (i, o = {}) => ({title: o.title ?? 'El Pueblo Gallego : diario de l
 const key = h => `${h.path}|${h.pos}`;
 if (estado === 'demo') {
   fav = [page(1, {at: now - 36e5}), page(2, {at: now - d}), page(3, {at: now - 3 * d}), page(4, {at: now - 5 * d})];
-  folders = ['Risco', 'Conde', 'Conde' + SEP + 'Cartas'];
-  map = {[key(fav[1])]: ['Risco'], [key(fav[2])]: ['Conde'], [key(fav[3])]: ['Conde' + SEP + 'Cartas']};
+  folders = ['Risco', 'Cine', 'Cine' + SEP + 'Cartas'];
+  map = {[key(fav[1])]: ['Risco'], [key(fav[2])]: ['Cine'], [key(fav[3])]: ['Cine' + SEP + 'Cartas']};
   notes = {[key(fav[1])]: 'Risco cita a Otero'};
 } else if (estado === 'peor') {
   fav = [
@@ -125,7 +125,7 @@ async function run(tag, {width = 412, scheme = 'dark', escala = 1} = {}) {
     await shot('5-organizar-fin');
     const dentro = p.getByRole('button', {name: /dentro/i}); if (await dentro.count()) { await dentro.first().click(); await shot('5-organizar-ramas'); } });
   if (estado === 'peor' || estado === 'un' || estado === 'demo') {
-    const top = estado === 'peor' ? L1 : estado === 'un' ? 'Un' : 'Conde';
+    const top = estado === 'peor' ? L1 : estado === 'un' ? 'Un' : 'Cine';
     await paso('cartafol', async () => { await ir('#screen=saved&folder=' + encodeURIComponent(top)); await shot('6-cartafol'); });
     if (estado === 'peor') await paso('fondo', async () => { await ir('#screen=saved&folder=' + encodeURIComponent(L5)); await shot('7-cartafol-fondo');
       await ir('#screen=saved&folder=' + encodeURIComponent(L3)); await shot('7-cartafol-24-paxinas', true);

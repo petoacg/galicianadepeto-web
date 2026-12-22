@@ -1,4 +1,4 @@
-// Pedro, 14 dic: «las tres» propuestas de la auditoría DX: atajos de teclado en Axustes, «Copiar detalles do erro» y «Desfacer» al eliminar cartafol.
+// 14 dic: las tres propuestas de la auditoría DX: atajos de teclado en Axustes, «Copiar detalles do erro» y «Desfacer» al eliminar cartafol.
 import {test, expect} from '@playwright/test';
 import {fileURLToPath} from 'node:url';
 import {serve} from './servidor.mjs';
@@ -14,25 +14,25 @@ test('eliminar un cartafol ofrece Desfacer e devólveo ao seu sitio', async ({pa
   await page.goto(site.url + '#screen=search&preset=' + encodeURIComponent(JSON.stringify({query: 'mestre canteiro', fullText: true}))); await page.getByRole('button', {name: /^Gardar páxina/}).first().click();
   await expect(page.getByRole('button', {name: /^Quitar de Gardados/}).first()).toBeVisible();
   await page.goto(site.url + '#screen=saved');
-  for (const n of ['Conde', 'Gilberto', 'Quintas']) {
+  for (const n of ['Cine', 'Gaitas', 'Quesos']) {
     await page.getByRole('button', {name: 'Novo cartafol'}).first().click();
     await page.getByRole('alertdialog').getByRole('textbox').fill(n);
     await page.getByRole('alertdialog').getByRole('button', {name: 'Crear'}).click();
     await expect(page.getByRole('button', {name: new RegExp('^' + n)})).toBeVisible();
   }
   const rows = page.locator('.archive-shelf-group .archive-folder-row-name>span:first-child');
-  await expect(rows).toHaveText(['Conde', 'Gilberto', 'Quintas']);
-  await page.getByRole('button', {name: /^Gilberto/}).click();
+  await expect(rows).toHaveText(['Cine', 'Gaitas', 'Quesos']);
+  await page.getByRole('button', {name: /^Gaitas/}).click();
   await page.getByRole('button', {name: 'Opcións do cartafol'}).click();
   await page.getByRole('menuitem', {name: 'Eliminar cartafol'}).click();
   await page.getByRole('alertdialog').getByRole('button', {name: 'Eliminar'}).click();
-  const snack = page.getByText('Cartafol «Gilberto» eliminado');
+  const snack = page.getByText('Cartafol «Gaitas» eliminado');
   await expect(snack).toBeVisible();
-  await expect(rows).toHaveText(['Conde', 'Quintas']);
+  await expect(rows).toHaveText(['Cine', 'Quesos']);
   await page.getByRole('button', {name: 'Desfacer'}).click();
-  await expect(rows).toHaveText(['Conde', 'Gilberto', 'Quintas']);
+  await expect(rows).toHaveText(['Cine', 'Gaitas', 'Quesos']);
   await page.reload();
-  await expect(rows).toHaveText(['Conde', 'Gilberto', 'Quintas']);
+  await expect(rows).toHaveText(['Cine', 'Gaitas', 'Quesos']);
 });
 
 test('os atallos de teclado só se ven con punteiro fino', async ({page, browser}) => {
@@ -120,9 +120,9 @@ test('«Desfacer» recibe o foco co teclado e non se pecha mentres o ten', async
   await expect(page.getByRole('button', {name: /^Quitar de Gardados/}).first()).toBeVisible();
   await page.goto(site.url + '#screen=saved');
   await page.getByRole('button', {name: 'Novo cartafol'}).first().click();
-  await page.getByRole('alertdialog').getByRole('textbox').fill('Conde');
+  await page.getByRole('alertdialog').getByRole('textbox').fill('Cine');
   await page.keyboard.press('Enter');
-  await page.getByRole('button', {name: /^Conde/}).click();
+  await page.getByRole('button', {name: /^Cine/}).click();
   await page.getByRole('button', {name: 'Opcións do cartafol'}).focus();
   await page.keyboard.press('Enter');
   await page.getByRole('menuitem', {name: 'Eliminar cartafol'}).click();
@@ -133,7 +133,7 @@ test('«Desfacer» recibe o foco co teclado e non se pecha mentres o ten', async
   await page.waitForTimeout(11000); // máis que os 10 s do aviso longo: co foco dentro non se pecha
   await expect(desfacer).toBeVisible();
   await page.keyboard.press('Enter');
-  await expect(page.getByRole('button', {name: /^Conde/})).toBeVisible();
+  await expect(page.getByRole('button', {name: /^Cine/})).toBeVisible();
   await ctx.close();
 });
 

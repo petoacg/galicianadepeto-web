@@ -85,7 +85,7 @@ test.describe('Recorte con rede simulada',()=>{
 
 });
 
-// 20 dec (Pedro): «la imagen del visor jamás se mueve de altura por nada», and the Mesa keeps its size while the Subliñador is used.
+// 20 dec: the image of the viewer never changes height, and the Mesa keeps its size while the Subliñador is used.
 test('o Subliñador non move a páxina nin cambia o tamaño da Mesa en ningún paso',async({page,context})=>{
  await page.addInitScript(()=>localStorage.setItem('gdp_zoom_hint','1'));
  await simulate(context,[]);await page.goto(site.url+route);
@@ -100,7 +100,7 @@ test('o Subliñador non move a páxina nin cambia o tamaño da Mesa en ningún p
  let b=await layer.boundingBox();
  await page.mouse.move(b.x+b.width*.1,b.y+b.height*.3);await page.mouse.down();await page.mouse.move(b.x+b.width*.45,b.y+b.height*.36,{steps:5});await page.mouse.up();
  await expect(layer.locator('i')).toHaveCount(1);steps.push(await where());
- // The pen stays on after saving (20 dec, Pedro's video).
+ // The pen stays on after saving (20 dec).
  await expect(pen).toHaveAttribute('aria-pressed','true');
  const mark=await layer.locator('i').boundingBox();await page.mouse.click(mark.x+mark.width/2,mark.y+mark.height/2);
  await expect(page.locator('.m3-snackbar:not([aria-hidden])')).toContainText('Subliñado 1 de 1');steps.push(await where());

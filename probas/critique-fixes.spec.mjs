@@ -409,7 +409,7 @@ test('O Subliñador garda cada trazo ao soltar, sen mover a páxina, e permite q
   await page.locator('.hit').first().click();
   await page.locator('.facsimile img.ready').first().waitFor();
   await page.locator('.viewer-header').getByRole('button',{name:'Gardar páxina'}).click();
-  // 20 dec (Pedro): the aviso of the vieira keeps «Organizar» only.
+  // 20 dec: the aviso of the vieira keeps «Organizar» only.
   await expect(page.locator('.m3-snackbar').getByRole('button',{name:'Organizar'})).toBeVisible();
   await expect(page.locator('.m3-snackbar').getByRole('button',{name:'Subliñador'})).toHaveCount(0);
   const card=page.locator('.viewer-bottom'),paper=page.locator('.facsimile');
@@ -427,7 +427,7 @@ test('O Subliñador garda cada trazo ao soltar, sen mover a páxina, e permite q
   await page.mouse.move(box.x+215,box.y+245,{steps:5});
   await page.mouse.up();
   await expect(layer.locator('i')).toHaveCount(1);
-  // 20 dec (Pedro's video): saving keeps the pen on; only the person turns it off.
+  // 20 dec: saving keeps the pen on; only the person turns it off.
   await expect(page.locator('.passage-layer.editing')).toHaveCount(1);
   await expect(pen).toHaveAttribute('aria-pressed','true');
   await expect(page.locator('.m3-snackbar:not([aria-hidden])')).toContainText('Subliñado gardado');
@@ -457,7 +457,7 @@ test('O Subliñador garda cada trazo ao soltar, sen mover a páxina, e permite q
   await page.locator('.archive-preview').first().click();
   await page.locator('.facsimile img.ready').first().waitFor();
   await expect(layer.locator('i')).toHaveCount(1);
-  // 20 dec (Pedro): no zoom by itself when a page with passages opens.
+  // 20 dec: no zoom by itself when a page with passages opens.
   await page.waitForTimeout(700);
   await expect(page.locator('.facsimile-stage.zoomed')).toHaveCount(0);
   expect(await paper.evaluate(e=>e.offsetWidth)).toBeLessThanOrEqual(320);

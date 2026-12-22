@@ -4,7 +4,7 @@
 //   1) tsc con --noUnusedLocals y --noUnusedParameters: variables, imports y parámetros sin uso dentro de cada archivo.
 //   2) knip: archivos que nadie importa, exportaciones sin uso y dependencias sobrantes.
 //   3) jscpd: bloques copiados de un sitio a otro (rinde poco con las líneas larguísimas de Archive.tsx y backup.ts).
-// Ojo con los falsos positivos de knip: experiments/, scripts/ y tests/viewer-gestures.mjs los usan el CI o la mano de Pedro, no están muertos;
+// Ojo con los falsos positivos de knip: experiments/, scripts/ y tests/viewer-gestures.mjs los usa el CI o se lanzan a mano, no están muertos;
 // «default» de Archive e History se usa desde otro archivo. Se mira cada línea antes de borrar nada.
 // Las herramientas 2 y 3 se bajan con npx la primera vez y no tocan package.json ni el lock del CI.
 import {spawnSync} from 'node:child_process';

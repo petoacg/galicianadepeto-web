@@ -106,7 +106,7 @@ test.describe('quien visita', () => {
     // A fine line round the zones, no mount nor dimming over the rest of the page.
     await expect(page.locator('.zone-marks .zone-mount, .zone-marks .zone-bevel')).toHaveCount(0);
     await expect(page.locator('.zone-marks .zone.active .zone-line')).toHaveCount(1);
-    // The line Pedro chose: ochre #A98230 (guía tipográfica, 1 dic), 1.5 px, dashes of 5 and gaps of 4 (DESIGN.md › Recomendacións).
+    // The line chosen: ochre #A98230 (guía tipográfica, 1 dic), 1.5 px, dashes of 5 and gaps of 4 (DESIGN.md › Recomendacións).
     // The SVG scales with the zoom, so it is compared in proportion: dash/width = 5/1.5, gap/width = 4/1.5.
     const line = await page.locator('.zone-marks .zone.active .zone-line').evaluate(el => { const c = getComputedStyle(el); const w = parseFloat(c.strokeWidth) / 1.5; const [d, g] = c.strokeDasharray.split(/[ ,]+/).map(parseFloat); return {dash: Math.round(d / w * 10) / 10, gap: Math.round(g / w * 10) / 10, color: c.stroke}; });
     expect(line).toEqual({dash: 5, gap: 4, color: 'rgb(169, 130, 48)'});
@@ -119,7 +119,7 @@ test.describe('quien visita', () => {
       return {cardTop: card.top, zoneBottom: f.top + .25 * f.height, zoneTop: f.top + .2 * f.height};});
     expect(geometry.zoneBottom).toBeLessThan(geometry.cardTop);
     expect(geometry.zoneTop).toBeGreaterThan(0);
-    // A tap is full screen: the card and the line go with the bars, and the next tap brings them all back (Pedro, 1 dec).
+    // A tap is full screen: the card and the line go with the bars, and the next tap brings them all back (1 dec).
     const box = await page.locator('.viewer-viewport').boundingBox();
     await page.mouse.click(box.x + box.width / 2, box.y + box.height * .4);
     await expect(card).toBeHidden();
@@ -264,7 +264,7 @@ test('o admin activa o modo con sete toques, sinala unha zona e publica', async 
   await page.getByLabel('Comentario da zona 1').fill('Velaquí a parvada.');
   await page.getByRole('button', {name: 'Gardar', exact: true}).click();
   await expect(page.getByText('Zonas gardadas. Publícanse desde Axustes.')).toBeVisible();
-  // With a Nota de referencia, the tick copies it into the comment and taking it off empties it (Pedro, 1 dec).
+  // With a Nota de referencia, the tick copies it into the comment and taking it off empties it (1 dec).
   await page.getByRole('button', {name: 'Estoxo'}).click();
   await page.getByRole('button', {name: 'Nota de referencia'}).click();
   await page.locator('.note-editor textarea').fill('A nota da casa.');

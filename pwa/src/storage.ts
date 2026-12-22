@@ -230,7 +230,7 @@ export const store={
   return added;
  },
  async toggleSaved(page:Hit){askPersistence();let selected=false;const h=settled(page);await update(p=>{settleFor(p,h);const rows=records(p),key=hitKey(h),found=rows.find(r=>rowKey(r)===key);if(found){const stash=mapping(p,'fav_stash');stash[key]=found;p.fav_stash=jsonPref(stash);writeFavs(p,rows.filter(r=>rowKey(r)!==key))}else{addSaved(p,h);selected=true}});return selected},
- /** A note is part of its page (Pedro, 6 dec): Gardados removes both when asked; the shell elsewhere keeps the note for «Desfacer». */
+ /** A note is part of its page (6 dec): Gardados removes both when asked; the shell elsewhere keeps the note for «Desfacer». */
  async removeSaved(keys:string[],withNotes=false){await update(p=>{const rows=records(p),stash=mapping(p,'fav_stash');for(const r of rows)if(keys.includes(rowKey(r)))stash[rowKey(r)]=withNotes?{...r,note:''}:r;if(withNotes){const n=noteMap(p);for(const k of keys)delete n[k];p.notes_json=jsonPref(n)}p.fav_stash=jsonPref(stash);writeFavs(p,rows.filter(r=>!keys.includes(rowKey(r))))})},
  /** «Desfacer» after Gardados removed pages (14 dec): each page comes back from the stash, and its note with it unless a newer one exists. */
  async restoreSaved(pages:Hit[]){await update(p=>{for(const page of pages){const h=settled(page),key=hitKey(h);addSaved(p,h);const note=page.note?.trim()?page.note:'';if(!note)continue;const n=noteMap(p);if(Object.hasOwn(n,key))continue;n[key]=note;p.notes_json=jsonPref(n);writeFavs(p,records(p).map(r=>rowKey(r)===key?{...r,note}:r))}})},

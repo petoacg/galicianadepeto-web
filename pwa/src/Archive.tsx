@@ -50,7 +50,7 @@ function Archive({route,navigate,onOpen,onSearch,onBack,onBackup,onHome}:Archive
  const fromRecent=allList&&(route?.recent===true||route?.recent==='true');
  const insightView:'list'|'timeline'|'gallery'=navigate?(route?.vista==='timeline'?'timeline':route?.vista==='gallery'?'gallery':'list'):localInsight;
  const openInsight=(v:'list'|'timeline'|'gallery')=>{if(!navigate){setLocalInsight(v);return}if(v==='list'){if(route?.vista)onBack()}else navigate({...(route??{screen:'saved'}),vista:v},insightView!=='list')};
- // Notes are part of their page (Pedro, 6 dec): «Con nota» filters the list; it is not a tab of its own.
+ // Notes are part of their page (6 dec): «Con nota» filters the list; it is not a tab of its own.
  const notesOnly=seg==='notes';
  // break-ui 6 dec: the filter belongs to the view where it was set. Another cartafol (or a fresh start) opens unfiltered;
  // Back to a filtered view brings it back (useStepState keeps it in that history entry).
@@ -75,7 +75,7 @@ function Archive({route,navigate,onOpen,onSearch,onBack,onBackup,onHome}:Archive
  useEffect(()=>{if(holdBackground())return;let alive=true;
   void (async()=>{const KEY='gdp-settled';let done:Set<string>;try{done=new Set(JSON.parse(localStorage.getItem(KEY)||'[]'))}catch{done=new Set()}
    const snap=await store.snapshot(),paths=[...new Set(snap.hits.filter(h=>h.imageId).map(h=>h.path))].filter(path=>!done.has(path));
-   // 15 dec (Pedro, vídeo): the indexes of the most recently saved works are asked for together, in the same instant, so they travel
+   // 15 dec: the indexes of the most recently saved works are asked for together, in the same instant, so they travel
    // to the script as one batch and a page opened from Gardados can be turned at once. Kept on the device like any other index.
    if(!alive)return;indexesAhead([...snap.hits].sort((a,b)=>(b.savedAt||0)-(a.savedAt||0)).map(h=>h.path));
    for(const path of paths){if(!alive)return;try{const work=await workForSearch(path);if(!alive)return;await store.settleWork(path,work.pages);done.add(path);try{localStorage.setItem(KEY,JSON.stringify([...done].slice(-4000)))}catch{/* only a shortcut */}}catch{/* tried again on the next visit */}}
@@ -96,7 +96,7 @@ function Archive({route,navigate,onOpen,onSearch,onBack,onBackup,onHome}:Archive
  const act=async(fn:()=>Promise<unknown>)=>{setError('');try{await fn()}catch(e){setError(failureText(e))}}
  // Quitar, from Gardados, takes the notes with the pages; «Desfacer» brings both back (14 dec UX audit).
  const removePages=(pages:Hit[])=>act(async()=>{await store.removeSaved(pages.map(hitKey),true);const count=pages.length,noted=pages.some(h=>h.note?.trim());setNotice({text:count===1?(noted?tr('Páxina e nota quitadas','Página y nota quitadas'):tr('Páxina quitada','Página quitada')):tr(`${count} páxinas quitadas`,`${count} páginas quitadas`),long:true,undo:()=>void act(()=>store.restoreSaved(pages))})})
- // 17 dec (critique F6, Pedro: «Sí, F6»): inside a cartafol, ⋮ also takes the page out of this one only; it stays in Gardados,
+ // 17 dec (critique F6): inside a cartafol, ⋮ also takes the page out of this one only; it stays in Gardados,
 // with its note and its other cartafoles, and «Desfacer» files it back. «Quitar de Gardados» still removes it from everywhere.
 const takeOut=(h:Hit)=>act(async()=>{const before=data.folderMap[hitKey(h)]??[];await store.setFolders(h,before.filter(n=>!same(n,folder)));setNotice({text:tr(`Páxina sacada de «${leafOf(folder)}»`,`Página sacada de «${leafOf(folder)}»`),long:true,undo:()=>void act(()=>store.setFolders(h,before))})})
 // A folder holds the pages filed in it; those in its subfolders are one level further in.
@@ -155,7 +155,7 @@ const takeOut=(h:Hit)=>act(async()=>{const before=data.folderMap[hitKey(h)]??[];
    {!main&&kids.length>0&&<button type="button" className="archive-tree-toggle" aria-expanded={open} aria-label={toggleLabel} onClick={()=>toggleOpen(name)}><MaterialIcon name="expand_more" size={24}/></button>}</div>
    {open&&<div className="archive-tree-children" role="group">{kids.map(k=>folderRow(k,depth+1))}</div>}</div>}
  useEffect(()=>{setArranging(null);setMoving(null)},[folder,allList])
- // 14 dec (Pedro: «que no se cambie el orden de las carpetas ya fijo»): the order is the stored one. Once per device the
+ // 14 dec: the order is the stored one. Once per device the
  // stored order is set to what the shelf showed until now (latest activity first, subcartafoles A–Z), so nothing jumps.
  useEffect(()=>{if(!dataReady)return;try{if(localStorage.getItem('gdpeto-orde-cartafoles'))return;localStorage.setItem('gdpeto-orde-cartafoles','1')}catch{return}if(!data.folders.length)return/* nothing to keep: from here on the order is the one they make */
   const seen=openedFolders(),rank=new Map<string,number>(),tops=childrenOf(data.folders,'');for(const t of tops)rank.set(t,seen[t]??-Infinity);
@@ -181,13 +181,13 @@ const takeOut=(h:Hit)=>act(async()=>{const before=data.folderMap[hitKey(h)]??[];
 // The shelf (brief 6 dec, arquitectura A): Gardados opens with the investigations, in the order the reader keeps (14 dec).
  const tops=childrenOf(data.folders,'')
  useEffect(()=>{if(!folder)return;markOpened(folder);return()=>markOpened(folder)},[folder])
- // F7 (12 dec, Pedro): the root keeps one shape: «Todo o gardado» first even before the first cartafol.
+ // F7 (12 dec): the root keeps one shape: «Todo o gardado» first even before the first cartafol.
  const shelfOpen=!folder&&!allList&&(tops.length>0||data.hits.length>0)&&!query.trim()
  const shelf=()=>{const seen=openedFolders(),stats=new Map<string,{pages:number;notes:number;last:number}>(),bump=(name:string,h:Hit,direct=true)=>{const s=stats.get(name)??{pages:0,notes:0,last:seen[name]??0},at=h.savedAt??0;if(direct){s.pages++;if(h.note?.trim())s.notes++}s.last=Math.max(s.last,at);stats.set(name,s)};
   // One pass over the pages (6 dec audit). Pages saved before dates existed keep their place in the list as a relative order (-index): they rank below anything dated and never show a made-up «última».
   data.hits.forEach(h=>{bump(ARCHIVADOR,h);const names=data.folderMap[hitKey(h)]??[];for(const t of tops)if(names.some(n=>within(n,t)))bump(t,h,names.some(n=>same(n,t)))});
   const stat=(name:string)=>stats.get(name)??{pages:0,notes:0,last:seen[name]??0};
-  // Redesign (Pedro, 13 dec: «parece una lista apilada sin más»): what you saved is newspaper pages, so the shelf shows them.
+  // Redesign (13 dec): what you saved is newspaper pages, so the shelf shows them.
   // «Todo o gardado» leads as a card with the last three pages; the cartafoles follow as one group, each with the cover of its latest page.
   const recent=[...data.hits].map((h,i)=>({h,at:h.savedAt??-i})).sort((x,y)=>y.at-x.at).map(x=>x.h)
   const meta=(name:string,main:boolean)=>{const {pages,notes,last:at}=stat(name),last=ago(at),kids=main?0:childrenOf(data.folders,name).length;
@@ -215,7 +215,7 @@ const takeOut=(h:Hit)=>act(async()=>{const before=data.folderMap[hitKey(h)]??[];
  {!dataReady?(!error&&<ListSkeleton rows={3} thumbs label={tr('Lendo os teus gardados…','Leyendo tus guardados…')}/>):insightView!=='list'?<Suspense fallback={<div className="content" role="status">{tr('Abrindo…','Abriendo…')}</div>}><SavedInsightsView view={insightView} onChangeView={openInsight} hits={visible} folderMap={data.folderMap} onOpen={onOpen}/></Suspense>:<>
  
   {/* 15 dec (worst-case test): the title stops at two lines, so the trail gives the cartafol's whole name too, last on its path; a top-level name shows here only when the title had to cut it. */}{folder&&(parentOf(folder)||titleCut)&&<p className="archive-folder-trail"><MaterialIcon name="folder" size={16} filled/><span>{folderPath(folder)}</span></p>}
-  {/* 13 dec night F6 (Pedro): the common search field, always in sight; it filters as you type, so it has nothing to send. */}{/* 14 dec (Pedro: «todas las carpetas con el mismo formato»): the field in every view, filtering inside the cartafol open */}{data.hits.length>0&&<ClearableField className="archive-search" value={query} onChange={setQuery} label={tr('Buscar páxinas e notas','Buscar páginas y notas')} clearLabel={tr('Borrar a busca','Borrar la búsqueda')}/>}
+  {/* 13 dec night F6: the common search field, always in sight; it filters as you type, so it has nothing to send. */}{/* 14 dec: the field in every view, filtering inside the cartafol open */}{data.hits.length>0&&<ClearableField className="archive-search" value={query} onChange={setQuery} label={tr('Buscar páxinas e notas','Buscar páginas y notas')} clearLabel={tr('Borrar a busca','Borrar la búsqueda')}/>}
   {shelfOpen?shelf():<>
  {folderActivity&&<p className="small muted">{tr('Última actividade','Última actividad')} · {folderActivity}</p>}
  {folderRows()}

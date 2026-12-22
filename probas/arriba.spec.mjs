@@ -1,4 +1,4 @@
-// «Arriba» en Resultados (Pedro, 13 dic: «cuando se baja mucho luego hay que recorrer todo el scroll contrario»).
+// «Arriba» en Resultados (13 dic: volver ao principio dunha lista longa non pode obrigar a percorrela enteira).
 // Sae só ao subir despois de baixar moito, escóndese ao baixar e usa o scroll nativo ata o título.
 import {test, expect} from '@playwright/test';
 import {fileURLToPath} from 'node:url';

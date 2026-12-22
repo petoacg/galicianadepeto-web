@@ -9,7 +9,7 @@ import years from './anos.json';
 const fmt=(n:number)=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g,'.');
 
 /**
- * Overdrive B (12 dec, Pedro): «Liña do tempo». Every year of the Hemeroteca as a bar as tall as what
+ * Overdrive B (12 dec): «Liña do tempo». Every year of the Hemeroteca as a bar as tall as what
  * it holds (square root, so the thin early years still show). The strip scrolls under the finger with
  * the phone's own momentum and snaps year by year; whatever year sits on the centre line is read out
  * above, and «Ver o día máis cheo» opens that year's fullest day. From the keyboard it is one slider:
