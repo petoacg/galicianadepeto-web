@@ -450,3 +450,12 @@ Variante A de la auditoría de la Mesa de traballo (archivos del proyecto, `mesa
 - **Vista previa de Recortar:** `.native-viewer.clipping` oculta a cápsula e a barra de coincidencias detrás dun scrim escuro con `blur(6px)`.
 - **Navegación sen pantallazos `Abrindo…`:** precarga en idle de `Archive`, `Catalogue` e `About` (+ `pointerdown` en `Gardados`) e retardo de `150 ms` no fallback de `Suspense`.
 - **Voo compartido limpo e regras de tacto:** `.facsimile` funde no último tramo do voo (sen dobre páxina), retírase `gdp-nav-pill`, menús/diálogos pasan a `@starting-style` interrumpibles, `.archive-first` entra unha soa vez, `:active` unifícase (`0.97` / `0.985`), `.gdp-ripple-layer` desactívase en movemento reducido, `Lectura e fonte` incorpora botón `×` e `.bottom-nav` ocúltase co teclado aberto en `Buscar`.
+
+## Colecciones, son y vídeo (22 dic 2026)
+
+- Una grabación o un vídeo se escucha o se ve en su ficha, bajo el título. Nunca se abre en el visor de páginas. Nada suena sin que la persona lo pida.
+- El son usa un solo reproductor para todas las caras del disco; el vídeo, los controles propios del teléfono.
+- Una obra sin imagen propia lleva el símbolo y el nombre de su tipo (`covers.ts`), igual en Explorar, en Coleccións y en las listas. Un logotipo no es una portada.
+- La portada de una colección es siempre una obra de esa colección.
+- Una lista dice cuántas obras enseña y cuántas hay: «20 de 6.578 obras».
+- Si Galiciana no ofrece la copia, la ficha lo dice arriba, con el motivo.
