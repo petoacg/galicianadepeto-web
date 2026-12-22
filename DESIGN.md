@@ -218,6 +218,10 @@ La persona responsable eligió cada escala con las respuestas de Emil, Impeccabl
   Por qué: en una lista larga, volver arriba a mano obliga a rehacer todo el recorrido.
  <!-- Lo vigila `probas/arriba.spec.mjs` -->
 
+- **Volver a una pantalla devuelve a la misma fila, no a los mismos píxeles (22 dic).** Cada fila de una lista lleva `data-place` y `place.ts` la coloca donde estaba desde el primer fotograma. Una lista nueva lo lleva también. No se tapa un salto con un fundido.
+  Por qué: las filas fuera de pantalla tienen altura estimada y los mismos píxeles pueden ser otra fila.
+ <!-- Lo vigila `probas/volta-ao-sitio.spec.mjs` -->
+
 - **Cuando un gesto táctil es de la app (la lupa del visor), no aparece el menú del sistema (`contextmenu` con `preventDefault` en táctil) y solo se mueve lo que manipulas: ni la página ni el facsímil.**
   Por qué: el menú de imagen de Chrome y el desplazamiento de la página rompen el gesto.
 
@@ -294,7 +298,7 @@ Datos extremos pero verosímiles (títulos de 200 caracteres, cartafoles de 60 c
 ## Crítica de UX (17 dic)
 
 Arreglos de `/impeccable critique` que no cambian criterios (`docs/auditorias/2026-12-17-critica-ux-pwa.md`):
-- **Una imagen en camino no se pinta como rota.** Mientras la miniatura aún no tiene dirección (portadas del día de la Hemeroteca), `Thumbnail` con `waiting` es papel liso que respira como los esqueletos (sin animación con «reducir movimiento»); la marca «Sen miniatura» sólo sale cuando de verdad no hay imagen (F4).
+- **Una imagen en camino no se pinta como rota.** Mientras la miniatura aún no tiene dirección (portadas del día de la Hemeroteca), `Thumbnail` con `waiting` es papel liso que respira como los esqueletos (sin animación con «reducir movimiento»); la marca «Sen miniatura» sólo sale cuando de verdad no hay imagen (F4). **La animación de carga se mantiene siempre mientras la portada viene, y para cuando llega (22 dic):** no se queda en bucle ni vuelve a empezar al regresar del visor. Un fallo de una animación se arregla por su causa, sin quitarla. Lo vigila `probas/portadas-quietas.spec.mjs`.
 - **En el visor, el aviso flotante «Sen conexión» se aparta cuando el visor enseña su propio error**: antes lo tapaba y sólo se leía «Os teus Gardados ábrense sen conexión» (F2). El texto y la salida del error no cambian (F3 sigue como propuesta).
 - **Un diálogo con campo da el foco al campo también con el dedo** («Novo cartafol», «Renomear»…), para que salga el teclado; la regla del 30 nov (el diálogo toma el foco para que ningún botón parezca pulsado) sigue para los diálogos sólo de botones (F5).
 - **Un resultado que espera el índice de su obra dice «Páxina …»** (la cifra oculta de siempre), no «Páxina sen número» que luego se convierte en número; «sen número» queda para cuando el índice falla o no se pide (sin red o con ahorro de datos) (F7).

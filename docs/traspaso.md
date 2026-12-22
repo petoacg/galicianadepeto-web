@@ -2,7 +2,7 @@
 
 **Este es el único sitio donde se apuntan la versión publicada, sus SHA y el respaldo.** Los demás documentos enlazan aquí. Lo más reciente, arriba.
 
-- PWA publicada: **0.7.59** (22 dic 2026). Compilación `52d4335`. Batería 305/305 y unitarias 112/112.
+- PWA publicada: **0.7.61** (22 dic 2026). Compilación `c65038d1`. Respaldo: 0.7.60, `fe80539c` (falta crear su etiqueta). Batería 319/319 y unitarias 113/113.
 - Servidor: Google Cloud Run, servicio `gdpeto-api` (`europe-southwest1`), código en [`gateway/`](../gateway/). La pasarela anterior de Apps Script está retirada.
 - Sin encargos abiertos anteriores al 19 dic 2026: lo pendiente de informes más antiguos es histórico.
 
@@ -12,6 +12,8 @@ El respaldo de una versión es el SHA de su compilación. Para volver a ella: [r
 
 | Versión | Compilación | Qué cambió |
 |---|---|---|
+| 0.7.61 | `c65038d1` | Al volver, cada lista queda en la misma fila; las portadas laten sólo mientras cargan; foco en «Copia dos teus datos» ([informe](auditorias/2026-12-22-volver-al-sitio.md)) |
+| 0.7.60 | `fe80539c` | `app.css` partida en trozos de menos de 1.000 líneas (`2a8850e`) |
 | 0.7.59 | `52d4335` | Reorganizar: por debajo de 360 px se oculta la miniatura y los nombres cortos ya no se parten (`7324029`) |
 | 0.7.58 | `9950109` | Escalas de iconos, espacios, radios y letra ([informe](auditorias/2026-12-22-tokens-escalas-0.7.58.md)) |
 | 0.7.57 | `955e8ce` | Página 404 en gallego y español, dirección canónica |
@@ -30,5 +32,6 @@ El respaldo de una versión es el SHA de su compilación. Para volver a ella: [r
 ## Falta comprobar en un teléfono real
 
 - Paso de página con imágenes grandes. Si sigue a tirones, el siguiente paso es servir una copia al ancho de la pantalla desde el servidor.
+- Volver del visor a Gardados y portadas de la Hemeroteca (0.7.61).
 - Escalas de la 0.7.58.
 - Barra inferior durante una búsqueda con el teclado abierto.
