@@ -110,3 +110,25 @@ test('a orde dos cartafoles non cambia ao entrar e volver; Reorganizar sobe, bai
   await expect(inner.getByRole('button', {name: /^Conde.*Está aquí/})).toBeDisabled();
   await page.keyboard.press('Escape'); await expect(inner).toHaveCount(0);
 });
+
+test('Reorganizar a 320 px non parte un nome curto en dúas liñas', async ({page, context}) => {
+  await page.setViewportSize({width: 320, height: 720});
+  await simulate(context, []);
+  await page.goto(site.url + resultados); await page.getByRole('button', {name: /^Gardar páxina/}).first().click();
+  await expect(page.getByRole('button', {name: /^Quitar de Gardados/}).first()).toBeVisible();
+  await page.goto(site.url + '#screen=saved');
+  for (const n of ['Prensa', 'Fotografías']) {
+    await page.getByRole('button', {name: 'Novo cartafol'}).first().click();
+    await page.getByRole('alertdialog').getByRole('textbox').fill(n);
+    await page.getByRole('alertdialog').getByRole('button', {name: 'Crear'}).click();
+    await expect(page.getByRole('button', {name: new RegExp('^' + n)})).toBeVisible();
+  }
+  await page.getByRole('button', {name: 'Reorganizar'}).click();
+  const names = page.locator('.archive-arrange-row .archive-folder-row-name>span:first-child');
+  await expect(names).toHaveText(['Prensa', 'Fotografías']);
+  const lines = await names.evaluateAll(els => els.map(el => Math.round(el.getBoundingClientRect().height / parseFloat(getComputedStyle(el).lineHeight))));
+  expect(lines).toEqual([1, 1]);
+  const tools = await page.locator('.archive-arrange-tools button').evaluateAll(els => els.map(el => { const r = el.getBoundingClientRect(); return Math.min(r.width, r.height); }));
+  expect(Math.min(...tools)).toBeGreaterThanOrEqual(48);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+});

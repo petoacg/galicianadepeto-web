@@ -1985,6 +1985,12 @@ p{text-wrap:pretty}
 /* 15 dec (worst-case test): one line left «Prensa agraria e …»; two lines name the cartafol being moved */
 .archive-arrange-row .archive-folder-row-name>span{font-weight:500;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
 .archive-arrange-tools{display:flex;flex:none;align-items:center}
+/* 22 dec: at 320 px the three 48 px buttons left 44 px for the name and «Prensa» broke in two. The name wins over the cover. */
+@media (max-width:359px){
+ .archive-saved .archive-arrange-row{gap:0;padding-inline-end:0}
+ .archive-arrange-row>.archive-shelf-cover{display:none}
+ .archive-saved .archive-arrange-row+.archive-arrange-row::before{left:12px}
+}
 .archive-arrange-tools>.icon-button:disabled{opacity:.32}
 .archive-shelf-head .archive-arrange-done{color:var(--primary);font-weight:600}
 /* 14 dic: «Arriba» en toda lista larga; cede o sitio a un aviso ou á barra de selección, que van no mesmo lugar. */
