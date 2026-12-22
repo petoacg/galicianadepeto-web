@@ -71,6 +71,7 @@ const FALLOS_OPERACIONES = new Set([
   'catalogoReferencia',
   'imagenReferencia',
   'pdfReferencia',
+  'audio',
   'leerRecomendaciones',
   'publicarRecomendaciones',
   'lote',
@@ -619,6 +620,19 @@ function segundosCatalogo(url) {
   return CATALOGO_MS;
 }
 
+/** La dirección de la ficha a la que lleva una búsqueda con una sola obra, sólo si es una ficha de la Biblioteca. */
+function fichaUnica(location, desde) {
+  try {
+    const ficha = new URL(location, desde);
+    const control = ficha.searchParams.get('control') || '', id = ficha.searchParams.get('id') || '';
+    if (ficha.origin !== GALICIANA_HOST || ficha.pathname !== '/es/consulta/registro.do') return null;
+    const clave = /^[A-Z0-9]{4,30}$/i.test(control) ? `control=${control}` : NUM_1_12_RE.test(id) ? `id=${id}` : '';
+    return clave ? `${GALICIANA_HOST}/es/consulta/registro.do?${clave}` : null;
+  } catch {
+    return null;
+  }
+}
+
 async function paginaDeCatalogo(url, options) {
   let pase = (url.match(/[?&]gdp=([a-f0-9-]{36})(?=&|$)/) || [])[1];
   let destino = url.replace(/([?&])gdp=[^&]*(&|$)/, (_, antes, despues) => (despues ? antes : ''));
@@ -645,9 +659,14 @@ async function paginaDeCatalogo(url, options) {
     if (primera.status !== 200 || !esAviso(direccion, texto)) {
       return { status: primera.status, text: texto, response: primera };
     }
-    await sleep(1_500);
-    const segunda = await buscar(direccion, cookie);
-    return { status: segunda.status, text: await segunda.text(), response: segunda };
+    let otra;
+    for (const espera of [1_500, 2_500]) {
+      await sleep(espera);
+      const respuesta = await buscar(direccion, cookie);
+      otra = { status: respuesta.status, text: await respuesta.text(), response: respuesta };
+      if (otra.status !== 200 || !esAviso(direccion, otra.text)) break;
+    }
+    return otra;
   };
 
   let res = await pedir(destino, lista?.cookie);
@@ -659,6 +678,17 @@ async function paginaDeCatalogo(url, options) {
       lista = { ...lista, cookie: cookiesDe(abierta) };
       destino = destino.replace(/([?&]id=)\d+/, `$1${id}`);
       res = await pedir(destino, lista.cookie);
+    }
+  }
+
+  // Con una sola obra, Galiciana no da la lista: lleva directamente a su ficha. Se devuelve la ficha con su dirección dentro.
+  if (res.status === 302 || res.status === 303) {
+    const ficha = fichaUnica(res.response.headers.get('location'), destino);
+    if (ficha) {
+      const unica = await pedir(ficha, cookiesDe(res.response));
+      if (unica.status === 200 && !esAviso(ficha, unica.text)) {
+        return unica.text.replace(/<head>/i, `<head><meta name="gdp-ficha" content="${ficha}">`);
+      }
     }
   }
 
@@ -1053,6 +1083,76 @@ async function sendBinaryFromGaliciana(req, res, targetUrl, kind, maxBytes, time
   res.end(buffer);
 }
 
+// Audio de las colecciones. Galiciana sirve los MP3 enteros y sin «Range», y sin eso el reproductor no puede avanzar ni
+// retroceder: aquí se guarda el archivo un tiempo y se responde sólo el trozo pedido.
+const AUDIO_MAX_BYTES = 24 * 1024 * 1024;
+const audioEnCurso = new Map();
+
+function esMp3(buffer) {
+  return buffer.length > 3 && (buffer.subarray(0, 3).toString('latin1') === 'ID3' || (buffer[0] === 0xff && (buffer[1] & 0xe0) === 0xe0));
+}
+
+/** Primer y último byte pedidos; null sin rango (o con varios), false si queda fuera del archivo. */
+function rangoPedido(cabecera, total) {
+  const partes = /^bytes=(\d*)-(\d*)$/.exec(String(cabecera || '').trim());
+  if (!partes || (!partes[1] && !partes[2])) return null;
+  const inicio = partes[1] ? Number(partes[1]) : Math.max(0, total - Number(partes[2]));
+  const fin = partes[1] && partes[2] ? Math.min(Number(partes[2]), total - 1) : total - 1;
+  return inicio < total && inicio <= fin ? { inicio, fin } : false;
+}
+
+async function audioDeGaliciana(id) {
+  const clave = `gdp-audio-1:${id}`;
+  const guardadoAudio = dataCache.get(clave);
+  if (guardadoAudio) return guardadoAudio;
+  if (audioEnCurso.has(id)) return audioEnCurso.get(id);
+  const pedir = async () => {
+    for (let intento = 1; intento <= 3; intento++) {
+      const respuesta = await conReintento(() =>
+        fetchGaliciana(`${GALICIANA_HOST}/es/catalogo_imagenes/imagen_id.do?idImagen=${id}`, {}, 45_000));
+      const tipo = respuesta.headers.get('content-type') || '';
+      if (respuesta.status !== 200 || Number(respuesta.headers.get('content-length') || 0) > AUDIO_MAX_BYTES ||
+          !/^(?:audio\/|text\/html|application\/octet-stream)/i.test(tipo)) {
+        try { await respuesta.body?.cancel(); } catch {}
+        break;
+      }
+      const buffer = Buffer.from(await respuesta.arrayBuffer());
+      if (buffer.length <= AUDIO_MAX_BYTES && esMp3(buffer)) {
+        dataCache.set(clave, buffer, CACHE_MS, buffer.length + 128);
+        return buffer;
+      }
+      if (intento < 3) await sleep(1_000 * intento);
+    }
+    throw new Error('Galiciana no devolvió el audio.');
+  };
+  const promesa = pedir().finally(() => audioEnCurso.delete(id));
+  audioEnCurso.set(id, promesa);
+  return promesa;
+}
+
+async function sendAudio(req, res, id) {
+  const buffer = await audioDeGaliciana(id);
+  const rango = rangoPedido(req.headers.range, buffer.length);
+  const cabeceras = {
+    ...corsHeaders(req),
+    'Content-Type': 'audio/mpeg',
+    'Accept-Ranges': 'bytes',
+    'Cache-Control': 'public, max-age=86400',
+  };
+  if (rango === false) {
+    res.writeHead(416, { ...cabeceras, 'Cache-Control': 'no-store', 'Content-Range': `bytes */${buffer.length}` });
+    res.end();
+    return;
+  }
+  const cuerpo = rango ? buffer.subarray(rango.inicio, rango.fin + 1) : buffer;
+  res.writeHead(rango ? 206 : 200, {
+    ...cabeceras,
+    'Content-Length': cuerpo.length,
+    ...(rango ? { 'Content-Range': `bytes ${rango.inicio}-${rango.fin}/${buffer.length}` } : {}),
+  });
+  res.end(cuerpo);
+}
+
 function readBody(req, limitBytes) {
   return new Promise((resolve, reject) => {
     let total = 0;
@@ -1136,7 +1236,7 @@ const server = http.createServer(async (req, res) => {
   }
 
   // Rutas binarias directas (sin base64 ni el límite de 2,8 MB de la pasarela anterior)
-  if (req.method === 'GET' && (url.pathname === '/media' || url.pathname === '/image' || url.pathname === '/pdf')) {
+  if (req.method === 'GET' && (url.pathname === '/media' || url.pathname === '/image' || url.pathname === '/pdf' || url.pathname === '/audio')) {
     const wait = rateWait(clientIp(req));
     if (wait) {
       res.setHeader('Retry-After', String(wait));
@@ -1164,6 +1264,15 @@ const server = http.createServer(async (req, res) => {
         await sendBinaryFromGaliciana(req, res, target, 'image', 24 * 1024 * 1024, 45_000);
         return;
       }
+      if (url.pathname === '/audio') {
+        const id = url.searchParams.get('id') || '';
+        if (!NUM_1_12_RE.test(id)) {
+          await sendJson(req, res, 400, { ok: false, error: 'Identificador de audio no válido.' });
+          return;
+        }
+        await sendAudio(req, res, id);
+        return;
+      }
       if (url.pathname === '/pdf') {
         const id = url.searchParams.get('id') || '';
         if (!NUM_1_12_RE.test(id)) {
@@ -1175,7 +1284,7 @@ const server = http.createServer(async (req, res) => {
         return;
       }
     } catch (error) {
-      anotarFallo(url.pathname === '/pdf' ? 'pdfReferencia' : 'imagenReferencia');
+      anotarFallo(url.pathname === '/pdf' ? 'pdfReferencia' : url.pathname === '/audio' ? 'audio' : 'imagenReferencia');
       await sendJson(req, res, 502, {
         ok: false,
         error: error && error.message ? error.message : 'Galiciana no está disponible.',
@@ -1234,5 +1343,8 @@ export {
   IMAGEN_URL_RE,
   BoundedCache,
   rateWait,
+  rangoPedido,
+  esMp3,
+  fichaUnica,
   RATE_LIMIT_PER_MIN,
 };

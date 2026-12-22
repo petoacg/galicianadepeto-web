@@ -26,6 +26,7 @@ Los cambios en `gateway/` despliegan el servicio en Cloud Run mediante el activa
 - `GET /media?url=...` → descarga binaria directa de miniaturas y portadas JPEG/PNG permitidas (máx. 24 MB, `Cache-Control` 24 h y `ETag`).
 - `GET /image?idImagen=...&ancho=...` → descarga binaria directa de páginas JPEG sin codificar en base64 ni límite de 2,8 MB (máx. 24 MB, `Cache-Control` 24 h y `ETag`).
 - `GET /pdf?id=...` → descarga binaria directa de PDFs oficiales (máx. 32 MB, `Cache-Control` 24 h y `ETag`).
+- `GET /audio?id=...` → audio de las colecciones en MP3 (máx. 24 MB), con `Range` para poder avanzar y retroceder; Galiciana sirve el archivo entero y sin rangos.
 - `POST /`, `POST /exec` → operaciones RPC (`buscarReferencia`, `recursoReferencia`, `catalogoReferencia`, `imagenReferencia`, `pdfReferencia`, `leerRecomendaciones`, `publicarRecomendaciones`, `lote`), con compresión `gzip` nativa cuando la respuesta supera 4 KB y el cliente la admite.
 
 ## Variables de entorno en Cloud Run
