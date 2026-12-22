@@ -58,7 +58,8 @@ export default function BackupScreen({onBack,onHome}:{onBack:()=>void;onHome?:()
  useEffect(()=>{void refresh();return store.subscribe(()=>{void refresh()})},[])
  // The buttons are off while it works (14 dec audit): the focus would fall to the page, so it is kept and given back.
  const hold=()=>{keep.current=document.activeElement instanceof HTMLElement&&document.activeElement!==document.body?document.activeElement:null}
- const giveBack=()=>requestAnimationFrame(()=>{const el=keep.current;keep.current=null;if(el?.isConnected&&!el.hasAttribute('disabled')&&(document.activeElement===document.body||!document.activeElement))el.focus()})
+ const giveBack=()=>requestAnimationFrame(()=>{const el=keep.current;if(el?.isConnected&&el.hasAttribute('disabled'))return;/* still off on screen: the effect below gives it back */keep.current=null;if(el?.isConnected&&!el.hasAttribute('disabled')&&(document.activeElement===document.body||!document.activeElement))el.focus()})
+ useEffect(()=>{if(!busy&&keep.current)giveBack()},[busy])
  // What appears after a choice is announced and reached: the focus goes to its title.
  useEffect(()=>{if(preview&&!report)previewTitle.current?.focus()},[preview])
  useEffect(()=>{if(report)reportTitle.current?.focus()},[report])
