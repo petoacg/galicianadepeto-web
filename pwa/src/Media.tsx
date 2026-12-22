@@ -3,7 +3,7 @@ import {tr} from './i18n';
 import {useEffect,useRef,useState} from 'react';
 import {api,BASE,friendlyError} from './api';
 import {External,MaterialIcon} from './components';
-import {holdBackground} from './network';
+import {holdBackground,tryAgain} from './network';
 
 /** One recording of a catalogue record: a side of a disc, or a film. */
 export interface MediaCopy {path:string;label:string;kind:string}
@@ -31,7 +31,7 @@ export function trackName(label:string,index:number,total:number,title:string):s
 const original=(path:string)=>`${BASE}/es/catalogo_imagenes/grupo.do?path=${encodeURIComponent(path)}`;
 
 function Failed({path,kind,retry}:{path:string;kind:'audio'|'video';retry:()=>void}){
- return <div className="media-failed" role="alert"><p>{kind==='audio'?tr('Non se puido reproducir a gravación. Comproba a conexión e téntao de novo.','No se pudo reproducir la grabación. Comprueba la conexión y vuelve a intentarlo.'):tr('Non se puido reproducir o vídeo. Comproba a conexión e téntao de novo.','No se pudo reproducir el vídeo. Comprueba la conexión y vuelve a intentarlo.')}</p><div><button type="button" className="button secondary" onClick={retry}>{'Reintentar'}</button><External href={original(path)}>{'Abrir en Galiciana'}</External></div></div>;
+ return <div className="media-failed" role="alert"><p>{kind==='audio'?tr('Non se puido reproducir a gravación.','No se pudo reproducir la grabación.'):tr('Non se puido reproducir o vídeo.','No se pudo reproducir el vídeo.')} {tryAgain()}</p><div><button type="button" className="button secondary" onClick={retry}>{'Reintentar'}</button><External href={original(path)}>{'Abrir en Galiciana'}</External></div></div>;
 }
 
 /** The file of one recording: its addresses in order (the second is the spare), and a way to ask again. */

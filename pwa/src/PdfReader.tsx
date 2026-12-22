@@ -131,7 +131,7 @@ export default function PdfReader({tools,fit,crop,onReady,onPassagesReady,marked
     {saved&&<p className="muted">{onNote?tr('A túa nota segue gardada. Podes ver a páxina cando volva a rede.','Tu nota sigue guardada. Puedes ver la página cuando vuelva la red.'):tr('Esta páxina segue nos teus Gardados.','Esta página sigue en tus Guardados.')}</p>}
     {onNote&&<button type="button" className="button tonal" onClick={onNote}>{tr('Ver a nota','Ver la nota')}</button>}
     {canRead&&<button type="button" className="button secondary" onClick={retry}>{'Reintentar'}</button>}
-    <a className="text-button" href={url+(canRead&&page>1?`#page=${page}`:'')} target="_blank" rel="noopener noreferrer">{tr('Abrir o PDF en Galiciana','Abrir el PDF en Galiciana')}</a>
+    <a className="text-button" href={url+(canRead&&page>1?`#page=${page}`:'')} target="_blank" rel="noopener noreferrer">{tr('Abrir o PDF en Galiciana','Abrir el PDF en Galiciana')}<MaterialIcon name="open_in_new" size={18}/></a>
    </div>:drawing&&<p className="pdf-reader-notice" role="status">{tr('Abrindo o PDF…','Abriendo el PDF…')}</p>}
   </div>
   {marked&&viewport.current&&!drawing&&!failed?<Passages onNotice={onNotice} crop={crop} onReady={onPassagesReady} read={async z=>{

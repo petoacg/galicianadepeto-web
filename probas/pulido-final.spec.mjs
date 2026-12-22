@@ -76,8 +76,8 @@ test.describe('formas', () => {
     await page.getByRole('button', {name: 'Seleccionar', exact: true}).click();
     expect((await lugar(page.locator('.archive-select-all'))).texto).toBe(20);
     await page.locator('.archive-preview').first().click();
-    const marco = await page.locator('.archive-native-hit.picked').evaluate(e => { const s = getComputedStyle(e); return [s.outlineOffset, s.borderTopLeftRadius]; });
-    expect(marco).toEqual(['4px', '8px']);
+    const marco = await page.locator('.archive-native-hit.picked').evaluate(e => { const s = getComputedStyle(e, '::after'); return [s.top, s.left, s.borderTopWidth, s.borderTopLeftRadius]; });
+    expect(marco).toEqual(['6px', '-10px', '2px', '8px']);
     await expect.poll(() => page.evaluate(() => { const b = document.querySelector('.pick-bar').getBoundingClientRect(), s = document.querySelector('.pick-bar .pick-save').getBoundingClientRect(); return Math.round(b.bottom - s.bottom); })).toBeGreaterThanOrEqual(4);
   });
 

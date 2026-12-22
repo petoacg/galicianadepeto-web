@@ -481,7 +481,7 @@ html:not(:fullscreen) body .app{--bottom-inset:env(safe-area-inset-bottom,0px)}
 /* With a mouse there is no swiping sideways: the alphabet shows whole, on as many lines as it needs. */
 @media (min-width:600px){}
 /* (13 dec): wrapped, the 27 letters left the Z alone on a third line; three even rows of nine read as one index. */
-@media (min-width:600px){.letter-strip{flex-wrap:wrap;overflow:visible;row-gap:4px;display:grid;grid-template-columns:repeat(9,minmax(48px,1fr))}.letter-strip .letter-chip{width:auto}}
+@media (min-width:600px){.letter-strip{flex-wrap:wrap;overflow:visible;row-gap:4px;display:grid;grid-template-columns:repeat(9,minmax(48px,1fr))}.letter-strip .letter-chip{width:auto}.letter-head>.text-button{display:none}}
 /* The heading takes the focus when a screen opens, to be read; it is not a control. */
 :is(h1[tabindex="-1"],.backup-screen h3[tabindex="-1"],.m3-sheet,.m3-dialog,.modal):focus{outline:0}
 /* Drawn at 36 or 40 dp, as in Android, and touched over 48 dp. */
@@ -492,7 +492,7 @@ html:not(:fullscreen) body .app{--bottom-inset:env(safe-area-inset-bottom,0px)}
 @media (forced-colors:active){
  :is(.page-title,.archive-section-bar,.tab-root-bar){border-image:none}
  html body :is(.field,.native-search-field,.m3-menu,.m3-sheet,.m3-dialog,.modal,.m3-snackbar,.m3-filled-button,.button,.select-chip,.catalogue-chip,.letter-chip){border:1px solid CanvasText}
- :is(.select-chip.selected,.archive-segment[aria-pressed="true"],.catalogue-chip[aria-pressed="true"],.letter-chip.selected,.bottom-nav button.active>span){outline:2px solid Highlight;outline-offset:-2px}
+ :is(.select-chip.selected,.archive-segment:is([aria-pressed="true"],[aria-selected="true"]),.catalogue-chip[aria-pressed="true"],.letter-chip.selected,.bottom-nav button.active>span){outline:2px solid Highlight;outline-offset:-2px}
 }
 /* Archive: marker that brings the next batch of works before the reader reaches it. */
 .archive-more{height:1px}
@@ -693,7 +693,7 @@ html.apple body *{letter-spacing:normal!important}
 .archive-segments{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));height:48px;margin:4px 0 0;border:1px solid var(--md-outline-variant);border-radius:var(--md-shape-full);overflow:hidden}
 .archive-segment{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;border-left:1px solid var(--md-outline-variant);background:transparent;color:var(--muted);font:var(--md-label-l);cursor:pointer}
 .archive-segment:first-child{border-left:0}
-.archive-segment[aria-pressed="true"]{background:var(--selection);color:var(--on-selection);font-weight:600}/* tonal, como os chips con ✓ (DESIGN.md, «Selección tonal»), non un segundo recheo azul */
+:is(.archive-segment[aria-pressed="true"],.archive-segment[aria-selected="true"]){background:var(--selection);color:var(--on-selection);font-weight:600}/* tonal, como os chips con ✓ (DESIGN.md, «Selección tonal»), non un segundo recheo azul */
 .archive-segment:focus-visible{outline:2px solid var(--primary);outline-offset:-2px}
 .archive-saved .archive-native-content>.field{margin-bottom:12px}
 .archive-saved .archive-work-head{padding:24px 0 8px}

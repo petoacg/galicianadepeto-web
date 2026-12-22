@@ -63,7 +63,9 @@ test('Inicio deixa retomar antes dos gardados recentes e mantén descubribles a 
   await page.getByRole('button', {name: 'Axustes'}).click();
   await page.locator('.about-preference summary').filter({hasText:/Axuda e navegación|Ayuda y navegación/}).click();
   await expect(page.getByText(/Busca texto reconocido|Busca texto recoñecido/, {exact: false})).toBeVisible();
-  await expect(page.getByText(/Alt\+1 Buscar · Alt\+2 Explorar · Alt\+3 Gardados/)).toBeVisible();
+  // 22 dec: os atallos só se contan onde hai rato e teclado; no móbil non ocupan sitio.
+  const conRato = await page.evaluate(() => matchMedia('(hover:hover) and (pointer:fine)').matches);
+  await expect(page.getByText(/Alt\+1 Buscar · Alt\+2 Explorar · Alt\+3 Gardados/)).toBeVisible({visible: conRato});
   await page.getByRole('button', {name: /Como funciona a busca|Cómo funciona la búsqueda/}).click();
   await expect(page.getByRole('heading', {name: /Como buscar|Cómo buscar/})).toBeVisible();
 });

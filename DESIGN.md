@@ -91,7 +91,7 @@ Full: docs/design-completo.md (read a section when you need its detail)
 
 El fondo oscuro es grafito y las superficies elevadas ganan luminosidad. En claro, el fondo es gris papel y los paneles se acercan al blanco. La vieira identifica Gardados. El azul señala la acción principal, la selección, el foco y enlaces concretos. Los hallazgos OCR usan amarillo y las carpetas mantienen su indicación ámbar. Los controles seleccionados conservan su icono, marca o posición del interruptor.
 
-El reparto del azul mantiene la referencia gallega y permite reconocer jerarquías y acciones. Comprueba los fondos y superficies de ambas guías con `node comprobar-paleta.mjs` desde estas notas.
+El reparto del azul mantiene la referencia gallega y permite reconocer jerarquías y acciones. Comprueba los fondos y superficies de ambas guías con `node docs/herramientas/comprobar-paleta.mjs` desde la raíz del repositorio.
 
 **Al simplificar listas, menús y ajustes, identifica primero las acciones y los datos repetidos.** Da a cada uno una presencia clara, conserva visible la acción principal y deja una entrada reconocible para cada función secundaria. El objetivo es leer menos de un vistazo y seguir haciendo todo desde esa parte de la app.
 
@@ -141,8 +141,8 @@ La persona responsable eligió cada escala con las respuestas de Emil, Impeccabl
 - **Bajo la cabecera sólo hay dos medidas (22 dic 2026): 16 px en listas y buscadores (Resultados, Historial, Explorar, Coleccións, Hemeroteca, Índices, un día, Gardados) y 24 en lo que se lee o se ajusta (Inicio, fichas, Axustes, ayuda, copia, aviso legal).**
   Por qué: había ocho medidas entre 0 y 52, y al pasar de una pantalla a otra el contenido subía y bajaba. Lo vigila `probas/pulido-final.spec.mjs`.
 - **El texto de un botón sin caja empieza y acaba en el margen; lo que sobresale es su zona de toque.** Vale también para la primera columna de «Lectura e fonte», donde el icono va en el margen.
-- **Las filas de una lista no llevan caja:** cartafoles, subcartafoles, Hemeroteca, Índices, Historial y números comparten margen, filete y «›». Las filas que se deslizan a los lados llegan al borde de la pantalla.
-- **Lo seleccionado lleva el mismo marco en Resultados y en Gardados:** 2 px del color principal, separado 4 y con radio 8, sin fondo.
+- **Las filas de una lista no llevan caja:** cartafoles, subcartafoles, Hemeroteca, Índices, Historial y números comparten margen, filete y «›». Las filas que se deslizan a los lados llegan al borde de la pantalla, también el abecedario y los meses de la Hemeroteca.
+- **Lo seleccionado lleva el mismo marco en Resultados y en Gardados:** 2 px del color principal y radio 8, sin fondo, con 8 px de aire hasta la miniatura y hasta el marco siguiente. Se dibuja dentro del hueco de la fila: al elegir no se mueve nada.
 - **En Axustes toda fila mide al menos 64 px,** plegada o no, con un filete entre filas y la flecha en el margen derecho. El dato va a la derecha si es corto y debajo del título si es una frase.
 - **Un fondo al pasar por encima (`:hover`) va siempre dentro de `@media (hover:hover)`:** en el móvil la última fila tocada se quedaba marcada.
 
@@ -167,7 +167,12 @@ La persona responsable eligió cada escala con las respuestas de Emil, Impeccabl
 - **Cuando Galiciana no devuelve datos (colección vacía, ficha sin campos), nunca se deja la pantalla en blanco ni un hueco callado: aviso «Galiciana non devolveu…» (`.catalogue-nodata`) con botón «Reintentar».**
   Por qué: había pantallas que no acababan de cargar y no se podía saber si seguían cargando, si habían fallado o si no había nada.
 
-- **Un solo bloque de error (22 dic):** los fallos de red usan `Status` con `remote` en todas las pantallas: icono, qué pasó, qué sigue a salvo, «Reintentar» de contorno y «Copiar detalles do erro». No se escribe otro a mano. El visor sólo habla de la conexión cuando el dispositivo está sin red. Lo vigila `probas/erros-iguais.spec.mjs`.
+- **Un solo bloque de error (22 dic):** los fallos de red usan `Status` con `remote` en todas las pantallas: icono, qué pasó, qué sigue a salvo, «Reintentar» de contorno y «Copiar detalles do erro». No se escribe otro a mano. Los textos propios de la app (visor, son y vídeo, cita, recorte y «Comprobar» versión) sólo hablan de la conexión cuando el dispositivo está sin red: acaban con `tryAgain()` (`network.ts`). Lo vigila `probas/erros-iguais.spec.mjs`.
+- **Una espera larga se explica (22 dic):** a los 3 s, «Galiciana está tardando máis do habitual…» (`useSlow`). En una colección va en la línea del recuento, que ya está reservada, y los huecos llenan la pantalla con el latido de siempre. Lo vigila `probas/critica-0.7.74.spec.mjs`, como las cuatro reglas siguientes.
+- **Enlaces que salen de la app (22 dic):** todos acaban en el icono de salida (`External`), sin escribir «navegador»; sólo se subrayan las palabras.
+- **Elegir entre vistas (22 dic):** una sola forma, la cápsula de 48 px (`.archive-segments`), en Índices y en Cronoloxía.
+- **Abecedario (22 dic):** una fila que se desliza y, con «Todas as letras», las 27 a la vista en una cuadrícula que se despliega ahí mismo. Al elegir una, se recoge y la fila queda centrada en ella.
+- **Ficha (22 dic):** autor y año bajo el título, desde el primer fotograma si se viene de una tarjeta. El título no se repite entre los datos. Un término técnico va detrás de su explicación: «Con dereitos de autor · In Copyright (InC)».
 - **Flechas (22 dic):** hacia abajo, despliega ahí mismo y gira al abrir; «›», cambia de pantalla.
 - **Los errores recuperables (Status, Resultados, listas del catálogo) llevan «Copiar detalles do erro» junto a «Reintentar»: copia versión, fecha, app instalada o navegador, el texto mostrado y el técnico (`CopyErrorDetails`, `components.tsx`; el técnico lo guarda `errorText` en `api.ts`). No copia lo que se buscó ni lo que se leía. El botón dice «Detalles copiados» o «Non se puido copiar» durante 3 s y vuelve.**
   Por qué: auditoría DX (hallazgo 7): con la app en manos del público, los informes de fallos llegarían sin detalles.

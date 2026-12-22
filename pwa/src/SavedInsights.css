@@ -54,25 +54,5 @@
 .saved-gallery-body { min-width: 0; flex: 1; display: grid; gap: 4px; }
 .saved-gallery-meta { display: flex; gap: 6px; align-items: flex-start; font-size: var(--sp-12, .75rem); line-height: var(--sp-16, 1rem); color: var(--muted); }
 .saved-gallery-text { margin: 0; font-size: var(--sp-14, .875rem); line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
-.saved-view-switch {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  border: 1px solid var(--outline);
-  border-radius: var(--md-shape-sm);
-  overflow: hidden;
-  margin: 0 0 8px;
-}
-.saved-view-switch button {
-  min-height: 44px;
-  padding: 8px;
-  border: 0;
-  background: none;
-  color: var(--muted);
-  font-size: var(--sp-14, .875rem);
-  font-weight: 500;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.saved-view-switch button + button { border-left: 1px solid var(--outline); }
-.saved-view-switch button.selected { background: var(--selection); color: var(--on-selection); }
+/* The same two-way choice as in Índices (.archive-segments); only its place is its own. */
+.archive-segments.saved-view-switch { grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 0 0 8px; }

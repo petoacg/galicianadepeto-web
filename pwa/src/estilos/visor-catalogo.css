@@ -47,7 +47,7 @@ a.catalogue-list-row{box-sizing:border-box;text-decoration:none}
 .catalogue-year-row>*{flex:1}
 .catalogue-year-row>span{font-size:var(--sp-12, 0.75rem);line-height:calc(var(--native-lh-proportional, 0) * var(--sp-12, 0.75rem) * 1.333333333333333 + var(--native-lh-independent, 1) * var(--sp-16, 1rem));color:var(--muted)}
 .catalogue-year{gap:8px}
-.catalogue-chips{display:flex;align-items:center;gap:8px;overflow-x:auto;white-space:nowrap;scrollbar-width:thin;scrollbar-color:var(--outline) transparent;padding:8px 0}
+.catalogue-chips{display:flex;align-items:center;gap:8px;overflow-x:auto;white-space:nowrap;scrollbar-width:thin;scrollbar-color:var(--outline) transparent;margin-inline:-20px;padding:8px 20px;overscroll-behavior-x:contain}
 .catalogue-chip{position:relative;flex-shrink:0;min-height:44px;border:1px solid var(--native-outline,var(--outline));border-radius:var(--md-shape-sm);padding:4px 16px;background:none;color:var(--ink);font-size:var(--sp-14, 0.875rem);line-height:calc(var(--native-lh-proportional, 0) * var(--sp-14, 0.875rem) * 1.428571428571429 + var(--native-lh-independent, 1) * var(--sp-20, 1.25rem));font-weight:500;letter-spacing:var(--sp-0_1, 0.00625rem)}
 .catalogue-chip:before{content:"";position:absolute;inset:-8px 0}
 .catalogue-chip[aria-pressed=true]{background:var(--selection);border-color:var(--selection)}
@@ -85,6 +85,8 @@ a.catalogue-list-row{box-sizing:border-box;text-decoration:none}
 .collection-work>small:last-child{padding-top:4px;margin-bottom:12px}
 .catalogue-record{padding:24px 20px 20px}
 .catalogue-record>h2{font-size:var(--sp-22, 1.375rem);line-height:calc(var(--native-lh-proportional, 0) * var(--sp-22, 1.375rem) * 1.272727272727273 + var(--native-lh-independent, 1) * var(--sp-28, 1.75rem));font-weight:400;margin:0 0 20px;overflow-wrap:anywhere}
+.catalogue-record>h2:has(+.record-byline){margin-bottom:4px}
+.catalogue-record>.record-byline{margin:0 0 20px;color:var(--muted);font-size:var(--sp-14,.875rem);line-height:var(--sp-20,1.25rem);overflow-wrap:anywhere}
 .catalogue-record>h3{font-size:var(--sp-16, 1rem);line-height:calc(var(--native-lh-proportional, 0) * var(--sp-16, 1rem) * 1.5 + var(--native-lh-independent, 1) * var(--sp-24, 1.5rem));font-weight:500;margin:16px 0}
 .catalogue-page .catalogue-provenance{padding:12px 0}
 .catalogue-page .catalogue-provenance p{font-size:var(--sp-12, 0.75rem);line-height:calc(var(--native-lh-proportional, 0) * var(--sp-12, 0.75rem) * 1.333333333333333 + var(--native-lh-independent, 1) * var(--sp-16, 1rem));color:var(--muted);margin:0 0 8px}
@@ -104,6 +106,8 @@ a.catalogue-list-row{box-sizing:border-box;text-decoration:none}
 .data-content>p{font-size:var(--sp-14, 0.875rem);line-height:calc(var(--native-lh-proportional, 0) * var(--sp-14, 0.875rem) * 1.428571428571429 + var(--native-lh-independent, 1) * var(--sp-20, 1.25rem))}
 .data-applied{padding:0 24px}
 .data-content>.external{display:flex;min-height:48px}
+/* The icon says it leaves the app; only the words are underlined. */
+.external{text-decoration:none}.external>span:first-child{text-decoration:underline;text-underline-offset:3px}
 .native-viewer .viewer-header{min-height:64px;padding:4px;gap:0;background:var(--surface)}
 .native-viewer .viewer-heading strong{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;white-space:normal;overflow-wrap:anywhere;font-size:var(--sp-16, 1rem);line-height:calc(var(--native-lh-proportional, 0) * var(--sp-16, 1rem) * 1.5 + var(--native-lh-independent, 1) * var(--sp-24, 1.5rem));letter-spacing:var(--sp-0_2, 0.0125rem)}
 .native-viewer .viewer-heading span{font-size:var(--sp-12, 0.75rem);line-height:calc(var(--native-lh-proportional, 0) * var(--sp-12, 0.75rem) * 1.333333333333333 + var(--native-lh-independent, 1) * var(--sp-16, 1rem));letter-spacing:var(--sp-0_4, 0.025rem);color:var(--muted)}
@@ -204,7 +208,11 @@ html[data-input=keyboard] .viewer-browser-controls>summary>svg{transition:none}
 .native-viewer .blank-sheet{position:relative;background:var(--reader-wait)}
 /* Hemeroteca (Android 0.4.5): the alphabet is the index itself, every letter one tap away;
    a title search shows as a line that Back or "Limpar título" leaves. */
-.letter-strip{display:flex;overflow-x:auto;padding:12px 0 8px;scrollbar-width:none}
+.letter-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;color:var(--muted);font-size:var(--sp-14,.875rem);line-height:var(--sp-20,1.25rem)}
+.catalogue-page .letter-head>.text-button{flex:none;margin-inline-end:-8px;gap:4px}
+/* It slides to the edge of the screen, as every row that slides. */
+.letter-strip{display:flex;overflow-x:auto;margin:0 -20px;padding:0 20px 8px;scrollbar-width:none;overscroll-behavior-x:contain}
+.letter-all{display:grid;grid-template-columns:repeat(auto-fill,minmax(48px,1fr));row-gap:4px;padding-bottom:8px}
 .letter-chip{flex:none;border-radius:var(--md-shape-sm);background:transparent;color:var(--ink);font:inherit;font-size:var(--sp-16,1rem);font-weight:600}
 .letter-chip.selected{background:var(--selection);border-color:var(--selection);color:var(--on-selection)}
 .catalogue-title-filter{display:flex;align-items:center;gap:8px;padding-top:12px}

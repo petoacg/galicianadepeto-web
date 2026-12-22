@@ -532,7 +532,7 @@ html[data-input=keyboard] body .native-viewer .guide-card{animation:none!importa
 .archive:not(.archive-saved)>.archive-section-bar{min-height:64px}
 /* Hemeroteca: «Buscar» as tall as its field; the alphabet lets the next letter peek so it reads as scrollable. */
 .letter-strip{gap:6px}
-.letter-chip{width:var(--letter-w,48px)}
+.letter-strip>.letter-chip{width:var(--letter-w,48px)}
 /* Gardados: «Ler extracto completo» starts on the extract's own edge. */
 .archive-saved .archive-excerpts-toggle{padding-inline-start:0}
 /* (6 dec): one search pattern on every catalogue screen, a field and a filled «Buscar» as tall as it, never grey while waiting for text. */

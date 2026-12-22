@@ -2,6 +2,7 @@ import {APP_VERSION} from './version';
 import {store} from './storage';
 import {backupStatus,type BackupStatus} from './backupReminder';
 import {tr} from './i18n';
+import {tryAgain} from './network';
 import {useEffect,useState} from 'react';
 import {MaterialIcon, Modal, PageTitle} from './components';
 import {Reveal} from './Moves';
@@ -27,7 +28,7 @@ function UpdateRow({onVersion}:{onVersion:()=>void}) {
     checking:'Buscando…',
     latest:tr('Xa tes a última versión.','Ya tienes la última versión.'),
     ready:tr('Actualizarase automaticamente cando sexa seguro.','Se actualizará automáticamente cuando sea seguro.'),
-    error:tr('Non se puido comprobar. Mira a conexión e téntao de novo.','No se pudo comprobar. Mira la conexión y vuelve a intentarlo.'),
+    error:tr('Non se puido comprobar.','No se pudo comprobar.')+' '+tryAgain(),
   }[state];
   return <div className="about-row about-update"><span><strong>{tr('Actualizacións','Actualizaciones')}</strong><button className="about-version" onClick={onVersion}>Versión web instalable {APP_VERSION}</button><small role="status">{status}</small></span>
     <button className="m3-outlined-button" aria-busy={state==='checking'} onClick={()=>void checkForUpdate(true)}>Comprobar</button></div>;
@@ -72,7 +73,7 @@ export function About({onBack,onLegal,onHistory,onBackup,onSearchHelp}:{onBack:(
     <section className="about-group"><h2>Aplicación</h2>
     <details className="about-preference folds"><summary><span>{tr('Axuda e navegación','Ayuda y navegación')}<small>{tr('Buscar, explorar, ler e gardar','Buscar, explorar, leer y guardar')}</small></span></summary><div className="about-disclosure fold"><div className="about-disclosure-inner">
       <p className="about-note">{tr('Busca texto recoñecido; en Explorar percorres publicacións; Gardados reúne as túas páxinas, notas e cartafoles. No visor, a Mesa de traballo actúa sobre a páxina aberta.','Busca texto reconocido; en Explorar recorres publicaciones; Guardados reúne tus páginas, notas y carpetas. En el visor, la Mesa de trabajo actúa sobre la página abierta.')}</p>
-      <p className="about-note">{tr('Co teclado: Alt+1 Buscar · Alt+2 Explorar · Alt+3 Gardados.','Con teclado: Alt+1 Buscar · Alt+2 Explorar · Alt+3 Guardados.')}</p>
+      <p className="about-note about-keyboard">{tr('Co teclado: Alt+1 Buscar · Alt+2 Explorar · Alt+3 Gardados.','Con teclado: Alt+1 Buscar · Alt+2 Explorar · Alt+3 Guardados.')}</p>
       <button type="button" className="text-button" onClick={onSearchHelp}>{tr('Como funciona a busca','Cómo funciona la búsqueda')}</button>
     </div></div></details>
     <UpdateRow onVersion={admin.tap}/>

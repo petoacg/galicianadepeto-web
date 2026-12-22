@@ -26,12 +26,12 @@ export function SavedInsightsView({
 }) {
   return (
     <div>
-      <div className="saved-view-switch" role="tablist" aria-label={tr('Vistas de Gardados', 'Vistas de Guardados')}>
+      <div className="archive-segments saved-view-switch" role="tablist" aria-label={tr('Vistas de Gardados', 'Vistas de Guardados')}>
         <button
           type="button"
           role="tab"
           aria-selected={view === 'timeline'}
-          className={view === 'timeline' ? 'selected' : ''}
+          className="archive-segment"
           onClick={() => onChangeView('timeline')}
         >
           {tr('Cronoloxía', 'Cronología')}
@@ -40,7 +40,7 @@ export function SavedInsightsView({
           type="button"
           role="tab"
           aria-selected={view === 'gallery'}
-          className={view === 'gallery' ? 'selected' : ''}
+          className="archive-segment"
           onClick={() => onChangeView('gallery')}
         >
           {tr('Recortes e notas', 'Recortes y notas')}

@@ -107,3 +107,7 @@ El mejor momento sigue siendo ver la palabra localizada en la página. El peor y
 - Sin probar: teléfono real, app instalada, reproducción completa del son y del vídeo, gestos, fluidez, lector de pantalla y falta total de conexión.
 - La nota es orientativa: la da una sola evaluación.
 - No se cambió código de la app.
+
+## Aplicación
+
+Los trece hallazgos se aplicaron el mismo día, en la versión siguiente ([estado publicado](../traspaso.md)). H9 se resolvió con la cuadrícula al tocar, junto a la fila deslizable de H7. El marco de H12 se cambió también en Gardados, para que siga siendo el mismo. La nota no se ha vuelto a medir.

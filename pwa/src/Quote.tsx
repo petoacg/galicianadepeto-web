@@ -3,6 +3,7 @@ import {api} from './api'
 import {reference} from './citation'
 import {BottomSheet} from './FolderSheet'
 import {tr} from './i18n'
+import {tryAgain} from './network'
 import type {Hit,Passage} from './types'
 
 export type Reading={text:string;approximate?:boolean;missing?:boolean}
@@ -97,7 +98,7 @@ export function Quote({page,zone,paper,previous,read,close,crop}:{page:Hit;zone:
   {old&&<div>{tr('Cambiou a zona do borrador.','Ha cambiado la zona del borrador.')}
    <button className="text-button" onClick={()=>{update(old.value,true);retry(n=>n+1)}}>{tr('Recuperar borrador','Recuperar borrador')}</button>
    <button className="text-button" onClick={()=>{if(previous)drafts.delete(previous);offer(undefined)}}>Descartar</button></div>}
-  {failed?<><p role="alert">{tr('Non se puido ler a páxina. Comproba a conexión.','No se pudo leer la página. Comprueba la conexión.')}</p>
+  {failed?<><p role="alert">{tr('Non se puido ler a páxina.','No se pudo leer la página.')} {tryAgain()}</p>
    <button className="text-button" onClick={()=>retry(n=>n+1)}>Reintentar</button></>
   :!result?<p role="status">{tr('Lendo o fragmento…','Leyendo el fragmento…')}</p>
   :value||drafts.has(key)?<>

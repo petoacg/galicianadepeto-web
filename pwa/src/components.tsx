@@ -2,7 +2,7 @@ import {rememberRatio,imageIdOf,rememberThumbnail} from './pageImages';
 import {tr} from './i18n';
 import {useEffect,useLayoutEffect,useRef,useState,type ReactNode,type RefObject} from 'react';
 import {createPortal} from 'react-dom';
-import {CloudOff,ExternalLink,ImageOff,X} from 'lucide-react';
+import {CloudOff,ImageOff,X} from 'lucide-react';
 import {proxy,lastFailure} from './api';
 import {APP_VERSION} from './version';
 import {focusables,useExit,useLayer,useScrollLock} from './layers';
@@ -134,7 +134,8 @@ export function NearbyThumbnail(props:Parameters<typeof Thumbnail>[0]){
 /** Pictures that already arrived in this visit: built again (back from the viewer), they never breathe a second time. */
 const arrived=new Set<string>();
 export function Thumbnail({src,fallback,title='',className='',eager=false,waiting=false,empty}:{src?:string|null;fallback?:string|null;title?:string;className?:string;/** The first image on screen: not lazy, and asked for first. */eager?:boolean;/** 17 dec (critique F4): the picture's address is still on its way: plain paper that breathes, never the «Sen miniatura» mark, which means it failed. */waiting?:boolean;empty?:ReactNode}){/* Both are kept with the address they are about. An effect that reset them on mounting ran after a picture already in the phone had said it was here, and it breathed for ever (0.7.53). */const [failure,setFailure]=useState<{src?:string|null;times:number}>({times:0}),[ready,setReady]=useState<string>(),failed=failure.src===src?failure.times:0;const second=fallback&&fallback!==src?fallback:null;const shown=failed===0?src:failed===1?second:null;return shown?<img className={'thumbnail '+className+(waiting&&ready!==shown&&!arrived.has(shown)?' waiting':'')} src={shown.startsWith('http')?proxy(shown):shown} alt={title} loading={eager?undefined:"lazy"} fetchPriority={eager?"high":undefined} decoding="async" onLoad={e=>{rememberThumbnail(e.currentTarget);arrived.add(shown);if(waiting)setReady(shown);const id=imageIdOf(shown);if(id)rememberRatio('img:'+id,e.currentTarget.naturalWidth,e.currentTarget.naturalHeight)}} onError={()=>setFailure({src,times:failed===0&&second?1:2})}/>:waiting&&!failed?<span className={'thumbnail no-image waiting '+className} aria-hidden="true"/>:<span className={'thumbnail no-image '+className} role={empty?undefined:'img'} aria-label={empty?undefined:tr('Sen miniatura','Sin miniatura')}>{empty??<ImageOff size={24}/>}</span>}
-export function External({href,children}:{href:string;children:ReactNode}){return <a href={href} target="_blank" rel="noopener noreferrer" className="external">{children}<ExternalLink size={16}/></a>}
+/** Whatever leaves the app ends in the same icon; the words «abre o navegador» are only for who cannot see it. */
+export function External({href,children,className='external'}:{href:string;children:ReactNode;className?:string}){return <a href={href} target="_blank" rel="noopener noreferrer" className={className}><span>{children}</span><span className="sr-only">{tr(' (abre o navegador)',' (abre el navegador)')}</span><MaterialIcon name="open_in_new" size={18}/></a>}
 export function Modal({title,onClose,children}:{title:string;onClose:()=>void;children:ReactNode}) {
  const dialog=useRef<HTMLElement>(null),backdrop=useRef<HTMLDivElement>(null),closeRef=useRef(onClose);closeRef.current=onClose;
  useExit(backdrop,'dialog');
@@ -246,13 +247,19 @@ export function useContentArrival(ready:boolean,selector:string){
  },[ready,selector]);
 }
 
+/** A wait that goes past 3 s says who is slow. */
+export const slowText=()=>tr('Galiciana está tardando máis do habitual…','Galiciana está tardando más de lo habitual…');
+export function useSlow(waiting:boolean){
+ const [slow,setSlow]=useState(false);
+ useEffect(()=>{if(!waiting)return;const t=setTimeout(()=>setSlow(true),3000);return()=>{clearTimeout(t);setSlow(false)}},[waiting]);
+ return waiting&&slow;
+}
 /** A designed wait: a fine bar and rows with the shape of what is coming, never a loose spinner. */
 export function ListSkeleton({rows=4,thumbs=false,bar=true,label='Consultando Galiciana…'}:{rows?:number;thumbs?:boolean;bar?:boolean;label?:string}){
- const [slow,setSlow]=useState(false);
- useEffect(()=>{if(!bar)return;const t=setTimeout(()=>setSlow(true),3000);return()=>clearTimeout(t)},[bar]);
+ const slow=useSlow(bar);
  return <div className="list-skeleton" role={bar?"status":undefined} aria-hidden={!bar||undefined} aria-label={bar?label:undefined}>
   {bar&&<div className="m3-linear-progress"/>}
-  {bar&&slow&&<p className="skeleton-wait small muted" aria-hidden="true">{tr('Galiciana está tardando máis do habitual…','Galiciana está tardando más de lo habitual…')}</p>}
+  {slow&&<p className="skeleton-wait small muted" aria-hidden="true">{slowText()}</p>}
   {Array.from({length:rows},(_,i)=><div className={'skeleton-row'+(thumbs?' with-thumb':'')} key={i}>{thumbs&&<span className="skeleton-thumb"/>}<span className="skeleton-lines"><span className="skeleton-line" style={{width:`${[78,64,86,58][i%4]}%`}}/><span className="skeleton-line short" style={{width:`${[44,36,50,30][i%4]}%`}}/></span></div>)}
  </div>
 }

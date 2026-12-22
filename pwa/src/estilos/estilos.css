@@ -119,7 +119,6 @@
 .search-form .search-active-filters{margin:8px 0 0}
 /* Saving several results at once: tick the pages, then Gardar in the bar below. */
 .search-screen .hit{position:relative;content-visibility:auto;contain-intrinsic-size:auto 150px}
-.search-screen .hit.picked{outline:2px solid var(--primary);outline-offset:4px;border-radius:var(--md-shape-sm)}
 .pick-bar{position:fixed;left:0;right:0;bottom:calc(64px + env(safe-area-inset-bottom));z-index:var(--z-pick);display:flex;align-items:center;gap:8px;padding:8px 16px;background:var(--surface);border-top:1px solid var(--outline);font-size:var(--sp-14,.875rem)}
 .pick-bar>span{flex:1;min-width:0}
 /* Saved pages (Android 0.4.4): folders are the navigator itself, one scrolling row always in

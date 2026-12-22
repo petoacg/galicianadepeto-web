@@ -3,7 +3,7 @@ import {EASE,motionDuration} from './motion';
 import {fullscreenSupported,enterFullscreen,exitFullscreen} from './Fullscreen'
 import {ViewerPosition} from './ViewerPosition';
 import {keyboardInput} from './layers';
-import {holdBackground} from './network';
+import {holdBackground,tryAgain} from './network';
 import {project,rubberband,springFrames} from './spring';
 import {tr} from './i18n';
 import {Info} from 'lucide-react';
@@ -232,8 +232,7 @@ export default function Viewer({onMedia,onDay,archiveRef,hit,onBack,onChange,qui
     }else if(retry){
      timer=setTimeout(()=>void open(false),700);
     }else{
-     // 22 dec: the connection is named only when there is none; with network, the fault is not the reader's to check.
-     setImageError(navigator.onLine===false?tr('Non se puido abrir a páxina. Comproba a conexión e téntao de novo.','No se pudo abrir la página. Comprueba la conexión y vuelve a intentarlo.'):tr('Non se puido abrir a páxina. Téntao de novo.','No se pudo abrir la página. Vuelve a intentarlo.'));
+     setImageError(tr('Non se puido abrir a páxina.','No se pudo abrir la página.')+' '+tryAgain());
     }
    }
   };
@@ -540,7 +539,7 @@ export default function Viewer({onMedia,onDay,archiveRef,hit,onBack,onChange,qui
   if(CropFrame||(!kit&&!cropping))return
   let active=true
   import('./CropFrame').then(m=>{if(active)setFrame(()=>m.CropFrame)}).catch(()=>{
-   if(active&&cropping){setCropping(false);setCrop(null);notify(tr('Non se puido abrir o recorte. Comproba a conexión.','No se pudo abrir el recorte. Comprueba la conexión.'))}
+   if(active&&cropping){setCropping(false);setCrop(null);notify(tr('Non se puido abrir o recorte.','No se pudo abrir el recorte.')+' '+tryAgain())}
   })
   return ()=>{active=false}
  },[kit,cropping,CropFrame])
@@ -711,7 +710,7 @@ export default function Viewer({onMedia,onDay,archiveRef,hit,onBack,onChange,qui
  {searching&&<SearchBack close={closeSearch}/>}
  {!pdfOnly&&<DocumentSearch key={hit.path} path={hit.path} pages={pages} current={hit.position} labelOf={printedOf} initial={documentSeed||''} open={editor==='document'} noText={noText} choose={chooseResult}/>}
  {waitingImage&&!imgReady&&!imageError&&!pdfOnly&&!workError&&!pageError&&<div className="viewer-image-wait small muted" role="status">{tr('Cargando a páxina a tamaño completo…','Cargando la página a tamaño completo…')}</div>}
- <Status error={workError||pageError||(tooLarge?'':imageError)} retry={retryFailed} remote saved={saved?{line:savedNote&&inFolders?tr('Esta páxina vese cando volva a rede. A túa nota e os teus cartafoles están a salvo.','Esta página se ve cuando vuelva la red. Tu nota y tus carpetas están a salvo.'):savedNote?tr('Esta páxina vese cando volva a rede. A túa nota está a salvo.','Esta página se ve cuando vuelva la red. Tu nota está a salvo.'):inFolders?tr('Esta páxina vese cando volva a rede. Os teus cartafoles están a salvo.','Esta página se ve cuando vuelva la red. Tus carpetas están a salvo.'):tr('Esta páxina vese cando volva a rede. Segue nos teus Gardados.','Esta página se ve cuando vuelva la red. Sigue en tus Guardados.'),note:savedNote?()=>setNote(true):undefined}:undefined}/>{tooLarge&&imageError&&<div className="error remote-error viewer-too-large" role="alert"><p>{imageError}</p><div className="row"><button className="button secondary" onClick={retryFailed}>{'Reintentar'}</button><a className="button secondary" href={original(fullHit)} target="_blank" rel="noopener noreferrer">{'Abrir en Galiciana'}</a></div></div>}<Status error={error}/>{(loading||!imgReady||indexPending)&&!imageError&&!pdfOnly&&<div className="m3-linear-progress viewer-progress" role="progressbar" aria-label={!imgReady?tr('Cargando a páxina','Cargando la página'):indexPending?tr('Cargando o índice de páxinas','Cargando el índice de páginas'):tr('Buscando coincidencias','Buscando coincidencias')}/>}</div>
+ <Status error={workError||pageError||(tooLarge?'':imageError)} retry={retryFailed} remote saved={saved?{line:savedNote&&inFolders?tr('Esta páxina vese cando volva a rede. A túa nota e os teus cartafoles están a salvo.','Esta página se ve cuando vuelva la red. Tu nota y tus carpetas están a salvo.'):savedNote?tr('Esta páxina vese cando volva a rede. A túa nota está a salvo.','Esta página se ve cuando vuelva la red. Tu nota está a salvo.'):inFolders?tr('Esta páxina vese cando volva a rede. Os teus cartafoles están a salvo.','Esta página se ve cuando vuelva la red. Tus carpetas están a salvo.'):tr('Esta páxina vese cando volva a rede. Segue nos teus Gardados.','Esta página se ve cuando vuelva la red. Sigue en tus Guardados.'),note:savedNote?()=>setNote(true):undefined}:undefined}/>{tooLarge&&imageError&&<div className="error remote-error viewer-too-large" role="alert"><p>{imageError}</p><div className="row"><button className="button secondary" onClick={retryFailed}>{'Reintentar'}</button><a className="button secondary" href={original(fullHit)} target="_blank" rel="noopener noreferrer">{'Abrir en Galiciana'}<MaterialIcon name="open_in_new" size={18}/></a></div></div>}<Status error={error}/>{(loading||!imgReady||indexPending)&&!imageError&&!pdfOnly&&<div className="m3-linear-progress viewer-progress" role="progressbar" aria-label={!imgReady?tr('Cargando a páxina','Cargando la página'):indexPending?tr('Cargando o índice de páxinas','Cargando el índice de páginas'):tr('Buscando coincidencias','Buscando coincidencias')}/>}</div>
  {pdfOnly&&<Suspense fallback={<p className="pdf-loading" role="status">{tr('Abrindo o PDF…','Abriendo el PDF…')}</p>}><PdfReader key={hit.path} path={hit.path} imageId={pages[0]?.imageId||hit.imageId||undefined} page={hit.pdfPage??1} onReady={setPdfReady} onPassagesReady={setPassagesLoading} tools={tools} fit={fit} crop={cropZone} marked={savedRow??fullHit} marksHidden={marksHidden} onNotice={()=>setMessage('')} editing={personal} onEdit={editPassages} onPageChange={pdfPage=>{setPassagesLoading(false);setPdfText(undefined);onChange({...fullHit,passages:undefined,pdfPage})}} turnBlocked={saving} textOpen={text} textRetry={ocrRetry} onText={setPdfText} saved={saved} onNote={savedNote?()=>setNote(true):undefined}/></Suspense>}
  {quiet&&turnStatus&&<p className="turn-quiet" role="status">{turnStatus}</p>}
  {quiet&&<button className="restore-controls" onClick={()=>{onQuiet(false);/* 14 dec (full screen): the button goes with full screen; with the keyboard the focus stays on the page being read, not lost on the body */if(keyboardInput())viewport.current?.focus({preventScroll:true})}} aria-label={tr('Mostrar controis de lectura','Mostrar controles de lectura')}>{actionIcon('fullscreen_exit')}</button>}

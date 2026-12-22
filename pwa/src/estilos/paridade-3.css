@@ -234,8 +234,8 @@ html[data-input=keyboard] body .native-search-field:focus-within:not(:has(input:
 .history-clear{margin-inline-start:-8px}
 
 /* Atajos de teclado (14 dic): sólo donde manda un ratón o un teclado; en el móvil no se ven */
-.about-shortcuts{display:none}
-@media (hover:hover) and (pointer:fine){.about-shortcuts{display:block}}
+:is(.about-shortcuts,.about-keyboard){display:none}
+@media (hover:hover) and (pointer:fine){:is(.about-shortcuts,.about-keyboard){display:block}}
 .about-shortcuts-note{display:block;font:var(--md-body-m);color:var(--muted);margin-bottom:4px}
 .about-row>span.about-keys{flex:none;flex-direction:row;gap:4px}
 .about-keys kbd{min-width:32px;padding:2px 8px;border:1px solid var(--md-outline-variant);border-radius:var(--md-shape-sm);font:var(--md-body-m);color:var(--ink);text-align:center}
@@ -372,7 +372,10 @@ html[data-input=keyboard] body .native-search-field:focus-within:not(:has(input:
 /* Long lists: rows off screen are not laid out until near; `auto` remembers each row's real height once seen. */
 .archive-saved .archive-work{content-visibility:auto;contain-intrinsic-size:auto 150px}
 .archive-saved .archive-work-head{border:0}
-.archive-saved .archive-native-hit.picked{outline:2px solid var(--primary);outline-offset:4px;border-radius:var(--md-shape-sm)}
+/* One frame for what is chosen, in Resultados and in Gardados. It is drawn inside the row's own place, with 8 px of air to the
+   picture and to the next frame: choosing moves nothing. content-visibility would cut it at the margin. */
+:is(.search-screen .hit,.archive-saved .archive-native-hit).picked{position:relative;content-visibility:visible;border-bottom-color:transparent}
+:is(.search-screen .hit,.archive-saved .archive-native-hit).picked::after{content:'';position:absolute;inset:6px -10px 1px;border:2px solid var(--primary);border-radius:var(--md-shape-sm);pointer-events:none}
 .archive-saved .archive-native-note{display:flex;align-items:baseline;gap:8px;min-height:48px;margin:0;padding:12px 0;background:transparent}
 .archive-saved .archive-native-note>.svg-icon{flex:none;color:var(--muted)}
 .archive-saved .archive-native-note span{-webkit-line-clamp:2}
