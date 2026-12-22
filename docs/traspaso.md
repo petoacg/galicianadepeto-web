@@ -2,7 +2,7 @@
 
 **Este es el único sitio donde se apuntan la versión publicada, sus SHA y el respaldo.** Los demás documentos enlazan aquí. Lo más reciente, arriba.
 
-- PWA publicada: **0.7.71** (22 dic 2026). Compilación `b75de78`. Respaldo: 0.7.70, `77d8786` (`main` antes del cambio: `e0c8982`). Unitarias 119/119. Batería 355/356; la que falló (`publicada.spec.mjs:205`, intermitente) pasó tres veces seguidas al repetirla. Comprobada en la web real.
+- PWA publicada: **0.7.72** (22 dic 2026). Compilación `e02162d`. Respaldo: 0.7.71, `b75de78`, con la etiqueta pendiente. Unitarias 123/123. Batería 358/358. Comprobada en la web real.
 - Servidor: Google Cloud Run, servicio `gdpeto-api` (`europe-southwest1`), código en [`gateway/`](../gateway/). La pasarela anterior de Apps Script está retirada.
 - Sin encargos abiertos anteriores al 19 dic 2026: lo pendiente de informes más antiguos es histórico.
 
@@ -12,6 +12,7 @@ El respaldo de una versión es el SHA de su compilación. Para volver a ella: [r
 
 | Versión | Compilación | Qué cambió |
 |---|---|---|
+| 0.7.72 | `e02162d` | Toda grabación lleva imagen con un solo criterio, la ficha dice cuál es si es prestada, y Gravacións sonoras tiene portada (`46817ca`) |
 | 0.7.71 | `b75de78` | «Arquivos persoais» explica que la Biblioteca sólo publica dos y enlaza el listado de fondos del Arquivo Dixital de Galicia (`faec813`) |
 | 0.7.70 | `77d8786` | Un solo criterio de movimiento: entrar en colecciones, publicaciones e índices, desplegables, filas que se quitan o cambian de orden, barra de selección, menús, diálogos y avisos ([mapa](auditorias/2026-12-22-movimiento-un-criterio.md)) (`42b12b0`) |
 | 0.7.69 | `275174d` | Los Índices dan todo lo que coincide (hasta 1.000), dicen cuántos hay y siguen con «Cargar máis»; antes cortaban en 50 personas, 100 obras o 25 títulos (`3bff988`). «Arquivos persoais» se comprobó con Galiciana: su Biblioteca sólo tiene dos fondos y la app muestra sus 131 obras |
