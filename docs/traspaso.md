@@ -2,7 +2,7 @@
 
 **Este es el único sitio donde se apuntan la versión publicada, sus SHA y el respaldo.** Los demás documentos enlazan aquí. Lo más reciente, arriba.
 
-- PWA publicada: **0.7.58** (22 dic 2026). Compilación `9950109`. Batería 304/304 y unitarias 112/112.
+- PWA publicada: **0.7.59** (22 dic 2026). Compilación `52d4335`. Batería 305/305 y unitarias 112/112.
 - Servidor: Google Cloud Run, servicio `gdpeto-api` (`europe-southwest1`), código en [`gateway/`](../gateway/). La pasarela anterior de Apps Script está retirada.
 - Sin encargos abiertos anteriores al 19 dic 2026: lo pendiente de informes más antiguos es histórico.
 
@@ -12,6 +12,7 @@ El respaldo de una versión es el SHA de su compilación. Para volver a ella: [r
 
 | Versión | Compilación | Qué cambió |
 |---|---|---|
+| 0.7.59 | `52d4335` | Reorganizar: por debajo de 360 px se oculta la miniatura y los nombres cortos ya no se parten (`7324029`) |
 | 0.7.58 | `9950109` | Escalas de iconos, espacios, radios y letra ([informe](auditorias/2026-12-22-tokens-escalas-0.7.58.md)) |
 | 0.7.57 | `955e8ce` | Página 404 en gallego y español, dirección canónica |
 | 0.7.56 | `1cd3a9d` | Límite del servidor con espera y repetición, menos peticiones en Resultados y Gardados ([informe](auditorias/2026-12-22-pixel-tres-skills-arreglos.md)) |

@@ -35,6 +35,6 @@ Emil no tiene escrita una escala de iconos, espacios ni radios: sus respuestas a
 - UNM-14 (8 tamaños de letra): la escala vigente, aprobada.
 - UNM-54 (4 tamaños de icono en `Archive.tsx`): 16, 18, 24 y 48, cada uno con su función.
 
-## Hallazgo sin tocar
+## Hallazgo resuelto en la 0.7.59
 
-A 320 px, en «Reorganizar», un nombre corto de cartafol como «Prensa» se parte en dos líneas. Ya pasaba en la 0.7.57.
+A 320 px, en «Reorganizar», un nombre corto de cartafol como «Prensa» se parte en dos líneas. Ya pasaba en la 0.7.57. En la 0.7.59, por debajo de 360 px la fila de reorganizar oculta la miniatura y el nombre gana ese sitio.
