@@ -10,6 +10,23 @@ test.beforeAll(async () => { site = await serve(root); });
 test.afterAll(async () => { await site?.close(); });
 test.use({viewport: {width: 320, height: 720}});
 
+const R = '#screen=search&preset=' + encodeURIComponent(JSON.stringify({query: 'mestre canteiro', fullText: true}));
+
+test('cancelar «Novo cartafol» devolve o foco ao botón, e o campo abre co teclado', async ({page, context}) => {
+  await simulate(context, []);
+  await page.goto(site.url + R);
+  await page.getByRole('button', {name: /^Gardar páxina/}).first().click();
+  await expect(page.getByRole('button', {name: /^Quitar de Gardados/}).first()).toBeVisible();
+  await page.goto(site.url + '#screen=saved');
+  const boton = page.getByRole('button', {name: 'Novo cartafol'}).first();
+  await boton.click();
+  const dialogo = page.getByRole('alertdialog');
+  await expect(dialogo.getByRole('textbox')).toBeFocused();
+  await dialogo.getByRole('button', {name: 'Cancelar'}).click();
+  await expect(dialogo).toHaveCount(0);
+  await expect(boton).toBeFocused();
+});
+
 test('se falla a lista dun día, dise cunha frase', async ({page, context}) => {
   await simulate(context, []);
   await context.route('**/dias/**', route => route.fulfill({status: 503, body: ''}));
