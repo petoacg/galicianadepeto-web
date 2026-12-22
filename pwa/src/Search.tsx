@@ -15,7 +15,7 @@ import {readAhead,primeOpen} from './Viewer';
 /** (14 dec): what was saved, filed and noted the last time, so coming back to Resultados never shows a saved page
  * as «Gardar» for a moment (a quick tap then took it out of Gardados). The store refreshes it right after. */
 let lastMarks:{saved:Set<string>;filed:Set<string>;noted:Set<string>}={saved:new Set(),filed:new Set(),noted:new Set()};
-import {knownPosition,pageName,workForSearch} from './works';
+import {cachedWork,knownPosition,pageName,workForSearch} from './works';
 
 function merge(hits:SearchHit[]):SearchHit[]{const result:SearchHit[]=[],aliases=new Map<string,number>();for(const hit of hits){const previous=hitAliases(hit).map(key=>aliases.get(key)).find(index=>index!==undefined),index=previous??result.length,old=result[index];result[index]=old?{...hit,...old,position:old.position??hit.position,imageId:old.imageId||hit.imageId,snippets:[...new Set([...old.snippets,...hit.snippets])]}:hit;for(const key of [...hitAliases(hit),...hitAliases(result[index])])aliases.set(key,index)}return result}
 const resolved=(hit:SearchHit):hit is Hit=>hit.position!==null;
@@ -145,14 +145,25 @@ const [allRecords,setAllRecords]=useState(false);
   }
  },[data,variants,recovery]);
  // Results on a printed number: their works' indexes are asked one at a time, in list order, so the image is usually
- // known before the vieira is touched. Nothing waits for them, a failure stays quiet, and nothing is asked on saved data.
+ // known before the vieira is touched. Only for the rows on screen and the next ones (22 dec): a search asked for all
+ // of them, 46 calls, and the device keeps the last 12. A row that leaves before its turn is dropped. Nothing waits
+ // for them, a failure stays quiet, and nothing is asked on saved data.
  function pump(){if(pumping.current||!mounted.current)return;const path=queue.current.shift();if(!path)return;pumping.current=true;warmed.current.add(path);void indexFor(path).catch(()=>{}).finally(()=>{pumping.current=false;pump()})}
  useEffect(()=>{
+  queue.current=[];
   if(holdBackground())return;
-  const hits=[...(data?.hits||[]),...(variants?.hits||[]),...(recovery?.hits||[])];
-  queue.current=[...new Set(hits.filter(h=>h.provisional&&h.imageId&&!knownPosition(h.path,h.imageId)).map(h=>h.path))].filter(path=>!warmed.current.has(path));
-  pump();
- },[data,variants,recovery]);
+  const paths=new Map([...(data?.hits||[]),...(variants?.hits||[]),...(recovery?.hits||[])].filter(h=>h.provisional&&h.imageId).map(h=>[keyOf(h),h.path]));
+  if(!paths.size)return;
+  const near=new Map<Element,string>();
+  const observer=new IntersectionObserver(entries=>{
+   for(const e of entries){const path=paths.get((e.target as HTMLElement).dataset.hitKey!);if(!path)continue;if(e.isIntersecting)near.set(e.target,path);else near.delete(e.target)}
+   const wanted=[...near].sort(([a],[b])=>a.compareDocumentPosition(b)&Node.DOCUMENT_POSITION_FOLLOWING?-1:1).map(([,path])=>path);
+   queue.current=[...new Set(wanted)].filter(path=>!warmed.current.has(path)&&!cachedWork(path));
+   pump();
+  },{rootMargin:'0px 0px 100% 0px'});
+  document.querySelectorAll('.search-screen .snippets[data-hit-key]').forEach(n=>observer.observe(n));
+  return()=>observer.disconnect();
+ },[data,variants,recovery,form]);
  // Variants and the broader search outlive a change of order, but not this screen.
  const sharedSearch=useRef(false);
  const extra=useRef<AbortController|null>(null);const [slow,setSlow]=useState(false),[verySlow,setVerySlow]=useState(false);
