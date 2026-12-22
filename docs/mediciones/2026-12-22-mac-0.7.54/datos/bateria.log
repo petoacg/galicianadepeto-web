@@ -1,0 +1,810 @@
+  ✓    1 alto.spec.mjs:14:1 › espacios de nombres, comillas y apóstrofos (607ms)
+  ✓    2 alto.spec.mjs:26:1 › frase y palabra partidas en dos renglones: una coincidencia, dos cajas (591ms)
+  ✓    3 alto.spec.mjs:19:1 › una palabra entre comillas es literal; una frase admite un solo error (640ms)
+  ✓    4 alto.spec.mjs:33:1 › varias veces en la página, sin las palabras de antes y en orden de lectura (300ms)
+  ✓    5 alto.spec.mjs:39:1 › coordenadas que no valen, página sin palabras y palabra que no está son cosas distintas (330ms)
+  ✓    6 alto.spec.mjs:48:1 › letras sueltas, palabras cortadas y frases en una o varias piezas (312ms)
+  ✓    7 alto.spec.mjs:53:1 › columnas y bloques sin relación no se juntan (302ms)
+  ✓    8 alto.spec.mjs:72:1 › un apellido cortado entre bloques alineados se une; a otra columna o lejos, no (274ms)
+  ✓    9 alto.spec.mjs:61:1 › los guiones del propio ALTO se respetan (317ms)
+  ✓   10 alto.spec.mjs:84:1 › la página de referencia recupera sus tres cortes (301ms)
+  ✓   12 alto.spec.mjs:108:1 › los tramos de una frase y sus errores permitidos (294ms)
+  ✓   11 alto.spec.mjs:92:1 › los cortes señalados a mano, en el texto y en la imagen (466ms)
+  ✓   13 alto.spec.mjs:115:1 › una página de periódico grande se resuelve enseguida (493ms)
+  ✓   14 anchos.spec.mjs:14:3 › hemeroteca a 320 px: o campo enche a fila e a lupa vai dentro (817ms)
+  ✓   15 anchos.spec.mjs:14:3 › hemeroteca a 360 px: o campo enche a fila e a lupa vai dentro (815ms)
+  ✓   16 anchos.spec.mjs:14:3 › hemeroteca a 412 px: o campo enche a fila e a lupa vai dentro (924ms)
+  ✓   17 anchos.spec.mjs:14:3 › data a 320 px: o campo enche a fila e a lupa vai dentro (930ms)
+  ✓   18 anchos.spec.mjs:14:3 › data a 360 px: o campo enche a fila e a lupa vai dentro (870ms)
+  ✓   19 anchos.spec.mjs:14:3 › data a 412 px: o campo enche a fila e a lupa vai dentro (646ms)
+  ✓   22 barras.spec.mjs:36:42 › Android instalado › as pestanas da PWA Android comparten a cor da franxa do sistema (dark) (1.6s)
+  ✓   20 arriba.spec.mjs:14:1 › «Arriba» aparece ao subir tras baixar moito e leva ao principio (2.7s)
+  ✓   23 barras.spec.mjs:36:42 › Android instalado › as pestanas da PWA Android comparten a cor da franxa do sistema (light) (1.1s)
+  ✓   25 barras.spec.mjs:58:1 › Axustes cambia a barra e a zona segura en directo, e segue o sistema só ao elixilo (1.1s)
+  ✓   21 arriba.spec.mjs:37:1 › «Arriba» tamén en Gardados (4.4s)
+  ✓   24 barras.spec.mjs:86:95 › as catro barras son opacas no móbil (instalada, dark) (2.6s)
+  ✓   27 busca-rapida.spec.mjs:11:1 › una consulta equivalente usa la copia aunque tenga otra fecha o espacios (1.4s)
+  ✓   29 busca-rapida.spec.mjs:38:1 › muestra las páginas sin número antes del METS y las completa después (1.5s)
+  ✓   26 barras.spec.mjs:86:95 › as catro barras son opacas no móbil (pantalla completa, light) (3.5s)
+  ✓   30 busca-rapida.spec.mjs:60:1 › guardar una página provisional guarda la página correcta al llegar el índice (884ms)
+  ✓   31 barras.spec.mjs:105:33 › navegación principal ao pé da pantalla a 360 px (750ms)
+  ✓   28 barras.spec.mjs:86:95 › as catro barras son opacas no móbil (pantalla completa, dark) (3.6s)
+  ✓   32 busca-rapida.spec.mjs:78:1 › si falla el índice, permite reintentar al abrir la página (1.0s)
+  ✓   33 barras.spec.mjs:105:33 › navegación principal ao pé da pantalla a 412 px (1.2s)
+  ✓   35 busca-rapida.spec.mjs:95:1 › abrir una página provisional espera su índice y abre la imagen correcta (1.3s)
+  ✓   36 capas.spec.mjs:53:1 › el pie de «Seleccionar» se lee entero, a 360, 412 y 1280 (1.0s)
+  ✓   34 barras.spec.mjs:86:95 › as catro barras son opacas no móbil (instalada, light) (2.2s)
+  ✓   37 capas.spec.mjs:69:1 › el menú de orden: teclado, Escape, Atrás y toque fuera (1.4s)
+  ✓   39 capas.spec.mjs:111:1 › las hojas y diálogos del visor retienen el foco y lo devuelven (1.4s)
+  ✓   40 capas.spec.mjs:131:1 › «Gardar en» crea un cartafol dentro doutro, retén o foco e Escape a pecha (1.0s)
+  ✓   41 capas.spec.mjs:149:1 › «Gardar en»: pechar a folla crea o cartafol que quedou escrito e garda a páxina nel (822ms)
+  ✓   42 capas.spec.mjs:161:1 › descartar una nota: Escape vuelve al texto y no repite la pregunta (1.4s)
+  ✓   43 capas.spec.mjs:173:1 › cambiar de pantalla dice cuál es y lleva el foco; volver lo devuelve (1.5s)
+  ✓   44 capas.spec.mjs:191:1 › Escape cierra la búsqueda del visor y vuelve a la lupa (632ms)
+  ✓   38 capas.spec.mjs:83:1 › los menús de Gardados caben y se cierran; de ahí se abren sus diálogos (5.1s)
+  ✓   45 capas.spec.mjs:198:1 › las referencias salen en gallego (1.4s)
+  ✓   48 capas.spec.mjs:250:3 › sin instalar › aceptar la instalación no confirma que Android ya creó el icono (618ms)
+  ✓   47 capas.spec.mjs:242:3 › sin instalar › la pantalla de instalar es lo único que hay: ni foco detrás ni miniaturas (1.5s)
+  ✓   49 capas.spec.mjs:271:1 › «Lectura e fonte» lleva la Axuda de los gestos, con la lupa, recogida (770ms)
+  ✓   50 capas.spec.mjs:289:1 › con el teclado no se anima nada y no se pierde ninguna tecla (686ms)
+  ✓   51 capas.spec.mjs:310:1 › con reducir movimiento la página sigue al dedo (800ms)
+  ✓   52 capas.spec.mjs:322:1 › con reducir movimiento los cargadores quedan estáticos y la hoja aparece con un fundido (594ms)
+  ✓   46 capas.spec.mjs:213:3 › sin instalar › sin instalar se entra en Buscar; la franja ofrece instalar y el diálogo sólo sale al tocarla (3.7s)
+  ✓   54 capas.spec.mjs:343:1 › Axustes non anima a apertura dunha preferencia con reducir movemento (712ms)
+  ✘   53 capas.spec.mjs:333:1 › Axustes enlaza a apertura das preferencias e deixa as accións de teclado instantáneas (750ms)
+  ✓   55 capas.spec.mjs:352:1 › al cambiar de pantalla, un toque durante la llegada no se pierde (856ms)
+  ✓   56 capas.spec.mjs:371:1 › compartir hacia la app busca; compartir una página usa el menú del sistema (839ms)
+  ✓   57 capas.spec.mjs:412:1 › se falla copiar, a referencia completa segue seleccionable sen perder a nota (1.2s)
+  ✓   59 capas.spec.mjs:425:1 › desde la búsqueda, las páginas sin número abren con su número y se pasan (1.2s)
+  ✓   60 capas.spec.mjs:439:3 › modo claro › los controles y el marco del visor siguen el tema del teléfono (806ms)
+  ✓   58 capas.spec.mjs:390:1 › a referencia compartida conserva o folio e permite recuperarse dun erro (1.3s)
+  ✓   61 capas.spec.mjs:461:2 › Organizar conserva e recupera o nome se falla a escritura 1 ao pechar con escape (890ms)
+  ✓   62 capas.spec.mjs:461:2 › Organizar conserva e recupera o nome se falla a escritura 2 ao pechar con escape (944ms)
+  ✓   63 capas.spec.mjs:461:2 › Organizar conserva e recupera o nome se falla a escritura 3 ao pechar con escape (957ms)
+  ✓   66 capas.spec.mjs:489:1 › Organizar non deixa marcada unha selección que non se puido gardar (814ms)
+  ✓   65 capas.spec.mjs:480:1 › Organizar espera Crear antes de pechar e conserva a asignación (1.3s)
+  ✓   68 critique-fixes.spec.mjs:13:1 › Inicio deixa retomar antes dos gardados recentes e mantén descubribles a axuda e os atallos (1.9s)
+  ✓   67 capas.spec.mjs:498:1 › Crear lento conserva as outras eleccións e non perde o nome editado (2.3s)
+  ✘   69 critique-fixes.spec.mjs:71:33 › Organizar abre a Nota opaca durante a transición (0.3) (700ms)
+  ✘   64 capas.spec.mjs:461:2 › Organizar conserva e recupera o nome se falla a escritura 2 ao pechar con drag (4.4s)
+  ✓   70 critique-fixes.spec.mjs:198:57 › Estoxo entrega /^Ler e copiar texto/ á nova folla sen bloquear o destino (1.6s)
+  ✓   71 critique-fixes.spec.mjs:348:1 › a primeira vieira ten texto e queda por riba da navegación a 320 px (957ms)
+  ✓   74 critique-fixes.spec.mjs:366:30 › os filtros quedan no seu sitio ao rematar a busca a 320 px (601ms)
+  ✓   75 critique-fixes.spec.mjs:366:30 › os filtros quedan no seu sitio ao rematar a busca a 390 px (585ms)
+  ✓   76 critique-fixes.spec.mjs:388:1 › Portadas inclúe a cabeceira inicial e deixa os boletíns para o final (258ms)
+  ✓   73 critique-fixes.spec.mjs:216:1 › Estoxo abre a Nota aínda que falle o relevo visual (2.2s)
+  ✓   78 critique-fixes.spec.mjs:228:1 › Resultados amosa un extracto por defecto e conserva o resto despregable (1.1s)
+  ✓   72 critique-fixes.spec.mjs:71:33 › Organizar abre a Nota opaca durante a transición (0.7) (3.7s)
+  ✓   79 critique-fixes.spec.mjs:237:1 › Filtros explica a busca en curso e recolle os temas sen perder opcións (733ms)
+  ✓   80 critique-fixes.spec.mjs:92:57 › Nota: cerrar durante la entrada libera la Mesa y permite volver a abrir (no-preference) (2.7s)
+  ✓   81 critique-fixes.spec.mjs:250:1 › a mesma busca pendente volve a resultados sen facer outra petición (2.5s)
+  ✓   83 critique-fixes.spec.mjs:261:1 › o carrusel indica e anuncia a posición tras un desprazamento (393ms)
+  ✓   82 critique-fixes.spec.mjs:92:57 › Nota: cerrar durante la entrada libera la Mesa y permite volver a abrir (reduce) (1.4s)
+  ✓   84 critique-fixes.spec.mjs:282:1 › o carrusel de oito recomendacións non despraza a páxina nin impide instalala (1.7s)
+  ✓   86 critique-fixes.spec.mjs:314:1 › ao abrir o período vense os dous anos sen abrir o teclado (1.4s)
+  ✓   77 critique-fixes.spec.mjs:404:1 › O Subliñador garda cada trazo ao soltar, sen mover a páxina, e permite quitar e desfacer (8.1s)
+  ✓   85 critique-fixes.spec.mjs:129:33 › Nota reabre desde a posición de saída (0.3) (3.0s)
+  ✓   87 critique-fixes.spec.mjs:329:1 › gardar no visor mantén o encadre e retira a axuda ao volver (1.2s)
+  ✓   90 deleite.spec.mjs:12:1 › sen conexión, o erro leva a Gardados (1.2s)
+  ✓   91 deleite.spec.mjs:22:1 › «Tal día como hoxe» presenta os tres aniversarios coa mesma xerarquía (346ms)
+  ✓   89 critique-fixes.spec.mjs:129:33 › Nota reabre desde a posición de saída (0.7) (2.6s)
+  ✓   88 critique-fixes.spec.mjs:476:1 › Localizar conserva as comiñas da busca exacta sen duplicalas na cápsula (5.5s)
+  ✘   94 critique-fixes.spec.mjs:498:1 › Estoxo conserva o encadre e permite revisar unha cita antes de gardar (1.1s)
+  ✓   92 deleite.spec.mjs:32:1 › as efemérides elixen outros diarios que saíron na data e conservan a selección (4.2s)
+  ✓   95 deleite.spec.mjs:48:1 › Inicio e visor abren as mesmas portadas e só ofrecen o enlace cando hai varias (1.8s)
+  ✓   93 critique-fixes.spec.mjs:165:1 › Nota: descartar e un fallo da animación non bloquean a saída (7.0s)
+  ✓   97 documento-etiqueta.spec.mjs:9:62 › páxinas accesibles a 320 en gl con texto ampliado (2.1s)
+  ✓   96 critique-fixes.spec.mjs:562:1 › Estuche copia la referencia sin la búsqueda y ofrece recorte sin OCR (4.5s)
+  ✓   98 critique-fixes.spec.mjs:198:57 › Estoxo entrega /^Cartafol/ á nova folla sen bloquear o destino (2.5s)
+  ✘   99 documento-etiqueta.spec.mjs:9:62 › páxinas accesibles a 320 en es con texto ampliado (1.7s)
+  ✓  101 fluidez.spec.mjs:30:1 › ao tocar Axustes, Inicio xa se está fundindo antes de que chegue a pantalla nova (396ms)
+  ✓  102 fluidez.spec.mjs:45:1 › dous toques seguidos nunha pestana só abren un paso (741ms)
+  ✓  100 documento-etiqueta.spec.mjs:9:62 › páxinas accesibles a 412 en gl con texto ampliado (1.9s)
+  ✓  103 fluidez.spec.mjs:57:1 › con movemento reducido a pantalla cambia no mesmo toque, sen fundido previo (832ms)
+  ✓  104 fluidez.spec.mjs:89:1 › ao achegar unha coincidencia, as marcas escalan dende o mesmo punto ca páxina (1.6s)
+  ✓  106 fluidez.spec.mjs:72:1 › a páxina seguinte lida por adiantado xa está descodificada antes do xiro (1.3s)
+  ✓  105 documento-etiqueta.spec.mjs:9:62 › páxinas accesibles a 412 en es con texto ampliado (2.1s)
+  ✓  109 gardar-en.spec.mjs:60:1 › o primeiro gardado di onde queda; os seguintes, «Páxina gardada» (1.2s)
+  ✓  107 fluidez.spec.mjs:113:1 › volver a Explorar despois de ler non volve pedir a portada do día (2.9s)
+  ✓  111 gusto.spec.mjs:8:1 › sen cursiva en toda a app (1ms)
+  ✓  112 gusto.spec.mjs:12:1 › sen brillo no texto (text-shadow) (0ms)
+  ✓  113 gusto.spec.mjs:17:1 › barra de estado do iPhone opaca, nunca black-translucent (1ms)
+  ✓  114 gusto.spec.mjs:23:1 › a reixa dunha colección aliña co buscador (531ms)
+  ✓  115 gusto.spec.mjs:41:1 › botón principal escuro: texto grafito sobre celeste (222ms)
+  ✓  116 indice-en-camino.spec.mjs:26:1 › mentres chega o índice, a barra segue e o contador non parece desactivado (1.0s)
+  ✓  108 gardar-en.spec.mjs:14:1 › etiquetas de cartafoles con nomes parecidos marcan a súa propia caixa (4.3s)
+  ✓  110 gardar-en.spec.mjs:71:1 › retirar en lote é atómico se falla o almacenamento (3.4s)
+  ✓  117 indice-en-camino.spec.mjs:42:1 › «Seguinte» antes do índice queda apuntado e pasa ao chegar (907ms)
+  ✘  120 indice-en-camino.spec.mjs:58:1 › coas frechas do teclado, igual (235ms)
+  ✓  119 indice-en-camino.spec.mjs:99:1 › Gardados pide de antemán os índices das obras gardadas (1.4s)
+  ✓  122 indice-en-camino.spec.mjs:117:36 › co dedo, deslizar antes do índice apunta o paso (1.8s)
+  ✓  121 indice-en-camino.spec.mjs:68:1 › deslizar antes do índice segue o dedo sen resistencia e deixa o paso apuntado (1.4s)
+  ✓  118 gardar-en.spec.mjs:39:1 › gardar despois de estar nun cartafol ofrece Organizar, co cartafol actual primeiro (4.2s)
+  ✓  125 indice-en-camino.spec.mjs:187:1 › en español, Inicio identifica el destino de los guardados recientes (1.5s)
+  ✓  123 indice-en-camino.spec.mjs:117:36 › co dedo, deslizar antes do índice apunta o paso (quiet) (2.2s)
+  ✓  127 indice-en-camino.spec.mjs:136:1 › Inicio pide de antemán o índice de «Continuar lendo» e «Gardado hai pouco» (877ms)
+  ✓  126 indice-en-camino.spec.mjs:204:1 › a miniatura xa vista acompaña o dedo e queda ata chegar o facsímile (999ms)
+  ✓  124 indice-en-camino.spec.mjs:85:1 › se o índice falla, o paso apuntado esquécese (3.1s)
+  ✓  129 indice-en-camino.spec.mjs:243:1 › buscar cancela o paso pendente e avisa sen cambiar de páxina (987ms)
+  ✓  130 indices.spec.mjs:12:1 › Índices: o SPARQL vai directo ao servidor e mostra os resultados (964ms)
+  ✓  131 indice-en-camino.spec.mjs:254:36 › lectura anticipada con aforro de datos true (2.2s)
+  ✓  133 indice-en-camino.spec.mjs:254:36 › lectura anticipada con aforro de datos false (2.9s)
+  ✓  128 indice-en-camino.spec.mjs:150:1 › desde Inicio, Ver cartafoles abre o estante e Atrás volve a Inicio (6.5s)
+  ✓  134 interface-auditoria.spec.mjs:98:1 › Copia dos teus datos: o foco non se perde ao gardar, abrir e cancelar, e a vista previa recibe o foco (875ms)
+  ✓  132 interface-auditoria.spec.mjs:12:1 › eliminar un cartafol ofrece Desfacer e devólveo ao seu sitio (6.3s)
+  ✓  137 interface-auditoria.spec.mjs:38:1 › os atallos de teclado só se ven con punteiro fino (1.4s)
+  ✓  135 interface-auditoria.spec.mjs:172:1 › quitar unha páxina con nota desde Gardados ofrece «Desfacer» e devolve a páxina coa súa nota (4.4s)
+  ✘  139 interface-auditoria.spec.mjs:196:1 › busca sen resultados: mensaxe propia, sen erro falso e sen desbordar a 320, 360 e 412 px (1.4s)
+  ✓  138 interface-auditoria.spec.mjs:51:1 › «Copiar detalles do erro» copia versión, modo e mensaxe, sen o que se buscou (4.8s)
+  ✓  140 interface-auditoria.spec.mjs:219:1 › Axustes: sen «Xestos no visor» e «Atallos de teclado» só con rato (1.2s)
+  ✓  141 interface-auditoria.spec.mjs:77:1 › Copia dos teus datos: gardar o ZIP, abrilo con vista previa e rexeitar un ficheiro que non é copia (1.2s)
+  ✓  142 interface-auditoria.spec.mjs:234:1 › a pestaña Gardados usa a vieira e non o marcador (626ms)
+  ✓  143 interrupt-ui.spec.mjs:19:36 › Escape interrompe Estoxo na entrada aos 90 ms (984ms)
+  ✓  145 interrupt-ui.spec.mjs:19:36 › Escape interrompe Estoxo na entrada aos 210 ms (1.1s)
+  ✓  144 interrupt-ui.spec.mjs:26:1 › cinco cambios de sentido en menos dun segundo rematan no último estado e deixan o fondo usable (2.7s)
+  ✘  136 interface-auditoria.spec.mjs:116:1 › «Desfacer» recibe o foco co teclado e non se pecha mentres o ten (11.2s)
+  ✓  146 mesa-claridade.spec.mjs:15:2 › confirmación de carga do Subliñador › anuncia a carga do seu módulo sen cambiar a altura da cápsula (1.4s)
+  ✓  148 mesa-claridade.spec.mjs:32:61 › os contadores e o folio caben a 320 (gl, 1) (1.3s)
+  ✓  147 interrupt-ui.spec.mjs:38:1 › a folla en saída reabre desde o disparador, sen esperar a que remate (2.2s)
+  ✓  149 interface-auditoria.spec.mjs:141:1 › Axustes ofrece «Copia dos teus datos» e Volver regresa a Axustes (1.7s)
+  ✓  150 mesa-claridade.spec.mjs:32:61 › os contadores e o folio caben a 320 (es, 1) (1.5s)
+  ✓  151 mesa-claridade.spec.mjs:32:61 › os contadores e o folio caben a 320 (gl, 1.15) (1.5s)
+  ✓  154 mesa-claridade.spec.mjs:32:61 › os contadores e o folio caben a 320 (es, 1.15) (1.6s)
+  ✓  152 interface-auditoria.spec.mjs:152:1 › Axustes amosa a última copia e avisa dos gardados sen copiar (3.4s)
+  ✓  155 mesa-claridade.spec.mjs:57:1 › Nota gardada non duplica o Subliñador cando está á vista (2.5s)
+  ✘  153 mesa-claridade.spec.mjs:72:2 › Recorte con rede simulada › O recorte anúnciase como preparación antes de descargar (5.2s)
+  ✓  156 nota-gardar-abaixo.spec.mjs:14:1 › «Gardar» á altura do polgar mentres hai cambios, tamén co teclado aberto (2.3s)
+  ✓  157 numero-impreso.spec.mjs:27:1 › a cápsula di primeiro o número impreso e «Ir á páxina» vai a el (1.1s)
+  ✓  158 numero-impreso.spec.mjs:44:1 › sen número impreso, a cápsula conta só imaxes (684ms)
+  ✓  159 numero-impreso.spec.mjs:53:1 › o historial conserva o número impreso e a posición da imaxe (1.9s)
+  ✓  161 organizar.spec.mjs:21:1 › o × da busca do visor quita busca e marcas dunha vez (1.4s)
+  ✓  162 organizar.spec.mjs:33:1 › a cápsula do visor garda as frechas dentro (1.7s)
+  ✓  163 organizar.spec.mjs:74:1 › arrastrar o recorte só despraza: nin disposición nova nin cambio de tamaño (4.1s)
+  ✓  164 organizar.spec.mjs:46:1 › «Organizar» trae a nota e pechase con «Feito» (4.2s)
+  ✓  165 organizar.spec.mjs:110:1 › os bordos do recorte axústanse con toques e teclado sen arrastrar (2.7s)
+  ✓  166 organizar.spec.mjs:63:1 › o marco do recorte nace lonxe dos bordos de xestos (3.6s)
+  ✓  167 organizar.spec.mjs:136:1 › os controis do recorte caben en 320 px sen tapar as accións (2.6s)
+  ✓  169 organizar.spec.mjs:153:1 › o recorte ampliado deixa mover o papel con dous dedos e estender o marco no bordo (3.5s)
+  ✘  170 pantalla-completa.spec.mjs:37:40 › instalada (dark): Inicio sen botón de pantalla completa; entrar e saír de «quiet» non move a páxina (2.8s)
+  ✓  168 organizar.spec.mjs:202:1 › Desfacer conserva a páxina orixinal, nota e cartafol aínda despois de xirar (6.6s)
+  ✓  172 pantalla-completa.spec.mjs:37:40 › instalada (light): Inicio sen botón de pantalla completa; entrar e saír de «quiet» non move a páxina (3.2s)
+  ✓  171 organizar.spec.mjs:241:1 › o visor táctil permite ampliar e copiar o texto de toda a páxina (4.4s)
+  ✘  174 pantalla-completa.spec.mjs:88:1 › en «quiet» deslizar pasa páxinas e Atrás non repite ningunha (1.4s)
+  ✓  173 pantalla-completa.spec.mjs:57:1 › o botón de saír de «quiet» non suma outra vez a zona segura de arriba (2.0s)
+  ✓  176 pantalla-completa.spec.mjs:102:1 › saír de «quiet» co teclado: sen animación e co foco na páxina (2.6s)
+  ✓  175 pantalla-completa.spec.mjs:65:40 › navegador a pantalla completa (dark): a franxa da cámara leva a cor da barra do visor e fúndese con ela (3.3s)
+  ✓  177 pantalla-completa.spec.mjs:115:36 › un deslizamento xusto despois de xirar a páxina non se perde (2.7s)
+  ✓  178 pantalla-completa.spec.mjs:65:40 › navegador a pantalla completa (light): a franxa da cámara leva a cor da barra do visor e fúndese con ela (3.2s)
+  ✓  180 pantalla-completa.spec.mjs:138:40 › Inicio a pantalla completa (light): a franja de instalar leva a cor da franxa da cámara (246ms)
+  ✘  160 mesa-claridade.spec.mjs:89:1 › o Subliñador non move a páxina nin cambia o tamaño da Mesa en ningún paso (30.1s)
+  ✓  179 pantalla-completa.spec.mjs:115:36 › un deslizamento xusto despois de xirar a páxina non se perde (quiet) (3.4s)
+  ✓  183 pantalla-completa.spec.mjs:138:40 › Inicio a pantalla completa (dark): a franja de instalar leva a cor da franxa da cámara (278ms)
+  ✓  184 polido.spec.mjs:14:1 › Hemeroteca: mentres carga, a silueta da lista vai baixo o buscador e nada salta ao chegar (770ms)
+  ✓  181 pantalla-completa.spec.mjs:155:40 › Atrás e as pestanas conservan a pantalla completa (dark); a saída do sistema non navega (4.2s)
+  ✓  185 polido.spec.mjs:27:38 › Resultados a 320 px (gl): Filtros, Orde e Seleccionar caben nunha fila (1.0s)
+  ✓  187 polido.spec.mjs:27:38 › Resultados a 320 px (es): Filtros, Orde e Seleccionar caben nunha fila (1.0s)
+  ✓  188 polido.spec.mjs:45:1 › Explorar: ao volver segue o mesmo día e non pide outra plancha; «Outro día» cámbiao (499ms)
+  ✓  189 polido.spec.mjs:65:1 › se falla a portada, conserva o día e ofrece reintentar (225ms)
+  ✘  182 pasarela-imaxe.spec.mjs:12:1 › unha páxina grande abre no visor aínda que Galiciana ignore o ancho (5.3s)
+  ✓  190 polido.spec.mjs:81:1 › Explorar distingue fallo de coleccións de lista baleira e permite reintentar (408ms)
+  ✓  191 polido.spec.mjs:161:75 › Coleccións conserva os nomes completos co texto ampliado a 320 (dark, gl) (522ms)
+  ✓  193 polido.spec.mjs:161:75 › Coleccións conserva os nomes completos co texto ampliado a 320 (dark, es) (770ms)
+  ✓  192 polido.spec.mjs:104:96 › Axustes describe o atallo de busca documental (gl) (781ms)
+  ✓  194 polido.spec.mjs:161:75 › Coleccións conserva os nomes completos co texto ampliado a 320 (light, gl) (576ms)
+  ✓  195 polido.spec.mjs:104:96 › Axustes describe o atallo de busca documental (es) (539ms)
+  ✓  186 pantalla-completa.spec.mjs:155:40 › Atrás e as pestanas conservan a pantalla completa (light); a saída do sistema non navega (4.7s)
+  ✓  196 polido.spec.mjs:161:75 › Coleccións conserva os nomes completos co texto ampliado a 320 (light, es) (699ms)
+  ✓  197 polido.spec.mjs:110:1 › o sorteo de Explorar pode escoller anos afastados do mes de hoxe (959ms)
+  ✓  198 pantalla-completa.spec.mjs:183:1 › Android: o xesto do sistema e a saída nativa respectan a ruta; Atrás da app funciona normalmente (1.1s)
+  ✓  200 polido.spec.mjs:125:1 › se falla o índice do sorteo, Explorar mostra un aviso e deixa reintentar (432ms)
+  ✓  199 polido.spec.mjs:177:1 › Resultados: as obras sen texto recoñecido quedan pregadas ao final (1.2s)
+  ✓  202 polido.spec.mjs:136:1 › Explorar debuxa e conserva un número local sen esperar polo índice remoto (566ms)
+  ✓  201 pantalla-completa.spec.mjs:213:1 › Android: abrir e pechar o teclado despois da saída nativa conserva a busca e o alto das barras (833ms)
+  ✓  203 polido.spec.mjs:193:1 › Índices: o modo é unha elección segmentada e os chips só afinan o índice (696ms)
+  ✓  205 publicada.spec.mjs:35:1 › abre en gallego y con un solo título (459ms)
+  ✓  204 polido.spec.mjs:148:1 › Coleccións amosa a categoría cando falta a portada, sen símbolo de imaxe rota (861ms)
+  ✓  207 publicada.spec.mjs:48:1 › no se sale de la pantalla a 360 px (513ms)
+  ✓  209 publicada.spec.mjs:60:1 › para pintar Inicio sólo se precarga lo de Inicio (9ms)
+  ✓  206 publicada.spec.mjs:40:1 › los tres destinos abren (771ms)
+  ✘  208 publicada.spec.mjs:53:1 › la primera carga no trae las piezas del PDF (971ms)
+  ✓  210 publicada.spec.mjs:69:1 › abre sin conexión (908ms)
+  ✓  211 publicada.spec.mjs:74:1 › los JSON de «Tal día» ya vistos abren sin conexión y los nunca vistos no rompen nada (709ms)
+  ✓  214 publicada.spec.mjs:85:1 › abre aunque la red no responda (601ms)
+  ✓  215 publicada.spec.mjs:121:1 › a actualización repara a folla da 0.6.172 mesmo se outra xanela atrasa a activación (602ms)
+  ✓  216 publicada.spec.mjs:153:1 › si no está guardada entera, se abre desde la red (354ms)
+  ✓  217 publicada.spec.mjs:160:1 › si falta el diseño y el servidor ya cambió, se abre la versión nueva (371ms)
+  ✓  218 publicada.spec.mjs:160:1 › si falta un trozo del programa y el servidor ya cambió, se abre la versión nueva (414ms)
+  ✓  219 publicada.spec.mjs:160:1 › si falta el transporte y el servidor ya cambió, se abre la versión nueva (460ms)
+  ✓  212 publicada.spec.mjs:92:1 › la versión nueva se aplica al abrir y sólo baja lo que cambió (4.7s)
+  ✓  213 publicada.spec.mjs:104:1 › la versión nueva conserva el tema y revalida el manifiesto de la instalación anterior (4.8s)
+  ✘  221 publicada.spec.mjs:184:1 › una versión pendiente no interrumpe una nota en edición (2.1s)
+  ✓  222 publicada.spec.mjs:205:1 › a outra xanela aberta conserva a súa sesión; actualizarase ao quedar libre (4.0s)
+  ✓  220 publicada.spec.mjs:168:1 › el aviso de actualización terminada se anuncia sólo una vez (4.9s)
+  ✓  224 publicada.spec.mjs:236:1 › al compartir el enlace hay título, texto e imagen (28ms)
+  ✘  226 publicada.spec.mjs:280:58 › a entrada dos resultados e das pestanas é breve e non se repite ao volver (no-preference) (641ms)
+  ✘  227 publicada.spec.mjs:280:58 › a entrada dos resultados e das pestanas é breve e non se repite ao volver (reduce) (537ms)
+  ✓  225 publicada.spec.mjs:242:1 › buscar, abrir una página y saltar con un chip (2.3s)
+  ✓  223 publicada.spec.mjs:222:1 › a actualización espera mentres o documento está a pantalla completa (4.7s)
+  ✓  229 publicada.spec.mjs:324:1 › a axuda inicial e os controis seguen visibles con letra grande a 320 px (2.0s)
+  ✓  230 publicada.spec.mjs:384:1 › borrar o historial noutra xanela invalida a resposta pendente (2.1s)
+  ✓  228 publicada.spec.mjs:357:1 › una búsqueda que se deja a medias no se pide dos veces y avisa si tarda (9.1s)
+  ✓  232 publicada.spec.mjs:440:1 › las variantes van de una en una y se paran al salir (6.0s)
+  ✓  233 publicada.spec.mjs:455:1 › la ficha enseña sus datos y abre la copia con páginas, no el PDF (685ms)
+  ✘  235 publicada.spec.mjs:497:1 › una obra que solo está en PDF se lee y se amplía en el visor (171ms)
+  ✓  234 publicada.spec.mjs:465:1 › un título bibliográfico longo ten sitio na ficha e no visor (1.2s)
+  ✘  237 publicada.spec.mjs:540:1 › o PDF conserva a páxina interna, a súa nota e o texto, mesmo ao volver (405ms)
+  ✓  231 publicada.spec.mjs:418:1 › una búsqueda hecha se abre al momento al volver, y se borra con las recientes (9.2s)
+  ✓  238 publicada.spec.mjs:662:1 › en una obra sin texto no se pide ni se ofrece revisarlo (1.7s)
+  ✓  236 publicada.spec.mjs:625:1 › si Galiciana no entrega el PDF, se puede reintentar o abrir su original (3.0s)
+  ✓  240 publicada.spec.mjs:676:1 › lo guardado y sus notas se abren sin conexión (3.8s)
+  ✓  242 publicada.spec.mjs:729:1 › todo lo que nombra el service worker existe (249ms)
+  ✓  239 publicada.spec.mjs:639:1 › abrir otra página no pide el texto, que se pide al abrirlo; y un fallo no se dice «sin texto» (5.8s)
+  ✓  243 publicada.spec.mjs:737:1 › al volver a Inicio se busca y aplica una versión nueva si la app está libre (3.2s)
+  ✘  245 publicada.spec.mjs:758:1 › Estoxo PDF permite revisar a cita e recortar cunha ligazón (133ms)
+  ✓  244 publicada.spec.mjs:748:1 › en Axustes se busca a man e actualiza automaticamente (3.0s)
+  ✘  241 publicada.spec.mjs:696:1 › una página guardada sin conexión ofrece su nota, no «Abrir Gardados» (8.7s)
+  ✓  246 publicada.spec.mjs:793:1 › Acerca de copia un informe de erro coa versión e os últimos erros, sen a busca (1.1s)
+  ✓  248 recomendacions.spec.mjs:41:3 › quien visita › Inicio comparte a petición anticipada das recomendacións (1.2s)
+  ✓  249 recomendacions.spec.mjs:55:3 › quien visita › volver a Inicio non volve pedir as recomendacións (1.8s)
+  ✓  247 recomendacions.spec.mjs:31:5 › quien visita › con la lista que trae la página › Inicio pinta la lista publicada sin esperar a la pasarela, y la respuesta la sustituye (4.4s)
+  ✓  252 recomendacions.spec.mjs:153:3 › quien visita › o movemento da guía e das zonas reduce a un sinal breve en modo de movemento reducido (582ms)
+  ✓  253 recomendacions.spec.mjs:167:3 › quien visita › as capas e marcas da recomendación aparecen sen transición cando se navega co teclado (337ms)
+  ✓  254 recomendacions.spec.mjs:189:3 › volver do visor › a fila de recomendacións queda onde estaba (478ms)
+  ✓  255 recomendacions.spec.mjs:206:1 › sen nada publicado, Inicio non garda sitio nin mostra unha caixa baleira (462ms)
+  ✓  250 recomendacions.spec.mjs:72:3 › quien visita › Inicio abre coas recomendacións co fragmento, e o visor leva á zona coas observacións (4.2s)
+  ✓  256 recomendacions.spec.mjs:215:3 › erro ao cargar recomendacións › mantén o espazo reservado e permite reintentar (1.4s)
+  ✓  251 recomendacions.spec.mjs:133:3 › quien visita › en outra páxina do documento, o toque só devolve as barras (4.4s)
+  ✓  259 referencias-e-regreso.spec.mjs:11:1 › a cronoloxía volve ao ano escollido desde o seu día (864ms)
+  ✓  258 recomendacions.spec.mjs:324:1 › un recorte lento deixa paso á precarga unha vez visible (1.4s)
+  ✓  260 referencias-e-regreso.spec.mjs:24:1 › os temas adicionais conservan a selección e o foco ao pechar a lista (1.1s)
+  ✓  261 referencias-e-regreso.spec.mjs:76:1 › erro de período e confirmación na busca avanzada (1.6s)
+  ✓  263 referencias-e-regreso.spec.mjs:99:1 › as diferenzas de dúas notas identifican o PDF e a páxina ao combinar ou substituír (1.4s)
+  ✓  262 referencias-e-regreso.spec.mjs:40:1 › Gardados deixa ler a cita e a busca de orixe desde Detalles (3.0s)
+  ✓  264 referencias-e-regreso.spec.mjs:144:1 › un período baleiro ofrece editar as datas enviadas (1.2s)
+  ✓  266 referencias-e-regreso.spec.mjs:157:1 › ampliar unha consulta de dúas palabras desde Opcións (1.1s)
+  ✓  267 referencias-e-regreso.spec.mjs:165:1 › o período distingue buscas gardadas co mesmo título longo (1.0s)
+  ✓  268 referencias-e-regreso.spec.mjs:189:1 › o resumo de filtros non tapa o foco ao avanzar e retroceder (848ms)
+  ✓  269 referencias-e-regreso.spec.mjs:210:1 › as buscas só por período amosan os anos unha soa vez (943ms)
+  ✓  265 referencias-e-regreso.spec.mjs:52:1 › unha cita longa conserva o último carácter e o borrador ao recargar (4.6s)
+  ✓  257 recomendacions.spec.mjs:240:1 › o admin activa o modo con sete toques, sinala unha zona e publica (10.6s)
+  ✓  270 reorganizar.spec.mjs:14:1 › crear cartafol conserva o nome se falla o almacenamento e permite reintentar (2.5s)
+  ✓  272 resultados-desfacer.spec.mjs:9:1 › Resultados: desfacer conserva a nota tras erro e permite reintentar (2.9s)
+  ✓  271 reorganizar.spec.mjs:41:1 › renomear conserva o nome e a navegación se falla e permite reintentar (3.5s)
+  ✘  273 reorganizar.spec.mjs:29:1 › crear cartafol informa mentres garda e conserva o diálogo ao premer Escape (2.6s)
+  ✓  276 subliñador-dedo.spec.mjs:30:1 › o lapis segue aceso tras gardar, quitar e desfacer, e o seguinte toque non sae ao visor (2.8s)
+  ✓  277 subliñador-dedo.spec.mjs:50:1 › un toque que treme non deixa un subliñado diminuto (1.8s)
+  ✓  274 sacar-do-cartafol.spec.mjs:14:1 › «Sacar deste cartafol» deixa a páxina en Gardados e Desfacer devólvea (8.0s)
+  ✓  278 subliñador-dedo.spec.mjs:58:1 › baixo o lapis vense os subliñados e un toque colle o máis pequeno; a conta vai de arriba abaixo (1.7s)
+  ✓  275 reorganizar.spec.mjs:59:1 › a orde dos cartafoles non cambia ao entrar e volver; Reorganizar sobe, baixa e move dentro (9.8s)
+  ✘  281 visor-atras.spec.mjs:14:1 › indicadores de posición só durante o movemento táctil e repouso breve (427ms)
+  ✘  279 textos.spec.mjs:16:1 › ningunha pantalla ensina «/*» nin «*/» (2.6s)
+  ✓  280 subliñador-dedo.spec.mjs:75:1 › o trazo remata onde se levanta o dedo (1.4s)
+  ✓  282 visor-atras.spec.mjs:53:33 › a páxina ampliada deixa ler os cantos e detense no bordo a 412 px (1.5s)
+  ✓  285 visor-busca-teclado.spec.mjs:26:1 › a capa OCR conserva só un fundido breve con movemento reducido (888ms)
+  ✓  283 visor-atras.spec.mjs:33:41 › lectura sen controis (Atrás): páxinas actuais e regreso sen pasos extra (2.0s)
+  ✓  284 visor-atras.spec.mjs:33:41 › lectura sen controis (botón): páxinas actuais e regreso sen pasos extra (2.1s)
+  ✓  286 visor-busca-teclado.spec.mjs:36:1 › a capa OCR aparece inmediatamente cando a navegación é por teclado (1.2s)
+  ✓  287 visor-busca-teclado.spec.mjs:45:80 › busca local: carga e cero coincidencias na barra (reduce, 412) (1.4s)
+  ✓  288 visor-atras.spec.mjs:53:33 › a páxina ampliada deixa ler os cantos e detense no bordo a 320 px (1.6s)
+  ✓  289 visor-busca-teclado.spec.mjs:45:80 › busca local: carga e cero coincidencias na barra (no-preference, 320) (2.4s)
+  ✓  290 visor-busca-teclado.spec.mjs:89:1 › ao baixar o teclado a busca péchase e volve a cápsula (1.7s)
+  ✓  291 visor-busca-teclado.spec.mjs:144:1 › a consulta do documento sobrevive ao teclado e ao borrado da busca local (1.9s)
+  ✓  292 visor-busca-teclado.spec.mjs:45:80 › busca local: carga e cero coincidencias na barra (no-preference, 412) (1.8s)
+  ✓  294 visor-busca-teclado.spec.mjs:166:1 › a lupa revisa máis de 120 imaxes e reintenta só os fallos (1.2s)
+  ✓  293 visor-busca-teclado.spec.mjs:104:1 › co × e o teclado abaixo, o visor queda limpo e coa cápsula (1.8s)
+  ✓  295 visor-busca-teclado.spec.mjs:45:80 › busca local: carga e cero coincidencias na barra (reduce, 320) (1.4s)
+  ✓  297 visor-busca-teclado.spec.mjs:118:1 › o teclado só tapa a páxina: nin mingua nin se move (1.7s)
+  ✓  296 visor-busca-teclado.spec.mjs:196:1 › a revisión pausa ao pechar e conserva as páxinas da busca xeral (2.2s)
+  ✓  299 visor-busca-teclado.spec.mjs:131:1 › sen teclado (escritorio), a busca segue aberta ata Buscar ou Esc (1.9s)
+  ✓  298 volta-catalogo.spec.mjs:6:1 › Atrás conserva a colección, a ficha e a posición sen volver pedilas (3.4s)
+    Error: expect(locator).toHaveCount(expected) failed
+    [pid=12760][err] [12774:299819:1222/002527.554009:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12760][err] [12774:299623:1222/002531.646926:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12760][err] [12774:299819:1222/002531.647000:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12760][err] [12774:299623:1222/002531.647577:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12760][err] [12774:299819:1222/002531.647735:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12760][err] [12774:299623:1222/002531.648670:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12760][err] [12774:299819:1222/002531.651700:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12760][err] [12774:299623:1222/002532.094291:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12760][err] [12774:299819:1222/002532.094419:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12760][err] [12774:299623:1222/002533.172224:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12760][err] [12774:299819:1222/002533.172313:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12760][err] [12774:299623:1222/002533.173745:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12760][err] [12774:299819:1222/002533.173799:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12760][err] [12774:299623:1222/002533.174016:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12760][err] [12774:299819:1222/002533.174069:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12760][err] [12774:299623:1222/002533.768274:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12760][err] [12774:299819:1222/002533.768418:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12760][err] [12774:299623:1222/002534.493394:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12760][err] [12774:299819:1222/002534.493453:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12760][err] [12774:299623:1222/002534.493998:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12760][err] [12774:299819:1222/002534.494043:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12760][err] [12774:299623:1222/002534.494175:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12760][err] [12774:299819:1222/002534.494201:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12760][err] [12774:299623:1222/002534.719998:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12760][err] [12774:299819:1222/002534.720055:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12760][err] [12774:299623:1222/002535.338457:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12760][err] [12774:299819:1222/002535.338509:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12760][err] [12774:299623:1222/002535.338966:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12760][err] [12774:299819:1222/002535.338999:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12760][err] [12774:299623:1222/002535.339106:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12760][err] [12774:299819:1222/002535.339138:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12760][err] [12774:299623:1222/002535.675383:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12760][err] [12774:299819:1222/002535.675431:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12760][err] [12774:299623:1222/002536.463128:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12760][err] [12774:299819:1222/002536.463179:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12760][err] [12774:299623:1222/002536.463467:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12760][err] [12774:299819:1222/002536.463504:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12760][err] [12774:299623:1222/002536.463956:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12760][err] [12774:299819:1222/002536.463991:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12760][err] [12774:299623:1222/002536.700537:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12760][err] [12774:299819:1222/002536.700640:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12760][err] [12774:299623:1222/002537.725778:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12760][err] [12774:299819:1222/002537.725856:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12760][err] [12774:299623:1222/002537.726292:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12760][err] [12774:299819:1222/002537.726352:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12760][err] [12774:299623:1222/002537.727615:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12760][err] [12774:299819:1222/002537.727677:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12760][err] [12774:299623:1222/002537.886378:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12760][err] [12774:299819:1222/002537.886468:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12760][err] [12774:299623:1222/002539.171181:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12760][err] [12774:299819:1222/002539.171269:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12760][err] [12774:299623:1222/002539.171421:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12760][err] [12774:299819:1222/002539.171484:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12760][err] [12774:299623:1222/002539.171607:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12760][err] [12774:299819:1222/002539.171667:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12760][err] [12774:299623:1222/002539.333635:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12760][err] [12774:299819:1222/002539.333717:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12760][err] [12774:299623:1222/002540.235116:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12760][err] [12774:299819:1222/002540.235255:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12760][err] [12774:299623:1222/002540.235575:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12760][err] [12774:299819:1222/002540.235640:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12760][err] [12774:299623:1222/002540.235817:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12760][err] [12774:299819:1222/002540.235893:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12760][err] [12774:299623:1222/002540.368854:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12760][err] [12774:299819:1222/002540.368902:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12760][err] [12774:299623:1222/002541.596207:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12760][err] [12774:299819:1222/002541.596261:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12760][err] [12774:299623:1222/002541.596703:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12760][err] [12774:299819:1222/002541.596733:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12760][err] [12774:299623:1222/002541.596824:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12760][err] [12774:299819:1222/002541.596854:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12760][err] [12774:299623:1222/002541.735631:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12760][err] [12774:299819:1222/002541.735736:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12760][err] [12774:299623:1222/002542.248167:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12760][err] [12774:299819:1222/002542.248251:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12760][err] [12774:299623:1222/002542.249793:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12760][err] [12774:299819:1222/002542.249844:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12760][err] [12774:299623:1222/002542.249985:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12760][err] [12774:299819:1222/002542.250023:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12760][err] [12774:299623:1222/002542.376357:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12760][err] [12774:299819:1222/002542.376435:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12760][err] [12774:299623:1222/002546.019551:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12760][err] [12774:299819:1222/002546.019627:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12760][err] [12774:299623:1222/002546.020084:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12760][err] [12774:299819:1222/002546.020122:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12760][err] [12774:299623:1222/002546.020219:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12760][err] [12774:299819:1222/002546.020251:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12760][err] [12774:299623:1222/002546.151232:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12760][err] [12774:299819:1222/002546.151317:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12760][err] [12774:299623:1222/002546.863992:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12760][err] [12774:299819:1222/002546.864068:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12760][err] [12774:299623:1222/002546.864551:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12760][err] [12774:299819:1222/002546.864642:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12760][err] [12774:299623:1222/002546.864769:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12760][err] [12774:299819:1222/002546.864835:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12760][err] [12774:299623:1222/002547.030300:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12760][err] [12774:299819:1222/002547.030345:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12760][err] [12774:299623:1222/002548.028157:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12760][err] [12774:299819:1222/002548.028215:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12760][err] [12774:299623:1222/002548.031269:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12760][err] [12774:299819:1222/002548.031320:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12760][err] [12774:299623:1222/002548.031602:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12760][err] [12774:299819:1222/002548.032608:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12760][err] [12774:299623:1222/002548.185540:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12760][err] [12774:299819:1222/002548.185650:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12760][err] [12774:299623:1222/002548.368208:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12760][err] [12774:299819:1222/002548.368259:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12760][err] [12774:299623:1222/002548.863585:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12760][err] [12774:299819:1222/002548.863663:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12760][err] [12774:299623:1222/002548.864386:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12760][err] [12774:299819:1222/002548.864468:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12760][err] [12774:299623:1222/002548.864644:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12760][err] [12774:299819:1222/002548.864718:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12760][err] [12774:299623:1222/002549.038708:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12760][err] [12774:299819:1222/002549.038760:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12760][err] [12774:299623:1222/002549.822468:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12760][err] [12774:299819:1222/002549.822549:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12760][err] [12774:299623:1222/002549.823313:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12760][err] [12774:299819:1222/002549.823372:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12760][err] [12774:299623:1222/002549.824672:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12760][err] [12774:299819:1222/002549.824741:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12760][err] [12774:299623:1222/002549.942954:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12760][err] [12774:299819:1222/002549.943070:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12760][err] [12774:299623:1222/002551.158146:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12760][err] [12774:299819:1222/002551.158230:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12760][err] [12774:299623:1222/002551.158816:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12760][err] [12774:299819:1222/002551.158912:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12760][err] [12774:299623:1222/002551.159134:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12760][err] [12774:299819:1222/002551.159187:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12760][err] [12774:299623:1222/002551.321868:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12760][err] [12774:299819:1222/002551.321936:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12760][err] [12774:299623:1222/002551.473058:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12760][err] [12774:299819:1222/002551.473145:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12760][err] [12774:299623:1222/002553.155378:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12760][err] [12774:299819:1222/002553.155456:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12760][err] [12774:299623:1222/002553.155859:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12760][err] [12774:299819:1222/002553.155925:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12760][err] [12774:299623:1222/002553.157314:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12760][err] [12774:299819:1222/002553.157380:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12760][err] [12774:299623:1222/002553.288041:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12760][err] [12774:299819:1222/002553.288117:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12996][err] [13005:304664:1222/002548.596066:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12996][err] [13005:304625:1222/002549.314526:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12996][err] [13005:304664:1222/002549.314597:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12996][err] [13005:304625:1222/002549.319027:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12996][err] [13005:304664:1222/002549.319128:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12996][err] [13005:304625:1222/002549.319283:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12996][err] [13005:304664:1222/002549.319344:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12996][err] [13005:304625:1222/002549.495531:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12996][err] [13005:304664:1222/002549.495616:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12996][err] [13005:304625:1222/002550.269920:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12996][err] [13005:304664:1222/002550.270006:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12996][err] [13005:304625:1222/002550.270731:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12996][err] [13005:304664:1222/002550.270793:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12996][err] [13005:304625:1222/002550.270923:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12996][err] [13005:304664:1222/002550.270977:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12996][err] [13005:304625:1222/002550.396064:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12996][err] [13005:304664:1222/002550.396135:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12996][err] [13005:304625:1222/002551.126063:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12996][err] [13005:304664:1222/002551.126139:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12996][err] [13005:304625:1222/002551.126642:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12996][err] [13005:304664:1222/002551.126731:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12996][err] [13005:304625:1222/002551.126853:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12996][err] [13005:304664:1222/002551.126902:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12996][err] [13005:304625:1222/002551.319211:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12996][err] [13005:304664:1222/002551.319346:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12996][err] [13005:304625:1222/002553.488297:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12996][err] [13005:304664:1222/002553.488424:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12996][err] [13005:304625:1222/002553.489225:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12996][err] [13005:304664:1222/002553.489307:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12996][err] [13005:304625:1222/002553.489672:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12996][err] [13005:304664:1222/002553.489725:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12996][err] [13005:304625:1222/002553.605509:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12996][err] [13005:304664:1222/002553.605629:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12996][err] [13005:304625:1222/002555.186061:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12996][err] [13005:304664:1222/002555.186169:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12996][err] [13005:304625:1222/002555.187144:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12996][err] [13005:304664:1222/002555.187202:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12996][err] [13005:304625:1222/002555.187324:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12996][err] [13005:304664:1222/002555.187396:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12996][err] [13005:304625:1222/002555.409713:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12996][err] [13005:304664:1222/002555.409780:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12996][err] [13005:304625:1222/002557.318331:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12996][err] [13005:304664:1222/002557.318578:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12996][err] [13005:304625:1222/002557.318734:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12996][err] [13005:304664:1222/002557.318784:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12996][err] [13005:304625:1222/002557.319811:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12996][err] [13005:304664:1222/002557.319908:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12996][err] [13005:304625:1222/002557.473892:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12996][err] [13005:304664:1222/002557.473967:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12996][err] [13005:304625:1222/002558.443045:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12996][err] [13005:304664:1222/002558.443094:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12996][err] [13005:304625:1222/002558.443463:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12996][err] [13005:304664:1222/002558.443499:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12996][err] [13005:304625:1222/002558.443588:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12996][err] [13005:304664:1222/002558.443620:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12996][err] [13005:304625:1222/002558.626444:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12996][err] [13005:304664:1222/002558.626511:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12996][err] [13005:304625:1222/002559.153461:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12996][err] [13005:304664:1222/002559.153537:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12996][err] [13005:304625:1222/002559.154235:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12996][err] [13005:304664:1222/002559.154297:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12996][err] [13005:304625:1222/002559.157133:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12996][err] [13005:304664:1222/002559.157204:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12996][err] [13005:304625:1222/002559.274661:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12996][err] [13005:304664:1222/002559.274730:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12996][err] [13005:304625:1222/002601.619420:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12996][err] [13005:304664:1222/002601.619503:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12996][err] [13005:304625:1222/002601.620000:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12996][err] [13005:304664:1222/002601.620055:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12996][err] [13005:304625:1222/002601.620176:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12996][err] [13005:304664:1222/002601.620230:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12996][err] [13005:304625:1222/002601.762532:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12996][err] [13005:304664:1222/002601.762601:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12996][err] [13005:304625:1222/002602.011658:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12996][err] [13005:304664:1222/002602.011728:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12996][err] [13005:304625:1222/002602.012448:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12996][err] [13005:304664:1222/002602.012508:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12996][err] [13005:304625:1222/002602.014303:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12996][err] [13005:304664:1222/002602.014405:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12996][err] [13005:304625:1222/002602.136284:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12996][err] [13005:304664:1222/002602.136419:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12996][err] [13005:304625:1222/002603.733864:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12996][err] [13005:304664:1222/002603.733929:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12996][err] [13005:304625:1222/002603.734308:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12996][err] [13005:304664:1222/002603.734348:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12996][err] [13005:304625:1222/002603.734441:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12996][err] [13005:304664:1222/002603.734468:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12996][err] [13005:304625:1222/002603.962494:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12996][err] [13005:304664:1222/002603.962559:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12996][err] [13005:304625:1222/002605.177924:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12996][err] [13005:304664:1222/002605.177979:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12996][err] [13005:304625:1222/002605.178535:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12996][err] [13005:304664:1222/002605.178603:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12996][err] [13005:304625:1222/002605.180726:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12996][err] [13005:304664:1222/002605.180775:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12996][err] [13005:304625:1222/002605.323247:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12996][err] [13005:304664:1222/002605.323294:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12996][err] [13005:304625:1222/002606.399612:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12996][err] [13005:304664:1222/002606.399683:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12996][err] [13005:304625:1222/002606.399832:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12996][err] [13005:304664:1222/002606.399871:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12996][err] [13005:304625:1222/002606.399973:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12996][err] [13005:304664:1222/002606.400004:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12996][err] [13005:304625:1222/002606.568935:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12996][err] [13005:304664:1222/002606.568983:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12996][err] [13005:304625:1222/002607.601998:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12996][err] [13005:304664:1222/002607.602060:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12996][err] [13005:304625:1222/002607.602487:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12996][err] [13005:304664:1222/002607.602519:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12996][err] [13005:304625:1222/002607.604501:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12996][err] [13005:304664:1222/002607.604550:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12996][err] [13005:304625:1222/002607.795127:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12996][err] [13005:304664:1222/002607.795236:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12996][err] [13005:304625:1222/002607.993734:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12996][err] [13005:304664:1222/002607.993820:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12996][err] [13005:304625:1222/002607.994487:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12996][err] [13005:304664:1222/002607.994542:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12996][err] [13005:304625:1222/002607.994658:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12996][err] [13005:304664:1222/002607.994730:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12996][err] [13005:304625:1222/002608.117825:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12996][err] [13005:304664:1222/002608.117900:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12996][err] [13005:304625:1222/002612.100404:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12996][err] [13005:304664:1222/002612.100533:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12996][err] [13005:304625:1222/002612.190917:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12996][err] [13005:304664:1222/002612.190969:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12996][err] [13005:304625:1222/002612.191803:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12996][err] [13005:304664:1222/002612.191867:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12996][err] [13005:304625:1222/002612.194990:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12996][err] [13005:304664:1222/002612.195062:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12996][err] [13005:304625:1222/002612.325013:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12996][err] [13005:304664:1222/002612.325065:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12996][err] [13005:304625:1222/002614.059951:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12996][err] [13005:304664:1222/002614.060046:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12996][err] [13005:304625:1222/002614.061098:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12996][err] [13005:304664:1222/002614.061160:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12996][err] [13005:304625:1222/002614.061322:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12996][err] [13005:304664:1222/002614.061379:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12996][err] [13005:304625:1222/002614.304437:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12996][err] [13005:304664:1222/002614.304500:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12996][err] [13005:304625:1222/002616.157435:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12996][err] [13005:304664:1222/002616.157491:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12996][err] [13005:304625:1222/002616.158193:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12996][err] [13005:304664:1222/002616.158277:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12996][err] [13005:304625:1222/002616.158402:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=12996][err] [13005:304664:1222/002616.158428:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    Error: expect(locator).toContainText(expected) failed
+    [pid=13168][err] [13189:307892:1222/002613.045005:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13168][err] [13189:307956:1222/002613.045381:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13168][err] [13189:307892:1222/002613.052920:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13168][err] [13189:307956:1222/002613.053012:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13168][err] [13189:307892:1222/002613.053162:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13168][err] [13189:307956:1222/002613.053245:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13168][err] [13189:307892:1222/002617.488144:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13168][err] [13189:307956:1222/002617.488236:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13168][err] [13189:307892:1222/002617.488696:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13168][err] [13189:307956:1222/002617.488753:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13168][err] [13189:307892:1222/002617.488883:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13168][err] [13189:307956:1222/002617.488941:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13168][err] [13189:307892:1222/002617.628759:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13168][err] [13189:307956:1222/002617.628834:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13168][err] [13189:307892:1222/002619.466892:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13168][err] [13189:307956:1222/002619.466968:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13168][err] [13189:307892:1222/002619.472131:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13168][err] [13189:307956:1222/002619.472208:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13168][err] [13189:307892:1222/002619.472352:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13168][err] [13189:307956:1222/002619.472405:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13168][err] [13189:307892:1222/002621.555518:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13168][err] [13189:307956:1222/002621.555879:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13168][err] [13189:307892:1222/002621.556469:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13168][err] [13189:307956:1222/002621.556529:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13168][err] [13189:307892:1222/002621.560278:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13168][err] [13189:307956:1222/002621.560368:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13168][err] [13189:307892:1222/002621.756681:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13168][err] [13189:307956:1222/002621.756731:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13168][err] [13189:307892:1222/002622.761925:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13168][err] [13189:307956:1222/002622.762006:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13168][err] [13189:307892:1222/002622.762796:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13168][err] [13189:307956:1222/002622.762901:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13168][err] [13189:307892:1222/002622.763122:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13168][err] [13189:307956:1222/002622.763315:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13168][err] [13189:307892:1222/002622.897167:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13168][err] [13189:307956:1222/002622.904602:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13168][err] [13189:307892:1222/002626.269475:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13168][err] [13189:307956:1222/002626.269552:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13168][err] [13189:307892:1222/002626.269777:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13168][err] [13189:307956:1222/002626.269817:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13168][err] [13189:307892:1222/002626.271743:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13168][err] [13189:307956:1222/002626.271818:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13168][err] [13189:307892:1222/002626.528447:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13168][err] [13189:307956:1222/002626.528559:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13168][err] [13189:307892:1222/002627.028042:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13168][err] [13189:307956:1222/002627.028092:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13168][err] [13189:307892:1222/002627.694416:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13168][err] [13189:307956:1222/002627.694504:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13168][err] [13189:307892:1222/002627.702367:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13168][err] [13189:307956:1222/002627.702456:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13168][err] [13189:307892:1222/002627.702641:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13168][err] [13189:307956:1222/002627.702703:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13168][err] [13189:307892:1222/002628.151169:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13168][err] [13189:307956:1222/002628.151288:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13168][err] [13189:307892:1222/002629.438511:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13168][err] [13189:307956:1222/002629.438641:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13168][err] [13189:307892:1222/002629.439641:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13168][err] [13189:307956:1222/002629.439735:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13168][err] [13189:307892:1222/002629.439881:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13168][err] [13189:307956:1222/002629.439954:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13168][err] [13189:307892:1222/002629.609034:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13168][err] [13189:307956:1222/002629.609117:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13168][err] [13189:307892:1222/002631.653061:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13168][err] [13189:307956:1222/002631.653132:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13168][err] [13189:307892:1222/002631.654676:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13168][err] [13189:307956:1222/002631.654747:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13168][err] [13189:307892:1222/002631.654880:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13168][err] [13189:307956:1222/002631.654953:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13168][err] [13189:307892:1222/002631.852332:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13168][err] [13189:307956:1222/002631.852409:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13168][err] [13189:307892:1222/002632.359346:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13168][err] [13189:307956:1222/002632.359418:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13168][err] [13189:307892:1222/002632.518293:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13168][err] [13189:307956:1222/002632.518371:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13168][err] [13189:307892:1222/002632.518794:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13168][err] [13189:307956:1222/002632.518833:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13168][err] [13189:307892:1222/002632.518940:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13168][err] [13189:307956:1222/002632.518999:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13168][err] [13189:307892:1222/002632.712772:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13168][err] [13189:307956:1222/002632.712869:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13168][err] [13189:307892:1222/002633.450974:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13168][err] [13189:307956:1222/002633.451060:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13168][err] [13189:307892:1222/002639.062292:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13168][err] [13189:307956:1222/002639.062392:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13168][err] [13189:307892:1222/002639.065477:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13168][err] [13189:307956:1222/002639.065542:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13168][err] [13189:307892:1222/002639.065701:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13168][err] [13189:307956:1222/002639.065739:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13168][err] [13189:307892:1222/002639.395289:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13168][err] [13189:307956:1222/002639.395359:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13168][err] [13189:307892:1222/002643.492379:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13168][err] [13189:307956:1222/002643.492459:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13168][err] [13189:307892:1222/002643.492825:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13168][err] [13189:307956:1222/002643.492880:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13168][err] [13189:307892:1222/002643.494467:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13168][err] [13189:307956:1222/002643.494527:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13168][err] [13189:307892:1222/002643.744082:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13168][err] [13189:307956:1222/002643.744166:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    Error: expect(locator).toBeVisible() failed
+    Error: expect(locator).toBeVisible() failed
+    Error: expect(locator).toBeVisible() failed
+    [pid=13562][err] [13566:315521:1222/002719.135046:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13562][err] [13566:315589:1222/002719.135360:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13562][err] [13566:315521:1222/002719.139420:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13562][err] [13566:315589:1222/002719.139646:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13562][err] [13566:315521:1222/002719.139796:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13562][err] [13566:315589:1222/002719.139856:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13562][err] [13566:315521:1222/002719.307255:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13562][err] [13566:315589:1222/002719.307342:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13562][err] [13566:315521:1222/002722.089199:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13562][err] [13566:315589:1222/002722.089270:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13562][err] [13566:315521:1222/002722.090211:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13562][err] [13566:315589:1222/002722.090299:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13562][err] [13566:315521:1222/002722.092894:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13562][err] [13566:315589:1222/002722.092989:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13562][err] [13566:315521:1222/002722.190416:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13562][err] [13566:315589:1222/002722.190505:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13562][err] [13566:315521:1222/002724.111180:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13562][err] [13566:315589:1222/002724.111260:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13562][err] [13566:315521:1222/002724.111982:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13562][err] [13566:315589:1222/002724.112019:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13562][err] [13566:315521:1222/002724.113332:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13562][err] [13566:315589:1222/002724.113375:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13562][err] [13566:315521:1222/002724.240749:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13562][err] [13566:315589:1222/002724.240796:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13562][err] [13566:315521:1222/002727.374516:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13562][err] [13566:315589:1222/002727.374604:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13562][err] [13566:315521:1222/002727.375237:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13562][err] [13566:315589:1222/002727.375288:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13562][err] [13566:315521:1222/002727.377878:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13562][err] [13566:315589:1222/002727.377942:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13562][err] [13566:315521:1222/002727.487835:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13562][err] [13566:315589:1222/002727.487912:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13562][err] [13566:315521:1222/002730.607754:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13562][err] [13566:315589:1222/002730.607860:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13562][err] [13566:315521:1222/002730.608643:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13562][err] [13566:315589:1222/002730.608687:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13562][err] [13566:315521:1222/002730.608816:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13562][err] [13566:315589:1222/002730.608852:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13562][err] [13566:315521:1222/002730.727694:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13562][err] [13566:315589:1222/002730.727767:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13562][err] [13566:315521:1222/002730.896791:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13562][err] [13566:315589:1222/002730.896840:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13562][err] [13566:315521:1222/002730.897317:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13562][err] [13566:315589:1222/002730.897351:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13562][err] [13566:315521:1222/002730.898555:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13562][err] [13566:315589:1222/002730.898598:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13562][err] [13566:315521:1222/002731.032706:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13562][err] [13566:315589:1222/002731.032761:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13562][err] [13566:315521:1222/002735.094793:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13562][err] [13566:315589:1222/002735.094872:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13562][err] [13566:315521:1222/002735.095597:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13562][err] [13566:315589:1222/002735.095661:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13562][err] [13566:315521:1222/002735.095805:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13562][err] [13566:315589:1222/002735.095860:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13562][err] [13566:315521:1222/002735.210581:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13562][err] [13566:315589:1222/002735.210647:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13562][err] [13566:315521:1222/002739.852009:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13562][err] [13566:315589:1222/002739.852086:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13562][err] [13566:315521:1222/002739.855583:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13562][err] [13566:315589:1222/002739.855659:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13562][err] [13566:315521:1222/002739.855868:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13562][err] [13566:315589:1222/002739.855949:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13562][err] [13566:315521:1222/002740.048024:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13562][err] [13566:315589:1222/002740.048123:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13562][err] [13566:315521:1222/002740.963983:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13562][err] [13566:315589:1222/002740.964057:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13562][err] [13566:315521:1222/002740.969361:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13562][err] [13566:315589:1222/002740.970178:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13562][err] [13566:315521:1222/002740.970770:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13562][err] [13566:315589:1222/002740.970831:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13562][err] [13566:315521:1222/002741.080826:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13562][err] [13566:315589:1222/002741.080907:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13562][err] [13566:315521:1222/002741.879107:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13562][err] [13566:315589:1222/002741.879298:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13562][err] [13566:315521:1222/002741.880362:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13562][err] [13566:315589:1222/002741.880461:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13562][err] [13566:315521:1222/002741.883025:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13562][err] [13566:315589:1222/002741.883095:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13562][err] [13566:315521:1222/002742.121678:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13562][err] [13566:315589:1222/002742.121763:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13562][err] [13566:315521:1222/002742.340831:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13562][err] [13566:315589:1222/002742.340913:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13562][err] [13566:315521:1222/002742.341087:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13562][err] [13566:315589:1222/002742.341121:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13562][err] [13566:315521:1222/002742.341259:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13562][err] [13566:315589:1222/002742.341351:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13562][err] [13566:315521:1222/002742.597874:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13562][err] [13566:315589:1222/002742.598026:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13562][err] [13566:315521:1222/002742.944090:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13562][err] [13566:315589:1222/002742.944137:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13562][err] [13566:315521:1222/002742.944681:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13562][err] [13566:315589:1222/002742.944720:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13562][err] [13566:315521:1222/002742.944822:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13562][err] [13566:315589:1222/002742.944858:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13562][err] [13566:315521:1222/002743.191903:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13562][err] [13566:315589:1222/002743.191978:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13562][err] [13566:315521:1222/002743.635396:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13562][err] [13566:315589:1222/002743.635482:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13562][err] [13566:315521:1222/002743.773989:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13562][err] [13566:315589:1222/002743.774066:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13562][err] [13566:315521:1222/002743.774746:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13562][err] [13566:315589:1222/002743.774810:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13562][err] [13566:315521:1222/002743.774935:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13562][err] [13566:315589:1222/002743.774985:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13562][err] [13566:315521:1222/002743.941445:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13562][err] [13566:315589:1222/002743.941519:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13562][err] [13566:315521:1222/002744.257399:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13562][err] [13566:315589:1222/002744.257475:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13562][err] [13566:315521:1222/002748.295199:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13562][err] [13566:315589:1222/002748.295273:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13562][err] [13566:315521:1222/002748.544048:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13562][err] [13566:315589:1222/002748.544102:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13562][err] [13566:315521:1222/002748.544408:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13562][err] [13566:315589:1222/002748.544441:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13562][err] [13566:315521:1222/002748.544541:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13562][err] [13566:315589:1222/002748.544577:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13562][err] [13566:315521:1222/002748.760354:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=13562][err] [13566:315589:1222/002748.760462:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    Error: expect(locator).toContainText(expected) failed
+    Error: expect(locator).toHaveCount(expected) failed
+  24 failed
+  275 passed (3.6m)

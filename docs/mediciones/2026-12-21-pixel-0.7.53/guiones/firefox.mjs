@@ -1,0 +1,27 @@
+// Firefox para Android: medidor dentro de la página y toques reales con adb. Red real (origen 127.0.0.1:5173). Sólo cifras.
+import http from 'node:http';import fs from 'node:fs';import {readFile} from 'node:fs/promises';import {extname,join} from 'node:path';import {adb,sleep} from './cdp.mjs';import {OUT,med} from './comun.mjs';
+const ROOT='/tmp/gdp-web-0753/',B='/galicianadepeto-web/',T={'.html':'text/html; charset=utf-8','.js':'text/javascript','.mjs':'text/javascript','.css':'text/css','.svg':'image/svg+xml','.png':'image/png','.jpg':'image/jpeg','.woff2':'font/woff2','.ttf':'font/ttf','.webmanifest':'application/manifest+json','.json':'application/json'};
+const inj=`<script src="${B}__m.js"></script>`;
+const M=`(()=>{const o=matchMedia.bind(window);window.matchMedia=q=>/display-mode:\\s*standalone/.test(q)?o('all'):o(q);if(navigator.serviceWorker)navigator.serviceWorker.register=()=>new Promise(()=>{});Object.defineProperty(navigator,'language',{get:()=>'gl-ES'});
+let on=false,fr=[],t0=0,errs=[];addEventListener('error',e=>errs.push(String(e.message).slice(0,160)));addEventListener('unhandledrejection',e=>errs.push(String(e.reason).slice(0,160)));
+let down=null,mut=null;const tick=t=>{if(on)fr.push(t);requestAnimationFrame(tick)};requestAnimationFrame(tick);addEventListener('pointerdown',()=>{down??=performance.now()},true);
+for(const n of ['animationstart','transitionrun'])addEventListener(n,()=>{if(down&&mut==null)mut=performance.now()-down},true);
+const rects=()=>[...document.querySelectorAll('button,[data-cover]')].map(e=>{const r=e.getBoundingClientRect();return{l:(e.getAttribute('aria-label')||e.textContent||'').trim().slice(0,40),c:e.dataset.cover||e.querySelector?.('[data-cover]')?.dataset.cover||'',nav:!!e.closest('.bottom-nav'),x:r.x+r.width/2,y:r.y+r.height/2,h:r.height}}).filter(r=>r.h&&r.y>0&&r.y<innerHeight&&r.x>0&&r.x<innerWidth);
+const loop=async()=>{try{const c=await(await fetch('${B}__cmd',{cache:'no-store'})).json();if(c.op){let v={};
+if(c.op==='rects')v={r:rects(),sx:window.mozInnerScreenX,sy:window.mozInnerScreenY,dpr:devicePixelRatio,w:innerWidth,h:innerHeight};
+if(c.op==='start'){fr=[];down=null;mut=null;on=true}
+if(c.op==='stop'){on=false;const iv=fr.slice(1).map((x,i)=>x-fr[i]);v={iv:iv.map(x=>+x.toFixed(1)),delay:mut,dialog:document.querySelectorAll('dialog[open],.m3-sheet').length,screen:history.state&&history.state.route&&history.state.route.screen,errs:errs.splice(0),vis:document.visibilityState}}
+if(c.op==='scroll'){document.querySelector('[data-cover]:not([data-cover^="reco"])')?.scrollIntoView({block:'center'})}
+if(c.op==='nav'){const e=performance.getEntriesByType('navigation')[0],p=performance.getEntriesByName('first-contentful-paint')[0];v={fcp:p&&Math.round(p.startTime),load:Math.round(e.loadEventEnd),blur:CSS.supports('backdrop-filter','blur(1px)'),ua:navigator.userAgent.match(/Firefox\\/[\\d.]+/)?.[0]}}
+await fetch('${B}__res?i='+c.i,{method:'POST',body:JSON.stringify(v)})}}catch{}setTimeout(loop,60)};loop()})()`;
+let cmd={},i=0,wait;const srv=http.createServer(async(q,s)=>{const p=new URL(q.url,'http://x').pathname;if(p===B+'__cmd'){s.setHeader('content-type','application/json');s.end(JSON.stringify(cmd));cmd={};return}
+ if(p===B+'__res'){let b='';for await(const d of q)b+=d;s.end();wait?.(JSON.parse(b));return}if(p===B+'__m.js'){s.setHeader('content-type','text/javascript');s.end(M);return}
+ const f=p.slice(B.length)||'index.html';try{if(!p.startsWith(B)||f.includes('..'))throw 0;let b=await readFile(join(ROOT,f));if(f==='index.html')b=String(b).replace('<head>','<head>'+inj);s.setHeader('content-type',T[extname(f)]||'application/octet-stream');s.setHeader('cache-control','max-age=600');s.end(b)}catch{s.statusCode=404;s.end()}});
+await new Promise(r=>srv.listen(0,'127.0.0.1',r));adb('reverse','tcp:5173','tcp:'+srv.address().port);
+const op=o=>new Promise((ok,no)=>{wait=ok;cmd={op:o,i:++i};setTimeout(()=>no(Error('sin respuesta '+o)),12000)});
+const open=()=>adb('shell','-n',`am start -a android.intent.action.VIEW -d 'http://127.0.0.1:5173${B}?f=${Date.now()}' org.mozilla.firefox`);
+const tap=async f=>{const v=await op('rects');const b=v.r.find(f);if(!b)throw Error('no está');adb('shell','-n',`input tap ${Math.round((b.x+v.sx)*v.dpr)} ${Math.round((b.y+v.sy)*v.dpr)}`)};
+const cover=async()=>{await op('scroll');await sleep(500);await tap(b=>b.c&&!b.c.startsWith('reco'))},E={tab:[null,()=>tap(b=>b.nav&&/Explorar/.test(b.l))],push:[null,()=>tap(b=>b.l==='Axustes')],voo:[null,cover],turn:[cover,()=>tap(b=>b.l==='Seguinte')],estoxo:[cover,()=>tap(b=>/Estoxo/.test(b.l))],menu:[cover,()=>tap(b=>/Accións desta/.test(b.l))]};
+const res={};try{for(const[k,[pre,act]]of Object.entries(E)){const rows=[];for(let n=0;n<+(process.argv[2]||3);n++){try{open();await sleep(3500);if(n===0&&k==='tab')res.nav=await op('nav');if(pre){await pre();await sleep(4000)}await op('start');await act();await sleep(1100);rows.push(await op('stop'))}catch(e){rows.push({erro:e.message})}}
+ const ok=rows.filter(r=>r.iv);res[k]={n:ok.length,rafMedian:med(ok.flatMap(r=>r.iv)),delayAnim:med(ok.map(r=>r.delay)),maxFrame:med(ok.map(r=>Math.max(0,...r.iv))),longos:med(ok.map(r=>r.iv.filter(x=>x>25).length)),pantalla:ok.map(r=>r.screen+'/'+r.dialog),erros:rows.flatMap(r=>r.erro||r.errs)};console.log(k,JSON.stringify(res[k]))}}
+finally{fs.writeFileSync(OUT+'firefox.json',JSON.stringify(res));try{adb('reverse','--remove','tcp:5173')}catch{}srv.close()}process.exit(0);

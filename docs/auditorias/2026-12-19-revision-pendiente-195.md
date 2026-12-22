@@ -1,0 +1,26 @@
+# Revisión pendiente de navegación y claridad · base 0.6.195
+
+Base: PWA 0bf9e9e, notas c8ddec3.
+
+## Evidencia y límites
+
+La herramienta disponible presenta fotogramas y ventanas de los tres vídeos, sin reproducción visual continua. Se recorrió la duración mediante muestras y se ampliaron intervalos rápidos; no se ha visto cada instante y no se afirma reproducción íntegra. Los vídeos no tienen audio. Para la aplicación se usaron navegador automatizado y datos simulados; la persona responsable probará hardware real.
+
+## Hallazgos y decisiones
+
+1. Subliñador: el signo + no identificaba su función. Ahora dice Novo/Nuevo, la eliminación identifica accesiblemente la marca y las instrucciones distinguen creación y ajuste. Controles de 44 px y una fila comprobados a 320/115 en GL/ES. Se preservan las acciones, marcas, selección y posición.
+2. Estoxo: «Copiar texto» abría primero una lectura. Ahora dice Ler/Leer texto; copiar continúa dentro de esa hoja. Se conserva la cuadrícula, acceso directo y las diferencias reales de Axustar/Enteira en imagen y PDF; no se ha rediseñado su arquitectura.
+3. Gardados: crear o renombrar desmontaba el diálogo antes de persistir, perdiendo la entrada ante error. Conserva texto, error y foco; anuncia guardado y protege contra doble envío/cierre mientras escribe. Fallo, reintento, Escape y Enter comprobados en Chromium y WebKit.
+4. Explorar: el catálogo de prueba extrema detectó cortes de nombres a 320/115. Comparadas alternativas de 84 y 96 px: 84 dejaba letras aisladas; 96×127 conserva palabras frecuentes completas y la indicación de más tarjetas. Nombres de altura natural con salto de palabra como último recurso. Pruebas de ambos temas e idiomas; capturas antes/después en revision-195/.
+5. Resultados, Historial, organización y estados: examinados con datos y pruebas simuladas. Se conservan miniaturas, extractos y accesos. La redistribución general de filas, revisión exhaustiva de todas las pantallas no mostradas y una crítica global completa no quedan acreditadas por estas comprobaciones.
+6. Movimiento: no se incorporaron nuevas animaciones; se conservan las correcciones de Nota de 0.6.195 y se verifica su entrada/salida, foco, reducida e interrupción mediante regresiones existentes. No se ha registrado una traza completa de rendimiento de animación en teléfono.
+7. Esperas: Pixel 7 emulado en Mac, caché nueva, una ejecución simulada: visor hasta imagen lista 902 ms; Explorar hasta imagen presente 97 ms. La preparación aislada con lienzo sintético plano 2000×3000, recorte 1000×1000 y tres repeticiones midió createImageBitmap 3–6 ms, draw 1 ms y JPEG 7–11 ms; no equivale a un recorte real. El fixture integrado no generó vista previa en 4 s. Tres peticiones sin caché a una imagen real de Galiciana recibieron HTTP 500 en 0,501/0,159/0,112 s con 341 bytes de error. No hay medición válida de imagen real ni prueba de causa de las esperas originales; no se cambió la vía de carga sin evidencia.
+8. Axustes y estados: se inspeccionaron con fixtures, no se confunden con observaciones de los vídeos. La herramienta impeccable shot capturó Explorar mientras estaba el arranque, y no acredita una captura de contenido estable; la comparación de etiquetas usó capturas con datos simulados.
+
+## Validación
+
+El trabajo y la crítica global siguen incompletos y no deben presentarse como terminados. No se han revisado continuamente los vídeos ni todos los recorridos y estados solicitados; no se ha medido el recorte real ni se han grabado y revisado exhaustivamente los movimientos. La comprobación física y el funcionamiento real del teclado, gestos y zonas seguras quedan para la persona responsable.
+
+La compilación final superó TypeScript, 82 pruebas unitarias, compilación y 263 pruebas Chromium. La prueba adicional de renombrado con error y reintento pasó aisladamente en Chromium y WebKit. En WebKit las pruebas específicas de los cambios pasaron, pero la batería general detectó dependencias exclusivas de Chromium (CDP, permisos de portapapeles y pantalla completa); un agotamiento de tiempo al recuperar una página con nota pasó al repetirlo aisladamente. Se adaptó la prueba de copiar detalles para simular el portapapeles en WebKit y pasó en prueba aislada; esto no acredita el portapapeles real del sistema. La batería general de WebKit se interrumpió tras 142 aprobadas, 21 fallos, una omitida, una interrumpida y 98 sin ejecutar. Varias fallaron por APIs exclusivas de Chromium o pantalla completa no disponible; no se ha establecido la causa de todas. No puede considerarse aprobada. La repetición aislada de desplazamiento e índice dio 11 aprobadas y 5 fallos: dos por rueda de ratón no disponible en WebKit móvil y tres por CDP exclusivo de Chromium.
+
+Pendientes antes de publicación: completar la revisión visual íntegra de los vídeos y los recorridos que faltan, ejecutar las mejoras pertinentes pendientes, verificar el recorte con fuente real y condiciones reproducibles cuando estén disponibles, completar la matriz móvil/accesibilidad y resolver o adaptar con rigor la batería WebKit. La publicación continúa siendo 0.6.195 hasta que conste verificación posterior. Los cambios permanecen en el árbol de trabajo, sin publicar.

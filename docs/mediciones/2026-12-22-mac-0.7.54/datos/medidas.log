@@ -1,0 +1,17 @@
+== 0.7.54 01:13:14
+turn     {"delay":66,"freeze":1,"rafDropped":0,"inAnimDropped":1,"worstRun":1,"loafMax":0,"compDropped":2,"drawMs":0,"n":5}
+== 0.7.53 01:14:17
+turn     {"delay":63,"freeze":1,"rafDropped":0,"inAnimDropped":1,"worstRun":1,"loafMax":0,"compDropped":2,"drawMs":0,"n":5}
+== 0.7.54 01:15:20
+lenta    {"delay":64,"freeze":1,"rafDropped":0,"inAnimDropped":1,"worstRun":1,"loafMax":0,"compDropped":2,"drawMs":0,"n":5}
+== 0.7.53 01:16:37
+lenta    {"delay":56,"freeze":1,"rafDropped":0,"inAnimDropped":2,"worstRun":1,"loafMax":0,"compDropped":3,"drawMs":0,"n":5}
+== 0.7.53 01:17:53
+turn     {"delay":56,"freeze":1,"rafDropped":0,"inAnimDropped":1,"worstRun":1,"loafMax":0,"compDropped":2,"drawMs":0,"n":5}
+== 0.7.54 01:18:56
+turn     {"delay":56,"freeze":1,"rafDropped":0,"inAnimDropped":1,"worstRun":1,"loafMax":0,"compDropped":2,"drawMs":0,"n":5}
+== 0.7.54 01:19:58
+tab      {"delay":120,"freeze":11,"rafDropped":2,"inAnimDropped":0,"worstRun":0,"loafMax":0,"compDropped":12,"drawMs":0.1,"n":5}
+push     {"delay":127,"freeze":1,"rafDropped":2,"inAnimDropped":0,"worstRun":0,"loafMax":60,"compDropped":1,"drawMs":0.1,"n":5}
+voo      {"delay":77,"freeze":1,"rafDropped":3,"inAnimDropped":0,"worstRun":0,"loafMax":76,"compDropped":1,"drawMs":0.1,"n":5}
+volver   {"delay":89,"freeze":0,"rafDropped":0,"inAnimDropped":0,"worstRun":0,"loafMax":0,"compDropped":0,"drawMs":0.1,"n":5}

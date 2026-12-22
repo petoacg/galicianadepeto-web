@@ -1,0 +1,4 @@
+== 0.7.53
+turn     {"delay":75,"freeze":1,"rafDropped":1,"inAnimDropped":2,"worstRun":1,"loafMax":0,"compDropped":5,"drawMs":0,"n":3,"decodeMs":[278,296,331],"rasterMs":[4,4,5]}
+== 0.7.54
+turn     {"delay":66,"freeze":1,"rafDropped":0,"inAnimDropped":1,"worstRun":1,"loafMax":0,"compDropped":2,"drawMs":0,"n":3,"decodeMs":[240,233,237],"rasterMs":[5,5,4]}

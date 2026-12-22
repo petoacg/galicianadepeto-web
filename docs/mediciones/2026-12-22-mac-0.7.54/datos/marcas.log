@@ -1,0 +1,3 @@
+live coincidencia 1 {"muestras":93,"ancho_min":390,"ancho_max":1950,"anchos_distintos":18,"separacion_max_px":0}
+live coincidencia 2 {"muestras":93,"ancho_min":1950,"ancho_max":1950,"anchos_distintos":1,"separacion_max_px":0}
+live consola ["Service Worker registration blocked by Playwright"]

@@ -1,0 +1,265 @@
+{
+  "installer": "1.11.0",
+  "skills": [
+    {
+      "name": "animate",
+      "source": "emilkowalski/skills",
+      "commit": "82d613b20ae1ef6e8c1951232d8f8edabf784f95"
+    },
+    {
+      "name": "animate-expo",
+      "source": "emilkowalski/skills",
+      "commit": "82d613b20ae1ef6e8c1951232d8f8edabf784f95"
+    },
+    {
+      "name": "animation-performance",
+      "source": "emilkowalski/skills",
+      "commit": "82d613b20ae1ef6e8c1951232d8f8edabf784f95"
+    },
+    {
+      "name": "animation-vocabulary",
+      "source": "emilkowalski/skills",
+      "commit": "82d613b20ae1ef6e8c1951232d8f8edabf784f95"
+    },
+    {
+      "name": "apple-design",
+      "source": "emilkowalski/skills",
+      "commit": "82d613b20ae1ef6e8c1951232d8f8edabf784f95"
+    },
+    {
+      "name": "ask-emil",
+      "source": "emilkowalski/skills",
+      "commit": "82d613b20ae1ef6e8c1951232d8f8edabf784f95"
+    },
+    {
+      "name": "ask-sonner",
+      "source": "emilkowalski/skills",
+      "commit": "82d613b20ae1ef6e8c1951232d8f8edabf784f95"
+    },
+    {
+      "name": "baseline-ui",
+      "source": "ibelick/skills",
+      "commit": "9cbc21ecaadc099e4ba6478b051b615cbe9d066a"
+    },
+    {
+      "name": "bencium-innovative-ux-designer",
+      "source": "bencium/bencium-marketplace",
+      "commit": "00261c116a1daa02c7ade19d9ad2a6820a75913a"
+    },
+    {
+      "name": "break-ui",
+      "source": "emilkowalski/skills",
+      "commit": "82d613b20ae1ef6e8c1951232d8f8edabf784f95"
+    },
+    {
+      "name": "choreograph",
+      "source": "emilkowalski/skills",
+      "commit": "82d613b20ae1ef6e8c1951232d8f8edabf784f95"
+    },
+    {
+      "name": "component-canvas",
+      "source": "ibelick/skills",
+      "commit": "9cbc21ecaadc099e4ba6478b051b615cbe9d066a"
+    },
+    {
+      "name": "create-canvas",
+      "source": "ibelick/skills",
+      "commit": "9cbc21ecaadc099e4ba6478b051b615cbe9d066a"
+    },
+    {
+      "name": "create-design-md",
+      "source": "ibelick/skills",
+      "commit": "9cbc21ecaadc099e4ba6478b051b615cbe9d066a"
+    },
+    {
+      "name": "design-taste-frontend",
+      "source": "Leonxlnx/taste-skill",
+      "commit": "952435f63acece7d2fcb4b4d3c1786c1c43603e0"
+    },
+    {
+      "name": "device-frames",
+      "source": "ibelick/skills",
+      "commit": "9cbc21ecaadc099e4ba6478b051b615cbe9d066a"
+    },
+    {
+      "name": "emil-design-eng",
+      "source": "emilkowalski/skills",
+      "commit": "82d613b20ae1ef6e8c1951232d8f8edabf784f95"
+    },
+    {
+      "name": "extract-taste",
+      "source": "ibelick/skills",
+      "commit": "9cbc21ecaadc099e4ba6478b051b615cbe9d066a"
+    },
+    {
+      "name": "filming-software",
+      "source": "ibelick/skills",
+      "commit": "9cbc21ecaadc099e4ba6478b051b615cbe9d066a"
+    },
+    {
+      "name": "find-animation-opportunities",
+      "source": "emilkowalski/skills",
+      "commit": "82d613b20ae1ef6e8c1951232d8f8edabf784f95"
+    },
+    {
+      "name": "find-skills",
+      "source": "vercel-labs/skills",
+      "commit": "f4e5506cbc909ff7e9eb14ef5e12bf8678f7b9b8"
+    },
+    {
+      "name": "fix-layout-shift",
+      "source": "emilkowalski/skills",
+      "commit": "82d613b20ae1ef6e8c1951232d8f8edabf784f95"
+    },
+    {
+      "name": "fixing-accessibility",
+      "source": "ibelick/skills",
+      "commit": "9cbc21ecaadc099e4ba6478b051b615cbe9d066a"
+    },
+    {
+      "name": "fixing-metadata",
+      "source": "ibelick/skills",
+      "commit": "9cbc21ecaadc099e4ba6478b051b615cbe9d066a"
+    },
+    {
+      "name": "fixing-motion-performance",
+      "source": "ibelick/skills",
+      "commit": "9cbc21ecaadc099e4ba6478b051b615cbe9d066a"
+    },
+    {
+      "name": "frontend-design",
+      "source": "anthropics/skills",
+      "commit": "c82f95bc9d46711013adb11f692bcd915f559ce0"
+    },
+    {
+      "name": "gestures",
+      "source": "emilkowalski/skills",
+      "commit": "82d613b20ae1ef6e8c1951232d8f8edabf784f95"
+    },
+    {
+      "name": "impeccable",
+      "source": "pbakaus/impeccable",
+      "commit": "c137b4b189fec3ff8ac2d5febf61c70c2f0c6045"
+    },
+    {
+      "name": "improve-animations",
+      "source": "emilkowalski/skills",
+      "commit": "82d613b20ae1ef6e8c1951232d8f8edabf784f95"
+    },
+    {
+      "name": "improve-ui",
+      "source": "ibelick/skills",
+      "commit": "9cbc21ecaadc099e4ba6478b051b615cbe9d066a"
+    },
+    {
+      "name": "interrupt-ui",
+      "source": "emilkowalski/skills",
+      "commit": "82d613b20ae1ef6e8c1951232d8f8edabf784f95"
+    },
+    {
+      "name": "learn-taste",
+      "source": "emilkowalski/skills",
+      "commit": "82d613b20ae1ef6e8c1951232d8f8edabf784f95"
+    },
+    {
+      "name": "lighthouse",
+      "source": "Onnokh/lighthouse",
+      "commit": "ddc76ad4b370ade131cf2334c626c567af3623e0"
+    },
+    {
+      "name": "mobile-native",
+      "source": "emilkowalski/skills",
+      "commit": "82d613b20ae1ef6e8c1951232d8f8edabf784f95"
+    },
+    {
+      "name": "performance-and-web-vitals",
+      "source": "dembrandt/dembrandt-skills",
+      "commit": "3266342a8c588023d719e27abb4960aa5dcd232a"
+    },
+    {
+      "name": "photographing-software",
+      "source": "ibelick/skills",
+      "commit": "9cbc21ecaadc099e4ba6478b051b615cbe9d066a"
+    },
+    {
+      "name": "pick-ui-library",
+      "source": "emilkowalski/skills",
+      "commit": "82d613b20ae1ef6e8c1951232d8f8edabf784f95"
+    },
+    {
+      "name": "prototype",
+      "source": "emilkowalski/skills",
+      "commit": "82d613b20ae1ef6e8c1951232d8f8edabf784f95"
+    },
+    {
+      "name": "pwa-development",
+      "source": "alinaqi/maggy",
+      "commit": "cba90c4cc94e40a21102a95ef1a2121f5845868e"
+    },
+    {
+      "name": "refine-taste",
+      "source": "ibelick/skills",
+      "commit": "9cbc21ecaadc099e4ba6478b051b615cbe9d066a"
+    },
+    {
+      "name": "remove-animations",
+      "source": "emilkowalski/skills",
+      "commit": "82d613b20ae1ef6e8c1951232d8f8edabf784f95"
+    },
+    {
+      "name": "review-animations",
+      "source": "emilkowalski/skills",
+      "commit": "82d613b20ae1ef6e8c1951232d8f8edabf784f95"
+    },
+    {
+      "name": "session-reels",
+      "source": "ibelick/skills",
+      "commit": "9cbc21ecaadc099e4ba6478b051b615cbe9d066a"
+    },
+    {
+      "name": "ui-research",
+      "source": "emilkowalski/skills",
+      "commit": "82d613b20ae1ef6e8c1951232d8f8edabf784f95"
+    },
+    {
+      "name": "ui-skills-root",
+      "source": "ibelick/skills",
+      "commit": "9cbc21ecaadc099e4ba6478b051b615cbe9d066a"
+    },
+    {
+      "name": "ui-ux-pro-max",
+      "source": "nextlevelbuilder/ui-ux-pro-max-skill",
+      "commit": "b8120d26abb98dd435d8fdc47f780e44475b357b"
+    },
+    {
+      "name": "vercel-react-view-transitions",
+      "source": "vercel-labs/agent-skills",
+      "commit": "18e8440f8e9eebe072fe1617bf19af957e942a97"
+    },
+    {
+      "name": "web-artifacts-builder",
+      "source": "anthropics/skills",
+      "commit": "c82f95bc9d46711013adb11f692bcd915f559ce0"
+    },
+    {
+      "name": "web-design-guidelines",
+      "source": "vercel-labs/agent-skills",
+      "commit": "5a37a6329fbad3666c3207392a6a7c0110e92efb"
+    },
+    {
+      "name": "web-perf",
+      "source": "cloudflare/skills",
+      "commit": "ff191de7d903788eceaf516a514ae7d3b56b924a"
+    },
+    {
+      "name": "web-pwa-service-workers",
+      "source": "agents-inc/skills",
+      "commit": "845a1f2833eedc494bb82e3172710c06cab547a1"
+    },
+    {
+      "name": "write-swift",
+      "source": "emilkowalski/skills",
+      "commit": "82d613b20ae1ef6e8c1951232d8f8edabf784f95"
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+# Estado publicado
+
+**Este es el único sitio donde se apuntan la versión publicada, sus SHA y el respaldo.** Los demás documentos enlazan aquí. Lo más reciente, arriba.
+
+- PWA publicada: **0.7.58** (22 dic 2026). Compilación `9950109`. Batería 304/304 y unitarias 112/112.
+- Servidor: Google Cloud Run, servicio `gdpeto-api` (`europe-southwest1`), código en [`gateway/`](../gateway/). La pasarela anterior de Apps Script está retirada.
+- Sin encargos abiertos anteriores al 19 dic 2026: lo pendiente de informes más antiguos es histórico.
+
+## Versiones y respaldos
+
+El respaldo de una versión es el SHA de su compilación. Para volver a ella: [respaldo.md](respaldo.md).
+
+| Versión | Compilación | Qué cambió |
+|---|---|---|
+| 0.7.58 | `9950109` | Escalas de iconos, espacios, radios y letra ([informe](auditorias/2026-12-22-tokens-escalas-0.7.58.md)) |
+| 0.7.57 | `955e8ce` | Página 404 en gallego y español, dirección canónica |
+| 0.7.56 | `1cd3a9d` | Límite del servidor con espera y repetición, menos peticiones en Resultados y Gardados ([informe](auditorias/2026-12-22-pixel-tres-skills-arreglos.md)) |
+| 0.7.55 | `53f3a43` | Pruebas al día, manifiesto (`enctype`) y vigilancia de miniaturas rotas |
+| 0.7.54 | `692fee3` | Página siguiente descodificada por adelantado, marcas al ampliar, menos cargas en Inicio y Explorar ([medición](mediciones/2026-12-22-mac-0.7.54/README.md)) |
+| 0.7.53 | `df22dc3` | La pantalla empieza a moverse en el fotograma del toque ([informe](auditorias/2026-12-21-fluidez-animaciones.md)) |
+| 0.7.52 | `8156014` | Pulido visual y de movimiento |
+| 0.7.47 | `0955d32` | Rutas binarias del servidor, caché y compresión |
+| 0.7.38 | `950083f` | Subliñador: el lápiz sólo se apaga cuando la persona lo apaga |
+| 0.7.34 | `d029f0a` | Recomendaciones incluidas al compilar, LCP ([informe](auditorias/2026-12-20-lcp-recomendacions.md)) |
+| 0.7.33 | `ceeb583` | Subliñador de un solo gesto |
+| 0.7.26 | `45387b8` | `app.css` ordenada sin cambios en pantalla ([auditoría 0.7.21](auditorias/2026-12-19-auditoria-nova-0.7.21.md)) |
+| 0.7.21 | `aba0bd1` | El CI deja de aplicar parches y ejecuta las pruebas unitarias |
+
+## Falta comprobar en un teléfono real
+
+- Paso de página con imágenes grandes. Si sigue a tirones, el siguiente paso es servir una copia al ancho de la pantalla desde el servidor.
+- Escalas de la 0.7.58.
+- Barra inferior durante una búsqueda con el teclado abierto.

@@ -1,0 +1,9 @@
+  ✓  3 fluidez.spec.mjs:57:1 › con movemento reducido a pantalla cambia no mesmo toque, sen fundido previo (977ms)
+  ✓  2 fluidez.spec.mjs:30:1 › ao tocar Axustes, Inicio xa se está fundindo antes de que chegue a pantalla nova (1.0s)
+  ✘  1 fluidez.spec.mjs:89:1 › ao achegar unha coincidencia, as marcas escalan dende o mesmo punto ca páxina (1.6s)
+  ✓  5 fluidez.spec.mjs:45:1 › dous toques seguidos nunha pestana só abren un paso (938ms)
+  ✘  7 recomendacions.spec.mjs:55:3 › quien visita › volver a Inicio non volve pedir as recomendacións (1.4s)
+  ✘  6 fluidez.spec.mjs:113:1 › volver a Explorar despois de ler non volve pedir a portada do día (3.2s)
+  ✘  4 fluidez.spec.mjs:72:1 › a páxina seguinte lida por adiantado xa está descodificada antes do xiro (5.7s)
+  4 failed
+  3 passed (8.0s)

@@ -1,0 +1,25 @@
+--- /dev/fd/11	2026-12-22 01:25:55
++++ docs/herramientas/medir-fluidez/lib.mjs	2026-12-22 01:12:34
+@@ -10,7 +10,7 @@
+ export async function setup({root=WEB+'/', cpu=+(process.env.GDP_CPU||4), theme='light', reduce=false}={}) {
+   const site = await serve(root);
+   const browser = await chromium.launch(process.env.GDP_CHROME ? {channel:'chrome', headless:false} : {executablePath:'/opt/pw-browsers/chromium', headless:true});
+-  const context = await browser.newContext({viewport:{width:390,height:844},deviceScaleFactor:2,isMobile:true,hasTouch:true,locale:'gl-ES',serviceWorkers:'block',colorScheme:theme,reducedMotion:reduce?'reduce':'no-preference'});
++  const context = await browser.newContext({viewport:{width:390,height:844},deviceScaleFactor:+(process.env.GDP_DPR||2),isMobile:true,hasTouch:true,locale:'gl-ES',serviceWorkers:'block',colorScheme:theme,reducedMotion:reduce?'reduce':'no-preference'});
+   await context.addInitScript(()=>{const o=matchMedia.bind(window);window.matchMedia=q=>/display-mode:\s*standalone/.test(q)?o('all'):o(q);
+     // Recorder: rAF intervals + long animation frames, started/stopped by the harness.
+     window.__rec={on:false,frames:[],loaf:[]};
+@@ -18,11 +18,11 @@
+     try{new PerformanceObserver(l=>{if(!window.__rec.on)return;for(const e of l.getEntries())window.__rec.loaf.push({start:e.startTime,dur:e.duration,block:e.blockingDuration,render:e.renderStart?e.startTime+e.duration-e.renderStart:0,style:e.styleAndLayoutStart?e.startTime+e.duration-e.styleAndLayoutStart:0,scripts:e.scripts.map(s=>({inv:s.invoker,src:(s.sourceURL||'').split('/').pop()+':'+(s.sourceFunctionName||''),dur:Math.round(s.duration),layout:Math.round(s.forcedStyleAndLayoutDuration)}))})}).observe({type:'long-animation-frame',buffered:false})}catch{}
+   });
+   await simulate(context, [], () => 0, {recos});
+-  const jpg=(await import('node:fs')).readFileSync(new URL('./paxina.jpg', import.meta.url));
++  const jpg=(await import('node:fs')).readFileSync(process.env.GDP_JPG||new URL('./paxina.jpg', import.meta.url));
+   await context.route(u=>/\/image$|\/media$|imagen_id\.do/.test(u.pathname)&&u.hostname!=='127.0.0.1'&&!/8001/.test(u.search),async r=>{if(globalThis.IMG_DELAY)await new Promise(d=>setTimeout(d,globalThis.IMG_DELAY));return r.fulfill({contentType:'image/jpeg',body:jpg,headers:{'access-control-allow-origin':'*'}}).catch(()=>{})});
+   // NOBLUR=1: the modal veils without backdrop-filter, to compare.
+   if (process.env.NOBLUR) await context.addInitScript(()=>addEventListener('DOMContentLoaded',()=>{const s=document.createElement('style');s.textContent='*{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}';document.head.append(s)}));
+-  const page = await context.newPage();
++  const page = await context.newPage(); page.setDefaultTimeout(6000);
+   page.on('pageerror', e=>console.log('ERR', e.message));
+   const cdp = await context.newCDPSession(page);
+   await cdp.send('Emulation.setCPUThrottlingRate',{rate:cpu});

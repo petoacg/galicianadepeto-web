@@ -1,0 +1,22 @@
+11:29 recomendaciones tras abrir 1
+11:29 SW {"activo":"activated","espera":false,"caches":["gdp-pages-623d2c86d515","gdp-dias"],"version":"0.7.54"}
+11:30 Axustes versión 0.7.54
+11:33 recomendaciones tras volver 1 1
+11:36 recomendaciones tras volver 2 1
+11:40 portada https://biblioteca.galiciana.gal/es/catalogo_imagenes/imagen_id.do?idImagen=12118385 [{"t":1797898296648,"url":"https://biblioteca.galiciana.gal/es/catalogo_imagenes/imagen_id.do?idImagen=12118385","n":"","m":"GET","status":200,"disk":false,"sw":false,"kb":2205}]
+11:51 visor 1212x1782 #screen=viewer&path=1393191&page=130&imageId=13464972&label=130&title=Cadernos+de+lingua%3A+N%C3%BAmero+8+-+1993+xullo&q marcas 2
+11:53 coincidencia: ancho página 390 → 1950 desvío marca (px de página) 133.79 3.69 muestras 150
+11:58 Seguinte 1 {"peor_raf":19,"raf_perdidos":0,"comp_perdidos":9,"racha":8,"descodificar":[6],"nova":true,"tam":"1234x1782"}
+12:02 Seguinte 2 {"peor_raf":19,"raf_perdidos":0,"comp_perdidos":0,"racha":0,"descodificar":[6],"nova":true,"tam":"1220x1780"}
+12:07 Seguinte 3 {"peor_raf":19,"raf_perdidos":0,"comp_perdidos":3,"racha":2,"descodificar":[5],"nova":true,"tam":"1228x1779"}
+12:11 Seguinte 4 {"peor_raf":19,"raf_perdidos":0,"comp_perdidos":0,"racha":0,"descodificar":[5],"nova":true,"tam":"1223x1780"}
+12:16 Seguinte 5 {"peor_raf":19,"raf_perdidos":0,"comp_perdidos":1,"racha":1,"descodificar":[],"nova":true,"tam":"1223x1780"}
+12:20 Seguinte 6 {"peor_raf":18,"raf_perdidos":0,"comp_perdidos":1,"racha":1,"descodificar":[5],"nova":true,"tam":"1223x1780"}
+12:25 Explorar otra vez: misma portada true peticiones antes/después 1 1 [{"t":1797898296648,"url":"https://biblioteca.galiciana.gal/es/catalogo_imagenes/imagen_id.do?idImagen=12118385","n":"","m":"GET","status":200,"disk":false,"sw":false,"kb":2205}]
+12:25 recomendaciones en total 1
+12:25 peticiones con fallo [[null,"net::ERR_BLOCKED_BY_ORB","","https://biblioteca.galiciana.gal/es/media/object-miniature.do?id=12666842"],[null,"net::ERR_EMPTY_RESPONSE","","https://biblioteca.galiciana.gal/es/media/object-miniature.do?id=12118409"],[null,"net::ERR_ABORTED (cancelada)","recursoReferencia","https://gdpeto-api-448793786528.europe-southwest1.run.app/exec"]]
+12:25 imágenes grandes [[1659,"atalogo_imagenes/imagen_id.do?idImagen=12526514&formato=jpg&ancho=7000"],[2205,"teca.galiciana.gal/es/catalogo_imagenes/imagen_id.do?idImagen=12118385"]]
+12:25 consola 2 [
+ "warning: Manifest: Enctype should be set to either application/x-www-form-urlencoded or multipart/form-data. It currently defaults to application/x-www-form-urlencoded @https://petoacg.github.io/galicianadepeto-web/manifest.webmanifest",
+ "error: Failed to load resource: net::ERR_EMPTY_RESPONSE @https://biblioteca.galiciana.gal/es/media/object-miniature.do?id=12118409"
+]

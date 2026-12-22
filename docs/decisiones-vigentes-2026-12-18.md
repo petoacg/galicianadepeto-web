@@ -1,0 +1,43 @@
+# Acuerdos vigentes de Galiciana de Peto — 18 de diciembre de 2026
+La versión publicada y la de la pasarela se apuntan en [el traspaso](traspaso.md). Los criterios de carga, vacío, error y desconexión se consolidan en `DESIGN.md` › Estados; evidencia y límites en [el cierre de la tanda](auditorias/2026-12-19-cierre-estados-0.7.15.md).
+
+Este índice reúne decisiones confirmadas en la conversación y remite a las normas detalladas. Si una regla histórica contradice una decisión posterior, prevalece la fecha más reciente y la versión publicada.
+
+## Producto y experiencia
+
+- **Visor desde 0.6.190. Arriba se consulta el documento y abajo se trabaja sobre la página.** La lupa superior recupera las páginas conocidas por Resultados y concentra la revisión de la obra. La Mesa de traballo conserva búsqueda local, paso de página, Subliñador y Estoxo. Las flechas de coincidencias nunca cambian de página. Este acuerdo sustituye las pautas anteriores de filas fijas y numeración duplicada. Ver PRODUCT.md y DESIGN.md.
+
+- La PWA instalada en móvil es la referencia. Después vienen el navegador móvil y el escritorio. Toda propuesta se muestra en las pantallas reales de la PWA, con Buscar, Explorar y Gardados en su navegación inferior. La persona responsable rechazó las maquetas de aspecto de escritorio y la implementación de las seis ideas de Bencium que empeoró la app. Se volvió íntegramente a la 0.6.162 antes de retomar el pulido. La revisión de Bencium queda como investigación histórica, sin propuestas suyas aprobadas para una futura publicación.
+- Se conservan las funciones y el carácter actual. El pulido puede unificar criterios si mejora el conjunto de la navegación y el uso y entra en el encargo aprobado. Las reglas existentes se pueden cambiar con justificación y aprobación. La rapidez, la lectura del documento y la continuidad de la investigación mandan sobre novedades decorativas.
+- Las tres tareas principales son buscar, explorar y guardar hallazgos. Gardados reúne páginas, cartafoles, notas vinculadas a sus páginas y subrayados. Las búsquedas guardadas viven en Historial. La investigación personal queda en el dispositivo y se puede exportar o importar en ZIP con vista previa y confirmación de sustitución. Ver [PRODUCT.md](../PRODUCT.md) y [DESIGN.md](../DESIGN.md).
+
+## Navegación, tacto y movimiento
+
+- El retroceso en pantalla completa sigue el comportamiento nativo de Chrome y del sistema, decidido en la 0.6.162. La app conserva los botones internos. El modo de pantalla completa sólo se activa mediante una acción explícita. Los cambios de pantalla, pestaña, página, desplazamiento y capas deben sentirse fluidos y ligados al gesto, con alternativa a los gestos cuando sea necesaria. El visor no crea entradas de historial al ocultar barras o pasar páginas. Ver [informe de navegación nativa](auditorias/2026-12-18-navegacion-nativa-pantalla-completa.md).
+- La física del visor es la del dedo. Una imagen ampliada se arrastra hasta sus límites sin rebote y no pasa de página mientras está ampliada. El desplazamiento es nativo. «Reducir movimiento» respeta la preferencia del usuario. La vibración web de la cronología se retiró a petición de la persona responsable. Las reglas precisas de movimiento y gesto están en [DESIGN.md](../DESIGN.md).
+- **19 dic 2026: más movimiento, con criterio.** la persona responsable confirmó que retirar el freno de movimiento reducido en el fundido de salida de las capas (`9ca2a94`, 18 dic) fue decisión suya, con el visto bueno de Emil: la app ya es lo bastante ágil para empezar a meter algo más de movimiento y ser más bonita. El fundido sólo cambia la opacidad, sin desplazamiento. Detalle en [DESIGN.md](../DESIGN.md) › Movimiento de la Mesa.
+- **19 dic 2026: F3 y F5 de la crítica de la 0.7.15, sin cambios.** la persona responsable decidió dejar como está el aviso «Nota abre a ficha de referencia» sobre el primer resultado (sale hasta pulsar «Entendido» y no vuelve) y dejar la Mesa de traballo con «1» mientras llega el índice, porque el total ya figura bajo el título. No vuelvas a proponerlos salvo que aparezca un fallo nuevo.
+
+## Color, temas y barras
+
+- «Escuro» es el tema inicial. «Claro» y «Como o teléfono» son opciones explícitas en Axustes. La elección guardada se aplica desde el primer pintado y prevalece sobre el tema del sistema. El azul queda en acciones y detalles de identidad gallega; grafitos y grises papel organizan las superficies. Las barras táctiles son opacas.
+- La barra inferior de pestañas y el área segura que dibuja la PWA comparten el color del tema. En el visor claro, cabecera, cápsula y controles son claros, y el escenario que rodea la página usa gris piedra cálido. El original escaneado conserva sus colores. La franja exterior del gesto de Android puede quedar bajo control del navegador o de la instalación WebAPK, sobre todo en Brave; no se atribuye a la app una capacidad de cambiar esa franja que el navegador no ofrece. Ver [auditoría del visor claro](auditorias/2026-12-18-auditoria-visor-claro.md) y [DESIGN.md](../DESIGN.md).
+- Al actualizar una instalación, conservar datos, tema e idioma sin pedir que borren la caché. Los cambios de tema deben actualizar los controles, el área segura y los metadatos de color de la ventana. Se comprueba instalado, en navegador y en pantalla completa, en claro y oscuro.
+
+## Crítica global y 0.6.170
+
+- La crítica imparcial de Impeccable sobre la 0.6.169 otorgó **31/40, 7,75/10, Buena**. Identificó doce hallazgos. La 0.6.170 corrigió los doce y pasó después Impeccable Polish. Ver [crítica](auditorias/2026-12-18-impeccable-critica-pwa-0.6.169.md) y [cierre con pruebas](auditorias/2026-12-18-impeccable-polish-pwa-0.6.170.md).
+- Las citas pegadas en una Nota de referencia se conservan enteras en el borrador. Si superan 4.000 caracteres, se muestra cuánto sobra y se desactiva Guardar hasta corregir. En copias ZIP, las diferencias de una nota identifican obra y página interna del PDF. Sustituir permite leer la comparación antes de confirmar. Copiar una versión da confirmación o deja el texto seleccionable si falla el portapapeles.
+- En el visor, el nombre accesible y el título de pestaña conservan la relación entre folio e imagen que la mesa abre al pulsar el número. Los resultados vacíos explican los filtros realmente enviados; los errores de fechas aparecen junto al campo. La ayuda OCR indica cómo abrir las opciones de ampliación. La cronología recupera el año elegido al volver de un día. Guardar una búsqueda confirma la operación en el botón. El PDF original tiene un solo enlace y los recuentos se pluralizan correctamente.
+- **La 0.6.170 está publicada y se probó en un teléfono real, con valoración positiva.** Esa valoración confirma la impresión general de uso en el dispositivo. Las comprobaciones automatizadas y de publicación constan en el informe de cierre. No hay un defecto nuevo comunicado en esa prueba.
+
+## Nueva crítica global de la 0.6.170
+
+- Una segunda evaluación global de Impeccable otorgó **31/40, 7,75/10, Buena**, la misma nota que la 0.6.169. Encontró cinco asuntos nuevos u observados ahora: estado de Buscar al abrir filtros durante una consulta pendiente, ocho temas dominantes en Filtros, espera grande en Explorar, falta de posición en el carrusel y explicación del día elegido por la cronología. Son **propuestas de la crítica, pendientes de decisión e implementación**; la valoración física positiva de la persona responsable sigue registrada. La observación de 0.6.170 tuvo alcance menor en resultados cargados y Gardados poblado. Ver [informe completo](auditorias/2026-12-18-impeccable-critica-pwa-0.6.170.md).
+
+- La **repetición ampliada de la crítica** cubrió Resultados cargados, Gardados poblado, PDF, vacío y error de conexión, con el detector ejecutado en cinco vistas móviles. La puntuación independiente fue **34/40, 8,5/10**; identificó cinco ajustes propuestos, cuatro P2 y uno P3. La primera crítica de 31/40 se conserva para entender el cambio de alcance. Ninguna propuesta de esta nueva evaluación queda aprobada automáticamente para publicación. Ver [crítica ampliada](auditorias/2026-12-18-impeccable-critica-pwa-0.6.170-completa.md).
+
+## Cómo se trabaja
+
+- Las pruebas físicas en el teléfono corresponden a la persona responsable. Los informes y las skills están en este mismo repositorio, que es público: sin citas literales ni datos personales. Los commits públicos son en gallego y sin coautoría de IA.
+- Un cambio de interfaz no redespliega la pasarela. La PWA se verifica en https://petoacg.github.io/galicianadepeto-web/; versiones y SHA, en [el traspaso](traspaso.md).

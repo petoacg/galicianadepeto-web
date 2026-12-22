@@ -1,0 +1,26 @@
+--- /dev/fd/11	2026-12-22 01:25:55
++++ docs/herramientas/medir-fluidez/bench.mjs	2026-12-22 01:24:05
+@@ -4,12 +4,12 @@
+ import {setup, measure} from './lib.mjs';
+ const [,,root,N='5',list='tab,push,voo,turn,estoxo']=process.argv;
+ const med=a=>{const s=a.filter(x=>x!=null).sort((x,y)=>x-y);return s.length?s[Math.floor(s.length/2)]:null};
+-const viewer=async p=>{await p.locator('[data-cover="1116719"]').tap();await p.waitForTimeout(3000)};
++const viewer=async p=>{await p.locator('[data-cover]').first().tap();await p.waitForTimeout(3000)};
+ const S={
+  tab:[null,p=>p.locator('.bottom-nav').getByRole('button',{name:/Explorar/}).tap()],
+  push:[null,p=>p.getByRole('button',{name:'Axustes'}).first().tap()],
+  back:[async p=>{await p.getByRole('button',{name:'Axustes'}).first().tap();await p.waitForTimeout(1500)},p=>p.goBack()],
+- voo:[null,p=>p.locator('[data-cover="1116719"]').tap()],
++ voo:[null,p=>p.locator('[data-cover]').first().tap()],
+  volver:[viewer,p=>p.getByRole('button',{name:'Volver'}).tap()],
+  turn:[viewer,p=>p.getByRole('button',{name:'Seguinte'}).tap()],
+  estoxo:[viewer,p=>p.getByRole('button',{name:'Estoxo'}).tap()],
+@@ -23,7 +23,7 @@
+  const rows=[];
+  for(let i=0;i<+N;i++){globalThis.IMG_DELAY=0;const env=await setup({root});try{await env.page.goto(env.site.url);await env.page.waitForTimeout(3500);const [pre,act]=S[name];if(pre)await pre(env.page);
+   rows.push(await measure(env,name,()=>act(env.page),name==='lenta'?2600:900));}catch(e){console.error(name,e.message.split('\n')[0])}finally{await env.close()}}
+- const r={delay:med(rows.map(r=>r.startDelay)),freeze:med(rows.map(r=>r.freezeFrames)),rafDropped:med(rows.map(r=>r.rafDropped)),inAnimDropped:med(rows.map(r=>r.inAnimDropped)),worstRun:med(rows.map(r=>r.worstDropRun)),loafMax:med(rows.map(r=>r.loafMax)),compDropped:med(rows.map(r=>r.compDropped)),drawMs:med(rows.map(r=>r.drawMedian)),n:rows.length};
++ const r={delay:med(rows.map(r=>r.startDelay)),freeze:med(rows.map(r=>r.freezeFrames)),rafDropped:med(rows.map(r=>r.rafDropped)),inAnimDropped:med(rows.map(r=>r.inAnimDropped)),worstRun:med(rows.map(r=>r.worstDropRun)),loafMax:med(rows.map(r=>r.loafMax)),compDropped:med(rows.map(r=>r.compDropped)),drawMs:med(rows.map(r=>r.drawMedian)),n:rows.length,decodeMs:rows.map(r=>r.decodeMs),rasterMs:rows.map(r=>r.rasterMs)};
+  out[name]=r;console.log(name.padEnd(8),JSON.stringify(r));
+ }
+ console.log(JSON.stringify(out));
