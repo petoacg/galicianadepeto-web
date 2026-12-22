@@ -38,10 +38,15 @@ Revisados con Impeccable (`audit`), Emil (`emil-design-eng`) y UI UX Pro Max: Ex
 
 El vídeo usa los controles del teléfono: pantalla completa, envío a la tele y velocidad están donde la mano los espera.
 
+## Segunda tanda: dos decisiones de la persona responsable
+
+- **Números de la Hemeroteca en filas con miniatura**, como en Historial. Medido antes con Galiciana real: el índice de cada portada pesa unos 5 KB comprimido y tarda entre 0,5 y 2,5 s la primera vez. Un año tiene más de 300 números, así que sólo se piden las filas próximas, de tres en tres. Las que pasan deprisa ceden el turno.
+- **La portada vuela también al abrir una ficha**, con la duración y la curva de entrada al visor. La cabecera de la ficha se pinta desde el primer fotograma con la portada tocada, y el resto llega después.
+
 ## Límites
 
 - Comprobado con Galiciana real desde un servidor local y Chromium emulando un teléfono. No se ha probado en un teléfono físico.
 - Los controles de la pantalla de bloqueo dependen del teléfono y no se han podido ver.
-- Galiciana responde a veces con una página de control en lugar de la ficha. El servidor lo intenta tres veces; si persiste, la app lo dice y ofrece reintentar. Pasó siempre con una obra concreta de Carlos Casares.
+- Galiciana responde a veces con una página de control en lugar de la ficha. El servidor lo intenta tres veces; si persiste, la app lo dice y ofrece reintentar.
 - Los Índices tardan casi un minuto porque ese es el tiempo de Galiciana. La pantalla ya lo avisa.
 - Los nombres de los campos de la ficha usan el azul de los enlaces sin ser pulsables. No se toca: afecta al color y es una decisión de diseño.

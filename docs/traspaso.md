@@ -12,6 +12,7 @@ El respaldo de una versión es el SHA de su compilación. Para volver a ella: [r
 
 | Versión | Compilación | Qué cambió |
 |---|---|---|
+| 0.7.63 | `f3e62de` | Espacios de Explorar completos: son y vídeo en la ficha, portadas propias, búsqueda y recuentos ([informe](auditorias/2026-12-22-espacios-de-explorar.md)) |
 | 0.7.62 | `1ff96ed` | Comentarios y pruebas con palabras neutras; el código compilado no cambia (`eadfb92`) |
 | 0.7.61 | `c65038d1` | Al volver, cada lista queda en la misma fila; las portadas laten sólo mientras cargan; foco en «Copia dos teus datos» ([informe](auditorias/2026-12-22-volver-al-sitio.md)) |
 | 0.7.60 | `fe80539c` | `app.css` partida en trozos de menos de 1.000 líneas (`2a8850e`) |

@@ -459,3 +459,5 @@ Variante A de la auditoría de la Mesa de traballo (archivos del proyecto, `mesa
 - La portada de una colección es siempre una obra de esa colección.
 - Una lista dice cuántas obras enseña y cuántas hay: «20 de 6.578 obras».
 - Si Galiciana no ofrece la copia, la ficha lo dice arriba, con el motivo.
+- Los números de una publicación van en filas como las de Historial: portada pequeña, número y fecha escrita («1 de enero de 1930»). Cada portada se pide al acercarse su fila, con el hueco reservado.
+- Al abrir una ficha desde una colección, la portada tocada vuela a la cabecera con el movimiento de entrada al visor (`--motion-viewer-arrival`) y vuelve a su tarjeta con Atrás. Sin vuelo con el teclado ni con movimiento reducido.
