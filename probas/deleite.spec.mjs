@@ -62,6 +62,12 @@ test('Inicio e visor abren as mesmas portadas e só ofrecen o enlace cando hai v
   await page.goBack();
   await page.locator('button.on-this-day-card').first().click();
   await expect(page.locator('.viewer-covers')).toContainText('2 portadas');
+  // 44 px para o dedo co debuxo igual, sen quitarlle sitio ao título de enriba.
+  await expect.poll(() => page.locator('.viewer-covers').evaluate(b => {
+    const r = b.getBoundingClientRect(), x = r.left + 20, own = y => document.elementFromPoint(x, y) === b;
+    const title = document.querySelector('.source-title').getBoundingClientRect();
+    return {alto: Math.round(r.height), arriba: own(r.top - 3), abaixo: own(r.bottom + 3), titulo: document.elementFromPoint(x, title.top + title.height / 2)?.closest('.source-title') !== null};
+  })).toEqual({alto: 36, arriba: true, abaixo: true, titulo: true});
   await page.locator('.viewer-covers').click();
   await expect(page.locator('.day-page-issue')).toHaveCount(2);
   await page.goBack();

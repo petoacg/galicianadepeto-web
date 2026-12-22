@@ -2249,7 +2249,9 @@ html[data-input=keyboard] body .native-about details.about-preference>.about-dis
 .today-edition{flex:0 0 min(196px,calc((100vw - 82px)/2));min-width:0;scroll-snap-align:start;display:flex;flex-direction:column}
 .today-edition .on-this-day-card{width:100%;flex:auto;scroll-snap-align:none}
 .today-covers,.native-viewer .viewer-covers{display:block;color:var(--primary);background:none;border:0;text-align:start;padding:0;cursor:pointer;min-height:44px;font:var(--md-label-l);white-space:normal}
-.native-viewer .viewer-covers{font-size:.8125rem;line-height:1.3;min-height:36px;font-weight:500;text-wrap:balance}
+.native-viewer .viewer-covers{font-size:.8125rem;line-height:1.3;min-height:36px;font-weight:500;text-wrap:balance;position:relative}
+/* The finger gets 44 px; what is drawn stays the same. */
+.native-viewer .viewer-covers::before{content:'';position:absolute;inset:-4px 0}
 .today-covers:active,.viewer-covers:active{opacity:.7}
 .archive-preview:has(.passage-flag){position:relative}
 .passage-flag{position:absolute;left:2px;top:15%;border:7px solid transparent;border-left:11px solid #99391e;filter:drop-shadow(0 0 1px white)}
