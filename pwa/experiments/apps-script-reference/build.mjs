@@ -253,7 +253,7 @@ if (endpoint) {
   // What WhatsApp, Telegram and the rest show when the link is shared.
   const home = 'https://petoacg.github.io/galicianadepeto-web/';
   const about = JSON.parse(await readFile(new URL('public/manifest.webmanifest',project),'utf8')).description + ' Aplicación independente.';
-  const preview = '<meta name="description" content="' + about + '">' + Object.entries({type:'website',site_name:'Galiciana de Peto',title:'Galiciana de Peto',
+  const preview = '<link rel="canonical" href="' + home + '"><meta name="description" content="' + about + '">' + Object.entries({type:'website',site_name:'Galiciana de Peto',title:'Galiciana de Peto',
     description:about,url:home,image:home+'compartir.jpg','image:width':1200,'image:height':630,'image:type':'image/jpeg',
     'image:alt':'Galiciana de Peto: persoas, lugares e historias entre as súas páxinas',locale:'gl_ES','locale:alternate':'es_ES'})
     .map(([name,value]) => '<meta property="og:' + name + '" content="' + value + '">').join('') + '<meta name="twitter:card" content="summary_large_image">';
@@ -316,7 +316,7 @@ if (endpoint) {
   await mkdir(new URL('screenshots/',site),{recursive:true});
   for (const shot of manifest.screenshots ?? []) await copyFile(new URL('public'+shot.src.slice(1),project),new URL(shot.src.slice(2),site));
   await writeFile(new URL('manifest.webmanifest',site),JSON.stringify(manifest));
-  for (const name of ['icon.svg','icon-any-192.png','icon-any-512.png','icon-192.png','icon-512.png','apple-touch-icon.png','install-badge.svg','compartir.jpg']) {
+  for (const name of ['icon.svg','icon-any-192.png','icon-any-512.png','icon-192.png','icon-512.png','apple-touch-icon.png','install-badge.svg','compartir.jpg','404.html']) {
     await copyFile(new URL('public/'+name,project),new URL(name,site));
   }
   // What the entry imports directly is needed to open; what it asks for with import() is not.
