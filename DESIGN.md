@@ -463,3 +463,4 @@ Variante A de la auditoría de la Mesa de traballo (archivos del proyecto, `mesa
 - Si Galiciana no ofrece la copia, la ficha lo dice arriba, con el motivo.
 - Los números de una publicación van en filas como las de Historial: portada pequeña, número y fecha escrita («1 de enero de 1930»). Cada portada se pide al acercarse su fila, con el hueco reservado.
 - Al abrir una ficha desde una colección, la portada tocada vuela a la cabecera con el movimiento de entrada al visor (`--motion-viewer-arrival`) y vuelve a su tarjeta con Atrás. Sin vuelo con el teclado ni con movimiento reducido.
+- Los nombres de campo de una ficha van en gris secundario (`--muted`), con letra de grosor medio. El azul queda para lo que se puede tocar.

@@ -49,4 +49,4 @@ El vídeo usa los controles del teléfono: pantalla completa, envío a la tele y
 - Los controles de la pantalla de bloqueo dependen del teléfono y no se han podido ver.
 - Galiciana responde a veces con una página de control en lugar de la ficha. El servidor lo intenta tres veces; si persiste, la app lo dice y ofrece reintentar.
 - Los Índices tardan casi un minuto porque ese es el tiempo de Galiciana. La pantalla ya lo avisa.
-- Los nombres de los campos de la ficha usan el azul de los enlaces sin ser pulsables. No se toca: afecta al color y es una decisión de diseño.
+- Los nombres de los campos de la ficha usaban el azul de los enlaces sin ser pulsables. La persona responsable eligió el gris secundario el mismo día.

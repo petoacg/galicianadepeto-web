@@ -270,3 +270,16 @@ test('con teclado ou movemento reducido a portada non voa', async ({context, pag
   await expect(page.locator('.record-cover')).toBeVisible(); await page.waitForTimeout(300);
   expect(await page.evaluate(() => voos.length)).toBe(0);
 });
+for (const theme of ['dark', 'light']) test(`os nomes dos campos da ficha non parecen ligazóns e lense ben (${theme})`, async ({context, page}) => {
+  await galiciana(context); await page.addInitScript(t => localStorage.setItem('ui_theme', t), theme);
+  await abrirFicha(page, 3);
+  const dt = page.locator('.catalogue-field dt').first(); await expect(dt).toBeVisible();
+  const {name, link, ratio} = await dt.evaluate(el => {
+    const lum = c => { const [r, g, b] = c.match(/[\d.]+/g).map(v => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }); return .2126 * r + .7152 * g + .0722 * b; };
+    let bg = el; while (/, 0\)|transparent/.test(getComputedStyle(bg).backgroundColor) && bg.parentElement) bg = bg.parentElement;
+    const name = getComputedStyle(el).color, a = lum(name), b = lum(getComputedStyle(bg).backgroundColor);
+    return {name, link: getComputedStyle(document.querySelector('.catalogue-provenance .external')).color, ratio: (Math.max(a, b) + .05) / (Math.min(a, b) + .05)};
+  });
+  expect(name).not.toBe(link); expect(ratio).toBeGreaterThan(4.5);
+  expect(await page.locator('.catalogue-provenance dt').first().evaluate(el => getComputedStyle(el).color)).toBe(name);
+});
