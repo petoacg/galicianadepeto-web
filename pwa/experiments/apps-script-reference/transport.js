@@ -9,6 +9,25 @@
   });
   // Galiciana puede tardar 40 s la primera vez: el mismo límite para todo, como la APK (readTimeout).
   const LIMIT_MS = 90000;
+  // El servidor limita las peticiones por minuto y dice cuánto falta (Retry-After): se espera y se repite sola, hasta dos
+  // veces. Si pide más de lo que alguien aguanta mirando, se avisa en el acto.
+  const WAIT_MAX_S = 5;
+  const send = async (url, init) => {
+    for (let again = 0; ; again++) {
+      const response = await fetchOriginal(url, init);
+      if (response.status !== 429 || again === 2) return response;
+      const seconds = Number(response.headers.get('retry-after')) || 1;
+      if (seconds > WAIT_MAX_S) return response;
+      await new Promise((resolve, reject) => {
+        const stop = () => { clearTimeout(timer); reject(init.signal.reason); };
+        // Unas décimas al azar: las que esperan a la vez no vuelven todas en el mismo instante.
+        const timer = setTimeout(() => { init.signal.removeEventListener('abort', stop); resolve(); }, seconds * 1000 + Math.random() * 400);
+        init.signal.addEventListener('abort', stop, { once: true });
+        if (init.signal.aborted) stop();
+      });
+    }
+  };
+  const failure = status => Error(status === 429 ? 'Demasiadas peticiones. Espera un momento.' : 'La pasarela respondió HTTP ' + status + '.');
   const rpc = async (signal, name, ...args) => {
     signal?.throwIfAborted();
     if (globalThis.google?.script?.run) return new Promise((resolve, reject) =>
@@ -20,11 +39,11 @@
     signal?.addEventListener('abort', leave);
     let result;
     try {
-      const response = await fetchOriginal(endpoint, {
+      const response = await send(endpoint, {
         method: 'POST', credentials: 'omit', headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
         body: JSON.stringify({ name, args }), signal: controller.signal,
       });
-      if (!response.ok) throw Error('La pasarela respondió HTTP ' + response.status + '.');
+      if (!response.ok) throw failure(response.status);
       result = await response.json();
     } finally { clearTimeout(timer); signal?.removeEventListener('abort', leave); }
     if (!result.ok) throw Error(result.error || 'La pasarela no devolvió una respuesta válida.');
@@ -62,11 +81,11 @@
     const timer = setTimeout(() => controller.abort(new DOMException('signal timed out', 'TimeoutError')), LIMIT_MS);
     signal?.addEventListener('abort', leave);
     try {
-      const response = await fetchOriginal(apiOrigin + pathAndQuery, { credentials: 'omit', signal: controller.signal });
+      const response = await send(apiOrigin + pathAndQuery, { credentials: 'omit', signal: controller.signal });
       if (!response.ok) {
         let message = '';
         try { message = (await response.json())?.error || ''; } catch {}
-        const err = Error(message || ('La pasarela respondió HTTP ' + response.status + '.'));
+        const err = message ? Error(message) : failure(response.status);
         err.status = response.status;
         throw err;
       }

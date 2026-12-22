@@ -11,6 +11,8 @@ export const localized=(message:string)=>lang()==='gl'?((serverMessages as Recor
 export function friendlyError(message:string):string{
  const m=message.trim(),known=(serverMessages as Record<string,string>)[m];
  if(known)return lang()==='gl'?known:m;
+ // Our own server's cap, not Galiciana: it frees up in seconds.
+ if(/^demasiadas peticiones\. espera un momento/i.test(m))return tr('Demasiadas consultas seguidas. Agarda uns segundos e téntao de novo.','Demasiadas consultas seguidas. Espera unos segundos y vuelve a intentarlo.');
  if(/too many times|quota|cuota|rate limit|demasiadas (?:peticiones|solicitudes)/i.test(m))return tr('Galiciana está a recibir moitas buscas. Volve tentalo nun minuto.','Galiciana está recibiendo muchas búsquedas. Vuelve a intentarlo en un minuto.');
  // A stack trace or runtime error from the script is never shown as it came (F1, 12 dec).
  if(/\b(?:Exception|TypeError|ReferenceError|SyntaxError|RangeError)\b|^Error:|\bat \w+ \(|undefined|null/.test(m))return tr('Produciuse un erro inesperado. Téntao de novo.','Se produjo un error inesperado. Vuelve a intentarlo.');

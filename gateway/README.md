@@ -33,7 +33,7 @@ Los cambios en `gateway/` despliegan el servicio en Cloud Run mediante el activa
 - `CLAVE_ADMIN`: clave secreta del administrador para publicar «Recomendacións da casa».
 - `GCS_BUCKET`: bucket privado en Cloud Storage donde se guarda `recomendaciones.json` (en producción: `gdpeto-recomendaciones-peto`, región `europe-southwest1`).
 - `ALLOWED_ORIGINS`: por defecto `https://petoacg.github.io,http://127.0.0.1:5173,http://localhost:5173`.
-- `MAX_CACHE_MB` (por defecto `96`), `RATE_LIMIT_PER_MIN` (por defecto `180`), `JPEG_MAX_PASARELA` (por defecto `2800000`).
+- `MAX_CACHE_MB` (por defecto `96`), `RATE_LIMIT_PER_MIN` (por defecto `600` por IP e instancia; al agotarse responde `429` con `Retry-After`), `JPEG_MAX_PASARELA` (por defecto `2800000`).
 
 > Si editas variables de entorno manualmente en Cloud Run, comprueba después de cada despliegue de Cloud Build que siguen aplicadas en la nueva revisión.
 

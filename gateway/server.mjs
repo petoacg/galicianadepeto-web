@@ -28,7 +28,7 @@ const ALLOWED_ORIGINS = new Set(
 
 const MAX_CACHE_BYTES = Math.max(8, Number(process.env.MAX_CACHE_MB || 96)) * 1024 * 1024;
 const JPEG_MAX_PASARELA = Math.max(256_000, Number(process.env.JPEG_MAX_PASARELA || 2_800_000));
-const RATE_LIMIT_PER_MIN = Math.max(30, Number(process.env.RATE_LIMIT_PER_MIN || 180));
+const RATE_LIMIT_PER_MIN = Math.max(30, Number(process.env.RATE_LIMIT_PER_MIN || 600));
 
 const RECO_FILE = process.env.RECO_FILE || '/tmp/gdpeto-recomendaciones.json';
 const GCS_BUCKET = (process.env.GCS_BUCKET || '').trim();
@@ -170,19 +170,21 @@ const fallosPorDia = new Map();
 let adminFallos = 0;
 let adminBloqueoHasta = 0;
 
-// Límite de peticiones sencillo por IP
+// Límite de peticiones por IP: cada una tiene un cupo de RATE_LIMIT_PER_MIN que se repone poco a poco, así que quien
+// lo agota sólo espera unos instantes y no a que acabe el minuto. Devuelve 0 si puede pasar o los segundos de espera.
 const rateBuckets = new Map();
-function allowRate(ip) {
-  const now = Date.now();
-  const windowMs = 60_000;
+function rateWait(ip, now = Date.now()) {
+  const perMs = RATE_LIMIT_PER_MIN / 60_000;
   let bucket = rateBuckets.get(ip);
-  if (!bucket || now >= bucket.resetAt) {
+  if (!bucket) {
     if (rateBuckets.size > 5_000) rateBuckets.clear();
-    bucket = { count: 0, resetAt: now + windowMs };
+    bucket = { left: RATE_LIMIT_PER_MIN, at: now };
     rateBuckets.set(ip, bucket);
   }
-  bucket.count += 1;
-  return bucket.count <= RATE_LIMIT_PER_MIN;
+  bucket.left = Math.min(RATE_LIMIT_PER_MIN, bucket.left + Math.max(0, now - bucket.at) * perMs);
+  bucket.at = now;
+  if (bucket.left >= 1) { bucket.left -= 1; return 0; }
+  return Math.max(1, Math.ceil((1 - bucket.left) / perMs / 1000));
 }
 
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
@@ -972,6 +974,7 @@ function corsHeaders(req) {
     headers['Access-Control-Allow-Methods'] = 'GET, POST, OPTIONS';
     headers['Access-Control-Allow-Headers'] = 'Content-Type';
     headers['Access-Control-Max-Age'] = '86400';
+    headers['Access-Control-Expose-Headers'] = 'Retry-After';
   }
   return headers;
 }
@@ -1134,7 +1137,9 @@ const server = http.createServer(async (req, res) => {
 
   // Rutas binarias directas (sin base64 ni el límite de 2,8 MB de la pasarela anterior)
   if (req.method === 'GET' && (url.pathname === '/media' || url.pathname === '/image' || url.pathname === '/pdf')) {
-    if (!allowRate(clientIp(req))) {
+    const wait = rateWait(clientIp(req));
+    if (wait) {
+      res.setHeader('Retry-After', String(wait));
       await sendJson(req, res, 429, { ok: false, error: 'Demasiadas peticiones. Espera un momento.' });
       return;
     }
@@ -1180,7 +1185,9 @@ const server = http.createServer(async (req, res) => {
   }
 
   if (req.method === 'POST' && (url.pathname === '/' || url.pathname === '/exec')) {
-    if (!allowRate(clientIp(req))) {
+    const wait = rateWait(clientIp(req));
+    if (wait) {
+      res.setHeader('Retry-After', String(wait));
       await sendJson(req, res, 429, { ok: false, error: 'Demasiadas peticiones. Espera un momento.' });
       return;
     }
@@ -1226,4 +1233,6 @@ export {
   CATALOGO_URL_RE,
   IMAGEN_URL_RE,
   BoundedCache,
+  rateWait,
+  RATE_LIMIT_PER_MIN,
 };
