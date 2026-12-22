@@ -15,7 +15,7 @@ import {checkForUpdate,subscribeUpdate,updateState} from './updates';
 import {fullscreenSupported,fullscreenOfferOn,setFullscreenOffer,installedApp,enterFullscreen,exitFullscreen} from './Fullscreen';
 
 function Source({title,url}:{title:string;url:string}) {
-  return <a className="native-source" href={url} target="_blank" rel="noopener noreferrer"><span>{title}</span><MaterialIcon name="open_in_new" size={20}/></a>;
+  return <a className="native-source" href={url} target="_blank" rel="noopener noreferrer"><span>{title}</span><MaterialIcon name="open_in_new" size={18}/></a>;
 }
 /** A way to look for a new version by hand; the app also looks by itself on coming back to it. */
 function UpdateRow({onVersion}:{onVersion:()=>void}) {

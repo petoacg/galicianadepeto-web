@@ -83,7 +83,7 @@ function OneDay({navigate}:{navigate:(r:Route)=>void}){
   <p className="explore-day-note">{/* 13 dec F16: the block said a date without saying why that one. 17 dec (critique F13): offline, why the day cannot open. */online?tr('Un número ao chou da Hemeroteca.','Un número al azar de la Hemeroteca.'):tr('Sen conexión: este día ábrese cando volva a rede.','Sin conexión: este día se abre cuando vuelva la red.')}</p>
   <div className="explore-day-actions">
    <button type="button" className="m3-filled-button inline" disabled={!online} onClick={()=>go(issue.day)}>{tr('Ver ese día','Ver ese día')}</button>
-   <button type="button" className="text-button" disabled={choosing} onClick={another}><MaterialIcon name="refresh" size={20}/>{choosing?tr('Escollendo…','Eligiendo…'):tr('Outro día','Otro día')}</button>
+   <button type="button" className="text-button" disabled={choosing} onClick={another}><MaterialIcon name="refresh" size={18}/>{choosing?tr('Escollendo…','Eligiendo…'):tr('Outro día','Otro día')}</button>
   </div>
   {coverError&&<p role="status">{tr('Non se puido cargar a portada.','No se pudo cargar la portada.')} <button type="button" className="text-button" onClick={()=>setCoverAttempt(n=>n+1)}>{'Reintentar'}</button></p>}
   {chooseError&&<p role="status">{tr('Non se atopou outro número. Téntao de novo.','No se encontró otro número. Inténtalo de nuevo.')}</p>}

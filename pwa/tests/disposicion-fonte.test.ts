@@ -60,3 +60,8 @@ test('fóra do visor os espazos van de 4 en 4, con 2 e 6 só para o pequeno', ()
   assert.deepEqual(off, []);
   assert.match(css, /\.archive-shelf-group>\.archive-shelf-row\{position:relative;gap:16px/);
 });
+
+test('as iconas miden segundo a súa función', () => {
+  assert.match(components, /export type IconSize=16\|18\|24\|28\|48;/);
+  assert.match(components, /function MaterialIcon\(\{[^}]*\}:\{name:string;size\?:IconSize;/);
+});

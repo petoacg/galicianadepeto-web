@@ -41,8 +41,8 @@ export function Clipping({blob,name,from,cite,onClose,onSaved}:{blob:Blob;name:s
    <figure className={'clip-card'+(ready?' ready':'')} ref={card}><img ref={img} src={url} alt={tr(`Recorte: ${cite}`,`Recorte: ${cite}`)}/></figure>
    <div className="clip-actions">
     <button type="button" className="m3-text-button" onClick={onClose}>{tr('Pechar','Cerrar')}</button>
-    <button type="button" className={canShare?'m3-outlined-button':'m3-filled-button'} onClick={download}><MaterialIcon name="download" size={20}/>{tr('Descargar','Descargar')}</button>
-    {canShare&&<button type="button" className="m3-filled-button" onClick={()=>void share()}><MaterialIcon name="share" size={20}/>{tr('Compartir','Compartir')}</button>}
+    <button type="button" className={canShare?'m3-outlined-button':'m3-filled-button'} onClick={download}><MaterialIcon name="download" size={18}/>{tr('Descargar','Descargar')}</button>
+    {canShare&&<button type="button" className="m3-filled-button" onClick={()=>void share()}><MaterialIcon name="share" size={18}/>{tr('Compartir','Compartir')}</button>}
    </div>
   </div>
  </div>,document.body);

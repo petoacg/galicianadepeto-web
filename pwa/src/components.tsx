@@ -6,7 +6,10 @@ import {CloudOff,ExternalLink,ImageOff,X} from 'lucide-react';
 import {proxy,lastFailure} from './api';
 import {APP_VERSION} from './version';
 import {focusables,useFadeOut,useLayer,useScrollLock,keyboardInput} from './layers';
-export function ShellIcon({size=28,selected=true,still=false}:{size?:number;selected?:boolean;still?:boolean}){
+/** Icon sizes by role: 16 beside 12 px text or on a seal, 18 beside text, 24 alone or opening a row, 28 on a tile, 48 in an empty state. */
+export type IconSize=16|18|24|28|48;
+/** The shell also has 22 beside «Gardar» in Resultados and 96 on the welcome screen. */
+export function ShellIcon({size=24,selected=true,still=false}:{size?:IconSize|22|96;selected?:boolean;still?:boolean}){
  const cx=14,cy=28*.46,r=28*.42,dpr=globalThis.devicePixelRatio||1;
  const points=Array.from({length:8},(_,i)=>{const a=Math.PI+i*Math.PI/7;return `${i?'L':'M'}${cx+r*Math.cos(a)},${cy+r*.92*Math.sin(a)}`}).join(' ');
  const outline=`${points} L${28*.72},${28*.78} Q${cx},${28*.98} ${28*.28},${28*.78} Z`;
@@ -100,7 +103,7 @@ export function CopyErrorDetails({shown}:{shown:string}){
 /** 17 dec (critique F3, Pedro: «Sí, F3»): a saved page that cannot be seen offline says so and what is safe, and offers its note;
  * «Abrir Gardados» would take the reader back where they came from, to a picture that is not on the device either. */
 export type SavedOffline={line:string;note?:()=>void};
-export function Status({loading,error,retry,remote=false,saved}:{loading?:boolean;error?:string;retry?:()=>void;remote?:boolean;saved?:SavedOffline}){const savedOff=!!error&&!!saved&&offline(error);return <>{loading&&<ListSkeleton/>}{error&&<div className={'error'+(remote?' remote-error':'')} role="alert">{remote?<p><CloudOff size={20} aria-hidden="true"/><span>{error}<small>{savedOff?saved!.line:offline(error)?tr('Os teus Gardados ábrense sen conexión.','Tus Guardados se abren sin conexión.'):tr('O que gardaches segue aquí.','Lo que guardaste sigue aquí.')}</small></span></p>:<p>{error}</p>}{retry&&<button className="button secondary" onClick={retry}>{'Reintentar'}</button>}{savedOff?saved!.note&&<button type="button" className="text-button offline-way-out" onClick={saved!.note}><MaterialIcon name="notes" size={18}/>{tr('Ver a nota','Ver la nota')}</button>:<OfflineWayOut error={error}/>}<CopyErrorDetails shown={error}/></div>}</>}
+export function Status({loading,error,retry,remote=false,saved}:{loading?:boolean;error?:string;retry?:()=>void;remote?:boolean;saved?:SavedOffline}){const savedOff=!!error&&!!saved&&offline(error);return <>{loading&&<ListSkeleton/>}{error&&<div className={'error'+(remote?' remote-error':'')} role="alert">{remote?<p><CloudOff size={18} aria-hidden="true"/><span>{error}<small>{savedOff?saved!.line:offline(error)?tr('Os teus Gardados ábrense sen conexión.','Tus Guardados se abren sin conexión.'):tr('O que gardaches segue aquí.','Lo que guardaste sigue aquí.')}</small></span></p>:<p>{error}</p>}{retry&&<button className="button secondary" onClick={retry}>{'Reintentar'}</button>}{savedOff?saved!.note&&<button type="button" className="text-button offline-way-out" onClick={saved!.note}><MaterialIcon name="notes" size={18}/>{tr('Ver a nota','Ver la nota')}</button>:<OfflineWayOut error={error}/>}<CopyErrorDetails shown={error}/></div>}</>}
 /** (14 dec): without a connection the error is not a dead end; what is saved opens offline (publicada.spec.mjs proves it). */
 export function offline(error:string){return /conexión|conexion/i.test(error)||navigator.onLine===false}
 export function OfflineWayOut({error}:{error:string}){return offline(error)?<button type="button" className="text-button offline-way-out" onClick={()=>window.dispatchEvent(new Event('gdpeto-open-saved'))}><ShellIcon size={18} selected={false} still/>{tr('Abrir Gardados','Abrir Guardados')}</button>:null}
@@ -138,7 +141,7 @@ export function Mark({text,query}:{text:string;query:string}){const terms=Array.
  // Highlight.highlightRegex: with several words the whole run «Pedro Antonio» is one mark, joined across spaces and punctuation.
  if(terms.length>1){const joined:{a:number;b:number}[]=[];for(const r of ranges){const last=joined.at(-1);if(last&&r.a>=last.b&&/^[\s.,;:·\-–—'’"“”]+$/.test(text.slice(last.b,r.a)))last.b=Math.max(last.b,r.b);else if(!last||r.a>=last.b)joined.push({...r})}ranges.length=0;ranges.push(...joined)}const out:ReactNode[]=[];let cursor=0;for(const r of ranges){if(r.a<cursor)continue;out.push(text.slice(cursor,r.a),<mark key={r.a}>{text.slice(r.a,r.b)}</mark>);cursor=r.b}out.push(text.slice(cursor));return <>{out}</>}
 
-export function MaterialIcon({name,size=24,filled=false}:{name:string;size?:number;filled?:boolean}){if(svgIcons[name])return <SvgIcon name={name} size={size}/>;return <span className={'material-icon'+(filled?' filled':'')} aria-hidden="true" style={{fontSize:size}}>{name}</span>}
+export function MaterialIcon({name,size=24,filled=false}:{name:string;size?:IconSize;filled?:boolean}){if(svgIcons[name])return <SvgIcon name={name} size={size}/>;return <span className={'material-icon'+(filled?' filled':'')} aria-hidden="true" style={{fontSize:size}}>{name}</span>}
 
 /**
  * MatteControls.ClearableField: a filled field on surfaceVariant with 12 dp corners, no

@@ -44,7 +44,7 @@ export function Timeline({navigate}:{navigate:(r:Route)=>void}){
    </div>
    <span className="timeline-centre" aria-hidden="true"/>
   </div>
-  <button type="button" className="text-button timeline-go" disabled={!data} onClick={()=>{const d=`${year}-${data![1]}`;if(d>=range.from&&d<=range.to){history.replaceState({...history.state,timelineYear:year},'');navigate({screen:'day',date:d})}}}>{/* 13 dec F16: «máis cheo» said nothing on its own. */tr(`Ver o día con máis números de ${year}`,`Ver el día con más números de ${year}`)}<MaterialIcon name="chevron_right" size={20}/></button>
+  <button type="button" className="text-button timeline-go" disabled={!data} onClick={()=>{const d=`${year}-${data![1]}`;if(d>=range.from&&d<=range.to){history.replaceState({...history.state,timelineYear:year},'');navigate({screen:'day',date:d})}}}>{/* 13 dec F16: «máis cheo» said nothing on its own. */tr(`Ver o día con máis números de ${year}`,`Ver el día con más números de ${year}`)}<MaterialIcon name="chevron_right" size={18}/></button>
  </div>;
 }
 

@@ -99,13 +99,13 @@ export default function InstallGate({onContinue}:{onContinue:()=>void}){
    <p className="install-gate-tagline">{tr('Galiciana, de peto.','Galiciana, de bolsillo.')}</p>
    <p className="install-gate-lead">{tr('Busca, le e garda páxinas da hemeroteca de Galiciana.','Busca, lee y guarda páginas de la hemeroteca de Galiciana.')}</p>
    <ul className="install-gate-points">
-    <li><MaterialIcon name="phone_android" size={22}/>{tr('Ábrese coma unha app, sen barras do navegador','Se abre como una app, sin barras del navegador')}</li>
-    <li><MaterialIcon name="add_box" size={22}/>{tr('Icona GdPeto na pantalla de inicio','Icono GdPeto en la pantalla de inicio')}</li>
-    <li><MaterialIcon name="bookmarks" size={22}/>{tr('Os teus gardados quedan no teu teléfono','Tus guardados se quedan en tu teléfono')}</li>
+    <li><MaterialIcon name="phone_android" size={24}/>{tr('Ábrese coma unha app, sen barras do navegador','Se abre como una app, sin barras del navegador')}</li>
+    <li><MaterialIcon name="add_box" size={24}/>{tr('Icona GdPeto na pantalla de inicio','Icono GdPeto en la pantalla de inicio')}</li>
+    <li><MaterialIcon name="bookmarks" size={24}/>{tr('Os teus gardados quedan no teu teléfono','Tus guardados se quedan en tu teléfono')}</li>
    </ul>
   </div>
   <div className="install-gate-actions">
-   {installed?<p className="install-gate-done" role="status"><MaterialIcon name="download_done" size={22}/>{tr('Xa a tes instalada. Ábrea desde a icona GdPeto da pantalla de inicio.','Ya la tienes instalada. Ábrela desde el icono GdPeto de la pantalla de inicio.')}</p>:requested?<p className="install-gate-note" role="status">{tr('Pediches instalar a app. Cando apareza a icona GdPeto na pantalla de inicio, ábrea desde alí.','Has solicitado la instalación. Cuando aparezca el icono GdPeto en la pantalla de inicio, ábrela desde allí.')}</p>:unsupported?<p className="install-gate-note">{g.note}</p>:null}
+   {installed?<p className="install-gate-done" role="status"><MaterialIcon name="download_done" size={24}/>{tr('Xa a tes instalada. Ábrea desde a icona GdPeto da pantalla de inicio.','Ya la tienes instalada. Ábrela desde el icono GdPeto de la pantalla de inicio.')}</p>:requested?<p className="install-gate-note" role="status">{tr('Pediches instalar a app. Cando apareza a icona GdPeto na pantalla de inicio, ábrea desde alí.','Has solicitado la instalación. Cuando aparezca el icono GdPeto en la pantalla de inicio, ábrela desde allí.')}</p>:unsupported?<p className="install-gate-note">{g.note}</p>:null}
    {primary&&/* F22 (12 dec): never a grey, dead button while Chrome decides; a tap before its offer opens the guide. */<button type="button" className="m3-filled-button install-gate-primary" aria-busy={primary.busy||undefined} onClick={()=>void install()}>{primary.label}</button>}
    <button type="button" className="install-gate-continue" onClick={proceed}>{tr('Seguir no navegador','Seguir en el navegador')}</button>
   </div>
