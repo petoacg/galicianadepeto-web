@@ -31,6 +31,9 @@ const test = base.extend({
 // Lo que hace el navegador cuando la versión publicada cambia: la misma web con otro sw.js.
 const newer = (file, body) => file === 'sw.js' ? Buffer.from(String(body).replace(/prefix \+ "\w+"/, 'prefix + "nova"'))
   : file === 'index.html' ? Buffer.from(String(body).replace('<html lang="gl">', '<html lang="gl" data-nova>')) : undefined;
+// A versión nova aplícase cando Inicio leva un momento tranquilo e despois recarga: cunha máquina cargada pasa
+// dos 5 s de costume. Cando Chrome a deixa atascada tarda máis de 45 s, así que esta espera segue descubríndoo.
+const actualizada = page => expect(page.locator('html')).toHaveAttribute('data-nova', '', {timeout: 15_000});
 
 test('abre en gallego y con un solo título', async ({app}) => {
   await app.page.goto(app.site.url); await app.ready();
@@ -96,7 +99,7 @@ test('la versión nueva se aplica al abrir y sólo baja lo que cambió', async (
   await app.page.evaluate(path => fetch(path).then(r => r.arrayBuffer()), 'fonts/' + pdf);
   app.site.state.change = newer; app.site.state.requests.length = 0;
   await app.page.reload();
-  await expect(app.page.locator('html')).toHaveAttribute('data-nova', ''); await app.ready();
+  await actualizada(app.page); await app.ready();
   expect(app.site.state.requests.filter(path => /\/(assets|fonts)\//.test(path))).toEqual([]);
   expect(await app.page.evaluate(async path => !!(await caches.match(new URL(path, location.href).href)), 'fonts/' + pdf)).toBe(true);
   expect((await app.page.evaluate(() => caches.keys())).filter(name => name.startsWith('gdp-pages-'))).toEqual(['gdp-pages-nova']);
@@ -111,7 +114,7 @@ test('la versión nueva conserva el tema y revalida el manifiesto de la instalac
   site.state.change = newer;
   expect(await manifest()).toBe('#212425');
   await page.reload();
-  await expect(page.locator('html')).toHaveAttribute('data-nova','');
+  await actualizada(page);
   await app.ready(); await app.controlled();
   await expect(page.locator('meta[name=theme-color]')).toHaveAttribute('content','#FCFCF9');
   await context.setOffline(true);
@@ -170,7 +173,7 @@ test('el aviso de actualización terminada se anuncia sólo una vez', async ({ap
   const notice = app.page.getByRole('status').filter({hasText: 'Actualizouse á versión'});
   await expect(notice).toHaveCount(0);
   app.site.state.change = newer; await app.page.reload();
-  await expect(app.page.locator('html')).toHaveAttribute('data-nova', '');
+  await actualizada(app.page);
   await expect(notice).toBeVisible();
   await expect(app.page.getByRole('alertdialog')).toHaveCount(0);
   const nav = app.page.getByRole('navigation',{name:'Navegación principal'});
@@ -180,6 +183,51 @@ test('el aviso de actualización terminada se anuncia sólo una vez', async ({ap
   await expect(notice).toHaveCount(0);
   await app.page.reload(); await app.ready();
   await expect(notice).toHaveCount(0);
+});
+// Chrome non remata o cambio se unha petición esperta o service worker vello mentres se activa o novo:
+// «Tal día» pedía as súas portadas aos 3 s, case ao mesmo tempo. Aquí coinciden sempre.
+test('mentres se activa a versión nova, Inicio non pide nada', async ({app}) => {
+  const {page, site} = app;
+  await page.addInitScript(() => {
+    const held = [], later = window.setTimeout.bind(window), post = ServiceWorker.prototype.postMessage;
+    window.setTimeout = (fn, delay, ...rest) => delay === 3000 ? (held.push(fn), 0) : later(fn, delay, ...rest);
+    ServiceWorker.prototype.postMessage = function(message, ...rest) {
+      if (message.type === 'AUTO_ACTIVATE') {
+        const at = performance.now(), ask = window.fetch;
+        sessionStorage.setItem('proba-retidos', String(held.length)); sessionStorage.setItem('proba-pedidos', '');
+        window.fetch = (url, ...more) => { sessionStorage.setItem('proba-pedidos', sessionStorage.getItem('proba-pedidos') + ' ' + url); return ask(url, ...more); };
+        sessionStorage.setItem('proba-calma', String(performance.getEntriesByType('resource').every(e => at - e.responseEnd > 250)));
+        for (const fn of held.splice(0)) later(fn, 0);
+      }
+      return post.call(this, message, ...rest);
+    };
+  });
+  await page.goto(site.url); await app.ready(); await app.controlled();
+  site.state.change = newer; await page.reload();
+  await actualizada(page); await app.ready();
+  const seen = await page.evaluate(() => ['retidos', 'pedidos', 'calma'].map(name => sessionStorage.getItem('proba-' + name)));
+  expect(Number(seen[0])).toBeGreaterThan(0);
+  expect(seen.slice(1)).toEqual(['', 'true']);
+});
+test('se o navegador retén o cambio de versión, Inicio segue respondendo e actualízase cando chega', async ({app}) => {
+  const {page, site} = app;
+  await page.addInitScript(() => {
+    const post = ServiceWorker.prototype.postMessage;
+    // Acepta e non activa, como fai Chrome cando o service worker vello segue ocupado.
+    ServiceWorker.prototype.postMessage = function(message, transfer) {
+      if (message.type !== 'AUTO_ACTIVATE') return post.call(this, message, transfer);
+      globalThis.probaAceptado = (globalThis.probaAceptado ?? 0) + 1; transfer[0].postMessage(true);
+    };
+  });
+  await page.goto(site.url); await app.ready(); await app.controlled();
+  site.state.change = newer; await page.reload();
+  await page.waitForFunction(() => globalThis.probaAceptado);
+  await expect.poll(() => page.evaluate(() => document.getElementById('root').inert), {timeout: 3500}).toBe(false);
+  await page.getByRole('heading', {name: 'Galiciana de Peto', level: 1}).click();
+  await page.waitForTimeout(1600);
+  expect(await page.evaluate(() => [globalThis.probaAceptado, document.getElementById('root').inert])).toEqual([1, false]);
+  await page.evaluate(async () => (await navigator.serviceWorker.getRegistration()).waiting.postMessage({type: 'ACTIVATE'}));
+  await actualizada(page); await app.ready();
 });
 test('una versión pendiente no interrumpe una nota en edición', async ({app, context}) => {
   await simulate(context, []);
@@ -200,7 +248,7 @@ test('una versión pendiente no interrumpe una nota en edición', async ({app, c
   await page.waitForFunction(()=>!history.state?.gdpOverlay);
   await page.getByRole('button',{name:'Volver',exact:true}).click(); await expect(page).toHaveURL(/screen=search/);
   await page.getByRole('navigation',{name:'Navegación principal'}).getByRole('button',{name:'Buscar',exact:true}).click();
-  await expect(page.locator('html')).toHaveAttribute('data-nova','');
+  await actualizada(page);
 });
 test('a outra xanela aberta conserva a súa sesión; actualizarase ao quedar libre', async ({app, context}) => {
   const {page} = app;
@@ -216,7 +264,7 @@ test('a outra xanela aberta conserva a súa sesión; actualizarase ao quedar lib
   await expect(other.locator('html')).not.toHaveAttribute('data-nova');
   await other.close();
   await page.reload();
-  await expect(page.locator('html')).toHaveAttribute('data-nova','');
+  await actualizada(page);
   await app.ready();
 });
 test('a actualización espera mentres o documento está a pantalla completa', async ({app}) => {
@@ -231,7 +279,7 @@ test('a actualización espera mentres o documento está a pantalla completa', as
   await expect(page.locator('html')).not.toHaveAttribute('data-nova');
   await expect.poll(()=>page.evaluate(()=>!!document.fullscreenElement)).toBe(true);
   await page.evaluate(()=>document.exitFullscreen());
-  await expect(page.locator('html')).toHaveAttribute('data-nova','');
+  await actualizada(page);
 });
 test('al compartir el enlace hay título, texto e imagen', async ({site, request}) => {
   const page = await (await request.get(site.url)).text();
@@ -759,7 +807,7 @@ test('al volver a Inicio se busca y aplica una versión nueva si la app está li
   await app.page.waitForTimeout(500);
   await expect(app.page.locator('html')).not.toHaveAttribute('data-nova');
   await app.page.evaluate(() => { globalThis.__skew = 120_000; document.dispatchEvent(new Event('visibilitychange')); });
-  await expect(app.page.locator('html')).toHaveAttribute('data-nova','');
+  await actualizada(app.page);
 });
 test('en Axustes se busca a man e actualiza automaticamente', async ({app}) => {
   await app.page.goto(app.site.url + '#screen=about'); await app.controlled();
@@ -768,7 +816,7 @@ test('en Axustes se busca a man e actualiza automaticamente', async ({app}) => {
   await expect(row.getByText('Xa tes a última versión.')).toBeVisible();
   app.site.state.change = newer;
   await row.getByRole('button', {name: 'Comprobar'}).click();
-  await expect(app.page.locator('html')).toHaveAttribute('data-nova', '');
+  await actualizada(app.page);
 });
 
 test('Estoxo PDF permite revisar a cita e recortar cunha ligazón', async ({app,context})=>{

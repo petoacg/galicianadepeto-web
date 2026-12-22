@@ -1,5 +1,5 @@
 import {pdfPageNumber} from './keys';
-import {activateWaiting,checkIfStale,markUpdateReady,setUpdateRegistration,subscribeUpdate,updateState,versionChanged} from './updates';
+import {activateWaiting,checkIfStale,markUpdateReady,networkQuiet,setUpdateRegistration,subscribeUpdate,updateState,versionChanged} from './updates';
 import {keyboardInput} from './layers';
 import {EASE,motionDuration,reducedMotion} from './motion';
 import {tr} from './i18n';
@@ -239,6 +239,7 @@ export default function App(){
   const attempt=()=>{
    if(document.hidden)return;
    if(document.fullscreenElement||history.state?.gdpOverlay||document.activeElement?.matches('input:not([type=checkbox]),textarea,[contenteditable=true]')||document.querySelector('dialog[open],.m3-menu-scrim,.m3-sheet-scrim,.m3-dialog-scrim,.modal-backdrop,.m3-snackbar,.admin-recos')){schedule(1000);return}
+   if(!networkQuiet()){schedule(300);return}
    void activateWaiting().then(applied=>{if(!applied)schedule(30_000)});
   };
   const changed=()=>schedule(),unsubscribe=subscribeUpdate(changed);

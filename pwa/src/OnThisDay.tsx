@@ -4,6 +4,7 @@ import {useEffect,useRef,useState} from 'react';
 import type {Hit} from './types';
 import {api,errorText,identity,thumb} from './api';
 import {holdBackground} from './network';
+import {inBackground} from './updates';
 import {MaterialIcon,PageTitle,RowArrows,Status,Thumbnail,useContentArrival,useRowPlace} from './components';
 import {store} from './storage';
 import {indexesAhead} from './works';
@@ -90,7 +91,7 @@ export function TodayInHistory({onDay,onOpen}:{onDay:(date:string)=>void;onOpen:
  useEffect(()=>{if(!data?.items.length||cached(varietyKey)||holdBackground())return;
   const controller=new AbortController();let live=true,expiry=0;
   // Keep the already visible cards while each alternate cover is resolved; cache only complete results.
-  const timer=setTimeout(()=>{expiry=window.setTimeout(()=>controller.abort(),8000);void varietyForDay(today,data.items,controller.signal).then(items=>{if(live&&items.some((item,i)=>item.path!==data.items[i]?.path)){const answer={date:today,items};keep(varietyKey,answer);setData(answer)}}).catch(()=>{/* the existing editions remain */}).finally(()=>clearTimeout(expiry))},3000);
+  const timer=setTimeout(()=>void inBackground(async()=>{if(!live)return;expiry=window.setTimeout(()=>controller.abort(),8000);await varietyForDay(today,data.items,controller.signal).then(items=>{if(live&&items.some((item,i)=>item.path!==data.items[i]?.path)){const answer={date:today,items};keep(varietyKey,answer);setData(answer)}}).catch(()=>{/* the existing editions remain */}).finally(()=>clearTimeout(expiry))}),3000);
   return()=>{live=false;clearTimeout(timer);clearTimeout(expiry);controller.abort()};
  },[today,!!data?.items.length]);
  const original=data?.items.some(i=>i.exact&&i.covers===undefined)?precomputed(today)?.items:undefined;

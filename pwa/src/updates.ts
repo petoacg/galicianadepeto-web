@@ -52,50 +52,83 @@ export function checkIfStale() {
 // A fresh visit can use a waiting worker during the existing splash, without waiting for the network.
 const APPLIED = 'gdp-update-applied';
 let activating = false;
+// Chrome hands over to the new worker once the old one is idle. A request that reaches the old worker
+// during the handover starts it again, and the new version then stays waiting, whatever is asked
+// again. So the change is made with the network quiet, and the page asks for nothing meanwhile.
+const QUIET = 300;
+let lastResource = 0, working = 0, handover: Promise<unknown> = Promise.resolve(), accepted = 0, late = false;
+try {
+  new PerformanceObserver(list => { for (const entry of list.getEntries()) lastResource = Math.max(lastResource, entry.startTime + entry.duration); })
+    .observe({type: 'resource', buffered: true});
+} catch { /* without the observer the network counts as quiet */ }
+/** Nothing in the background is asking, and no request has ended just now: a good moment to change version. */
+export const networkQuiet = () => !working && performance.now() - lastResource > QUIET;
+/** Requests nobody has asked for: they wait while the version changes, and the change waits for them. */
+export async function inBackground<T>(work: () => Promise<T>): Promise<T> {
+  await handover;
+  working++;
+  try { return await work(); } finally { working--; }
+}
+function reloadUpdated() {
+  try { sessionStorage.setItem(APPLIED, '1'); } catch { /* version tracking still works */ }
+  location.reload();
+}
 export async function activateWaiting(reg = registration): Promise<boolean> {
   const worker = reg?.waiting, sw = navigator.serviceWorker;
-  if (!worker || !sw?.controller || activating || document.hidden || document.fullscreenElement) return false;
+  if (activating || document.hidden || document.fullscreenElement) return false;
+  // The change that did not come in time has come since: the page only has to open again.
+  if (late) { reloadUpdated(); return true; }
+  // Already accepted and still on its way: asking again would only block the screen again.
+  if (!worker || !sw?.controller || accepted && Date.now() - accepted < 60_000) return false;
   activating = true;
   const root = document.getElementById('root')!;
   root.inert = true;
   root.setAttribute('aria-busy', 'true');
   const previous = sw.controller;
   const channel = new MessageChannel();
-  return new Promise<boolean>(resolve => {
+  const done = new Promise<boolean>(resolve => {
     let timer: ReturnType<typeof setTimeout>, settled = false;
     const finish = (applied: boolean) => {
       if (settled) return;
       settled = true;
       clearTimeout(timer);
-      sw.removeEventListener('controllerchange', changed);
       channel.port1.close();
-      if (applied) {
-        try { sessionStorage.setItem(APPLIED, '1'); } catch { /* version tracking still works */ }
-        location.reload();
-      } else {
+      if (applied) reloadUpdated();
+      else {
         root.inert = false;
         root.removeAttribute('aria-busy');
         activating = false;
       }
       resolve(applied);
     };
-    const changed = () => { if (sw.controller && sw.controller !== previous) finish(true); };
+    const changed = () => {
+      if (!sw.controller || sw.controller === previous) return;
+      sw.removeEventListener('controllerchange', changed);
+      if (!settled) { finish(true); return; }
+      late = true; // the screen is in use again: App reloads at the next safe moment
+      set('ready');
+    };
     sw.addEventListener('controllerchange', changed);
     channel.port1.onmessage = event => {
-      if (!event.data) { finish(false); return; }
+      if (!event.data) { sw.removeEventListener('controllerchange', changed); finish(false); return; }
+      accepted = Date.now();
       clearTimeout(timer);
-      timer = setTimeout(() => finish(false), 10_000);
+      timer = setTimeout(() => finish(false), 2000);
     };
     timer = setTimeout(() => finish(false), 1500);
     try { worker.postMessage({type: 'AUTO_ACTIVATE', deadline: Date.now() + 1200}, [channel.port2]); }
     catch { finish(false); }
   });
+  handover = done.then(applied => applied ? new Promise(() => {}) : undefined); // reloading: nothing more is asked
+  return done;
 }
 
 export async function updateAtLaunch(): Promise<boolean> {
   if (!navigator.serviceWorker?.controller) return false;
   try {
     const reg = await Promise.race([navigator.serviceWorker.getRegistration(), new Promise<undefined>(resolve => setTimeout(resolve, 200))]);
+    // The first requests of the page are still ending: let them, for a moment only.
+    if (reg?.waiting) for (let n = 0; n < 12 && !networkQuiet(); n++) await new Promise(resolve => setTimeout(resolve, 50));
     return await activateWaiting(reg);
   } catch { return false; }
 }
