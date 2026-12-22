@@ -135,8 +135,8 @@ type Entry=[number,string,string,1?];
 type Publication=[string,string,number];
 const years=new Map<number,Promise<Record<string,Entry[]>>>();
 let publications:Promise<Publication[]>|undefined;
-const loadJson=(path:string)=>fetch(path).then(r=>{if(!r.ok)throw Error(String(r.status));return r.json()});
-const yearFile=(y:number)=>{if(!years.has(y)){const p=loadJson(`./dias/${y}.json`).catch(e=>{years.delete(y);if(String(e.message)==='404')return {};throw e});years.set(y,p)}return years.get(y)!};
+const loadJson=(path:string)=>fetch(path).then(r=>{if(!r.ok)throw Object.assign(Error(tr('Non se puido cargar a lista dese día. Téntao de novo.','No se pudo cargar la lista de ese día. Vuelve a intentarlo.')),{status:r.status});return r.json()});
+const yearFile=(y:number)=>{if(!years.has(y)){const p=loadJson(`./dias/${y}.json`).catch(e=>{years.delete(y);if(e.status===404)return {};throw e});years.set(y,p)}return years.get(y)!};
 const shift=(iso:string,days:number)=>new Date(Date.parse(iso+'T12:00:00Z')+days*864e5).toISOString().slice(0,10);
 interface Found {path:string;paper:string;publicationId:string;number:string;day:string;exact:boolean;order:number;monthOnly:boolean}
 /** What came out that day and, for each paper that did not, the number still in circulation: a
