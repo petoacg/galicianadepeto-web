@@ -73,3 +73,11 @@ test('A legacy deep-link root beneath Saved is repaired before completing a tab 
  nav.back();h.flush(nav);assert.equal(nav.route.screen,'home');assert.equal(h.state()?.gdpetoIndex,0);
  nav.selectTab('saved');assert.equal(nav.route.screen,'saved');assert.deepEqual(h.screens(),['home','saved']);
 });
+test('Cada paso e cada lapela gardan as filas que había á vista, para volver a elas',()=>{
+ const {history:h,nav}=setup();let filas:[string,number][]=[];(h as NavigationAdapter<R>).place=()=>filas;
+ nav.selectTab('saved');h.y=900;filas=[['1002|1',120]];nav.navigate({screen:'viewer',path:'1002'});
+ assert.equal(h.state()?.gdpetoPlace,undefined);
+ h.go(-1);h.flush(nav);assert.deepEqual(h.state()?.gdpetoPlace,[['1002|1',120]]);
+ nav.selectTab('explore');h.flush(nav);filas=[];h.y=0;nav.selectTab('saved');h.flush(nav);
+ assert.equal(h.state()?.gdpetoScroll,900);assert.deepEqual(h.state()?.gdpetoPlace,[['1002|1',120]]);
+});

@@ -159,7 +159,7 @@ export function HouseRecs({onOpen}: {onOpen: (hit: Hit, guide: string) => void})
   // An empty successful publication stays hidden. A failed first request keeps its reserved place
   // and a compact retry, so Inicio does not jump when Tal día moves up into the skeleton's space.
   if (!items.length && data) return null;
-  return <section className="house-recs" aria-labelledby="house-recs-title" aria-busy={!data && (!loadError || retrying)}>
+  return <section className="house-recs" data-place="recos" aria-labelledby="house-recs-title" aria-busy={!data && (!loadError || retrying)}>
     <div className="house-recs-head">
       <div className="house-recs-heading"><h2 id="house-recs-title">{tr('Recomendacións da casa','Recomendaciones de la casa')}</h2>{items.length>1&&place&&<span className="house-recs-position" role="status" aria-live="polite">{place}</span>}</div>
       <p>{tr('O admin ensínache, ilusionado, a última parvada que atopou e insiste en que a vexas.','El admin te enseña ilusionado la última tontería que encontró e insiste en que la veas.')}</p>

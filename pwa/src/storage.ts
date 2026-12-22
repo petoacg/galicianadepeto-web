@@ -194,7 +194,6 @@ function askPersistence(){
 export const store={
  subscribe(fn:()=>void){listeners.add(fn);if(typeof BroadcastChannel!=='undefined'&&!channel){channel=new BroadcastChannel('galiciana-de-peto');channel.onmessage=()=>{forgetSnapshot();listeners.forEach(f=>f())}}return()=>{listeners.delete(fn)}},
  preferences:readPreferences,
- async saveFavoritesAnchor(anchor:{key:string;offset:number;context:string}){await update(p=>{p.favorites_browse=jsonPref({...mapping(p,'favorites_browse'),webAnchor:anchor})})},
  async favoritesBrowse():Promise<Record<string,unknown>>{return structuredClone(mapping(await readPreferences(),'favorites_browse'))},
  async saveFavoritesBrowse(state:{folder:string;query:string;notesOnly:boolean;sort:string;ascending:boolean}){await update(p=>{p.favorites_browse=jsonPref({...mapping(p,'favorites_browse'),...state})})},
  snapshot():Promise<ArchiveSnapshot>{

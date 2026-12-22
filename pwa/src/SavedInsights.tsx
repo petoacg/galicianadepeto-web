@@ -1,10 +1,10 @@
-import {useMemo, useState} from 'react';
+import {useMemo} from 'react';
 import {tr} from './i18n';
 import {hitKey} from './keys';
 import {pageName} from './works';
 import {thumb} from './api';
 import type {Hit} from './types';
-import {ClearableField, MaterialIcon, Thumbnail} from './components';
+import {ClearableField, MaterialIcon, Thumbnail, useStepState} from './components';
 import {groupHitsByDecade, collectGalleryEntries} from './savedInsightsData';
 import './SavedInsights.css';
 
@@ -58,7 +58,7 @@ function DecadePages({hits, onOpen}: {hits: Hit[]; onOpen: (hit: Hit) => void}) 
   return (
     <div className="saved-decade-hits">
       {hits.map(hit => (
-        <button key={hitKey(hit)} type="button" className="saved-gallery-card" onClick={() => onOpen(hit)}>
+        <button key={hitKey(hit)} data-place={hitKey(hit)} type="button" className="saved-gallery-card" onClick={() => onOpen(hit)}>
           <span className="saved-gallery-thumb">
             <Thumbnail src={thumb(hit)} title={hit.title} />
           </span>
@@ -75,7 +75,7 @@ function DecadePages({hits, onOpen}: {hits: Hit[]; onOpen: (hit: Hit) => void}) 
 
 export function SavedTimeline({hits, onOpen}: {hits: Hit[]; onOpen: (hit: Hit) => void}) {
   const {buckets, undated} = useMemo(() => groupHitsByDecade(hits), [hits]);
-  const [selected, setSelected] = useState<number | 'undated' | null>(null);
+  const [selected, setSelected] = useStepState<number | 'undated' | null>('savedDecade', null);
   const max = Math.max(1, ...buckets.map(b => b.hits.length));
 
   return (
@@ -96,7 +96,7 @@ export function SavedTimeline({hits, onOpen}: {hits: Hit[]; onOpen: (hit: Hit) =
                 className="saved-decade-row"
                 aria-expanded={open}
                 aria-pressed={open}
-                onClick={() => setSelected(s => (s === bucket.decade ? null : bucket.decade))}
+                onClick={() => setSelected(open ? null : bucket.decade)}
               >
                 <strong>{bucket.label}</strong>
                 <span className="saved-decade-track" aria-hidden="true">
@@ -120,7 +120,7 @@ export function SavedTimeline({hits, onOpen}: {hits: Hit[]; onOpen: (hit: Hit) =
                 className="saved-decade-row"
                 aria-expanded={open}
                 aria-pressed={open}
-                onClick={() => setSelected(s => (s === 'undated' ? null : 'undated'))}
+                onClick={() => setSelected(open ? null : 'undated')}
               >
                 <strong>{tr('S/D', 'S/F')}</strong>
                 <span className="saved-decade-track" aria-hidden="true">
@@ -149,7 +149,7 @@ export function SavedGallery({
   folderMap: Record<string, string[]>;
   onOpen: (hit: Hit) => void;
 }) {
-  const [term, setTerm] = useState('');
+  const [term, setTerm] = useStepState('savedGalleryTerm', '');
   const all = useMemo(() => collectGalleryEntries(hits, folderMap), [hits, folderMap]);
   const filtered = useMemo(() => {
     const q = term.trim().toLowerCase();
@@ -177,7 +177,7 @@ export function SavedGallery({
       ) : (
         <div className="saved-gallery-list">
           {filtered.map(entry => (
-            <button key={entry.id} type="button" className="saved-gallery-card" onClick={() => onOpen(entry.hit)}>
+            <button key={entry.id} data-place={entry.id} type="button" className="saved-gallery-card" onClick={() => onOpen(entry.hit)}>
               <span className="saved-gallery-thumb">
                 <Thumbnail src={thumb(entry.hit)} title={entry.hit.title} />
               </span>

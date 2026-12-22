@@ -13,7 +13,7 @@ export function activeTab(screen:string,tab?:unknown):'home'|'explore'|'saved' {
 
 export type RootTab='home'|'explore'|'saved';
 export interface NavigationRoute {screen:string;[key:string]:unknown}
-export interface NavigationState<R extends NavigationRoute>{route:R;gdpetoIndex:number;gdpetoScroll:number;[key:string]:unknown}
+export interface NavigationState<R extends NavigationRoute>{route:R;gdpetoIndex:number;gdpetoScroll:number;/** Rows on screen when it was left (place.ts). */gdpetoPlace?:[string,number][];[key:string]:unknown}
 export interface NavigationAdapter<R extends NavigationRoute>{
  state():unknown;
  locationRoute():R;
@@ -22,13 +22,14 @@ export interface NavigationAdapter<R extends NavigationRoute>{
  push(state:NavigationState<R>,route:R):void;
  go(delta:number):void;
  scroll():number;
+ place?():[string,number][];
  changed(route:R):void;
 }
 /** GalicianaApp popUpTo(home)+launchSingleTop. Browser Back at Home is left to the host. */
 export class RootHistoryNavigator<R extends NavigationRoute>{
  private current:NavigationState<R>;
  private pending:RootTab|undefined;
- private readonly tabScroll=new Map<RootTab,number>();
+ private readonly tabScroll=new Map<RootTab,{scroll:number;place?:[string,number][]}>();
  constructor(private readonly adapter:NavigationAdapter<R>,private readonly home:R){
   const incoming=this.readState(),route=incoming?.route??adapter.locationRoute();
   if(incoming&&(incoming.gdpetoIndex>0||route.screen==='home'))this.current=incoming;
@@ -47,16 +48,17 @@ export class RootHistoryNavigator<R extends NavigationRoute>{
   return state&&typeof state.route?.screen==='string'&&Number.isInteger(state.gdpetoIndex)&&state.gdpetoIndex!>=0?
    {...state,route:state.route,gdpetoIndex:state.gdpetoIndex!,gdpetoScroll:typeof state.gdpetoScroll==='number'?state.gdpetoScroll:0} as NavigationState<R>:undefined;
  }
- private make(route:R,index:number,scroll=0):NavigationState<R>{return{route,gdpetoIndex:index,gdpetoScroll:scroll}}
+ private make(route:R,index:number,scroll=0,place?:[string,number][]):NavigationState<R>{return{route,gdpetoIndex:index,gdpetoScroll:scroll,...(place?.length?{gdpetoPlace:place}:{})}}
+ private makeTab(route:R,index:number,tab:RootTab):NavigationState<R>{const left=this.tabScroll.get(tab);return this.make(route,index,left?.scroll,left?.place)}
  private publish(state:NavigationState<R>):void{
   const same=this.current.gdpetoIndex===state.gdpetoIndex&&this.current.gdpetoScroll===state.gdpetoScroll&&this.adapter.routeUrl(this.current.route)===this.adapter.routeUrl(state.route);
   this.current=state;if(!same)this.adapter.changed(state.route);
  }
  private saveCurrent():void{
   const state=this.readState()??this.current;
-  const scroll=this.adapter.scroll();this.current={...state,gdpetoScroll:scroll};
+  const scroll=this.adapter.scroll(),place=this.adapter.place?.();this.current={...state,gdpetoScroll:scroll,...(place?{gdpetoPlace:place}:{})};
   this.adapter.replace(this.current,this.current.route);
-  if(['home','explore','saved'].includes(this.current.route.screen))this.tabScroll.set(this.current.route.screen as RootTab,scroll);
+  if(['home','explore','saved'].includes(this.current.route.screen))this.tabScroll.set(this.current.route.screen as RootTab,{scroll,place});
  }
  navigate(next:R,replace=false):void{
   // A root transition is atomic; do not insert a child into a branch being removed.
@@ -81,9 +83,9 @@ export class RootHistoryNavigator<R extends NavigationRoute>{
   this.saveCurrent();this.adapter.go(-1);
  }
  private finishTab(target:RootTab):void{
-  const root=this.readState()??this.make(this.home,0,this.tabScroll.get('home')??0);
+  const root=this.readState()??this.makeTab(this.home,0,'home');
   if(target==='home'){this.publish(root);return}
-  const route={screen:target} as R,state=this.make(route,1,this.tabScroll.get(target)??0);
+  const route={screen:target} as R,state=this.makeTab(route,1,target);
   this.adapter.push(state,route);this.current=state;this.adapter.changed(route);
  }
  /** Both popstate and hashchange call this; consuming a pending target is idempotent. */
@@ -94,7 +96,7 @@ export class RootHistoryNavigator<R extends NavigationRoute>{
    // Earlier shells could start a deep link at index zero. Repair that root
    // before consuming the tab target instead of leaving the transition pending.
    if(state.route.screen!=='home'){
-    state=this.make(this.home,0,this.tabScroll.get('home')??0);
+    state=this.makeTab(this.home,0,'home');
     this.adapter.replace(state,this.home);
    }
    const target=this.pending;this.pending=undefined;this.finishTab(target);return;

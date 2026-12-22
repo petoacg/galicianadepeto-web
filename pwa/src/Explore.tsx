@@ -62,10 +62,11 @@ function OneDay({navigate}:{navigate:(r:Route)=>void}){
  const [issue,setIssue]=useState<Issue|undefined>(()=>kept()??pick());
  const [choosing,setChoosing]=useState(false),[chooseError,setChooseError]=useState(false);
  const request=useRef<AbortController|null>(null);
- const [src,setSrc]=useState<string>(),[loaded,setLoaded]=useState(false),[dateFallback,setDateFallback]=useState(false),[coverError,setCoverError]=useState(false),[coverAttempt,setCoverAttempt]=useState(0),field=useRef<HTMLInputElement>(null);
+ /* Back in Explorar, the plate of this visit is drawn as it was left: it does not breathe or fade in again. */const held=plate&&plate.imageId===issue?.imageId?plate.page.url:undefined;
+ const [src,setSrc]=useState<string|undefined>(held),[loaded,setLoaded]=useState(!!held),[dateFallback,setDateFallback]=useState(false),[coverError,setCoverError]=useState(false),[coverAttempt,setCoverAttempt]=useState(0),field=useRef<HTMLInputElement>(null);
  const online=useOnline();
  // The same plate the viewer reads (direct, or through the gateway), so opening that number finds it ready.
- useEffect(()=>{if(!issue?.imageId)return;let live=true;setSrc(undefined);setLoaded(false);setCoverError(false);if(plate?.imageId===issue.imageId){setSrc(plate.page.url);return}void loadPage(issue.path,1,issue.imageId).then(p=>{if(!p.url.startsWith('blob:'))plate={imageId:issue.imageId!,page:p};if(live)setSrc(p.url)}).catch(()=>{if(live)setCoverError(true)});return()=>{live=false}},[issue,coverAttempt]);
+ useEffect(()=>{if(!issue?.imageId)return;let live=true;setCoverError(false);if(plate?.imageId===issue.imageId){setSrc(plate.page.url);return}setSrc(undefined);setLoaded(false);void loadPage(issue.path,1,issue.imageId).then(p=>{if(!p.url.startsWith('blob:'))plate={imageId:issue.imageId!,page:p};if(live)setSrc(p.url)}).catch(()=>{if(live)setCoverError(true)});return()=>{live=false}},[issue,coverAttempt]);
  const change=(i:Issue|undefined)=>{if(i)keep(i);setIssue(i)};
  const another=()=>{if(!navigator.onLine){const n=pick(issue);change(n);return}request.current?.abort();const controller=new AbortController();request.current=controller;setChoosing(true);setChooseError(false);const timer=window.setTimeout(()=>controller.abort(new DOMException('Timed out','TimeoutError')),8000);void randomIssue(issue,controller.signal).then(i=>{if(!controller.signal.aborted)change(i)}).catch(()=>{if(!controller.signal.aborted||controller.signal.reason?.name==='TimeoutError'){if(!issue)change(pick());setChooseError(true)}}).finally(()=>{clearTimeout(timer);if(!controller.signal.aborted||controller.signal.reason?.name==='TimeoutError')setChoosing(false)})};
  useEffect(()=>{if(issue&&!kept())keep(issue);return()=>request.current?.abort()},[]);
@@ -96,10 +97,12 @@ function PartHead({id,title,note,onOpen}:{id:string;title:string;note:string;onO
  return <div className="explore-part-head"><span><h2 id={id}><button type="button" className="explore-part-link" onClick={onOpen} aria-describedby={id+'-note'}>{title}</button></h2><small id={id+'-note'}>{note}</small></span><MaterialIcon name="chevron_right"/></div>;
 }
 
+/** The shelf of this visit: coming back to Explorar draws it at once instead of waiting for it. */
+let shelf:Section[]|null=null;
 function Collections({navigate}:{navigate:(r:Route)=>void}){
- const [sections,setSections]=useState<Section[]|null>(null);
+ const [sections,setSections]=useState<Section[]|null>(shelf);
  const [failed,setFailed]=useState(false),[attempt,setAttempt]=useState(0);
- useEffect(()=>{const abort=new AbortController();setFailed(false);setSections(null);void api<Section[]|{sections:Section[]}>('collections/sections',undefined,abort.signal).then(d=>setSections(uniqueCovers(Array.isArray(d)?d:d?.sections??[]))).catch(()=>{if(!abort.signal.aborted){setSections([]);setFailed(true)}});return()=>abort.abort()},[attempt]);
+ useEffect(()=>{const abort=new AbortController();setFailed(false);setSections(shelf);void api<Section[]|{sections:Section[]}>('collections/sections',undefined,abort.signal).then(d=>{shelf=uniqueCovers(Array.isArray(d)?d:d?.sections??[]);setSections(shelf)}).catch(()=>{if(!abort.signal.aborted&&!shelf){setSections([]);setFailed(true)}});return()=>abort.abort()},[attempt]);
  const open=(s:Section)=>navigate(s.children?.length?{screen:'collections',parentCode:s.code,title:localized(s.title)}:{screen:'collections',code:s.code,title:localized(s.title)});
  return <section className="explore-part" aria-labelledby="explore-collections">
   <PartHead id="explore-collections" title={tr('Coleccións','Colecciones')} note={tr('Libros, mapas, fotos e son.','Libros, mapas, fotos y sonido.')} onOpen={()=>navigate({screen:'collections'})}/>

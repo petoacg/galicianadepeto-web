@@ -10,6 +10,7 @@ import {store, hitKey, type ArchiveSnapshot} from './storage';
 import {publicationIdentity, publicationDetails} from './publication';
 import {indexesAhead,pageName} from './works';
 import {ARCHIVADOR} from './folders';
+import {cache} from './archiveCache';
 
 
 interface Props {
@@ -21,7 +22,7 @@ interface Props {
   navigate: (route: Route) => void;
 }
 export default function Home({initialArchive, initialReading, onOpen, onOpenReco, onSearch, navigate}: Props) {
-  const [data, setData] = useState<ArchiveSnapshot | undefined>(() => initialArchive && ({...initialArchive, reading: initialReading ?? initialArchive.reading}));
+  const [data, setData] = useState<ArchiveSnapshot | undefined>(() => initialArchive ? {...initialArchive, reading: initialReading ?? initialArchive.reading} : cache.snapshot ?? undefined);
   const [arrivalReading] = useState(initialReading);
   const [query, setQuery] = useState(() => {try{return sessionStorage.getItem('gdpeto-home-query') || '';}catch{return '';}});
   const [error, setError] = useState('');
@@ -41,7 +42,7 @@ export default function Home({initialArchive, initialReading, onOpen, onOpenReco
   }
   // Reading the phone's own data can fail (private mode, storage full): say which data and let it retry.
   const [dataError, setDataError] = useState(false);
-  const refresh = () => store.snapshot().then(d => {setData(d); setDataError(false);}).catch(() => setDataError(true));
+  const refresh = () => store.snapshot().then(d => {cache.snapshot = d; setData(d); setDataError(false);}).catch(() => setDataError(true));
   useEffect(() => {
     void refresh();
     return store.subscribe(() => void refresh());
@@ -77,7 +78,7 @@ export default function Home({initialArchive, initialReading, onOpen, onOpenReco
       <Status error={error}/>
       <Status error={dataError ? tr('Non se puideron ler as túas lecturas e páxinas gardadas neste navegador.','No se pudieron leer tus lecturas y páginas guardadas en este navegador.') : ''} retry={() => void refresh()}/>
       {/* Retomar a lectura queda despois de Explorar e antes das páxinas gardadas recentemente. */}
-      {reading && <section className="native-reading">
+      {reading && <section className="native-reading" data-place="lendo">
         <h2>{tr('Continuar lendo','Continuar leyendo')}</h2>
         <button className="native-continue" onClick={() => onOpen(reading)}>
           {/* DESIGN.md › Contenido (14 dec): the page's picture always, or its «Sen miniatura» frame, never a card without one */}<Thumbnail src={thumb(reading)}/>
@@ -89,7 +90,7 @@ export default function Home({initialArchive, initialReading, onOpen, onOpenReco
       {/* Before anything is saved, Gardados already shows its shape: the same box, the same size, an icon
        * and one line on what will appear there. Not a button: nothing to press yet. */}
       {/* 13 dec night F12 (Pedro: decisions included): with nothing read yet the section waits; Gardados keeps the one teaching card. */}
-      {data && <section className="native-saved">
+      {data && <section className="native-saved" data-place="gardado">
         <div className="native-saved-heading">
           <h2>{tr('Gardado hai pouco','Guardado hace poco')}</h2>
           {saved.length > 0 && <button className="text-button" onClick={() => navigate({screen: 'saved', folder: ARCHIVADOR, recent: true})}>{tr('Ver gardados','Ver guardados')}</button>}

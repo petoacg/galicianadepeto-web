@@ -99,7 +99,7 @@ export function TodayInHistory({onDay,onOpen}:{onDay:(date:string)=>void;onOpen:
  // 15 dec: the front pages of «Tal día como hoxe» are the first thing Inicio offers to open: their page index comes ready, in one batch.
  useEffect(()=>{if(data?.items?.length)indexesAhead(data.items.map(i=>i.path))},[data]);
  if(data&&!items.length)return null;
- return <section className="on-this-day" aria-labelledby="on-this-day-title">
+ return <section className="on-this-day" data-place="hoxe" aria-labelledby="on-this-day-title">
   <div className="on-this-day-head"><h2 id="on-this-day-title">{tr('Tal día como hoxe','Tal día como hoy')}</h2><span>{dayName(today)}{markedDay(today)&&` · ${markedDay(today)}`}</span></div>
   {error?<p className="on-this-day-error" role="alert">{error} <button className="text-button" onClick={()=>setRetry(n=>n+1)}>{tr('Reintentar','Reintentar')}</button><OfflineWayOut error={error}/></p>
   :<div ref={row} className="on-this-day-row" aria-busy={!data}>{data?items.map((issue,index)=><div key={issue.path} className="today-edition"><button data-cover={issue.path} className="on-this-day-card" onClick={()=>void openIssue(issue,today,onOpen)}>
@@ -203,18 +203,20 @@ function IssueCard({issue,year,onOpen}:{issue:Found;year:string;onOpen:(hit:Hit)
  const label=issue.exact?number:[number,issue.monthOnly||!issue.day.startsWith(year)?full:dayName(issue.day)].filter(Boolean).join(', ');
  // The viewer's title keeps its old form: saved pages and the viewer read the date back from it.
  const hit:Hit={path:issue.path,position:1,imageId,title:`${issue.paper} · ${[number,issue.monthOnly?full:issue.day.split('-').reverse().join('/')].filter(Boolean).join(' · ')}`,parentTitle:issue.paper,snippets:[]};
- return <button ref={ref} className="day-page-issue" onClick={()=>{void store.rememberReading(hit).catch(()=>{});onOpen(hit)}}>
+ return <button ref={ref} className="day-page-issue" data-place={issue.path} onClick={()=>{void store.rememberReading(hit).catch(()=>{});onOpen(hit)}}>
   <Thumbnail src={thumb({imageId})} waiting={!settled||!!imageId} title={tr(`Portada de ${issue.paper}`,`Portada de ${issue.paper}`)}/>
   <strong title={issue.paper}>{paperName(issue.paper)}</strong>
   {label&&<small>{label}</small>}
  </button>;
 }
 
+/** The days read in this visit: coming back to one draws it whole at once, so it keeps its place. */
+const daysRead=new Map<string,Found[]>(),dayKey=(date:string,coversOnly:boolean)=>date+(coversOnly?'|portadas':'');
 /** Everything the Hemeroteca has from one day: what came out, then what was still in circulation. */
 export function DayPage({date,coversOnly=false,onBack,onOpen,onPick}:{coversOnly?:boolean;date:string;onBack:()=>void;onOpen:(hit:Hit)=>void;onPick:(date:string)=>void}){
- const [data,setData]=useState<Found[]>(),[error,setError]=useState(''),[retry,setRetry]=useState(0);
+ const kept=daysRead.get(dayKey(date,coversOnly)),[data,setData]=useState<Found[]|undefined>(kept),[error,setError]=useState(''),[retry,setRetry]=useState(0);
  const valid=/^\d{4}-\d{2}-\d{2}$/.test(date);
- useEffect(()=>{if(!valid)return;let live=true;setData(undefined);setError('');void dayContents(date,coversOnly).then(d=>{if(live){setData(d);/* 15 dec: the day the reader chose: the issues that came out that day get their page index ready, in one batch */indexesAhead(d.filter(i=>i.exact).map(i=>i.path))}}).catch(e=>{if(live)setError(errorText(e))});return()=>{live=false}},[date,coversOnly,retry]);
+ useEffect(()=>{if(!valid)return;let live=true;setData(daysRead.get(dayKey(date,coversOnly)));setError('');void dayContents(date,coversOnly).then(d=>{daysRead.set(dayKey(date,coversOnly),d);if(live){setData(d);/* 15 dec: the day the reader chose: the issues that came out that day get their page index ready, in one batch */indexesAhead(d.filter(i=>i.exact).map(i=>i.path))}}).catch(e=>{if(live)setError(errorText(e))});return()=>{live=false}},[date,coversOnly,retry]);
  const title=valid?dayName(date,true):tr('Un día na hemeroteca','Un día en la hemeroteca');
  const exact=data?.filter(i=>i.exact)??[],before=data?.filter(i=>!i.exact)??[];
  const grid=(items:Found[])=><div className="day-page-grid">{items.map(issue=><IssueCard key={issue.path} issue={issue} year={date.slice(0,4)} onOpen={onOpen}/>)}</div>;

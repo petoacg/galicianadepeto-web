@@ -47,14 +47,12 @@ test('Android favorites_browse restores exact keys and preserves scroll/future f
  const after=await store.favoritesBrowse();assert.equal(after.query,'Vigo');assert.equal(after.folder,'Historia');assert.equal(after.index,8);assert.equal(after.folderOffset,10);assert.deepEqual(after.future,{keep:true})
  const roundtrip=await readBackup(await exportBackup(await store.preferences(),1));assert.equal(prefJson(roundtrip.preferences,'favorites_browse',{}).sort,'Autor')
 })
-test('web anchor is additive and leaves native browse positions and unknown data intact',async()=>{
- const before=await store.favoritesBrowse()
- await store.saveFavoritesAnchor({key:'123|2',offset:-18.5,context:'synthetic-context'})
- const after=await store.favoritesBrowse()
- assert.equal(after.index,before.index);assert.equal(after.folderOffset,before.folderOffset);assert.deepEqual(after.future,before.future)
- assert.deepEqual(after.webAnchor,{key:'123|2',offset:-18.5,context:'synthetic-context'})
+test('a posición que gardaban as versións anteriores consérvase ao cambiar a orde ou o filtro',async()=>{
+ const anchor={key:'123|2',offset:-18.5,context:'synthetic-context'},prefs=await store.preferences(),before=await store.favoritesBrowse()
+ prefs.favorites_browse=jsonPref({...before,webAnchor:anchor});await store.replacePreferences(prefs)
  await store.saveFavoritesBrowse({folder:'Prensa',query:'Vigo',notesOnly:false,sort:'Titulo',ascending:true})
- assert.deepEqual((await store.favoritesBrowse()).webAnchor,after.webAnchor)
+ const after=await store.favoritesBrowse()
+ assert.deepEqual(after.webAnchor,anchor);assert.equal(after.index,before.index);assert.equal(after.folderOffset,before.folderOffset);assert.deepEqual(after.future,before.future)
 })
 test('9 dec: a page saved under its printed number joins its image, keeping both notes and cartafoles',async()=>{
  const printed={title:'A Academia',path:'1424858',position:9,imageId:'13745393',label:'9',snippets:['…Castelao e Rafael Dieste.'],savedQuery:'Castelao'}
