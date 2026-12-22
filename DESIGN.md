@@ -159,6 +159,8 @@ La persona responsable eligió cada escala con las respuestas de Emil, Impeccabl
 - **Cuando Galiciana no devuelve datos (colección vacía, ficha sin campos), nunca se deja la pantalla en blanco ni un hueco callado: aviso «Galiciana non devolveu…» (`.catalogue-nodata`) con botón «Reintentar».**
   Por qué: había pantallas que no acababan de cargar y no se podía saber si seguían cargando, si habían fallado o si no había nada.
 
+- **Un solo bloque de error (22 dic):** los fallos de red usan `Status` con `remote` en todas las pantallas: icono, qué pasó, qué sigue a salvo, «Reintentar» de contorno y «Copiar detalles do erro». No se escribe otro a mano. El visor sólo habla de la conexión cuando el dispositivo está sin red. Lo vigila `probas/erros-iguais.spec.mjs`.
+- **Flechas (22 dic):** hacia abajo, despliega ahí mismo y gira al abrir; «›», cambia de pantalla.
 - **Los errores recuperables (Status, Resultados, listas del catálogo) llevan «Copiar detalles do erro» junto a «Reintentar»: copia versión, fecha, app instalada o navegador, el texto mostrado y el técnico (`CopyErrorDetails`, `components.tsx`; el técnico lo guarda `errorText` en `api.ts`). No copia lo que se buscó ni lo que se leía. El botón dice «Detalles copiados» o «Non se puido copiar» durante 3 s y vuelve.**
   Por qué: auditoría DX (hallazgo 7): con la app en manos del público, los informes de fallos llegarían sin detalles.
 - **Los atajos del visor se listan en Axustes («Atallos de teclado»: ← → pasar de página, + − ampliar, / buscar, Intro barras, Esc cerrar) sólo con `(hover:hover) and (pointer:fine)`; en el móvil no se ven.** No añaden ni cambian atajos: documentan los que ya había.
