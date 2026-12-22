@@ -37,6 +37,9 @@
 .catalogue-pagination>span{text-align:center;font-size:var(--sp-12, 0.75rem);line-height:calc(var(--native-lh-proportional, 0) * var(--sp-12, 0.75rem) * 1.333333333333333 + var(--native-lh-independent, 1) * var(--sp-16, 1rem));font-weight:500;letter-spacing:var(--sp-0_5, 0.03125rem)}
 .hemeroteca-content>.publication-title{font-size:var(--sp-22, 1.375rem);line-height:calc(var(--native-lh-proportional, 0) * var(--sp-22, 1.375rem) * 1.272727272727273 + var(--native-lh-independent, 1) * var(--sp-28, 1.75rem));display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .hemeroteca-content>.publication-title.expanded{-webkit-line-clamp:unset}
+/* 22 dec: the text of «Ver o título completo» starts on the page margin, like the title above it; the target keeps its size. */
+.hemeroteca-content>.text-button{margin-left:-8px}
+.catalogue-end{height:1px}
 .hemeroteca-content>.publication-title~p{font-size:var(--sp-14, 0.875rem);line-height:calc(var(--native-lh-proportional, 0) * var(--sp-14, 0.875rem) * 1.428571428571429 + var(--native-lh-independent, 1) * var(--sp-20, 1.25rem));color:var(--muted)}
 .catalogue-year-row{display:flex;align-items:center;gap:8px;margin-top:12px}
 .catalogue-year-row>*{flex:1}
