@@ -49,11 +49,13 @@ for (const motion of ['no-preference','reduce']) for(const width of [320,412]) t
     await page.emulateMedia({reducedMotion:motion});
     await page.evaluate(()=>{
       const original=window.fetch;
+      // A app pode ler o texto dúas veces: ábrense todas as lecturas, as que agardan e as que cheguen despois.
+      const gate=new Promise(resolve=>{window.openLocalSearch=resolve});
       window.fetch=async (input,options)=>{
         const params=new URL(String(input),location.href).searchParams;
         if(params.get('part')==='alto'&&params.get('query')==='fallotexto')return Response.json({ocrText:'',alto:{pageSize:[1000,1400],matches:[],status:'UNAVAILABLE'},matchCount:0});
         if(params.get('part')!=='alto'||params.get('query')!=='palabraausente')return original(input,options);
-        await new Promise(resolve=>{window.releaseLocalSearch=resolve});
+        window.releaseLocalSearch=window.openLocalSearch;await gate;
         return Response.json({ocrText:'outro texto',alto:{pageSize:[1000,1400],matches:[],status:'AVAILABLE'},matchCount:0});
       };
     });
