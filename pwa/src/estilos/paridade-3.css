@@ -346,12 +346,17 @@ html[data-input=keyboard] body .native-search-field:focus-within:not(:has(input:
  .native-viewer .match-scope .match-scope-note{flex-basis:100%;overflow-wrap:normal}
 }
 .search-screen p.result-status.waiting{display:flex;align-items:center;min-height:48px;padding:0}
-.result-placeholder .result-tip-space{height:66px;display:grid;align-content:center;gap:8px;padding-inline:12px;border:1px solid var(--outline);border-radius:var(--md-shape-md);box-sizing:border-box}
+.result-placeholder .result-tip-space{height:58px;margin-top:8px;display:grid;align-content:center;gap:8px;padding-inline:12px;border:1px solid var(--outline);border-radius:var(--md-shape-md);box-sizing:border-box}
 .result-placeholder .result-tip-space::before,.result-placeholder .result-tip-space::after{content:"";height:9px;width:62%;border-radius:6px;background:var(--muted-surface)}
 .result-placeholder .result-tip-space::after{width:44%}
 .result-placeholder .work-placeholder{width:53%;margin:36px 0 36px}
 .result-placeholder .result-delay{margin:0;padding:12px 0}
 .result-placeholder .skeleton-row{padding-block:16px 52px}
+/* The page number and its two actions, where the real row has them: what is coming can be read in the shape. */
+.result-placeholder .skeleton-row{position:relative}
+.result-placeholder .skeleton-row::before,.result-placeholder .skeleton-row::after{content:'';position:absolute;bottom:20px;height:11px;border-radius:7px;background:var(--md-surface-container)}
+.result-placeholder .skeleton-row::before{left:0;width:56px}
+.result-placeholder .skeleton-row::after{right:8px;width:120px}
 @media(max-width:359px){
  .result-placeholder .result-tip-space{height:50px}
  .result-placeholder .result-tip-space+.work-placeholder{margin-top:12px}
@@ -377,7 +382,7 @@ html[data-input=keyboard] body .native-search-field:focus-within:not(:has(input:
 .search-screen .result-status-row .result-status{min-width:0;margin:0;padding:0}
 .search-screen .result-status-row .result-status-toggle{flex:none;margin:0}
 .search-form .search-theme-chips{margin-bottom:0;padding-bottom:0}
-.search-form .search-themes-toggle{display:inline-flex;align-items:center;gap:4px;min-height:44px;margin:0 0 8px -8px}
+.search-form .search-themes-toggle{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin:0 0 8px -8px}
 .viewer-actions .viewer-actions-group{margin:16px 0 8px;font-size:var(--sp-14,.875rem);line-height:var(--sp-20,1.25rem);font-weight:600;color:var(--muted)}
 .viewer-actions .viewer-action-publication+.viewer-actions-group{margin-top:0}
 .viewer-actions .viewer-action-tiles{margin:0 0 8px}

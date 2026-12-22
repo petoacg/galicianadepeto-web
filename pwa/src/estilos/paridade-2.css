@@ -625,7 +625,7 @@ p{text-wrap:pretty}
 /* In the viewer the connection notice floats under the header, in the viewer's own colours: it moves nothing,
    so the page and its bottom controls stay where they were (6 dec 2026). */
 .app.reading .connection{position:fixed;z-index:var(--z-connection);top:calc(env(safe-area-inset-top,0px) + 72px);left:12px;right:12px;justify-content:flex-start;padding:10px 14px;border-radius:var(--md-shape-md);background:var(--reader-snackbar);color:var(--reader-snackbar-ink);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08),0 8px 24px rgba(0,0,0,.45);font-size:var(--sp-14,.875rem);line-height:1.35;pointer-events:none}
-.app.reading .connection>svg{flex:none}
+.connection>svg{flex:none}
 /* 17 dec (critique F2): with the viewer's own error on screen the floating notice covered it; the error already names the connection. */
 .app.reading:has(.native-viewer .error) .connection{display:none}
 /* (6 dec): the works with no recognised text, folded at the end of the results. */

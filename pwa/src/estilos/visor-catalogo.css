@@ -130,7 +130,12 @@
 .viewer-bibliography>p{font-size:var(--sp-12, 0.75rem);line-height:calc(var(--native-lh-proportional, 0) * var(--sp-12, 0.75rem) * 1.333333333333333 + var(--native-lh-independent, 1) * var(--sp-16, 1rem));margin:4px 0}
 .viewer-bibliography>p:first-child{font-size:var(--sp-14, 0.875rem);line-height:calc(var(--native-lh-proportional, 0) * var(--sp-14, 0.875rem) * 1.428571428571429 + var(--native-lh-independent, 1) * var(--sp-20, 1.25rem))}
 .viewer-browser-controls{margin:0;border-top:1px solid var(--native-outline-variant,var(--outline))}
-.viewer-browser-controls>summary{font-size:var(--sp-14, 0.875rem);line-height:calc(var(--native-lh-proportional, 0) * var(--sp-14, 0.875rem) * 1.428571428571429 + var(--native-lh-independent, 1) * var(--sp-20, 1.25rem))}
+.viewer-browser-controls>summary::-webkit-details-marker{display:none}
+.viewer-browser-controls>summary>svg{color:var(--muted);transition:transform .2s var(--ease-out)}
+.viewer-browser-controls[open]>summary>svg{transform:rotate(180deg)}
+html[data-input=keyboard] .viewer-browser-controls>summary>svg{transition:none}
+@media(prefers-reduced-motion:reduce){.viewer-browser-controls>summary>svg{transition:none}}
+.viewer-browser-controls>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;list-style:none;cursor:pointer;font-size:var(--sp-14, 0.875rem);line-height:calc(var(--native-lh-proportional, 0) * var(--sp-14, 0.875rem) * 1.428571428571429 + var(--native-lh-independent, 1) * var(--sp-20, 1.25rem))}
 .viewer-browser-controls select{margin-left:12px}
 .viewer-text-sheet{height:80dvh}
 .native-viewer .viewer-text-sheet>.ocr-text{flex:1;overflow:auto;font-size:var(--sp-16, 1rem);line-height:calc(var(--native-lh-proportional, 0) * var(--sp-16, 1rem) * 1.5 + var(--native-lh-independent, 1) * var(--sp-24, 1.5rem));letter-spacing:var(--sp-0_1, 0.00625rem);margin:0;user-select:text}

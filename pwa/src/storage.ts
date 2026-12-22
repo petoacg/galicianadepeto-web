@@ -291,15 +291,15 @@ export const store={
  /** Undoes deleteFolder: the folders return to their place and each page to its folders. Whatever changed in between is kept. */
  async restoreFolder(undo:FolderUndo){await update(p=>{const now=names(prefJson(p,'fav_folders',[])),back=new Set(undo.order),gone=undo.order.filter(n=>!now.includes(n));p.fav_folders=jsonPref([...undo.order.filter(n=>now.includes(n)||gone.includes(n)),...now.filter(n=>!back.has(n))]);const rows=new Set(records(p).map(r=>rowKey(r))),m=mapping(p,'fav_folder_map');for(const[k,list]of Object.entries(undo.links)){if(!rows.has(k))continue;m[k]=[...new Set([...names(m[k]),...list])]}p.fav_folder_map=jsonPref(m)})},
  async saveSearch(s:SearchPreset){await update(p=>{p.search_saved_json=jsonPref(prependSearch(p,'search_saved_json',s))})},
- /** Puts a saved search back where it was: «Desfacer» after removing it in Historial. */
- async restoreSearch(r:SavedSearch,at:number){
+ /** Puts a search back where it was: «Desfacer» after removing it in Historial, from the saved ones or (`recent`) from the last ones. */
+ async restoreSearch(r:SavedSearch,at:number,recent=false){
   await update(p=>{
-   const list=records(p,'search_saved_json') as SavedSearch[];
+   const key=recent?'search_history_json':'search_saved_json',list=records(p,key) as SavedSearch[];
    const identity=criteria(r);
    if(list.some(x=>criteria(x)===identity))return;
    const restored=list.some(x=>x.id===r.id)?{...r,id:crypto.randomUUID()}:r;
    list.splice(Math.min(Math.max(at,0),list.length),0,restored);
-   p.search_saved_json=jsonPref(list);
+   p[key]=jsonPref(list);
   })
  },
  async removeSearch(id:string,recent=false){if(recent)await forgetSearches();await update(p=>{const key=recent?'search_history_json':'search_saved_json';p[key]=jsonPref(records(p,key).filter(r=>r.id!==id))})},

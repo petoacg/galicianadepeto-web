@@ -120,7 +120,7 @@ html body .m3-linear-progress{position:relative;height:4px;overflow:hidden;backg
 
 /* Consello da vieira (4 dec): un globo sobre a primeira vieira que flota sobre a lista en vez de empuxala. Sae unha vez; vaise con «Entendido» ou ao tocar a vieira. */
 .search-screen .hit>.row{align-items:center;position:relative}
-.search-screen .actions-tip{display:flex;align-items:center;gap:8px;margin:0 0 12px;padding:4px 8px 4px 12px;border:1px solid var(--outline);border-radius:var(--md-shape-md);background:var(--muted-surface);color:var(--ink)}
+.search-screen .actions-tip{display:flex;align-items:center;gap:8px;margin:8px 0 12px;padding:4px 8px 4px 12px;border:1px solid var(--outline);border-radius:var(--md-shape-md);background:var(--muted-surface);color:var(--ink)}
 .search-screen .actions-tip p{flex:1;min-width:0;margin:0;padding:8px 0;font-size:var(--sp-14,.875rem);line-height:var(--sp-20,1.25rem)}
 .search-screen .actions-tip .text-button{flex:none;color:var(--primary);min-height:48px}
 .search-screen .load-more{position:relative;display:block;width:100%;margin:12px 0;min-height:40px;border:0;border-radius:var(--shape-pill-40);background:var(--primary);color:var(--on-primary);font-size:var(--sp-14,.875rem);font-weight:500}
@@ -138,7 +138,7 @@ mark{background:var(--match);color:var(--on-match);font-weight:700}
 .search-form .search-form-label{margin:12px 0 0;font-size:var(--sp-14,.875rem);line-height:var(--sp-20,1.25rem);font-weight:500;letter-spacing:var(--sp-0_1,.00625rem)}
 .search-form .search-scope-chips{display:flex;gap:8px;margin-top:4px}
 .search-form .search-scope-chips .select-chip{min-height:48px}
-.search-form .search-form-body{margin:0;color:var(--muted);font-size:var(--sp-14,.875rem);line-height:var(--sp-20,1.25rem);letter-spacing:var(--sp-0_25,.015625rem)}
+.search-form .search-form-body{margin:8px 0 0;color:var(--muted);font-size:var(--sp-14,.875rem);line-height:var(--sp-20,1.25rem);letter-spacing:var(--sp-0_25,.015625rem)}
 .search-form .search-theme-title{margin:8px 0 0;font-size:var(--sp-12,.75rem);line-height:var(--sp-16,1rem);font-weight:500;letter-spacing:var(--sp-0_5,.03125rem);color:var(--ink)}
 .search-form .search-form-small{margin:0;color:var(--muted);font-size:var(--sp-14,.875rem);line-height:var(--sp-20,1.25rem);letter-spacing:0}
 .search-form .search-theme-chips{display:flex;flex-wrap:wrap;gap:8px 12px;margin:4px 0 12px}

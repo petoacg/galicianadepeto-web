@@ -22,3 +22,10 @@ export function noteVisit(hit:Hit){
 }
 
 export function clearReadingHistory(){try{localStorage.removeItem(LIST)}catch{/* nothing to clear */}}
+
+/** Takes one work out of the list and gives back how to return it to its place: «Desfacer» in Historial. */
+export function removeVisit(path:string):()=>void{
+ const write=(list:ReadingVisit[])=>{try{localStorage.setItem(LIST,JSON.stringify(list))}catch{/* stays as it was */}},before=readingHistory(),at=before.findIndex(v=>v.path===path);
+ write(before.filter(v=>v.path!==path));
+ return()=>{const now=readingHistory();if(at<0||now.some(v=>v.path===path))return;now.splice(at,0,before[at]);write(now)};
+}
