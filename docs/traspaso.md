@@ -2,7 +2,7 @@
 
 **Este es el único sitio donde se apuntan la versión publicada, sus SHA y el respaldo.** Los demás documentos enlazan aquí. Lo más reciente, arriba.
 
-- PWA publicada: **0.7.76** (22 dic 2026). Compilación `a1ced85`. Respaldo: `cca18c9` (0.7.75), con la etiqueta pendiente. Unitarias 125/125. Batería 392/392 antes de publicar; sobre la compilación publicada se repitieron las pruebas del audit, de la crítica y del pulido. Comprobada en la web real: versión en Axustes, Explorar y Gardados sin errores, y 68 archivos idénticos a la compilación. Sin probar en un teléfono físico.
+- PWA publicada: **0.7.77** (22 dic 2026). Compilación `ad62bf3`. Respaldo: `a1ced85` (0.7.76), con la etiqueta pendiente. Unitarias 125/125. Batería antes de publicar: 400 de 404 a la primera; las 4 restantes eran carreras de la propia prueba y pasan ajustadas. Sobre la compilación publicada, 68/68 de movimiento y publicación. En la web real, 278 archivos idénticos a la compilación. Sin probar en un teléfono físico: falta confirmar allí el gesto de Atrás.
 - Servidor: Google Cloud Run, servicio `gdpeto-api` (`europe-southwest1`), código en [`gateway/`](../gateway/). La pasarela anterior de Apps Script está retirada.
 - Sin encargos abiertos anteriores al 19 dic 2026: lo pendiente de informes más antiguos es histórico.
 
@@ -12,6 +12,7 @@ El respaldo de una versión es el SHA de su compilación. Para volver a ella: [r
 
 | Versión | Compilación | Qué cambió |
 |---|---|---|
+| 0.7.77 | `ad62bf3` | Una sola forma de ir y volver, sin pasar por negro ni animar dos veces el gesto de Atrás; toda miniatura que abre el visor viaja; avisos en su sitio; el borde del visor ya no pasa página ([informe](auditorias/2026-12-22-ir-y-volver.md)) (`5af64bc`) |
 | 0.7.76 | `a1ced85` | Los hallazgos del [audit de la 0.7.75](auditorias/2026-12-22-impeccable-audit-0.7.75.md), menos A7: marco de selección entero y fila entera al seleccionar en Gardados, títulos que crecen con la letra del teléfono, aviso de vídeo sin cortes y foco fuera de la cabecera (`bf8092e`) |
 | 0.7.75 | `cca18c9` | Los trece hallazgos de la [crítica de la 0.7.74](auditorias/2026-12-22-impeccable-critica-pwa-0.7.74.md): aviso a los 3 s en colecciones lentas, la conexión sólo se nombra si falta, autor y año bajo el título de la ficha, abecedario entero al tocar y un solo selector de vistas (`1141a43`) |
 | 0.7.74 | `8cfbcff` | La versión nueva ya no se queda atascada al activarse si Inicio está pidiendo «Tal día», ni deja la pantalla sin responder hasta 10 s (`b5d04fd`) |
