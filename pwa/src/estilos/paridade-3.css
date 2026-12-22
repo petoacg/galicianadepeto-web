@@ -111,6 +111,8 @@
 /* Las capturas del iPhone (12 dec): the list of one collection keeps the page margin like every other screen;
    the grid already insets its cards. An empty answer from Galiciana is said, with Reintentar. */
 .catalogue-collections>:is(.catalogue-search,.catalogue-count,.catalogue-empty,.catalogue-nodata,.list-skeleton,.error,.text-button.full){margin-inline:var(--md-margin,20px)}
+.catalogue-collections>.text-button.full{width:calc(100% - 2*var(--md-margin,20px))}
+.catalogue-collections>.catalogue-list-row{background:none;padding-inline:var(--md-margin,20px);border-top:1px solid var(--native-outline-variant,var(--outline))}
 .catalogue-collections>.catalogue-search{margin-top:8px}
 .catalogue-nodata{display:flex;flex-direction:column;align-items:flex-start;gap:12px;padding:20px 0}
 .catalogue-nodata>p{margin:0;font:var(--md-body-l);color:var(--muted)}
@@ -354,7 +356,7 @@ html[data-input=keyboard] body .native-search-field:focus-within:not(:has(input:
  .result-placeholder .result-tip-space+.work-placeholder{margin-top:12px}
  .result-placeholder .skeleton-thumb{width:76px;height:108px}
 }
-.collection-work[aria-hidden] > strong{width:80%}
+.collection-work[aria-hidden] > strong{width:80%;min-height:60px}
 .collection-work[aria-hidden] .skeleton-line{display:block;width:100%;margin-top:4px}
 
 /* Móbil: a páxina, a nota e a referencia comparten unha soa fila de lectura. */
@@ -632,8 +634,6 @@ html[data-input=keyboard] body .native-about details.about-preference>.about-dis
 .archive-shelf-insights>.text-button{font-size:var(--sp-14,.875rem);gap:6px;padding:8px 12px;min-height:48px;color:var(--primary)}
 .archive-shelf-insights>.text-button:first-child{margin-inline-start:-12px}
 .archive-shelf-insights>.text-button:last-child{margin-inline-end:-12px}
-.collection-work.contain .collection-preview{background:var(--page-white)}
-.collection-work.contain .collection-preview>.thumbnail{object-fit:contain;padding:6px}
 .native-viewer .viewer-header{padding-block:8px 12px}
 
 /* 20 dic 2026: pulido editorial de movemento (post-Cloud Run · 0.7.52). Só transform/opacity/backdrop-filter. */

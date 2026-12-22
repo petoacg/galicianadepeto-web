@@ -155,7 +155,7 @@ test('Coleccións amosa a categoría cando falta a portada, sen símbolo de imax
   for (const item of await shelf.locator('.explore-shelf-item').all()) await item.scrollIntoViewIfNeeded();
   const covers = page.locator('.explore-cover-kind');
   await expect(covers).toHaveCount(8);
-  await expect(covers).toHaveText(['Libro','Mapa','Libro','Imaxe','Colección','Son','Vídeo','Partitura']);
+  await expect(covers).toHaveText(['Libro','Mapa','Manuscrito','Imaxe','Arquivo','Son','Vídeo','Partitura']);
   await expect(page.locator('.explore-shelf .lucide-image-off')).toHaveCount(0);
   await expect(page.getByRole('button', {name:'Mapas e planos'})).toBeVisible();
 });

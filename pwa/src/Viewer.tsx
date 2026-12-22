@@ -89,7 +89,7 @@ export function primeOpen(hit:Hit,query:string){
  if(hit.imageId)preloadPage(hit.path,hit.position,hit.imageId).catch(()=>{});
 }
 const Passages=lazy(()=>import('./Passages'))
-export default function Viewer({onDay,archiveRef,hit,onBack,onChange,quiet=false,onQuiet=()=>{},guide,onShowFolder}:{onDay:(date:string)=>void;archiveRef:React.RefObject<ArchiveSnapshot|undefined>;onShowFolder?:(folder:string)=>void;hit:Hit;onBack:()=>void;onChange:(hit:Hit)=>void;quiet?:boolean;onQuiet?:(quiet:boolean)=>void;guide?:string}){
+export default function Viewer({onMedia,onDay,archiveRef,hit,onBack,onChange,quiet=false,onQuiet=()=>{},guide,onShowFolder}:{onMedia:(kind:string)=>void;onDay:(date:string)=>void;archiveRef:React.RefObject<ArchiveSnapshot|undefined>;onShowFolder?:(folder:string)=>void;hit:Hit;onBack:()=>void;onChange:(hit:Hit)=>void;quiet?:boolean;onQuiet?:(quiet:boolean)=>void;guide?:string}){
  // The page the viewer was opened on, with the extracts its result showed; another document starts again.
  const origin=useRef({path:hit.path,position:hit.position,imageId:hit.imageId,snippets:hit.snippets});
  if(origin.current.path!==hit.path)origin.current={path:hit.path,position:hit.position,imageId:hit.imageId,snippets:hit.snippets};
@@ -198,13 +198,16 @@ export default function Viewer({onDay,archiveRef,hit,onBack,onChange,quiet=false
  const indexPending=work?.path!==hit.path&&!workError,[queued,setQueued]=useState(0);
  const canQueue=(step:number)=>indexPending&&(step>0||hit.position>1);
  // A work Galiciana keeps as one PDF has no page image to draw, and one without recognised text has nothing to ask for.
+ // A disc or a film has the shape of a one-page work, but it is heard or watched: its place is a record, not this screen.
+ const media:string|undefined=work?.path===hit.path&&work.media||undefined;
+ useEffect(()=>{if(media)onMedia(media)},[media]);
  const pdfOnly=work?.path===hit.path?!!work.pdf:!!hit.pdfPage,noText=work?.path===hit.path&&work.hasText===false;
  useEffect(()=>{if(work?.path===hit.path&&pdfOnly&&!hit.pdfPage)onChange({...hit,position:1,pdfPage:1,label:undefined,imageId:pages[0]?.imageId,provisional:false})},[pdfOnly,hit.pdfPage]);
  // ViewerScreen: the image a result names is the page the user asked for. When the page index
  // gives it another number, the number is corrected, never the image (433 → 435).
  const seedPage=hit.imageId?pages.find((p:any)=>p.imageId===hit.imageId):undefined;
  const imageId=seedPage?hit.imageId:pages.find((p:any)=>p.position===hit.position)?.imageId||hit.imageId;
- useEffect(()=>{if(seedPage&&(seedPage.position!==hit.position||hit.provisional||(!hit.label&&!!printedLabel(seedPage.label)))){if(isOrigin(hit.position,hit.imageId))origin.current.position=seedPage.position;onChange({...hit,position:seedPage.position,label:seedPage.label??hit.label??null,provisional:false,savedQuery:applied||(hit.offerQuery?hit.savedQuery:'')})}},[seedPage?.position,seedPage?.label,hit.provisional,hit.label]);
+ useEffect(()=>{if(!media&&seedPage&&(seedPage.position!==hit.position||hit.provisional||(!hit.label&&!!printedLabel(seedPage.label)))){if(isOrigin(hit.position,hit.imageId))origin.current.position=seedPage.position;onChange({...hit,position:seedPage.position,label:seedPage.label??hit.label??null,provisional:false,savedQuery:applied||(hit.offerQuery?hit.savedQuery:'')})}},[seedPage?.position,seedPage?.label,hit.provisional,hit.label]);
  // The page image comes decoded from memory when it was read ahead or seen a moment ago;
  // otherwise it is downloaded once and kept, so turning back is instant.
  const currentKey=pageKey(hit.path,hit.position,imageId);
@@ -214,7 +217,7 @@ export default function Viewer({onDay,archiveRef,hit,onBack,onChange,quiet=false
  useLayoutEffect(()=>{if(displayed){rememberRatio('work:'+hit.path,displayed.width,displayed.height);setNatural(n=>n[0]===displayed.width&&n[1]===displayed.height?n:[displayed.width,displayed.height])}},[displayed]);
  useEffect(()=>{
   setImageError('');setTooLarge(false);
-  if(pdfOnly)return;
+  if(pdfOnly||media)return;
   const controller=new AbortController(), {signal}=controller;
   let timer:ReturnType<typeof setTimeout>|undefined;
   const open=async(retry:boolean)=>{
@@ -235,7 +238,7 @@ export default function Viewer({onDay,archiveRef,hit,onBack,onChange,quiet=false
   };
   void open(true);
   return()=>{clearTimeout(timer);controller.abort()};
- },[currentKey,imageRetry,pdfOnly]);
+ },[currentKey,imageRetry,pdfOnly,media]);
  const imageSource=displayed?.url;
  // Ready means this very source has loaded. A flag reset by an effect lost the race with a
  // page already in memory, whose load event came first: the sheet then waited forever.
@@ -308,7 +311,7 @@ export default function Viewer({onDay,archiveRef,hit,onBack,onChange,quiet=false
  // index is asked again twice (after 0.7 s and 1.4 s) before giving up.
  void (async()=>{for(let attempt=0;;attempt++){try{const w=await ((attempt===0&&workAhead.get(hit.path))||api('work?path='+hit.path,undefined,controller.signal));if(!Array.isArray(w.pages)||!w.pages.length)throw Error('No page index');return w}catch(e){if(controller.signal.aborted||attempt>=2)throw e;await new Promise(r=>setTimeout(r,700*(attempt+1)))}}})().then(w=>{if(controller.signal.aborted)return;rememberWork(hit.path,w);void store.settleWork(hit.path,w.pages).catch(()=>{});setWork({...w,path:hit.path})}).catch(()=>{if(!controller.signal.aborted)setWorkError(tr('Non se puido consultar o índice de páxinas. Podes seguir lendo esta imaxe. Téntao de novo para recuperar a navegación.','No se pudo consultar el índice de páginas. Puedes seguir leyendo esta imagen. Reintenta para recuperar la navegación.'))});return()=>controller.abort()},[hit.path,workRetry]);
  useEffect(()=>{setZoom(1);setSelected(0);setPage(undefined);{const hint=displayed?[displayed.width,displayed.height] as [number,number]:ratioHint(hit.path,imageId||undefined);if(hint)setNatural(hint)};viewport.current?.scrollTo(0,0);void store.rememberReading(hit).catch(e=>setError(errorText(e)))},[hit.path,hit.position,hit.pdfPage]);
- useEffect(()=>{if(!hit.imageId&&imageId){const settled={...hit,imageId};void store.rememberReading(settled).catch(()=>{});onChange(settled)}},[hit.path,hit.position,hit.imageId,imageId]);
+ useEffect(()=>{if(!media&&!hit.imageId&&imageId){const settled={...hit,imageId};void store.rememberReading(settled).catch(()=>{});onChange(settled)}},[hit.path,hit.position,hit.imageId,imageId,media]);
  // Only a search needs the words of the page; the text itself is asked for when it is opened.
  useEffect(()=>{setPageError('');if(!applied.trim()||noText||pdfOnly){setPage({...NO_MARKS,identity:pageContext});setLoading(false);return}const controller=new AbortController();setLoading(true);void loadMarks(hit.path,hit.position,imageId,applied,controller.signal).then(p=>{if(!controller.signal.aborted){setPage({...p,identity:pageContext});setSelected(0)}}).catch(()=>{if(!controller.signal.aborted)setPageError(tr('Non se puido consultar o texto nin as posicións desta páxina. A imaxe segue dispoñible; podes tentar de novo a consulta.','No se pudo consultar el texto ni las posiciones de esta página. La imagen sigue disponible; puedes reintentar la consulta.'))}).finally(()=>{if(!controller.signal.aborted)setLoading(false)});return()=>controller.abort()},[pageContext]);
  const [ocr,setOcr]=useState<{identity:string;text?:string;failed?:boolean}>(),[ocrRetry,setOcrRetry]=useState(0),[copyState,setCopyState]=useState<'idle'|'done'|'failed'>('idle');

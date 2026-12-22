@@ -4,7 +4,7 @@ import type {Route} from './types';
 import {api,identity,localized,thumb} from './api';
 import {MaterialIcon,TabRootBar,NearbyThumbnail} from './components';
 import {loadPage,type PageImage} from './pageImages';
-import {uniqueCovers} from './covers';
+import {uniqueCovers,kindOf} from './covers';
 import {useOnline} from './network';
 import bundled from './hoxe-mes.json';
 import range from './hemeroteca-rango.json';
@@ -106,13 +106,12 @@ function Collections({navigate}:{navigate:(r:Route)=>void}){
  const open=(s:Section)=>navigate(s.children?.length?{screen:'collections',parentCode:s.code,title:localized(s.title)}:{screen:'collections',code:s.code,title:localized(s.title)});
  return <section className="explore-part" aria-labelledby="explore-collections">
   <PartHead id="explore-collections" title={tr('Coleccións','Colecciones')} note={tr('Libros, mapas, fotos e son.','Libros, mapas, fotos y sonido.')} onOpen={()=>navigate({screen:'collections'})}/>
-  {failed?<p role="status">{tr('Non se puideron cargar as coleccións.','No se pudieron cargar las colecciones.')} <button type="button" className="text-button" onClick={e=>{if(document.activeElement===e.currentTarget)e.currentTarget.closest('section')?.querySelector<HTMLButtonElement>('.explore-part-link')?.focus({preventScroll:true});setAttempt(n=>n+1)}}>{'Reintentar'}</button></p>:sections!==null&&!sections.length?null:<ul className="explore-shelf" role="list">{(sections??Array.from({length:4},()=>null)).map((s,i)=>s?<li key={s.code}><button type="button" className="explore-shelf-item" onClick={()=>open(s)}><NearbyThumbnail src={thumb({imageId:s.imageId})} empty={<CollectionCover title={localized(s.title)}/>}/><span>{localized(s.title)}</span></button></li>:<li key={i} aria-hidden="true"><span className="explore-shelf-item waiting"><span className="thumb"/></span></li>)}</ul>}
+  {failed?<p role="status">{tr('Non se puideron cargar as coleccións.','No se pudieron cargar las colecciones.')} <button type="button" className="text-button" onClick={e=>{if(document.activeElement===e.currentTarget)e.currentTarget.closest('section')?.querySelector<HTMLButtonElement>('.explore-part-link')?.focus({preventScroll:true});setAttempt(n=>n+1)}}>{'Reintentar'}</button></p>:sections!==null&&!sections.length?null:<ul className="explore-shelf" role="list">{(sections??Array.from({length:4},()=>null)).map((s,i)=>s?<li key={s.code}><button type="button" className="explore-shelf-item" onClick={()=>open(s)}><NearbyThumbnail src={thumb({imageId:s.imageId})} empty={<CollectionCover code={s.code}/>}/><span>{localized(s.title)}</span></button></li>:<li key={i} aria-hidden="true"><span className="explore-shelf-item waiting"><span className="thumb"/></span></li>)}</ul>}
  </section>;
 }
 
-function CollectionCover({title}:{title:string}){
- const name=title.toLocaleLowerCase();
- const [icon,label]=/mapa|cartograf|plano/.test(name)?['map',tr('Mapa','Mapa')]:/fot|imaxe|imagen|postal|gravado|grabado/.test(name)?['photo_library',tr('Imaxe','Imagen')]:/partitura/.test(name)?['menu_book',tr('Partitura','Partitura')]:/v[ií]deo|film|cine/.test(name)?['movie',tr('Vídeo','Vídeo')]:/son|audio|m[uú]sic|disco/.test(name)?['music_note',tr('Son','Sonido')]:/xornal|peri[oó]dic|revista|prensa/.test(name)?['receipt',tr('Prensa','Prensa')]:/libr|manuscrit|c[oó]dice/.test(name)?['menu_book',tr('Libro','Libro')]:['inventory_2',tr('Colección','Colección')];
+function CollectionCover({code}:{code:string}){
+ const [icon,label]=kindOf(code);
  return <span className="explore-cover-kind"><MaterialIcon name={icon} size={28}/><small>{label}</small></span>;
 }
 

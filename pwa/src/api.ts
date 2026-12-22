@@ -40,7 +40,7 @@ export async function api<T=any>(path:string,body?:unknown,signal?:AbortSignal):
 export type SearchHit = Omit<Hit,'position'> & {position:number|null;unknownId?:string};
 export interface Group {title:string;parentTitle?:string;pages:SearchHit[];occurrenceCount?:number}
 /** A work Galiciana has only as a catalogue record: no pages to open, only its record. */
-export interface CatalogueRecord {title:string;detail?:string;recordUrl:string;thumbnailUrl?:string}
+export interface CatalogueRecord {kind?:string;title:string;detail?:string;recordUrl:string;thumbnailUrl?:string}
 export interface SearchResult {records?:CatalogueRecord[];hits:SearchHit[];groups:Group[];nextUrls:string[];sortUrls:Record<string,string>;totalWorks?:number;incomplete:boolean;globalSortAvailable:boolean;unverifiedQuoted?:SearchHit[]}
 export const emptyPreset:SearchPreset={query:'',title:'',author:'',place:'',yearFrom:'',yearTo:'',section:'',advanced:false,fullText:true};
 /** A result still on Galiciana's printed number is known by its image until it is opened or saved: the number is not its place. */

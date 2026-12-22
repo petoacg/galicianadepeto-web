@@ -55,7 +55,7 @@ test('la primera carga no trae las piezas del PDF', async ({app}) => {
   expect(app.site.state.requests.filter(path => /NotoSans|\/pdf-/.test(path))).toEqual([]);
   const scripts = app.site.state.requests.filter(path => path.endsWith('.js'));
   const sizes = await Promise.all([...new Set(scripts)].map(async path => (await stat(root + path.slice(scope.length))).size));
-  expect(sizes.reduce((a, b) => a + b, 0)).toBeLessThan(807_000); // 806,6 KB (22 dec, volver á mesma fila 0.7.61). 803,7 KB (22 dec, pulido de movemento 0.7.52, arranque no toque 0.7.53 e arranxos do Pixel 0.7.54). 798,0 KB (20 dec, vistas de gardados, compartir ZIP, exportacións e atallos). 792,0 KB (20 dec, tras la ayuda de gestos y la persistencia). 791,4 KB (20 dec, persistencia pedida al gardar por primeira vez). 790,1 KB (20 dec, Subliñador «un xesto»: acciones extra del aviso). 789,4 KB (20 dec, snapshot compartido, memos de Gardados): 788,4 KB (19 dec): includes the separately loaded pinch-preview module, the «Última copia» reminder (2,1 KB) and the error report (3,3 KB; the report loads only on pressing its button) in the install cache.
+  expect(sizes.reduce((a, b) => a + b, 0)).toBeLessThan(822_000); // 820 KB (22 dec, son e vídeo na ficha, portadas e fichas de Explorar). 806,6 KB (22 dec, volver á mesma fila 0.7.61). 803,7 KB (22 dec, pulido de movemento 0.7.52, arranque no toque 0.7.53 e arranxos do Pixel 0.7.54). 798,0 KB (20 dec, vistas de gardados, compartir ZIP, exportacións e atallos). 792,0 KB (20 dec, tras la ayuda de gestos y la persistencia). 791,4 KB (20 dec, persistencia pedida al gardar por primeira vez). 790,1 KB (20 dec, Subliñador «un xesto»: acciones extra del aviso). 789,4 KB (20 dec, snapshot compartido, memos de Gardados): 788,4 KB (19 dec): includes the separately loaded pinch-preview module, the «Última copia» reminder (2,1 KB) and the error report (3,3 KB; the report loads only on pressing its button) in the install cache.
 });
 test('para pintar Inicio sólo se precarga lo de Inicio', async () => {
   const html = await readFile(root + 'index.html', 'utf8');
@@ -64,7 +64,7 @@ test('para pintar Inicio sólo se precarga lo de Inicio', async () => {
   const texts = await Promise.all(first.map(path => readFile(root + path, 'utf8')));
   // 19 dec: Gardar en, la nota y la copia ZIP llegan con la pantalla que los usa, no al abrir la app.
   expect(first.filter((_, i) => /gdpeto-primeira-gardada|"manifest\.json"/.test(texts[i]))).toEqual([]);
-  expect(sizes.reduce((a, b) => a + b, 0)).toBeLessThan(440_000); // 431 KB (19 dec); antes, 480 KB.
+  expect(sizes.reduce((a, b) => a + b, 0)).toBeLessThan(442_000); // 440 KB (22 dec, son e vídeo na lectura do catálogo); 431 KB (19 dec); antes, 480 KB.
 });
 test('abre sin conexión', async ({app, context}) => {
   await app.page.goto(app.site.url); await app.ready(); await app.controlled();

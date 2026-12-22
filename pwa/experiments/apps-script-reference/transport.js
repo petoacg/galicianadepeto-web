@@ -112,6 +112,12 @@
     const tokens = new Set(words(text));
     return words(query).every(word => tokens.has(word));
   };
+  // El audio pasa antes por la pasarela, que admite avanzar y retroceder; Galiciana lo da entero y queda de reserva.
+  // El vídeo va directo: Galiciana sí lo sirve por trozos.
+  const mediaSources = (media, id) => {
+    const direct = 'https://biblioteca.galiciana.gal/es/catalogo_imagenes/imagen_id.do?idImagen=' + id;
+    return media === 'audio' && isCloudRun ? [apiOrigin + '/audio?id=' + id, direct] : [direct];
+  };
   const documentPages = (path, source) => {
     // Optimize (13 dec): the METS of a newspaper runs to megabytes; it is parsed once, not once per tag.
     const doc = new DOMParser().parseFromString(source || '', 'application/xml');
@@ -144,7 +150,10 @@
     // Algunas obras se digitalizaron en un solo PDF: su «página» no es una imagen que se pueda dibujar.
     const kinds = new Map(tags('file').map(file => [imageId(files.get(file.getAttribute('ID'))), file.getAttribute('MIMETYPE') || '']));
     const pdf = [...images.keys()].every(id => /\/pdf\b/i.test(kinds.get(id) || ''));
-    return { path, title: tags('title')[0]?.textContent, hasText, ...(pdf ? { pdf } : {}), pages:
+    // Las grabaciones y los vídeos llegan con la misma forma que un libro de una página: su archivo se oye o se ve, no se dibuja.
+    const media = /^(audio|video)\//i.exec(kinds.get([...images.keys()][0]) || '')?.[1].toLowerCase();
+    return { path, title: tags('title')[0]?.textContent, hasText, ...(pdf ? { pdf } : {}),
+      ...(media ? { media, sources: mediaSources(media, [...images.keys()][0]) } : {}), pages:
       Array.from(images, ([imageId, hasOcr], index) => ({ imageId, hasOcr, position: index + 1, label: labels.get(imageId) || null })) };
   };
   const resource = async (name, path, position, imageId, signal, width) => {
@@ -379,17 +388,19 @@
     const records = [];
     const hits = cards.length ? cards.flatMap(card => {
       const pages = units(card, card);
-      const found = pages.length ? pages : [readHit(card, card, false)].filter(Boolean);
-      const link = !found.length && card.querySelector('a[href*="registro.do"]');
+      // Un disco o un vídeo no tiene páginas que abrir en el visor: se abre su ficha, donde se oye o se ve.
+      const found = pages.length ? pages : digitalCopies(card, base).every(copy => /^(?:audio|video)$/.test(copy.kind)) && cardKind(card) ? [] :
+        [readHit(card, card, false)].filter(Boolean);
+      const link = !found.length && recordLink(card, 'https://biblioteca.galiciana.gal/es/consulta/');
       if (link) {
         const image = card.querySelector('img[src*="object-miniature.do"]');
-        const title = clean(card.querySelector('.titulo')?.textContent) || clean(link.textContent) || 'Ficha do catálogo';
+        const title = clean(card.querySelector('.titulo')?.textContent) || 'Ficha do catálogo';
         // Second line: the author and the imprint (place : publisher, year), as Galiciana gives them.
         const detail = [card.querySelector('.autor'), card.querySelector('.datos_publicacion')]
           .map(node => clean(node?.textContent)).filter(Boolean).join(' · ').slice(0, 200);
         records.push({title, detail:detail || undefined,
-          recordUrl:new URL(link.getAttribute('href'), 'https://biblioteca.galiciana.gal/es/consulta/').href,
-          thumbnailUrl:image ? new URL(image.getAttribute('src'), 'https://biblioteca.galiciana.gal/es/consulta/').href : undefined});
+          recordUrl:link, kind:cardKind(card),
+          thumbnailUrl:image && hasOwnPicture(card) ? new URL(image.getAttribute('src'), 'https://biblioteca.galiciana.gal/es/consulta/').href : undefined});
       }
       return found;
     }) : units(doc, null);
@@ -502,18 +513,19 @@
     return href ? new URL(href, url).href : null;
   };
   const sections = [
-    ['Libros y monografías','13124554','MONOGRAFIA'], ['Mapas y planos','14098722','CARTOGRAF'],
-    ['Manuscritos','13948376','MANUSCRITO'], ['Imágenes y documentos gráficos','13787413','ILUSFOT'],
-    ['Archivos personales','14185891','ARQUIVOS'], ['Grabaciones sonoras','13872855','SONS'],
-    ['Vídeos y audiovisuales','14098722','AUDIOVISUA'], ['Partituras y música impresa','13948376','MUSICA'],
+    // Cada portada es una obra de su propia colección. El sonido no tiene imagen: lleva su símbolo.
+    ['Libros y monografías','13755367','MONOGRAFIA'], ['Mapas y planos','11240374','CARTOGRAF'],
+    ['Manuscritos','10008727','MANUSCRITO'], ['Imágenes y documentos gráficos','13872855','ILUSFOT'],
+    ['Archivos personales','11484589','ARQUIVOS'], ['Grabaciones sonoras','','SONS'],
+    ['Vídeos y audiovisuales','12907781','AUDIOVISUA'], ['Partituras y música impresa','13688211','MUSICA'],
   ].map(([title,imageId,code]) => ({title,imageId,code}));
   const children = {
-    ILUSFOT: [['Carteles','13124554','CARTEIS'],['Tarjetas postales','13787413','POSTAIS'],['Impresos efímeros','14185891','EPHEMERA'],['Imágenes del portal conjunto','14153014','FOTOS']],
-    ARQUIVOS: [['Camilo Díaz Baliño','14185891','ARQCDB'],['Carlos Casares','14185891','ARQCCM']],
+    ILUSFOT: [['Carteles','13124554','CARTEIS'],['Tarjetas postales','13171055','POSTAIS'],['Impresos efímeros','14185775','EPHEMERA'],['Imágenes del portal conjunto','','FOTOS','https://arquivo.galiciana.gal/arpadweb/gl/media/object-miniature.do?id=141290592']],
+    ARQUIVOS: [['Camilo Díaz Baliño','11484693','ARQCDB'],['Carlos Casares','12224273','ARQCCM']],
   };
   for (const section of sections) {
-    if (children[section.code]) section.children = children[section.code].map(([title,imageId,code]) =>
-      ({title,imageId,code,filterCode:section.code+'_'+code}));
+    if (children[section.code]) section.children = children[section.code].map(([title,imageId,code,cover]) =>
+      ({title,imageId,code,...(cover ? {cover} : {}),filterCode:section.code+'_'+code}));
   }
   const news = async signal => {
     const url = base + 'cms/coleccion.do?id=novedades%2Fnoticias';
@@ -727,14 +739,37 @@
       nextUrl};
   };
   // Una ficha puede ofrecer la copia con páginas y, antes en la lista, la misma obra en PDF.
-  const digitalCopy = (root, url) => {
-    const links = Array.from(root.querySelectorAll('a[href*="grupo.do"][href*="path="]'));
-    const kind = a => a.getAttribute('data-analytics-grouptitle') || a.textContent || '';
-    const isPdf = a => /pdf/i.test(kind(a)) || !!a.querySelector('[class*=__pdf]');
-    const a = links.find(a => /copia di[xg]ital/i.test(kind(a)) && !isPdf(a)) || links.find(a => !isPdf(a)) || links[0];
-    return (a && new URL(a.getAttribute('href'), url).searchParams.get('path')) || undefined;
+  /** Las copias digitales de una ficha o de una tarjeta, cada grupo una vez, con lo que es cada una: su icono lo dice. */
+  const digitalCopies = (root, url) => {
+    const copies = new Map();
+    for (const a of root.querySelectorAll('a[href*="grupo.do"][href*="path="]')) {
+      const path = new URL(a.getAttribute('href'), url).searchParams.get('path');
+      if (!/^\d+$/.test(path || '')) continue;
+      const type = /media-(audio|video|image)\b/.exec(a.querySelector('[class*="media-"]')?.className || '')?.[1];
+      const label = (a.getAttribute('data-analytics-grouptitle') || a.textContent || '').replace(/\s+/g, ' ').trim();
+      const kind = type || (/pdf/i.test(label) || a.querySelector('[class*=__pdf]') ? 'pdf' : '');
+      const known = copies.get(path);
+      copies.set(path, {path, label:known?.label || label, kind:known?.kind || kind});
+    }
+    return [...copies.values()];
   };
-  // parseCatalogueMetadata (ColeccionesScreen.kt): pares etiqueta/valor, filas o definiciones.
+  const digitalCopy = (root, url) => {
+    const pages = digitalCopies(root, url).filter(copy => !/^(?:audio|video)$/.test(copy.kind));
+    const readable = pages.filter(copy => copy.kind !== 'pdf');
+    return (readable.find(copy => /copia di[xg]ital/i.test(copy.label)) || readable[0] || pages[0])?.path;
+  };
+  /** Discos y vídeos llevan su icono en la tarjeta. */
+  const cardKind = card => card.querySelector('img[src*="tm_sonoro"]') ? 'audio' : card.querySelector('img[src*="tm_video"]') ? 'video' : undefined;
+  // Casi todas las grabaciones traen como miniatura el logotipo de la institución. Sólo es una imagen suya si se puede abrir.
+  const hasOwnPicture = card => cardKind(card) !== 'audio' || !!card.querySelector('a[id^="fav"][href*="grupo.do"],.media-image');
+  // 12 dec: the cards link their record through «resultados_busqueda.do?…&forma=ficha», tied to the listing's session;
+  // each card names its record in a comment («<!-- Id: 474682 -->»), and registro.do?id= opens it from any session.
+  // Without this, «Libros e monografías» (no digital copies at its start) came back empty and records opened bare.
+  const recordLink = (card, url) => {
+    const link = card.querySelector('.titulo a[href*="registro.do"],a[href*="registro.do"]');
+    const id = card.innerHTML.match(/<!--\s*Id:\s*(\d+)\s*-->/)?.[1];
+    return link ? new URL(link.getAttribute('href'),url).href : id ? new URL('registro.do?id='+id,url).href : undefined;
+  };
   const catalogueMetadata = doc => {
     const root = doc.querySelector('#panel_ficha_dc, #ficha, .ficha');
     const clean = value => (value || '').replace(/\s+/g, ' ').trim();
@@ -761,6 +796,19 @@
     }
     return [...fields.values()];
   };
+  /** La miniatura de una ficha, si es una imagen de la obra. */
+  const recordPicture = (doc, url) => {
+    const image = doc.querySelector('.imagen_favorita img[src*="object-miniature.do"]');
+    return image && hasOwnPicture(doc) ? new URL(image.getAttribute('src'),url).href : undefined;
+  };
+  /** Una ficha contada como una tarjeta de la lista. */
+  const recordWork = (doc, url) => {
+    const fields = catalogueMetadata(doc), field = name => fields.find(item => name.test(item.label))?.value.split('\n')[0];
+    const kind = cardKind(doc);
+    return {title:(doc.querySelector('.titulo[title]')?.getAttribute('title') || field(/^t[ií]tulo$/i) || 'Ficha do catálogo').replace(/\s+/g,' ').trim(),
+      path:digitalCopy(doc,url),recordUrl:url,creator:field(/^autor/i),date:field(/^publicaci[oó]n/i)?.match(/\b1[4-9]\d{2}|20\d{2}\b/)?.[0],
+      ...(kind ? {kind} : {}),thumbnailUrl:recordPicture(doc,url)};
+  };
   const collections = async (p, signal) => {
     const code = p.get('code'), q = p.get('q');
     const section = sections.flatMap(item => [item,...(item.children || [])]).find(item => item.code === code);
@@ -775,15 +823,13 @@
       listing+'consulta/resultados_busqueda.do?'+new URLSearchParams(filter));
     const doc = await catalogueDoc(signal, url,post ? new URLSearchParams({busq_general:q,
       ['secc_'+(section.filterCode || code)]:'on',busq_objetosmultimedia:'true',tipoResultados:'BIB'}).toString() : null);
+    // Con una sola obra Galiciana no da una lista, sino su ficha; la pasarela apunta dentro su dirección.
+    const only = doc.querySelector('meta[name="gdp-ficha"]')?.getAttribute('content');
+    if (only) return {works:[recordWork(doc, only)],total:1,nextUrl:null};
     const works = [];
     for (const card of doc.querySelectorAll('.nav_registro')) {
       const path = digitalCopy(card, url);
-      const record = card.querySelector('.titulo a[href*="registro.do"],a[href*="registro.do"]');
-      // 12 dec: the cards link their record through «resultados_busqueda.do?…&forma=ficha», tied to the listing's session;
-      // each card names its record in a comment («<!-- Id: 474682 -->»), and registro.do?id= opens it from any session.
-      // Without this, «Libros e monografías» (no digital copies at its start) came back empty and records opened bare.
-      const id = card.innerHTML.match(/<!--\s*Id:\s*(\d+)\s*-->/)?.[1];
-      const recordUrl = record ? new URL(record.getAttribute('href'),url).href : id ? new URL('registro.do?id='+id,url).href : undefined;
+      const recordUrl = recordLink(card, url);
       // The link's title attribute holds the whole title; the visible text is cut short with «...».
       const title = (card.querySelector('.titulo a[title]')?.getAttribute('title') || card.querySelector('.titulo')?.textContent || '').replace(/\s+/g,' ').trim();
       if (!title || (!path && !recordUrl)) continue;
@@ -792,15 +838,17 @@
       const openurl = new URLSearchParams(card.querySelector('.Z3988')?.getAttribute('title') || '');
       const creator = (openurl.get('rft.au') || openurl.get('rft.aucorp') ||
         card.querySelector('.autor')?.textContent.replace(/\s+/g,' ').trim().replace(/(\.\.\.|…)$/,'').replace(/[\s:;,]+$/,'') || '').trim() || undefined;
-      const date = openurl.get('rft.date')?.match(/\d{4}/)?.[0];/* «[1943]», «1902.» → the year */
-      works.push({title,path,recordUrl,creator,date,
-        thumbnailUrl:image ? new URL(image.getAttribute('src'),url).href : undefined});
+      const date = (openurl.get('rft.date') || (code === 'FOTOS' ? card.querySelector('.datos_publicacion')?.textContent : ''))?.match(/\d{4}/)?.[0];/* «[1943]», «1902.» → the year */
+      const kind = cardKind(card);
+      works.push({title,path,recordUrl,creator,date,...(kind ? {kind} : {}),
+        thumbnailUrl:image && hasOwnPicture(card) ? new URL(image.getAttribute('src'),url).href : undefined});
     }
     if (!works.length && !doc.querySelector('.nav_registros,.navegacion_resultados') &&
         !/sin resultados|no hay resultados|no se han encontrado/i.test(doc.body.textContent)) {
       throw Error('Galiciana no devolvió una colección reconocible. Reintenta.');
     }
-    return {works,nextUrl:nextLink(doc,url)};
+    const total = (doc.querySelector('.navegacion_resultados')?.textContent || doc.body.textContent).match(/\b\d+\s+al\s+\d+\s+de\s+([\d.]+)/i)?.[1];
+    return {works,...(total ? {total:Number(total.replaceAll('.', ''))} : {}),nextUrl:nextLink(doc,url)};
   };
   const record = async (url, signal) => {
     const doc = await catalogueDoc(signal, url);
@@ -809,6 +857,12 @@
     return {sourceUrl:url,description:'',metadata:catalogueMetadata(doc),
       ...(photo ? {imageUrl:doc.documentElement.outerHTML.replaceAll('&amp;','&').match(/https:\/\/(?:arquivo\.galiciana\.gal\/arpadweb|biblioteca\.galiciana\.gal)\/[^\s<>"]+\/catalogo_imagenes\/imagen_id\.(?:do|cmd)\?idImagen=\d+/)?.[0]} : {}),
       path:photo ? undefined : digitalCopy(doc,url),
+      ...(photo ? {} : {
+        copies:digitalCopies(doc,url).filter(copy => /^(?:audio|video)$/.test(copy.kind)),
+        thumbnailUrl:recordPicture(doc,url),
+        // «Copia digital no disponible por derechos de autor o acceso restringido»: es una respuesta, no un hueco.
+        restricted:/copia di[xg]ital no[n]? disponible/i.test(doc.querySelector('#contenido,[role=main]')?.textContent || ''),
+      }),
       publicationId:pub ? new URL(pub.getAttribute('href'),url).searchParams.get('idPublicacion') : undefined};
   };
   let oaiToken;
