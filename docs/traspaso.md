@@ -2,7 +2,7 @@
 
 **Este es el único sitio donde se apuntan la versión publicada, sus SHA y el respaldo.** Los demás documentos enlazan aquí. Lo más reciente, arriba.
 
-- PWA publicada: **0.7.75** (22 dic 2026). Compilación `cca18c9`. Respaldo: `8cfbcff` (0.7.74), con la etiqueta pendiente. Unitarias 123/123. Batería 378/379: `fluidez.spec.mjs:30` es intermitente, también en la 0.7.74 (2 de 20 en las dos). Comprobada en la web real: versión, abecedario y ficha. Sin probar en un teléfono físico.
+- PWA publicada: **0.7.76** (22 dic 2026). Compilación `a1ced85`. Respaldo: `cca18c9` (0.7.75), con la etiqueta pendiente. Unitarias 125/125. Batería 392/392 antes de publicar; sobre la compilación publicada se repitieron las pruebas del audit, de la crítica y del pulido. GitHub Pages terminó bien; la web pública no se abrió, porque desde la nube no hay acceso. Sin probar en un teléfono físico.
 - Servidor: Google Cloud Run, servicio `gdpeto-api` (`europe-southwest1`), código en [`gateway/`](../gateway/). La pasarela anterior de Apps Script está retirada.
 - Sin encargos abiertos anteriores al 19 dic 2026: lo pendiente de informes más antiguos es histórico.
 
@@ -12,6 +12,7 @@ El respaldo de una versión es el SHA de su compilación. Para volver a ella: [r
 
 | Versión | Compilación | Qué cambió |
 |---|---|---|
+| 0.7.76 | `a1ced85` | Los hallazgos del [audit de la 0.7.75](auditorias/2026-12-22-impeccable-audit-0.7.75.md), menos A7: marco de selección entero y fila entera al seleccionar en Gardados, títulos que crecen con la letra del teléfono, aviso de vídeo sin cortes y foco fuera de la cabecera (`bf8092e`) |
 | 0.7.75 | `cca18c9` | Los trece hallazgos de la [crítica de la 0.7.74](auditorias/2026-12-22-impeccable-critica-pwa-0.7.74.md): aviso a los 3 s en colecciones lentas, la conexión sólo se nombra si falta, autor y año bajo el título de la ficha, abecedario entero al tocar y un solo selector de vistas (`1141a43`) |
 | 0.7.74 | `8cfbcff` | La versión nueva ya no se queda atascada al activarse si Inicio está pidiendo «Tal día», ni deja la pantalla sin responder hasta 10 s (`b5d04fd`) |
 | 0.7.73 | `af157a2` | Pulido final: un solo margen lateral, 16 o 24 px bajo la cabecera, papel con radio 6 y filas sin caja en toda la app; Axustes y Reorganizar ya no se descolocan a 320 px (`90204c5`) |
