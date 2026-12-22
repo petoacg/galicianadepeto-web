@@ -2,7 +2,7 @@
 
 **Este es el único sitio donde se apuntan la versión publicada, sus SHA y el respaldo.** Los demás documentos enlazan aquí. Lo más reciente, arriba.
 
-- PWA publicada: **0.7.68** (22 dic 2026). Compilación `148dd35`. Respaldo: 0.7.67, `fe85fca`, con etiqueta (subidas todas hasta la 0.7.67; falta la de la 0.7.68). Unitarias 114/114. Batería 349/349. Comprobada en la web real.
+- PWA publicada: **0.7.68** (22 dic 2026). Compilación `148dd35`. Respaldo: 0.7.67, `fe85fca`, con etiqueta (subidas todas hasta la 0.7.68). Unitarias 114/114. Batería 349/349. Comprobada en la web real.
 - Servidor: Google Cloud Run, servicio `gdpeto-api` (`europe-southwest1`), código en [`gateway/`](../gateway/). La pasarela anterior de Apps Script está retirada.
 - Sin encargos abiertos anteriores al 19 dic 2026: lo pendiente de informes más antiguos es histórico.
 
