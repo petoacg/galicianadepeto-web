@@ -6,7 +6,7 @@ import {rememberPages} from './pageHints';
 import {useEffect,useLayoutEffect,useRef,useState} from 'react';
 import type {Hit,SearchPreset} from './types';
 import {api,emptyPreset,errorText,hitAliases,keyOf,thumb,type SearchHit,type SearchResult,type Group,type CatalogueRecord} from './api';
-import {PageTitle,CopyErrorDetails,OfflineWayOut,offline,Status,NearbyThumbnail,Mark,ShellIcon,MaterialIcon,ClearableField,SortMenu,sortItems,sortLabel,visitedPages,markVisited,ListSkeleton,actionsHintSeen,actionsHintDone,BackToTop,useContentArrival} from './components';
+import {PageTitle,Status,NearbyThumbnail,Mark,ShellIcon,MaterialIcon,ClearableField,SortMenu,sortItems,sortLabel,visitedPages,markVisited,ListSkeleton,actionsHintSeen,actionsHintDone,BackToTop,useContentArrival} from './components';
 import {store,hitKey} from './storage';
 import {searchKey} from './searchIdentity';
 import {savedPlace} from './place';
@@ -309,7 +309,7 @@ if(!canSearch&&!yearError){focusSearchProblem(e.currentTarget as HTMLFormElement
   <span className="skeleton-line work-placeholder" aria-hidden="true"/>
   <ListSkeleton rows={3} thumbs bar={false}/>
  </div>}
- {error&&<div className="error" role="alert"><p>{error}</p>{offline(error)&&<p className="offline-note">{tr('Os teus Gardados ábrense sen conexión.','Tus Guardados se abren sin conexión.')}</p>}{!loading&&<button className="button secondary" onClick={()=>failedAction.current()}>{'Reintentar'}</button>}{!loading&&<OfflineWayOut error={error}/>}<CopyErrorDetails shown={error}/></div>}
+ <Status error={error} retry={loading?undefined:()=>failedAction.current()} remote/>
  {!!hits.length&&sort==='Fecha'&&more&&!data?.globalSortAvailable&&<p className="result-note">{tr('Orde por data só entre as páxinas mostradas; carga máis resultados para completala.','Orden por fecha solo entre las páginas mostradas; carga más resultados para completarlo.')}</p>}
  {!!preset.section&&<p className="result-note">{'Tema orientativo'}: {preset.section}</p>}
  

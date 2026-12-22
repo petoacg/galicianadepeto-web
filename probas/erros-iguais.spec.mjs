@@ -1,0 +1,31 @@
+// 22 dec: o mesmo fallo de rede tiña tres aspectos segundo a pantalla. Agora é sempre o mesmo bloque: aviso, «Reintentar» e detalles.
+import {test, expect} from '@playwright/test';
+import {fileURLToPath} from 'node:url';
+import {serve} from './servidor.mjs';
+import {simulate} from './galiciana.mjs';
+
+let site;
+test.beforeAll(async () => { site = await serve(fileURLToPath(new URL(process.env.GDP_SITE ?? '../', import.meta.url))); });
+test.afterAll(async () => { await site?.close(); });
+
+test('en Resultados, un fallo leva a icona, «Reintentar» e os detalles, e reintentar trae os resultados', async ({page, context}) => {
+  await simulate(context, []);
+  let cortada = true;
+  await context.route(url => url.hostname.endsWith('.run.app'), route => cortada && route.request().method() === 'POST' ? route.abort() : route.fallback());
+  await page.goto(site.url + '#screen=search&preset=' + encodeURIComponent(JSON.stringify({query: 'mestre canteiro', fullText: true})));
+  const erro = page.locator('.error[role="alert"]');
+  await expect(erro).toBeVisible({timeout: 25000});
+  await expect(erro).toHaveClass(/remote-error/); await expect(erro.locator('p svg')).toBeVisible();
+  await expect(erro.getByRole('button')).toHaveText([/Reintentar/, /Abrir Gardados/, /Copiar detalles do erro/]);
+  cortada = false;
+  await erro.getByRole('button', {name: 'Reintentar'}).click();
+  await expect(page.locator('.hit').first()).toBeVisible(); await expect(erro).toHaveCount(0);
+});
+
+test('en Axustes, a frecha cara abaixo desprega e a lateral cambia de pantalla', async ({page, context}) => {
+  await simulate(context, []); await page.goto(site.url + '#screen=about');
+  const idioma = page.locator('.about-preference summary').first();
+  // A frecha é un canto xirado: 45° mira abaixo e 225° arriba.
+  const xiro = () => idioma.evaluate(e => { const m = new DOMMatrix(getComputedStyle(e, '::after').transform); return Math.round(Math.atan2(m.b, m.a) * 180 / Math.PI + 360) % 360; });
+  await expect.poll(xiro).toBe(45); await idioma.click(); await expect.poll(xiro).toBe(225);
+});
