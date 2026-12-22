@@ -4,7 +4,7 @@
 .archive-shelf-stack>.thumbnail.no-image>*{width:18px;height:18px}
 .archive-shelf-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:28px 0 8px;min-height:40px}
 .archive-shelf-head h2{margin:0;font-size:var(--sp-18,1.125rem);line-height:1.3;font-weight:600}
-.archive-shelf-head .text-button{margin-inline-end:-8px;min-height:40px}
+.archive-shelf-head .text-button{margin-inline-end:-8px;min-height:40px;position:relative}.archive-shelf-head .text-button::after{content:"";position:absolute;inset:-2px 0}
 .archive-shelf-group{display:flex;flex-direction:column;border-radius:var(--md-shape-lg);background:var(--surface);border:1px solid var(--outline);overflow:hidden}
 /* Audit 14 dec (R6): the empty «Novo cartafol» card is only told apart by its edge, so it gets the 3:1 outline (not the divider tone). */
 .archive-shelf-group:has(>.archive-shelf-row.new){border-color:var(--native-outline,var(--md-outline))}
@@ -516,7 +516,7 @@ html[data-input=keyboard] body .native-about details.about-preference>.about-dis
 
 /* Reading tools share their position across facsimile and PDF. */
 .native-viewer .source-title{display:block;width:100%;text-align:start;font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;position:relative}
-.source-title:before{content:"";position:absolute;inset:-6px 0 -12px}
+.source-title:before{content:"";position:absolute;inset:-8px 0 -12px}
 .research-tools,.single-tools{display:flex;align-items:center;justify-content:center}
 .research-tools{position:relative;margin-inline-start:4px;padding-inline-start:4px}
 .research-tools:before{content:"";position:absolute;left:0;height:24px;width:1px;background:var(--outline)}
@@ -681,3 +681,7 @@ html[data-input=keyboard] body .native-about details.about-preference>.about-dis
 }
 html[data-input=keyboard] :is(.empty,.archive-empty,.catalogue-empty){animation:none}
 html[data-input=keyboard] :is(.on-this-day-card,.native-continue,.archive-folder-row,.day-page-issue,.bottom-nav button,.bottom-nav button>span,.house-rec,.house-rec-image,.clip-scrim){transition:none}
+/* Zonas de toque de 44 px sen mudar o que se ve. */
+.archive-saved .archive-work{overflow-clip-margin:8px}
+.search-screen .work-title{position:relative}.search-screen .work-title::after{content:"";position:absolute;inset:0 0 -8px}
+.native-viewer select{min-height:44px}
