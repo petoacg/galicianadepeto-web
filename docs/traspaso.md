@@ -2,7 +2,7 @@
 
 **Este es el único sitio donde se apuntan la versión publicada, sus SHA y el respaldo.** Los demás documentos enlazan aquí. Lo más reciente, arriba.
 
-- PWA publicada: **0.7.67** (22 dic 2026). Compilación `fe85fca`. Respaldo: 0.7.66, `a9e504d` (falta crear su etiqueta, y las de 0.7.65 `2d363fd`, 0.7.64 `379efec` y 0.7.63 `f3e62de`). Unitarias 114/114. Batería 345/347 a la primera; las dos restantes (`gusto:24` y `publicada:168`) son intermitentes y pasaron dos veces seguidas al repetirlas.
+- PWA publicada: **0.7.68** (22 dic 2026). Compilación `148dd35`. Respaldo: 0.7.67, `fe85fca`, con etiqueta (subidas todas hasta la 0.7.67; falta la de la 0.7.68). Unitarias 114/114. Batería 349/349. Comprobada en la web real.
 - Servidor: Google Cloud Run, servicio `gdpeto-api` (`europe-southwest1`), código en [`gateway/`](../gateway/). La pasarela anterior de Apps Script está retirada.
 - Sin encargos abiertos anteriores al 19 dic 2026: lo pendiente de informes más antiguos es histórico.
 
@@ -12,6 +12,7 @@ El respaldo de una versión es el SHA de su compilación. Para volver a ella: [r
 
 | Versión | Compilación | Qué cambió |
 |---|---|---|
+| 0.7.68 | `148dd35` | Nombres de campo de las fichas en gris secundario (`2135674`) |
 | 0.7.67 | `fe85fca` | Pulido de la crítica: índice de la Hemeroteca que sigue al llegar al final, borrar una sola búsqueda o lectura del historial con «Desfacer», silueta de carga de Resultados, márgenes de filtros y publicación, «Lectura e fonte», icono sin conexión y menú de Gardados |
 | 0.7.66 | `a9e504d` | Un solo bloque de error en todas las pantallas, la conexión sólo se nombra en el visor cuando falta, y en Axustes la flecha hacia abajo despliega y la lateral cambia de pantalla |
 | 0.7.65 | `2d363fd` | Zonas de toque de 44 px sin cambios a la vista, foco al cancelar «Novo cartafol», frase si falla la lista de un día y errores de red sin inglés técnico ([audit](auditorias/2026-12-22-impeccable-audit-0.7.62.md)) |
