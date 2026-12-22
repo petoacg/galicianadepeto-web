@@ -26,6 +26,8 @@
 .hemeroteca-content>h2{font-size:var(--sp-24, 1.5rem);line-height:calc(var(--native-lh-proportional, 0) * var(--sp-24, 1.5rem) * 1.333333333333333 + var(--native-lh-independent, 1) * var(--sp-32, 2rem));font-weight:600;margin:0;letter-spacing:0}
 .hemeroteca-content>.catalogue-description{margin:8px 0 20px}
 .catalogue-list-row{display:flex;align-items:center;gap:16px;text-align:left;width:100%;min-height:56px;padding:8px 16px;border:0;border-bottom:1px solid var(--native-outline-variant,var(--outline));background:var(--surface);color:var(--ink)}
+a.catalogue-list-row{box-sizing:border-box;text-decoration:none}
+.catalogue-list-row+a.catalogue-list-row{border-top:0}
 .catalogue-list-row:has(small){min-height:72px}
 .catalogue-list-row>span:first-child{flex:1;min-width:0}
 .catalogue-list-row strong{display:block;font-size:var(--sp-16, 1rem);line-height:calc(var(--native-lh-proportional, 0) * var(--sp-16, 1rem) * 1.5 + var(--native-lh-independent, 1) * var(--sp-24, 1.5rem));letter-spacing:var(--sp-0_1, 0.00625rem);font-weight:400}

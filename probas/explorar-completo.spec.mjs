@@ -160,6 +160,10 @@ for (const lang of ['gl', 'es']) test(`unha familia de coleccións búscase ente
   await expect(page.locator('.section-tile img')).toHaveCount(2);
   const all = page.getByRole('button', {name: lang === 'gl' ? /Ver todas as obras/ : /Ver todas las obras/});
   await expect(all).toBeVisible();
+  // A Biblioteca só ten dous arquivos: dise onde están os demais.
+  const mais = page.getByRole('link', {name: lang === 'gl' ? /Máis arquivos no Arquivo Dixital/ : /Más archivos en el Arquivo Dixital/});
+  await expect(mais).toHaveAttribute('href', new RegExp(`arquivo\\.galiciana\\.gal/arpadweb/${lang}/consulta/indice_campo`));
+  await expect(mais).toHaveAttribute('target', '_blank');
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
   await page.locator('.catalogue-search input').fill('teatro'); await page.keyboard.press('Enter');
   await expect(page).toHaveURL(/code=ARQUIVOS.*q=teatro/);
