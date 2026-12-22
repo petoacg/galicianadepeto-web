@@ -79,8 +79,8 @@ test.describe('Recorte con rede simulada',()=>{
  await expect(snack).toContainText('Preparando o recorte');
  await expect(snack).not.toContainText('Gardando o fragmento');
  await page.evaluate(()=>window.__releaseCrop());
- await expect(page.getByText('Non se puido recortar o fragmento.',{exact:false})).toBeVisible();
- await expect(page.getByRole('button',{name:'Reintentar'})).toBeVisible();
+ // The simulated Cloud Run gateway now serves the original (GET /image): the crop is made once the download is let through.
+ await expect(page.getByRole('dialog',{name:'Recorte de prensa'})).toBeVisible();
 });
 
 });

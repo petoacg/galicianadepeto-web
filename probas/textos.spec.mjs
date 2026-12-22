@@ -15,7 +15,7 @@ const pantallas = ['home', 'explore', 'saved', 'hemeroteca', 'collections', 'his
 
 test('ningunha pantalla ensina «/*» nin «*/»', async ({page, context}) => {
   await simulate(context, []);
-  await context.route(url => url.hostname !== '127.0.0.1' && !/galiciana|google/.test(url.hostname), route => route.abort());
+  await context.route(url => url.hostname !== '127.0.0.1' && !/galiciana|google|\.run\.app$/.test(url.hostname), route => route.abort());
   for (const screen of pantallas) {
     await page.goto(site.url + '#screen=' + screen);
     await expect(page.locator('main')).not.toBeEmpty();

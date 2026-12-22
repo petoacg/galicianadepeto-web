@@ -12,7 +12,9 @@ test.beforeAll(async () => { site = await serve(root); });
 test.afterAll(async () => { await site?.close(); });
 
 test('Hemeroteca: mentres carga, a silueta da lista vai baixo o buscador e nada salta ao chegar', async ({page, context}) => {
-  await context.route(/script\.google(usercontent)?\.com/, async route => { await new Promise(r => setTimeout(r, 2500)); await route.continue().catch(() => {}); });
+  // A pasarela (Cloud Run, simulada) tarda 2,5 s en contestar.
+  await simulate(context, []);
+  await context.route(/script\.google(usercontent)?\.com|\.run\.app/, async route => { await new Promise(r => setTimeout(r, 2500)); await route.fallback().catch(() => {}); });
   await page.setViewportSize({width: 360, height: 800});
   await page.goto(site.url + '#screen=hemeroteca');
   const skeleton = page.locator('.hemeroteca-content .list-skeleton');

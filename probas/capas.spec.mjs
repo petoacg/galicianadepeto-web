@@ -334,8 +334,8 @@ test('Axustes enlaza a apertura das preferencias e deixa as accións de teclado 
   await page.emulateMedia({reducedMotion:'no-preference'});await open('#screen=about');
   const details=page.locator('.native-about details').filter({hasText:'Tema'}).first(),summary=details.locator('summary'),body=details.locator('.about-disclosure');
   await summary.click();await expect(details).toHaveAttribute('open','');
-  expect(await body.evaluate(el=>getComputedStyle(el).transitionDuration)).toContain('0.18s');
-  await page.waitForTimeout(210);await summary.focus();await page.keyboard.press('Enter');
+  expect(await body.evaluate(el=>getComputedStyle(el).transitionDuration)).toContain('0.32s');
+  await page.waitForTimeout(360);await summary.focus();await page.keyboard.press('Enter');
   await expect(details).not.toHaveAttribute('open','');
   expect(await body.evaluate(el=>getComputedStyle(el).transitionDuration)).toBe('0s');
 });

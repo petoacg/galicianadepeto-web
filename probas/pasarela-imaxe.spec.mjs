@@ -14,7 +14,8 @@ test('unha páxina grande abre no visor aínda que Galiciana ignore o ancho', as
   await simulate(context, log);
   const imaxes = [];
   // A carga directa falla (como cando Galiciana a bloquea); todos os anchos exceden o límite.
-  await context.route(/imagen_id\.do/, route => route.abort());
+  // Só a de Galiciana: a pasarela de Cloud Run tamén leva «imagen_id.do» no seu parámetro url.
+  await context.route(u => u.hostname === 'biblioteca.galiciana.gal' && u.pathname.endsWith('imagen_id.do'), route => route.abort());
   await context.route(/script\.google\.com|\.run\.app/, async route => {
     const req = route.request(), url = new URL(req.url());
     if (req.method() === 'GET') {
