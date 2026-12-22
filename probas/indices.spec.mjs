@@ -24,3 +24,28 @@ test('Índices: o SPARQL vai directo ao servidor e mostra os resultados', async 
   expect(log.filter(x => x.startsWith('catalogoReferencia'))).toEqual([]);
   await context.close();
 });
+
+test('o índice pide todo o que coincide, di cantos hai e amosa o resto en «Cargar máis»', async ({browser}) => {
+  const context = await browser.newContext({viewport: {width: 412, height: 860}, isMobile: true, hasTouch: true});
+  await simulate(context, []);
+  const asked = [];
+  // 130 persoas, a primeira repetida coa etiqueta noutra lingua, e sen orde.
+  const bindings = Array.from({length: 130}, (_, i) => ({concept: {value: 'http://x/' + i}, label: {value: 'Persoa ' + String(129 - i).padStart(3, '0')}}));
+  bindings.push({concept: {value: 'http://x/0'}, label: {value: 'Persoa 129'}});
+  await context.route(/datos-abertos\.galiciana\.gal/, route => {
+    asked.push(new URL(route.request().url()).searchParams.get('query'));
+    return route.fulfill({json: {results: {bindings}}, headers: {'access-control-allow-origin': '*'}});
+  });
+  const page = await context.newPage();
+  await page.goto(site.url + '#screen=data&mode=indices&category=personas&q=persoa');
+  await expect(page.getByText('Resultados de «persoa» · 130 resultados')).toBeVisible();
+  const rows = page.locator('.catalogue-data .catalogue-list-row');
+  await expect(rows).toHaveCount(50);
+  await expect(rows.first()).toContainText('Persoa 000');
+  await page.getByRole('button', {name: 'Cargar máis'}).click();
+  await page.getByRole('button', {name: 'Cargar máis'}).click();
+  await expect(rows).toHaveCount(130);
+  await expect(page.getByRole('button', {name: 'Cargar máis'})).toHaveCount(0);
+  expect(asked[0]).toMatch(/LIMIT 1001$/);
+  await context.close();
+});
