@@ -2,7 +2,7 @@
 
 **Este es el único sitio donde se apuntan la versión publicada, sus SHA y el respaldo.** Los demás documentos enlazan aquí. Lo más reciente, arriba.
 
-- PWA publicada: **0.7.62** (22 dic 2026). Compilación `1ff96ed`. Respaldo: 0.7.61, `c65038d1` (falta crear su etiqueta, y la de la 0.7.60, `fe80539c`). Unitarias 113/113. Batería 317/319 a la primera: `visor-busca-teclado:45` pasó al repetirla; `publicada:168` es intermitente y falla igual sobre la 0.7.61 (3 de 16).
+- PWA publicada: **0.7.64** (22 dic 2026). Compilación `379efec`. Respaldo: 0.7.63, `f3e62de`, y 0.7.62, `1ff96ed` (faltan sus etiquetas, y las de la 0.7.61, `c65038d1`, y la 0.7.60, `fe80539c`). Unitarias 113/113. Batería 336/336. Comprobada en la web real: son, vídeo, portadas, filas de la Hemeroteca y vuelo a la ficha.
 - Servidor: Google Cloud Run, servicio `gdpeto-api` (`europe-southwest1`), código en [`gateway/`](../gateway/). La pasarela anterior de Apps Script está retirada.
 - Sin encargos abiertos anteriores al 19 dic 2026: lo pendiente de informes más antiguos es histórico.
 
@@ -12,6 +12,7 @@ El respaldo de una versión es el SHA de su compilación. Para volver a ella: [r
 
 | Versión | Compilación | Qué cambió |
 |---|---|---|
+| 0.7.64 | `379efec` | Números de la Hemeroteca en filas con portada y fecha escrita; la portada vuela a la ficha (`91dbb5e`) |
 | 0.7.63 | `f3e62de` | Espacios de Explorar completos: son y vídeo en la ficha, portadas propias, búsqueda y recuentos ([informe](auditorias/2026-12-22-espacios-de-explorar.md)) |
 | 0.7.62 | `1ff96ed` | Comentarios y pruebas con palabras neutras; el código compilado no cambia (`eadfb92`) |
 | 0.7.61 | `c65038d1` | Al volver, cada lista queda en la misma fila; las portadas laten sólo mientras cargan; foco en «Copia dos teus datos» ([informe](auditorias/2026-12-22-volver-al-sitio.md)) |
@@ -35,5 +36,6 @@ El respaldo de una versión es el SHA de su compilación. Para volver a ella: [r
 
 - Paso de página con imágenes grandes. Si sigue a tirones, el siguiente paso es servir una copia al ancho de la pantalla desde el servidor.
 - Volver del visor a Gardados y portadas de la Hemeroteca (0.7.61).
+- Reproductor de son (también con la pantalla bloqueada), vídeo y vuelo de la portada a la ficha (0.7.64).
 - Escalas de la 0.7.58.
 - Barra inferior durante una búsqueda con el teclado abierto.
