@@ -96,7 +96,8 @@ test('se a páxina aberta se quita de Gardados no visor, as veciñas seguen no s
   await page.evaluate(chave => new Promise(ok => { const a = indexedDB.open('galiciana-de-peto', 1); a.onsuccess = () => { const t = a.result.transaction('state', 'readwrite'), s = t.objectStore('state'), g = s.get('preferences');
     g.onsuccess = () => { const p = g.result, v = JSON.parse(p.fav_json.values[0]).filter(h => `${h.path}|${h.pos}` !== chave); s.put({...p, fav_json: {type: 'STRING', values: [JSON.stringify(v)]}}, 'preferences'); }; t.oncomplete = () => { a.result.close(); ok(); }; }; }), quitada);
   await page.goBack(); await expect(page.locator(`[data-place="${quitada}"]`)).toHaveCount(0);
-  const agora = await filas(page), arriba = Object.keys(antes)[0]; expect(Math.abs(agora[arriba] - antes[arriba])).toBeLessThanOrEqual(2);
+  const arriba = Object.keys(antes)[0]; await expect(page.locator(`[data-place="${arriba}"]`)).toBeVisible();// o visor xa marchou
+  const agora = await filas(page); expect(Math.abs(agora[arriba] - antes[arriba])).toBeLessThanOrEqual(2);
 });
 
 test('a folla «Gardar en» ábrese e péchase con Atrás sen mover a lista', async ({page, context}) => {
