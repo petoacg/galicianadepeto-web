@@ -513,10 +513,10 @@
     return href ? new URL(href, url).href : null;
   };
   const sections = [
-    // Cada portada es una obra de su propia colección. El sonido no tiene imagen: lleva su símbolo.
+    // Cada portada es una obra de su propia colección. El sonido casi no tiene imágenes propias: lleva «Cantares gallegos», una partitura ilustrada con músicos.
     ['Libros y monografías','13755367','MONOGRAFIA'], ['Mapas y planos','11240374','CARTOGRAF'],
     ['Manuscritos','10008727','MANUSCRITO'], ['Imágenes y documentos gráficos','13872855','ILUSFOT'],
-    ['Archivos personales','11484589','ARQUIVOS'], ['Grabaciones sonoras','','SONS'],
+    ['Archivos personales','11484589','ARQUIVOS'], ['Grabaciones sonoras','13688044','SONS'],
     ['Vídeos y audiovisuales','12907781','AUDIOVISUA'], ['Partituras y música impresa','13688211','MUSICA'],
   ].map(([title,imageId,code]) => ({title,imageId,code}));
   const children = {

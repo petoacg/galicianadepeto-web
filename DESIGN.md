@@ -488,8 +488,15 @@ Variante A de la auditoría de la Mesa de traballo (archivos del proyecto, `mesa
 
 - Una grabación o un vídeo se escucha o se ve en su ficha, bajo el título. Nunca se abre en el visor de páginas. Nada suena sin que la persona lo pida.
 - El son usa un solo reproductor para todas las caras del disco; el vídeo, los controles propios del teléfono.
-- Una obra sin imagen propia lleva el símbolo y el nombre de su tipo (`covers.ts`), igual en Explorar, en Coleccións y en las listas. Un logotipo no es una portada.
-- La portada de una colección es siempre una obra de esa colección.
+- Una obra sin imagen propia lleva el símbolo y el nombre de su tipo (`covers.ts`), igual en Explorar, en Coleccións y en las listas. Un logotipo no es una portada. El son tiene su propio criterio, en el punto siguiente.
+- **Toda grabación lleva imagen, elegida siempre en este orden (`soundCovers.ts`):**
+  1. La suya, si Galiciana la tiene.
+  2. Una publicación de Galiciana sobre quien la interpreta (programa, álbum o postal).
+  3. Una sobre su tipo de canto: alalá, foliada, muiñeira o alborada.
+  4. La portada de una partitura gallega.
+
+  El símbolo «Son» queda sólo para cuando la imagen falla. Dos grabaciones de una lista no repiten imagen mientras queden libres. En las tarjetas, la marca de son va en la esquina, como la de reproducir en los vídeos. La ficha lleva la misma imagen y, si es prestada, dice cuál es: «Imaxe relacionada: …». La lista de imágenes es fija y no añade consultas al servidor. Las fichas de Resultados siguen siendo filas de texto, sin imagen para ningún tipo de obra.
+- La portada de una colección es siempre una obra de esa colección. Única excepción: Gravacións sonoras lleva «Cantares gallegos», una partitura ilustrada con músicos.
 - Una lista dice cuántas obras enseña y cuántas hay: «20 de 6.578 obras».
 - Si Galiciana no ofrece la copia, la ficha lo dice arriba, con el motivo.
 - Los números de una publicación van en filas como las de Historial: portada pequeña, número y fecha escrita («1 de enero de 1930»). Cada portada se pide al acercarse su fila, con el hueco reservado.

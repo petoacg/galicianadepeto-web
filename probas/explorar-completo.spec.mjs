@@ -25,7 +25,7 @@ const fichas = {
   1: ficha('Foliada e alalá', son + grupo(501, 'audio', 'Pista 1 - Foliada de proba') + grupo(502, 'audio', 'Pista 2 - Alalá de proba')),
   2: ficha('O botafumeiro', video + grupo(503, 'video', 'Obxecto dixital')),
   3: ficha('Cartel gardado', '<p>Copia digital no disponible por derechos de autor o acceso restringido</p>'),
-  4: ficha('Campás de proba', son + grupo(501, 'audio', 'Audio') + grupo(900001, 'image', 'Imaxe')),
+  4: ficha('Campás de proba', `<div class="imagen_favorita">${mini(4)}</div>` + son + grupo(501, 'audio', 'Audio') + grupo(900001, 'image', 'Imaxe')),
 };
 const listas = {
   SONS: `<div class="navegacion_resultados">1 al 2 de 1.234</div><div class="nav_registros">${tarxeta(1, 'Foliada : e alalá', son + mini(1))}${tarxeta(4, 'Campás de proba', son + mini(4) + grupo(900001, 'image', 'Imaxe', 'fav'))}</div>`,
@@ -130,12 +130,41 @@ test('as listas din o que é cada obra, cantas hai e non repiten logotipos', asy
   const works = page.locator('.collection-work');
   await expect(works).toHaveCount(2);
   await expect(page.locator('.catalogue-count')).toHaveText('2 de 1.234 obras');
-  await expect(works.nth(0).locator('.explore-cover-kind')).toHaveText('Son');
-  await expect(works.nth(1).locator('img.thumbnail')).toHaveCount(1);
+  // Sen imaxe propia, unha relacionada; coa propia, a propia. As dúas levan a marca de son.
+  await expect(works.nth(0).locator('img.thumbnail')).toHaveAttribute('src', /object-miniature\.do\?id=12857758$/);
+  await expect(works.nth(1).locator('img.thumbnail')).toHaveAttribute('src', /object-miniature\.do\?id=4$/);
+  await expect(page.locator('.collection-work .play-mark')).toHaveCount(2);
+  // A ficha leva a mesma imaxe e di de onde vén; a que ten imaxe propia non precisa dicilo.
+  await works.nth(0).click();
+  await expect(page.locator('.record-cover img')).toHaveAttribute('src', /id=12857758$/);
+  await expect(page.locator('.cover-note')).toHaveText('Imaxe relacionada: «Alalá», revista da coral Os Rumorosos');
+  await abrirFicha(page, 4);
+  await expect(page.locator('.sound-player')).toBeVisible();
+  await expect(page.locator('.cover-note')).toHaveCount(0);
   await page.goto(site.url + '?v#screen=collections&code=AUDIOVISUA&title=Vídeos');
   await expect(page.locator('.collection-work .play-mark')).toHaveCount(1);
   await page.locator('.collection-work').click();
   await expect(page.locator('.video-player')).toBeVisible();
+});
+test('se a imaxe relacionada falla, queda o símbolo «Son» e nada máis', async ({context, page}) => {
+  await galiciana(context);
+  await context.route(/object-miniature\.do/, route => route.abort());
+  await page.goto(site.url + '#screen=collections&code=SONS&title=Son');
+  const first = page.locator('.collection-work').first();
+  await expect(first.locator('.explore-cover-kind')).toHaveText('Son');
+  await expect(first.locator('.play-mark')).toBeHidden();
+  await first.click();
+  await expect(page.locator('.sound-player')).toBeVisible();
+  await expect(page.locator('.record-cover')).toBeHidden();
+  await expect(page.locator('.cover-note')).toBeHidden();
+});
+test('a colección de son ten portada en Explorar, coma as demais', async ({context, page}) => {
+  await galiciana(context);
+  await page.goto(site.url + '#screen=explore');
+  const covers = page.locator('.explore-shelf-item:not(.waiting)');
+  await expect(covers).toHaveCount(8);
+  for (const cover of await covers.all()) { await cover.scrollIntoViewIfNeeded(); await expect(cover.locator('img')).toHaveCount(1); }
+  await expect(page.locator('.explore-shelf-item .explore-cover-kind')).toHaveCount(0);
 });
 test('unha busca cunha soa obra amósaa', async ({context, page}) => {
   await galiciana(context);
