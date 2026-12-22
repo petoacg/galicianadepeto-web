@@ -2,7 +2,7 @@
 
 **Este es el único sitio donde se apuntan la versión publicada, sus SHA y el respaldo.** Los demás documentos enlazan aquí. Lo más reciente, arriba.
 
-- PWA publicada: **0.7.73** (22 dic 2026). Compilación `af157a2`. Respaldo: 0.7.72, `e02162d`, con la etiqueta pendiente. Unitarias 123/123. Batería 363/365: fallan de forma intermitente las dos de actualización del service worker (`publicada.spec.mjs:92` y `:104`), con la misma frecuencia en la 0.7.72 (5 de 80 repeticiones, frente a 6 de 80). Comprobada en la web real.
+- PWA publicada: **0.7.74** (22 dic 2026). Compilación `8cfbcff`. Respaldo: `33d0a32` (0.7.73), con la etiqueta pendiente. Unitarias 123/123. Batería 366/367: `fluidez.spec.mjs:57` es intermitente, también en la 0.7.73 (3 de 30 en las dos). Las dos de actualización del service worker, 160 de 160 con ocho navegadores a la vez. Comprobada en la web real.
 - Servidor: Google Cloud Run, servicio `gdpeto-api` (`europe-southwest1`), código en [`gateway/`](../gateway/). La pasarela anterior de Apps Script está retirada.
 - Sin encargos abiertos anteriores al 19 dic 2026: lo pendiente de informes más antiguos es histórico.
 
@@ -12,6 +12,7 @@ El respaldo de una versión es el SHA de su compilación. Para volver a ella: [r
 
 | Versión | Compilación | Qué cambió |
 |---|---|---|
+| 0.7.74 | `8cfbcff` | La versión nueva ya no se queda atascada al activarse si Inicio está pidiendo «Tal día», ni deja la pantalla sin responder hasta 10 s (`b5d04fd`) |
 | 0.7.73 | `af157a2` | Pulido final: un solo margen lateral, 16 o 24 px bajo la cabecera, papel con radio 6 y filas sin caja en toda la app; Axustes y Reorganizar ya no se descolocan a 320 px (`90204c5`) |
 | 0.7.72 | `e02162d` | Toda grabación lleva imagen con un solo criterio, la ficha dice cuál es si es prestada, y Gravacións sonoras tiene portada (`46817ca`) |
 | 0.7.71 | `b75de78` | «Arquivos persoais» explica que la Biblioteca sólo publica dos y enlaza el listado de fondos del Arquivo Dixital de Galicia (`faec813`) |
