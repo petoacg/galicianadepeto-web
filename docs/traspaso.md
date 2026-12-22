@@ -2,7 +2,7 @@
 
 **Este es el único sitio donde se apuntan la versión publicada, sus SHA y el respaldo.** Los demás documentos enlazan aquí. Lo más reciente, arriba.
 
-- PWA publicada: **0.7.76** (22 dic 2026). Compilación `a1ced85`. Respaldo: `cca18c9` (0.7.75), con la etiqueta pendiente. Unitarias 125/125. Batería 392/392 antes de publicar; sobre la compilación publicada se repitieron las pruebas del audit, de la crítica y del pulido. GitHub Pages terminó bien; la web pública no se abrió, porque desde la nube no hay acceso. Sin probar en un teléfono físico.
+- PWA publicada: **0.7.76** (22 dic 2026). Compilación `a1ced85`. Respaldo: `cca18c9` (0.7.75), con la etiqueta pendiente. Unitarias 125/125. Batería 392/392 antes de publicar; sobre la compilación publicada se repitieron las pruebas del audit, de la crítica y del pulido. Comprobada en la web real: versión en Axustes, Explorar y Gardados sin errores, y 68 archivos idénticos a la compilación. Sin probar en un teléfono físico.
 - Servidor: Google Cloud Run, servicio `gdpeto-api` (`europe-southwest1`), código en [`gateway/`](../gateway/). La pasarela anterior de Apps Script está retirada.
 - Sin encargos abiertos anteriores al 19 dic 2026: lo pendiente de informes más antiguos es histórico.
 
