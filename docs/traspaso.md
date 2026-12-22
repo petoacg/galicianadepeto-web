@@ -2,7 +2,7 @@
 
 **Este es el único sitio donde se apuntan la versión publicada, sus SHA y el respaldo.** Los demás documentos enlazan aquí. Lo más reciente, arriba.
 
-- PWA publicada: **0.7.68** (22 dic 2026). Compilación `148dd35`. Respaldo: 0.7.67, `fe85fca`, con etiqueta (subidas todas hasta la 0.7.68). Unitarias 114/114. Batería 349/349. Comprobada en la web real.
+- PWA publicada: **0.7.69** (22 dic 2026). Compilación `275174d`. Respaldo: 0.7.68, `148dd35` (`main` antes del cambio: `e4e1a77`). Unitarias 114/114. Batería 348/350; las 2 que fallaron pasaron dos veces seguidas al repetirlas. Comprobada en la web real.
 - Servidor: Google Cloud Run, servicio `gdpeto-api` (`europe-southwest1`), código en [`gateway/`](../gateway/). La pasarela anterior de Apps Script está retirada.
 - Sin encargos abiertos anteriores al 19 dic 2026: lo pendiente de informes más antiguos es histórico.
 
@@ -12,6 +12,7 @@ El respaldo de una versión es el SHA de su compilación. Para volver a ella: [r
 
 | Versión | Compilación | Qué cambió |
 |---|---|---|
+| 0.7.69 | `275174d` | Los Índices dan todo lo que coincide (hasta 1.000), dicen cuántos hay y siguen con «Cargar máis»; antes cortaban en 50 personas, 100 obras o 25 títulos (`3bff988`). «Arquivos persoais» se comprobó con Galiciana: su Biblioteca sólo tiene dos fondos y la app muestra sus 131 obras |
 | 0.7.68 | `148dd35` | Nombres de campo de las fichas en gris secundario (`2135674`) |
 | 0.7.67 | `fe85fca` | Pulido de la crítica: índice de la Hemeroteca que sigue al llegar al final, borrar una sola búsqueda o lectura del historial con «Desfacer», silueta de carga de Resultados, márgenes de filtros y publicación, «Lectura e fonte», icono sin conexión y menú de Gardados |
 | 0.7.66 | `a9e504d` | Un solo bloque de error en todas las pantallas, la conexión sólo se nombra en el visor cuando falta, y en Axustes la flecha hacia abajo despliega y la lateral cambia de pantalla |
