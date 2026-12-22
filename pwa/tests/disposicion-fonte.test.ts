@@ -39,3 +39,14 @@ test('«Cargar máis» recibe o dedo en 48 px sen mudar o seu aspecto', () => {
   assert.match(css, /\.search-screen \.load-more\{position:relative;[^}]*min-height:40px/);
   assert.match(css, /\.search-screen \.load-more::before\{content:'';position:absolute;inset:-4px 0\}/);
 });
+
+const rules = css.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^[\s\S]*?--md-shape-full/, '--md-shape-full');
+
+test('as cores e os radios saen das variables, non soltos nas regras', () => {
+  // Fóra das definicións (--nome:#…) non queda ningunha cor escrita a man, salvo as sombras e o negro das máscaras.
+  const loose = [...rules.matchAll(/(?<=[{;])\s*([\w-]+)\s*:([^;{}]*#[0-9a-f]{3,8}\b[^;{}]*)/gi)]
+    .filter(([, name]) => !name.startsWith('--') && !/(shadow|mask)$/.test(name));
+  assert.deepEqual(loose.map(([all]) => all.trim()), []);
+  const radii = [...rules.matchAll(/border(?:-\w+)*-radius:([^;}]+)/g)].map(match => match[1]);
+  assert.deepEqual(radii.filter(value => /\b(?:4|8|12|16|20|22|24|28|999)px/.test(value.replace(/calc\([^)]*\)[^)]*\)/g, ''))), []);
+});
