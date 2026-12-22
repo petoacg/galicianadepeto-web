@@ -65,3 +65,9 @@ test('as iconas miden segundo a súa función', () => {
   assert.match(components, /export type IconSize=16\|18\|24\|28\|48;/);
   assert.match(components, /function MaterialIcon\(\{[^}]*\}:\{name:string;size\?:IconSize;/);
 });
+
+test('fóra do visor ningún texto baixa de 12 nin queda en 13', () => {
+  const small = [...rules.matchAll(/([^{};]*)\{([^{}]*)\}/g)]
+    .filter(([, selector, body]) => !/viewer|estoxo|native-viewer/.test(selector) && /--sp-1[13],|\.6875rem|\.8125rem/.test(body.replace(/--sp-1[13]:/g, '')));
+  assert.deepEqual(small.map(([, selector]) => selector.trim()), []);
+});
