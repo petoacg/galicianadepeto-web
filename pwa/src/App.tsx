@@ -5,7 +5,7 @@ import {useEffect,useLayoutEffect,useRef,useState,Suspense,lazy,use,createElemen
 import {Download,WifiOff} from 'lucide-react';
 import type {Hit,Route,SearchPreset} from './types';
 import {emptyPreset} from './api';
-import {PageTitle,MaterialIcon,ShellIcon,consumeOverlayEntry,whenSettled,BackToTop} from './components';
+import {PageTitle,MaterialIcon,ShellIcon,consumeOverlayEntry,layerOpen,whenSettled,BackToTop} from './components';
 // Every screen is in the bundle from the start, as in the app: moving between them never
 // shows a loading text.
 /**
@@ -115,7 +115,7 @@ export default function App(){
   const schedule=(delay=1200)=>{clearTimeout(timer);if(!stopped&&updateState()==='ready')timer=window.setTimeout(attempt,delay)};
   const attempt=()=>{
    if(document.hidden)return;
-   if(document.fullscreenElement||history.state?.gdpOverlay||document.activeElement?.matches('input:not([type=checkbox]),textarea,[contenteditable=true]')||document.querySelector('dialog[open],.m3-menu-scrim,.m3-sheet-scrim,.m3-dialog-scrim,.modal-backdrop,.m3-snackbar,.admin-recos')){schedule(1000);return}
+   if(document.fullscreenElement||layerOpen()||document.activeElement?.matches('input:not([type=checkbox]),textarea,[contenteditable=true]')||document.querySelector('dialog[open],.m3-menu-scrim,.m3-sheet-scrim,.m3-dialog-scrim,.modal-backdrop,.m3-snackbar,.admin-recos')){schedule(1000);return}
    if(!networkQuiet()){schedule(300);return}
    void activateWaiting().then(applied=>{if(!applied)schedule(30_000)});
   };

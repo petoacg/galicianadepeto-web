@@ -5,6 +5,7 @@ import {test, expect} from '@playwright/test';
 import {fileURLToPath} from 'node:url';
 import {serve} from './servidor.mjs';
 import {simulate} from './galiciana.mjs';
+import {atras} from './telefono.mjs';
 
 const root = fileURLToPath(new URL(process.env.GDP_SITE ?? '../', import.meta.url));
 let site;
@@ -160,7 +161,7 @@ test('a consulta do documento sobrevive ao teclado e ao borrado da busca local',
     await page.locator('.doc-lens').click();
     await expect(page.locator('.doc-search input')).toHaveValue('mestre canteiro');
     await expect(page.locator('.doc-pages button')).toHaveText(['2','5']);
-    await page.goBack();
+    await atras(page);
     await expect(page.locator('.page-find')).toBeVisible();
   }finally{await context.close()}
 });

@@ -3,6 +3,7 @@ import {test as base, expect} from '@playwright/test';
 import {fileURLToPath} from 'node:url';
 import {serve} from './servidor.mjs';
 import {obra, simulate} from './galiciana.mjs';
+import {atras} from './telefono.mjs';
 // The catalogue writes this title in sentence case; the app writes a title with no capitals as a name (auditoría 6 dec).
 const nome = 'Boletín de proba'; // F11 (12 dec): só os números de xornal se escriben como nome
 // WebKit en el Mac, como Safari, sólo pasa por botones y enlaces con Opción+Tab (Tab va de campo en campo).
@@ -40,7 +41,7 @@ async function cabe(page) {
 /** Abre con el teclado y cierra de las tres maneras; siempre en la misma pantalla y con el foco en su botón. */
 async function seCierra(page, button, title) {
   const menu = page.getByRole('menu'), url = page.url();
-  for (const close of [() => page.keyboard.press('Escape'), () => page.goBack(), () => page.mouse.click(4, page.viewportSize().height - 4), () => page.keyboard.press(TAB)]) {
+  for (const close of [() => page.keyboard.press('Escape'), () => atras(page), () => page.mouse.click(4, page.viewportSize().height - 4), () => page.keyboard.press(TAB)]) {
     await button.focus(); await page.keyboard.press('Enter');
     await expect(menu).toBeVisible(); await cabe(page);
     expect(await dentro(page, '[role=menu]')).toBe(true);

@@ -297,10 +297,27 @@ function ensureEntry(){if(returning!==undefined){waiting.push(()=>{if(overlays.l
 if(typeof window!=='undefined')addEventListener('popstate',()=>{if(returning!==undefined)setTimeout(settled,0);if(!overlayEntry||isOverlayState())return;overlayEntry=false;const top=overlays[overlays.length-1];top?.();setTimeout(()=>{if(overlays.length)ensureEntry()},0)});
 /** The app's navigation calls this before moving: the overlay step is used up, not left behind. */
 export function consumeOverlayEntry():boolean{const was=overlayEntry&&isOverlayState();overlayEntry=false;if(pendingBack!==undefined){clearTimeout(pendingBack);pendingBack=undefined}return was}
+/**
+ * On Android the phone's own close request (CloseWatcher) takes the place of that step. With a step, the Back gesture slides
+ * in a picture the browser took before the layer opened, so a passage just marked seemed to vanish and come back. Elsewhere
+ * the step stays: the back button of a desktop browser moves through the history and never asks a watcher.
+ */
+interface Watcher{onclose:(()=>void)|null;destroy():void}
+const Watch=typeof window!=='undefined'&&/Android/.test(navigator.userAgent)?(window as unknown as {CloseWatcher?:new()=>Watcher}).CloseWatcher:undefined;
+const watched:Array<()=>void>=[];let watcher:Watcher|undefined;
+/** One for the whole stack: each request closes only the layer on top, and the ones below keep the watch. */
+function watch(){if(watcher||!Watch)return;watcher=new Watch();watcher.onclose=()=>{watcher=undefined;watched[watched.length-1]?.();setTimeout(()=>{if(watched.length)watch()},0)}}
+/** Something with its own Back is open over the screen. */
+export const layerOpen=()=>watched.length>0||isOverlayState();
 export function useBackDismiss(onDismiss:()=>void){
  const dismiss=useRef(onDismiss);dismiss.current=onDismiss;
  useEffect(()=>{
   const fn=()=>dismiss.current();
+  // A native <dialog> has a watcher of its own: what opens with it or over it keeps to the history step.
+  if(Watch&&!document.querySelector('dialog[open]')){
+   watched.push(fn);watch();
+   return()=>{const i=watched.lastIndexOf(fn);if(i>=0)watched.splice(i,1);if(!watched.length){watcher?.destroy();watcher=undefined}};
+  }
   overlays.push(fn);ensureEntry();
   return()=>{const i=overlays.lastIndexOf(fn);if(i>=0)overlays.splice(i,1);
    if(!overlays.length&&overlayEntry)pendingBack=window.setTimeout(()=>{pendingBack=undefined;if(!overlays.length&&overlayEntry&&isOverlayState())leaveEntry()},0)};

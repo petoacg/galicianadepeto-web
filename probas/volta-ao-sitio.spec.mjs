@@ -5,6 +5,7 @@ import {test, expect} from '@playwright/test';
 import {fileURLToPath} from 'node:url';
 import {serve} from './servidor.mjs';
 import {simulate} from './galiciana.mjs';
+import {atras} from './telefono.mjs';
 
 let site;
 test.beforeAll(async () => { site = await serve(fileURLToPath(new URL(process.env.GDP_SITE ?? '../', import.meta.url))); });
@@ -104,7 +105,7 @@ test('a folla «Gardar en» ábrese e péchase con Atrás sen mover a lista', as
   await abrir(page, context, TODO); await expect(page.locator('.archive-native-hit').first()).toBeVisible();
   await baixar(page, 3200); await vixiar(page); const antes = await filas(page);
   await premer(page, '.folder-action'); await expect(page.getByRole('dialog')).toBeVisible();
-  await gravar(page, 'nada'); await page.goBack(); await expect(page.getByRole('dialog')).toHaveCount(0); await noMesmoSitio(page, antes);
+  await gravar(page, 'nada'); await atras(page); await expect(page.getByRole('dialog')).toHaveCount(0); await noMesmoSitio(page, antes);
 });
 
 test('a cronoloxía e os recortes de Gardados conservan a década aberta e o sitio', async ({page, context}) => {

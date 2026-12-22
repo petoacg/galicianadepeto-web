@@ -494,7 +494,7 @@ export default function Viewer({onMedia,onDay,archiveRef,hit,onBack,onChange,qui
  }
  function endPointer(area:HTMLDivElement,id:number,cancelled=false){clearTimeout(loupeTimer.current);if(loupeOn.current){pointers.current.delete(id);area.releasePointerCapture?.(id);if(!pointers.current.size){loupeOn.current=false;cancelAnimationFrame(loupeFrame.current);setLoupe(null);gesture.current={x:0,y:0,left:0,top:0,zoom:1}}return}
   flushPinch();
-  if(holdStill.current){const g=gesture.current,point=pointers.current.get(id);if(!point)return;const tap=!cancelled&&pointers.current.size===1&&!g.moved&&Math.hypot(point.x-g.x,point.y-g.y)<6;pointers.current.delete(id);if(tap){clearTimeout(tapTimer.current);tapTimer.current=setTimeout(()=>onQuiet(!quiet),300)}if(!pointers.current.size){holdStill.current=false;gesture.current={x:0,y:0,left:0,top:0,zoom:1}}return}
+  if(holdStill.current){const g=gesture.current,point=pointers.current.get(id);if(!point)return;const tap=!cancelled&&!fromEdge.current&&pointers.current.size===1&&!g.moved&&Math.hypot(point.x-g.x,point.y-g.y)<6;pointers.current.delete(id);if(tap){clearTimeout(tapTimer.current);tapTimer.current=setTimeout(()=>onQuiet(!quiet),300)}if(!pointers.current.size){holdStill.current=false;gesture.current={x:0,y:0,left:0,top:0,zoom:1}}return}
   const g=gesture.current,point=pointers.current.get(id);if(!point)return;
   // Android ViewerScreen: a turn needs a fifth of the width and a mostly horizontal drag.
   // A quick flick turns too: what counts is where its momentum would carry the page (Apple).
@@ -504,7 +504,8 @@ export default function Viewer({onMedia,onDay,archiveRef,hit,onBack,onChange,qui
    if(turns)turnTo(pages[index+side]?.position,dragRef.current,vx);else{if(far&&canQueue(side))setQueued(side);settlePage(vx)}return}
   // An enlarged page stays at the edge reached by the finger. It never turns there.
   if(pointers.current.size===1&&dragRef.current&&!turn)settlePage(0);
-  if(!cancelled&&pointers.current.size===1&&!g.moved&&Math.hypot(point.x-g.x,point.y-g.y)<6){clearTimeout(tapTimer.current);tapTimer.current=setTimeout(()=>onQuiet(!quiet),300)}
+  // A finger that lands on the edge is going Back: it is not a tap on the page.
+  if(!cancelled&&!fromEdge.current&&pointers.current.size===1&&!g.moved&&Math.hypot(point.x-g.x,point.y-g.y)<6){clearTimeout(tapTimer.current);tapTimer.current=setTimeout(()=>onQuiet(!quiet),300)}
   pointers.current.delete(id);
   if(pointers.current.size<2)commitPinchPreview();
   // The pinch settles into state once, when it ends.

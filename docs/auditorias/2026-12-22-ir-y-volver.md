@@ -39,3 +39,9 @@ La herramienta cuenta ahora también la copia de la pantalla y las barras del vi
 ## Límites
 
 Todo se comprobó en Chromium emulando un teléfono. El gesto de Atrás del sistema sólo se puede simular en parte: hay que confirmarlo en un teléfono físico.
+
+## Después (0.7.78)
+
+- **Subliñador y Atrás:** resuelto. En Android ya no deja un paso en el historial, así que el gesto no enseña la imagen anterior al subrayado. Vale también para menús, hojas y diálogos; la nota de referencia ya lo hacía, por ser un `<dialog>` nativo.
+- **Controles que se escondían justo antes de salir:** un toque a menos de 28 px de un lado ya no los esconde.
+- **«Continuar lendo» con la lectura anterior al volver con el gesto:** sin cambio. Inicio ya tiene la lectura nueva en su primer fotograma (hay prueba). Lo que asoma mientras el dedo arrastra es la imagen que el navegador tomó al salir de Inicio, y la web no puede rehacerla. Evitarlo pediría retrasar la entrada al visor o renunciar al gesto que sigue al dedo.

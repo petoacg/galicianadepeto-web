@@ -259,7 +259,8 @@ Reglas:
 8. **Las pantallas son hojas sobre una mesa.** Nunca se pasa por una pantalla vacía ni por negro: mientras se monta la nueva se ve una copia quieta de la vieja (`pageCopy.ts`). Una portada se entrega cuando ya se ha posado, con la página entera debajo.
 9. **Una acción, una animación.** Una tarjeta nueva que abra el visor o una ficha lleva `data-cover`. Lo que el sistema ya movió no se mueve otra vez.
 10. **Un aviso, un sitio.** Hay uno como mucho, siempre sobre la barra de abajo, y no se mueve con la pantalla que cambia. Con el teclado abierto, la barra se aparta en cualquier campo (`typing.ts`).
-11. **Los bordes laterales son del teléfono.** Un dedo que empieza a menos de 28 px de un lado no pasa página en el visor (`CROP_GUTTER`). Un dedo que frena una lista no ilumina lo que tiene debajo.
+11. **Los bordes laterales son del teléfono.** Un dedo que empieza a menos de 28 px de un lado no pasa página en el visor (`CROP_GUTTER`) ni cuenta como toque en ella: no esconde los controles. Un dedo que frena una lista no ilumina lo que tiene debajo.
+12. **Atrás cierra lo de arriba sin foto vieja.** En Android, menús, hojas, diálogos y el Subliñador se cierran con la petición de cierre del sistema (`CloseWatcher`, en `useBackDismiss`), sin paso en el historial. Con ese paso, el gesto enseña una imagen que el navegador tomó antes de abrirlos. Donde no exista `CloseWatcher`, y en escritorio, sigue el paso en el historial. En las pruebas, `atras(page)` hace de teléfono; `page.goBack()` sólo mueve el historial.
 
 Lo vigilan `pwa/tests/movemento-criterio.test.ts`, `probas/movemento.spec.mjs` y `probas/viaxe.spec.mjs`. Un desplegable, una lista o una capa nuevos usan estas piezas, no otras.
 
