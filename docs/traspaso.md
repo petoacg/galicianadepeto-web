@@ -2,7 +2,7 @@
 
 **Este es el único sitio donde se apuntan la versión publicada, sus SHA y el respaldo.** Los demás documentos enlazan aquí. Lo más reciente, arriba.
 
-- PWA publicada: **0.7.78** (22 dic 2026). Compilación `d976199`. Respaldo: `ad62bf3` (0.7.77), con la etiqueta pendiente. Unitarias 125/125. Batería antes de publicar: 408 de 409; `visor-atras.spec.mjs:14` falla también sobre la 0.7.77 en el navegador de la nube. Sobre la compilación publicada, 63/63 de Atrás, movimiento y publicación. En la web real, 280 archivos idénticos a la compilación. Sin probar en un teléfono físico: falta confirmar allí el gesto de Atrás.
+- PWA publicada: **0.7.79** (31 dic 2026). Compilación `f258fe0`. Respaldo: `respaldo/0.7.78-d976199` (0.7.78). Unitarias 130/130 (incluye 5 nuevas del pulido) y pasarela 7/7 (`dcd190b`). Batería antes de publicar en Chrome de Mac: 407 de 409; `visor-atras.spec.mjs:14` y `recomendacions.spec.mjs:133` fallan igual sobre la 0.7.78 publicada en el mismo navegador. Verificada en vivo `gdpAppVersion="0.7.79"` en GitHub Pages y `GET /health` en Cloud Run. Sin probar en un teléfono físico.
 - Servidor: Google Cloud Run, servicio `gdpeto-api` (`europe-southwest1`), código en [`gateway/`](../gateway/). La pasarela anterior de Apps Script está retirada.
 - Sin encargos abiertos anteriores al 19 dic 2026: lo pendiente de informes más antiguos es histórico.
 
@@ -12,6 +12,7 @@ El respaldo de una versión es el SHA de su compilación. Para volver a ella: [r
 
 | Versión | Compilación | Qué cambió |
 |---|---|---|
+| 0.7.79 | `f258fe0` | `AppErrorBoundary` en `<main>`, `useEffect` de eventos globales en `App.tsx` sin re-registro, tres avisos de error pasan a `tryAgain()`, portada clicable como `<button>`, `<main>` en instalación, `var(--app-font)` en la Mesa y `--sp-*` en `KeyboardHelp`/selector de fecha, `404.html` con tema guardado y tokens de `DESIGN.md`, y aire lateral en `<mark>` (`a5b7c78`). En paralelo, pasarela endurecida: IP de Cloud Run en `X-Forwarded-For`, caché binaria con `304` sin re-descargar, `Vary: Origin`, streaming acotado y `SIGTERM` (`dcd190b`) |
 | 0.7.78 | `d976199` | En Android, Atrás cierra menús, hojas, diálogos y el Subliñador sin enseñar una imagen vieja de la página; un toque en el borde del visor ya no esconde los controles ([informe](auditorias/2026-12-22-ir-y-volver.md)) (`58a5789`) |
 | 0.7.77 | `ad62bf3` | Una sola forma de ir y volver, sin pasar por negro ni animar dos veces el gesto de Atrás; toda miniatura que abre el visor viaja; avisos en su sitio; el borde del visor ya no pasa página ([informe](auditorias/2026-12-22-ir-y-volver.md)) (`5af64bc`) |
 | 0.7.76 | `a1ced85` | Los hallazgos del [audit de la 0.7.75](auditorias/2026-12-22-impeccable-audit-0.7.75.md), menos A7: marco de selección entero y fila entera al seleccionar en Gardados, títulos que crecen con la letra del teléfono, aviso de vídeo sin cortes y foco fuera de la cabecera (`bf8092e`) |
