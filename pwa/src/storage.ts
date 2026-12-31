@@ -75,7 +75,7 @@ function records(p:Preferences,key='fav_json'):Record<string,any>[]{const value=
 function mapping(p:Preferences,key:string):Record<string,any>{const v=prefJson(p,key,{});if(!v||typeof v!=='object'||Array.isArray(v))throw Error(tr('O arquivo contén datos ilexibles. Consérvanse sen cambios.','El archivo contiene datos ilegibles. Se conservan sin cambios.'));return v}
 function noteMap(p:Preferences):Record<string,string>{const n=mapping(p,'notes_json');if(Object.values(n).some(v=>typeof v!=='string'))throw Error(tr('Non se poden ler as Notas de referencia. Os datos consérvanse.','No se pueden leer las Notas de referencia. Los datos se conservan.'));return n}
 /** A folder list, or one folder written as plain text. A name that starts with «[» (as «[Vigo] fotos») is a name, not a broken list. */
-function names(raw:any):string[]{if(Array.isArray(raw)&&raw.every(v=>typeof v==='string'))return raw;if(typeof raw!=='string')return [];if(raw.startsWith('['))try{const list=JSON.parse(raw);if(Array.isArray(list))return names(list)}catch{/* a plain name */}return raw?[raw]:[]}
+function names(raw:unknown):string[]{if(Array.isArray(raw)&&raw.every(v=>typeof v==='string'))return raw;if(typeof raw!=='string')return [];if(raw.startsWith('['))try{const list:unknown=JSON.parse(raw);if(Array.isArray(list))return names(list)}catch{/* a plain name */}return raw?[raw]:[]}
 const text=(p:Preferences,k:string)=>p[k]?.type==='STRING'?p[k].values[0]:undefined
 function passages(value:unknown):Passage[]|undefined{
  if(!Array.isArray(value))return

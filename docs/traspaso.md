@@ -2,7 +2,7 @@
 
 **Este es el único sitio donde se apuntan la versión publicada, sus SHA y el respaldo.** Los demás documentos enlazan aquí. Lo más reciente, arriba.
 
-- PWA publicada: **0.7.80** (31 dic 2026). Compilación `01511f2`. Respaldo: `respaldo/0.7.79-f258fe0` (0.7.79). Regeneradas `screenshots/2-resultados.jpg` y `3-visor.jpg` (800×1776 JPEG) sobre la `0.7.79` en vivo, con el texto actual («cargadas», `<mark>` con aire) y la Mesa de traballo (`Subliñador` y `Estoxo`). Unitarias 130/130 y `publicada.spec.mjs` 44/44 en Chrome de Mac; verificada `gdpAppVersion="0.7.80"` y las dos capturas `HTTP 200` en GitHub Pages. Sin probar en un teléfono físico.
+- PWA publicada: **0.7.81** (31 dic 2026). Compilación `08752cd`. Respaldo: `respaldo/0.7.80-01511f2` (0.7.80). Consolidados los micro-chunks de la compilación web con Rollup/Vite (`61 → 26` JS en `assets/`, `0` micro-chunks `<1 KB`, `23 → 1` JS inicial, `53 → 26` entradas en `startup` de `sw.js`, `839,8 KB → 812,6 KB`). Unitarias 130/130, `publicada.spec.mjs` 44/44 y 7 baterías principales 106/106 en Chrome de Mac; verificada `gdpAppVersion="0.7.81"` en GitHub Pages. Sin probar en un teléfono físico.
 - Servidor: Google Cloud Run, servicio `gdpeto-api` (`europe-southwest1`), código en [`gateway/`](../gateway/). La pasarela anterior de Apps Script está retirada.
 - Sin encargos abiertos anteriores al 19 dic 2026: lo pendiente de informes más antiguos es histórico.
 
@@ -12,6 +12,7 @@ El respaldo de una versión es el SHA de su compilación. Para volver a ella: [r
 
 | Versión | Compilación | Qué cambió |
 |---|---|---|
+| 0.7.81 | `08752cd` | Compilación web consolidada con Rollup/Vite (`experimentalMinChunkSize: 3000`): de 61 a 26 ficheros JS, 0 micro-chunks `<1 KB`, 1 único JS de arranque para Inicio y `sw.js` reducido de 53 a 26 entradas de precaché (`3036632`) |
 | 0.7.80 | `01511f2` | Capturas del manifiesto `2-resultados.jpg` y `3-visor.jpg` regeneradas a 800×1776 sobre la app actual (texto «cargadas», `<mark>` con aire y Mesa de traballo en el visor) (`cc3fc08`) |
 | 0.7.79 | `f258fe0` | `AppErrorBoundary` en `<main>`, `useEffect` de eventos globales en `App.tsx` sin re-registro, tres avisos de error pasan a `tryAgain()`, portada clicable como `<button>`, `<main>` en instalación, `var(--app-font)` en la Mesa y `--sp-*` en `KeyboardHelp`/selector de fecha, `404.html` con tema guardado y tokens de `DESIGN.md`, y aire lateral en `<mark>` (`a5b7c78`). En paralelo, pasarela endurecida: IP de Cloud Run en `X-Forwarded-For`, caché binaria con `304` sin re-descargar, `Vary: Origin`, streaming acotado y `SIGTERM` (`dcd190b`) |
 | 0.7.78 | `d976199` | En Android, Atrás cierra menús, hojas, diálogos y el Subliñador sin enseñar una imagen vieja de la página; un toque en el borde del visor ya no esconde los controles ([informe](auditorias/2026-12-22-ir-y-volver.md)) (`58a5789`) |

@@ -1,4 +1,4 @@
-import {copyReference,reference} from './citation'
+import {copyReference} from './citation'
 import {EASE,motionDuration} from './motion';
 import {fullscreenSupported,enterFullscreen,exitFullscreen} from './Fullscreen'
 import {ViewerPosition} from './ViewerPosition';
@@ -10,7 +10,7 @@ import {Info} from 'lucide-react';
 import {Suspense,lazy,useMemo,useEffect,useLayoutEffect,useRef,useState} from 'react';
 import type React from 'react';
 import type {Hit} from './types';
-import {api,BASE,errorText,keyOf,original,thumb} from './api';
+import {api,errorText,keyOf,original,thumb} from './api';
 import {Status,ShellIcon,MaterialIcon,actionsHintDone,whenSettled} from './components';
 import {store,hitKey,type ArchiveSnapshot} from './storage';
 import {NoteEditor} from './NoteEditor';
@@ -25,10 +25,10 @@ import {hintedPages} from './pageHints';
 import {DocumentSearch,SearchBack} from './DocumentSearch';
 import {pageKey,cachedPage,cachedThumbnail,rememberThumbnail,rememberRatio,ratioHint,forgetPage,loadPage,preloadPage,readingDirection,setReadingDirection,TOO_LARGE,type PageImage} from './pageImages';
 import {publicationIdentity,longDate} from './publication';
-import {cachedWork,knownLabel,rememberWork,pageName,pageNumber,printedLabel,workAhead,workForSearch} from './works';
+import {cachedWork,knownLabel,rememberWork,pageName,printedLabel,workAhead,type WorkInfo} from './works';
 import {todayLine,todayLineVisible} from './OnThisDay';
 import {loadMarks,loadText,NO_MARKS,type Page} from './pageData';
-import {adminKey,cachedRecos,draftFor,recoKey,type Zone} from './recoData';
+import {cachedRecos,draftFor,recoKey,type Zone} from './recoData';
 import {Loupe} from './Loupe';
 import {noteVisit} from './readingHistory';
 /* Overdrive A loads on first use: it is not part of opening a page. */
@@ -36,57 +36,24 @@ import type {PdfText} from './PdfReader';
 const PdfReader=lazy(()=>import('./PdfReader'));
 const Clipping=lazy(()=>import('./Clipping').then(m=>({default:m.Clipping})));
 import {GuideCard,ZoneDrawLayer,ZoneMarks,ZonePanel,addToRecoFolder,saveZones,zoneTarget} from './Recomendacions';
+import {whereOnPage,readAhead,primeOpen} from './viewerHelpers';
+import {Miniature,ViewerEstoxoSheet,ViewerActionsSheet,ViewerTextSheet} from './ViewerSheets';
+export {readAhead,primeOpen};
 
-// A zoom chosen by a tap or a match moves the page in one continuous motion from where it was
-// to where it lands (FLIP on transform), never in a single frame. Size and scroll are already
-// final underneath, so a finger landing mid-way just finishes it; no motion with the keyboard
-// or with reduced motion.
-// `gentle` is the guided arrival at a recommendation's zone: a critically-damped spring with a
-// 400 ms response lets the eye follow the page without the old 900 ms wait. Its settle time adapts to distance.
 function settleZoom(element:HTMLElement,before:DOMRect,gentle=false){
-  if(keyboardInput()||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
-  const after=element.getBoundingClientRect();if(!after.width)return;
-  const s=before.width/after.width,dx=before.left-after.left,dy=before.top-after.top;
-  if(Math.abs(s-1)<.01&&Math.abs(dx)<1&&Math.abs(dy)<1)return;
-  element.getAnimations({subtree:true}).forEach(a=>a.cancel());
-  // The page's contents move, never its box: a scaled box shrinks what the viewer can scroll, the
-  // browser clamps the scroll, and the page dropped ~90 px before growing (30 nov).
-  for(const child of Array.from(element.children)){
-   // The marks are an <svg>, which has no offsetLeft: its origin is measured from its box, or it scaled about its own centre and slid off the page.
-   const origin=child instanceof HTMLElement?`${-child.offsetLeft}px ${-child.offsetTop}px`:(box=>`${after.left+element.clientLeft-box.left}px ${after.top+element.clientTop-box.top}px`)(child.getBoundingClientRect());
-   if(gentle){
-    const travel=Math.max(1,Math.abs(dx),Math.abs(dy),Math.abs((s-1)*after.width),Math.abs((s-1)*after.height));
-    const {values,duration}=springFrames(0,travel,0,{damping:1,response:.4});
-    child.animate(values.map(value=>{const p=Math.max(0,Math.min(1,value/travel)),left=1-p;return {transformOrigin:origin,transform:`translate(${dx*left}px,${dy*left}px) scale(${1+(s-1)*left})`}}),{duration,easing:'linear'});
-   }else child.animate([{transformOrigin:origin,transform:`translate(${dx}px,${dy}px) scale(${s})`},{transformOrigin:origin,transform:'none'}],{duration:300,easing:'cubic-bezier(.32,.72,0,1)'});
-  }
-}
-/** The address of this page in the app itself: whoever receives it opens GdPeto on the same page. */
-function appLink(){const route=new URLSearchParams(location.hash.slice(1));route.delete('quiet');return location.origin+location.pathname+'#'+route}
-/** Audit 9 dec: the screen reader hears where the hit is, not only «1 de 4»: thirds of the page, as a reader would point. */
-function whereOnPage(b?:{left:number;top:number;width:number;height:number},size?:[number,number]){
- if(!b||!size||!size[0]||!size[1])return '';
- const cy=(b.top+b.height/2)/size[1],cx=(b.left+b.width/2)/size[0];
- const v=cy<1/3?['arriba','arriba']:cy<2/3?['no medio','en el medio']:['abaixo','abajo'],h=cx<1/3?['á esquerda','a la izquierda']:cx<2/3?['no centro','en el centro']:['á dereita','a la derecha'];
- return tr(`${v[0]}, ${h[0]}`,`${v[1]}, ${h[1]}`);
-}
-/**
- * While the results are on screen, only the first document's page index is asked for.
- * A plate, or the marks of a page nobody has opened, takes the line from the miniatures
- * and from the page that is actually opened. That page starts in the tap, once.
- */
-/** Starts the first document's page index; returns it while it is still on its way, so Results can hold that number's place. */
-export function readAhead(hits:Hit[]):Promise<unknown>|undefined{
- if(holdBackground()||!hits[0])return;
- if(cachedWork(hits[0].path)?.pages?.length)return;
- return workForSearch(hits[0].path).catch(()=>{});
-}
-/** The result under the finger: its page, its index and its marks, started in the tap and shared with the viewer. */
-export function primeOpen(hit:Hit,query:string){
- if(holdBackground())return;
- void workForSearch(hit.path).catch(()=>{});
- if(query.trim())loadMarks(hit.path,hit.position,hit.imageId||undefined,query).catch(()=>{});
- if(hit.imageId)preloadPage(hit.path,hit.position,hit.imageId).catch(()=>{});
+ if(keyboardInput()||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ const after=element.getBoundingClientRect();if(!after.width)return;
+ const s=before.width/after.width,dx=before.left-after.left,dy=before.top-after.top;
+ if(Math.abs(s-1)<.01&&Math.abs(dx)<1&&Math.abs(dy)<1)return;
+ element.getAnimations({subtree:true}).forEach(a=>a.cancel());
+ for(const child of Array.from(element.children)){
+  const origin=child instanceof HTMLElement?`${-child.offsetLeft}px ${-child.offsetTop}px`:(box=>`${after.left+element.clientLeft-box.left}px ${after.top+element.clientTop-box.top}px`)(child.getBoundingClientRect());
+  if(gentle){
+   const travel=Math.max(1,Math.abs(dx),Math.abs(dy),Math.abs((s-1)*after.width),Math.abs((s-1)*after.height));
+   const {values,duration}=springFrames(0,travel,0,{damping:1,response:.4});
+   child.animate(values.map(value=>{const p=Math.max(0,Math.min(1,value/travel)),left=1-p;return {transformOrigin:origin,transform:`translate(${dx*left}px,${dy*left}px) scale(${1+(s-1)*left})`}}),{duration,easing:'linear'});
+  }else child.animate([{transformOrigin:origin,transform:`translate(${dx}px,${dy}px) scale(${s})`},{transformOrigin:origin,transform:'none'}],{duration:300,easing:'cubic-bezier(.32,.72,0,1)'});
+ }
 }
 const Passages=lazy(()=>import('./Passages'))
 export default function Viewer({onMedia,onDay,archiveRef,hit,onBack,onChange,quiet=false,onQuiet=()=>{},guide,onShowFolder}:{onMedia:(kind:string)=>void;onDay:(date:string)=>void;archiveRef:React.RefObject<ArchiveSnapshot|undefined>;onShowFolder?:(folder:string)=>void;hit:Hit;onBack:()=>void;onChange:(hit:Hit)=>void;quiet?:boolean;onQuiet?:(quiet:boolean)=>void;guide?:string}){
@@ -96,7 +63,7 @@ export default function Viewer({onMedia,onDay,archiveRef,hit,onBack,onChange,qui
  const isOrigin=(position:number,id?:string|null)=>id&&origin.current.imageId?id===origin.current.imageId:position===origin.current.position;
  const [CropFrame,setFrame]=useState<typeof import('./CropFrame').CropFrame>()
  const [kit,setKit]=useState(false),[manual,setManual]=useState(''),[fit,setFit]=useState(0)
- const [clip,setClip]=useState<{blob:Blob;from:DOMRect|null}|null>(null),[cropping,setCropping]=useState(false),[crop,setCrop]=useState<CropNorm|null>(null),[retryCrop,setRetryCrop]=useState(false);const [work,setWork]=useState<any>(),[pageData,setPage]=useState<(Page&{identity:string})>(),[error,setError]=useState(''),[loading,setLoading]=useState(true),[slow,setSlow]=useState(false),[query,setQuery]=useState(hit.savedQuery||''),[applied,setApplied]=useState(hit.offerQuery?'':hit.savedQuery||''),[editor,setEditor]=useState<'document'|'page'>(),[actions,setActions]=useState(false),[note,setNote]=useState(false),[folders,setFolders]=useState<Hit|null>(null),[text,setText]=useState(false),[info,setInfo]=useState(false),[help,setHelp]=useState(false),[download,setDownload]=useState(false),[busy,setBusy]=useState(false),[message,setMessage]=useState(''),[offer,setOffer]=useState(false),[goTo,setGoTo]=useState(false),[retryDownload,setRetryDownload]=useState<'JPEG'|'PDF'>(),[goText,setGoText]=useState(''),[snackId,setSnackId]=useState(0),[zoom,setZoom]=useState(1),[natural,setNatural]=useState<[number,number]>(()=>ratioHint(hit.path,hit.imageId||undefined)||[1,1]),[selected,setSelected]=useState(0),[marks,setMarks]=useState(true),[snapshot,setSnapshot]=useState<ArchiveSnapshot>(),[workRetry,setWorkRetry]=useState(0),[workError,setWorkError]=useState(''),[pageError,setPageError]=useState(''),[imageError,setImageError]=useState('');
+ const [clip,setClip]=useState<{blob:Blob;from:DOMRect|null}|null>(null),[cropping,setCropping]=useState(false),[crop,setCrop]=useState<CropNorm|null>(null),[retryCrop,setRetryCrop]=useState(false);const [work,setWork]=useState<WorkInfo>(),[pageData,setPage]=useState<(Page&{identity:string})>(),[error,setError]=useState(''),[loading,setLoading]=useState(true),[slow,setSlow]=useState(false),[query,setQuery]=useState(hit.savedQuery||''),[applied,setApplied]=useState(hit.offerQuery?'':hit.savedQuery||''),[editor,setEditor]=useState<'document'|'page'>(),[actions,setActions]=useState(false),[note,setNote]=useState(false),[folders,setFolders]=useState<Hit|null>(null),[text,setText]=useState(false),[info,setInfo]=useState(false),[help,setHelp]=useState(false),[download,setDownload]=useState(false),[busy,setBusy]=useState(false),[message,setMessage]=useState(''),[offer,setOffer]=useState(false),[goTo,setGoTo]=useState(false),[retryDownload,setRetryDownload]=useState<'JPEG'|'PDF'>(),[goText,setGoText]=useState(''),[snackId,setSnackId]=useState(0),[zoom,setZoom]=useState(1),[natural,setNatural]=useState<[number,number]>(()=>ratioHint(hit.path,hit.imageId||undefined)||[1,1]),[selected,setSelected]=useState(0),[marks,setMarks]=useState(true),[snapshot,setSnapshot]=useState<ArchiveSnapshot>(),[workRetry,setWorkRetry]=useState(0),[workError,setWorkError]=useState(''),[pageError,setPageError]=useState(''),[imageError,setImageError]=useState('');
  const viewport=useRef<HTMLDivElement>(null),cropBarRef=useRef<HTMLDivElement>(null),pointers=useRef(new Map<number,{x:number;y:number}>()),gesture=useRef<{x:number;y:number;left:number;top:number;distance?:number;zoom:number;anchor?:{x:number;y:number};viewLeft?:number;viewTop?:number;moved?:boolean;multi?:boolean}>({x:0,y:0,left:0,top:0,zoom:1});
  // The zoom a pinch is at right now; it reaches state when the pinch ends.
  const zoomLive=useRef(1);
@@ -154,7 +121,7 @@ export default function Viewer({onMedia,onDay,archiveRef,hit,onBack,onChange,qui
   if(e.key==='t'||e.key==='T'){e.preventDefault();setText(true);return}
   if(e.key==='n'||e.key==='N'){if(count>1){e.preventDefault();goMatch(true)}return}
   if(e.key==='p'||e.key==='P'){if(count>1){e.preventDefault();goMatch(false)}return}
-  const i=pages.findIndex((p:any)=>p.position===hit.position);
+  const i=pages.findIndex(p=>p.position===hit.position);
   if(e.key==='/'){e.preventDefault();findDocument();return}
   if(searching||zoom>1.02)return;
   if(e.key==='ArrowRight'||e.key==='PageDown'){if(canQueue(1)){e.preventDefault();setQueued(1)}else if(i>=0&&i<pages.length-1){e.preventDefault();void turnTo(pages[i+1].position)}}
@@ -205,8 +172,8 @@ export default function Viewer({onMedia,onDay,archiveRef,hit,onBack,onChange,qui
  useEffect(()=>{if(work?.path===hit.path&&pdfOnly&&!hit.pdfPage)onChange({...hit,position:1,pdfPage:1,label:undefined,imageId:pages[0]?.imageId,provisional:false})},[pdfOnly,hit.pdfPage]);
  // ViewerScreen: the image a result names is the page the user asked for. When the page index
  // gives it another number, the number is corrected, never the image (433 → 435).
- const seedPage=hit.imageId?pages.find((p:any)=>p.imageId===hit.imageId):undefined;
- const imageId=seedPage?hit.imageId:pages.find((p:any)=>p.position===hit.position)?.imageId||hit.imageId;
+ const seedPage=hit.imageId?pages.find(p=>p.imageId===hit.imageId):undefined;
+ const imageId=(seedPage?hit.imageId:pages.find(p=>p.position===hit.position)?.imageId||hit.imageId)||undefined;
  useEffect(()=>{if(!media&&seedPage&&(seedPage.position!==hit.position||hit.provisional||(!hit.label&&!!printedLabel(seedPage.label)))){if(isOrigin(hit.position,hit.imageId))origin.current.position=seedPage.position;onChange({...hit,position:seedPage.position,label:seedPage.label??hit.label??null,provisional:false,savedQuery:applied||(hit.offerQuery?hit.savedQuery:'')})}},[seedPage?.position,seedPage?.label,hit.provisional,hit.label]);
  // The page image comes decoded from memory when it was read ahead or seen a moment ago;
  // otherwise it is downloaded once and kept, so turning back is instant.
@@ -307,7 +274,7 @@ export default function Viewer({onMedia,onDay,archiveRef,hit,onBack,onChange,qui
   const unsubscribe=store.subscribe(()=>void refresh());
   return ()=>{revision++;unsubscribe()};
  },[archiveRef]);
- useEffect(()=>{const controller=new AbortController();const known=cachedWork(hit.path);setWork((previous:any)=>previous?.path===hit.path?previous:known?{...known,path:hit.path}:undefined);setWorkError('');if(known)return()=>controller.abort();// ViewerScreen: Galiciana sometimes fails the first request of a session, so the page
+ useEffect(()=>{const controller=new AbortController();const known=cachedWork(hit.path);setWork(previous=>previous?.path===hit.path?previous:known?{...known,path:hit.path}:undefined);setWorkError('');if(known)return()=>controller.abort();// ViewerScreen: Galiciana sometimes fails the first request of a session, so the page
  // index is asked again twice (after 0.7 s and 1.4 s) before giving up.
  void (async()=>{for(let attempt=0;;attempt++){try{const w=await ((attempt===0&&workAhead.get(hit.path))||api('work?path='+hit.path,undefined,controller.signal));if(!Array.isArray(w.pages)||!w.pages.length)throw Error('No page index');return w}catch(e){if(controller.signal.aborted||attempt>=2)throw e;await new Promise(r=>setTimeout(r,700*(attempt+1)))}}})().then(w=>{if(controller.signal.aborted)return;rememberWork(hit.path,w);void store.settleWork(hit.path,w.pages).catch(()=>{});setWork({...w,path:hit.path})}).catch(()=>{if(!controller.signal.aborted)setWorkError(tr('Non se puido consultar o índice de páxinas. Podes seguir lendo esta imaxe. Téntao de novo para recuperar a navegación.','No se pudo consultar el índice de páginas. Puedes seguir leyendo esta imagen. Reintenta para recuperar la navegación.'))});return()=>controller.abort()},[hit.path,workRetry]);
  useEffect(()=>{setZoom(1);setSelected(0);setPage(undefined);{const hint=displayed?[displayed.width,displayed.height] as [number,number]:ratioHint(hit.path,imageId||undefined);if(hint)setNatural(hint)};viewport.current?.scrollTo(0,0);void store.rememberReading(hit).catch(e=>setError(errorText(e)))},[hit.path,hit.position,hit.pdfPage]);
@@ -407,18 +374,18 @@ export default function Viewer({onMedia,onDay,archiveRef,hit,onBack,onChange,qui
  function turnTo(target:number|undefined,from=0,velocity=0,term=applied){
   if(target===undefined||target===hit.position)return;
   if(!searching)setSeek(undefined);
-  const p=pages.find((x:any)=>x.position===target);if(!p)return;
+  const p=pages.find(x=>x.position===target);if(!p)return;
   const dir=target>hit.position?1:-1,live=catchPage();setReadingDirection(dir);
   if(reduceMotion||keyboardInput()||!displayed||zoomLive.current>1.02){setTurn(null);setDragX(0);change(target,term);return}
   // A turn can be interrupted: the next one starts from where the arriving page is right now.
   setTurn({id:++turnId.current,dir,from:turn?live:from,page:displayed,width:pageWidth(displayed.width,displayed.height),velocity});setDragX(0);change(target,term);
- }const matches=page?.alto?.matches||[],count=matches.length;const savedRow=snapshot?.hits.find(h=>keyOf(h)===keyOf(fullHit)),saved=!!savedRow,inFolders=!!snapshot?.folderMap[keyOf(fullHit)]?.length,savedNote=!!savedRow?.note;const index=pages.findIndex((p:any)=>p.position===hit.position);
+ }const matches=page?.alto?.matches||[],count=matches.length;const savedRow=snapshot?.hits.find(h=>keyOf(h)===keyOf(fullHit)),saved=!!savedRow,inFolders=!!snapshot?.folderMap[keyOf(fullHit)]?.length,savedNote=!!savedRow?.note;const index=pages.findIndex(p=>p.position===hit.position);
  function editPassages(start:boolean){
   setPassagesLoading(start)
   if(start){setInkSession(true);setActions(false);setEditor(undefined);dismissZoomHint();setGuideOpen(false);guideTimer.current()}
   setPersonal(start)
  }
- function change(position:number,term=applied){setPersonal(false);setInkSession(false);setPassagesLoading(false);const p=pages.find((p:any)=>p.position===position);if(p)onChange({...hit,passages:undefined,imageId:p.imageId,position,label:p.label??null,provisional:false,snippets:isOrigin(position,p.imageId)?origin.current.snippets:[],savedQuery:term||(!dismissedOffer&&hit.offerQuery?hit.savedQuery:'')})}
+ function change(position:number,term=applied){setPersonal(false);setInkSession(false);setPassagesLoading(false);const p=pages.find(p=>p.position===position);if(p)onChange({...hit,passages:undefined,imageId:p.imageId,position,label:p.label??null,provisional:false,snippets:isOrigin(position,p.imageId)?origin.current.snippets:[],savedQuery:term||(!dismissedOffer&&hit.offerQuery?hit.savedQuery:'')})}
  // ViewerGeometry.focusPageMatch: same fit/zoom rule; browser scroll limits constrain offsets.
  function goMatch(forward:boolean){focusMatch(forward?selected+1:selected-1)}
  useEffect(()=>{
@@ -605,7 +572,7 @@ export default function Viewer({onMedia,onDay,archiveRef,hit,onBack,onChange,qui
   ?tr(`Páx. ${capsulePrinted} · ${hit.position}/${pageTotal}`,`Pág. ${capsulePrinted} · ${hit.position}/${pageTotal}`)
   :tr(`Páx. ${hit.position} / ${pageTotal}`,`Pág. ${hit.position} / ${pageTotal}`);
  // 17 dec (critique F1): «Ir á páxina» takes the printed number when the work has it; otherwise the image's.
- const printedHit=goText?pages.find((p:any)=>printedLabel(p.label)===goText)?.position:undefined,wanted=printedHit??Number(goText),goValid=!!goText&&Number.isInteger(wanted)&&wanted>=1&&wanted<=pages.length,anyPrinted=pages.some((p:any)=>printedLabel(p.label)&&printedLabel(p.label)!==String(p.position));
+ const printedHit=goText?pages.find(p=>printedLabel(p.label)===goText)?.position:undefined,wanted=printedHit??Number(goText),goValid=!!goText&&Number.isInteger(wanted)&&wanted>=1&&wanted<=pages.length,anyPrinted=pages.some(p=>printedLabel(p.label)&&printedLabel(p.label)!==String(p.position));
  const cropPinch=useRef<{distance:number;zoom:number;anchor:{x:number;y:number};viewLeft:number;viewTop:number}|null>(null);
  function cropFocus(){
   const area=viewport.current,img=imgRef.current;
@@ -723,39 +690,13 @@ export default function Viewer({onMedia,onDay,archiveRef,hit,onBack,onChange,qui
  {!searching&&!pdfOnly&&!applied&&!dismissedOffer&&hit.offerQuery&&hit.savedQuery&&!noText&&<div className="match-scope"><span className="match-scope-note">{hit.savedQuery}</span><button type="button" className="text-button" onClick={()=>{applyLocal(hit.savedQuery!)}}>Localizar</button></div>}{/* iPhone captures (12 dec): a one-page document without a search has nothing to turn or count: no «1 / 1» capsule. */!searching&&!pdfOnly&&(pages.length!==1)&&<footer className="viewer-footer" aria-label={desk}><div className="desk-nav"><span className={'desk-name'+(personal?' drawing-hint':'')} aria-hidden={personal||undefined}>{personal?drawHint:desk}</span><button className={'icon-button'+(queued<0?' queued':'')} onClick={()=>{if(canQueue(-1))setQueued(-1);else void turnTo(pages[index-1]?.position)}} disabled={personal||(indexPending?!canQueue(-1):index<=0)} aria-label={'Anterior'}>{actionIcon('chevron_left')}</button><button type="button" className={'text-button viewer-page-count'+(indexPending?' pending':'')} disabled={personal||pages.length<=1} title={pages.length>1?tr('Ir á páxina','Ir a la página'):undefined} style={pages.length>1?{textDecoration:'underline',textDecorationColor:'var(--outline)',textUnderlineOffset:'4px'}:undefined} onClick={()=>{setGoText('');setGoTo(true)}} aria-label={capsulePrinted?tr(`${capsuleText}, ir á páxina`,`${capsuleText}, ir a la página`):tr(`Imaxe ${hit.position} de ${pageTotal}, ir á páxina`,`Imagen ${hit.position} de ${pageTotal}, ir a la página`)}
  aria-description={printedDescription}>{folio||tr(`Imaxe ${hit.position}`,`Imagen ${hit.position}`)}</button><button className={'icon-button'+(queued>0?' queued':'')} disabled={personal||(indexPending?false:index<0||index>=pages.length-1)} onClick={()=>{if(canQueue(1))setQueued(1);else void turnTo(pages[index+1]?.position)}} aria-label={tr('Seguinte','Siguiente')}>{actionIcon('chevron_right')}</button></div>{localButton}{tools}</footer>}
  {!searching&&!pdfOnly&&pages.length===1&&<div className="single-tools"><span className={'desk-name'+(personal?' drawing-hint':'')} aria-hidden={personal||undefined}>{personal?drawHint:desk}</span>{localButton}{tools}</div>}</>}</div>
- {kit&&<BottomSheet label={kitName} onClose={()=>setKit(false)}>{close=><div className="estoxo">
- <div className="estoxo-head"><h2>{kitName}</h2><button className="icon-button" aria-label={tr('Pechar','Cerrar')} onClick={close}>{actionIcon('close')}</button></div>
- <div className="estoxo-grid">
- <button className={'viewer-action-tile'+(hasInk?' ink':'')} disabled={!canInk} onClick={highlight}>{actionIcon('edit',false)}<span>{penName}</span></button>
- <button type="button" className={'viewer-action-tile'+(savedNote?' on':'')} onClick={e=>{kitHandoff(e.currentTarget);setKit(false);setNote(true)}} aria-label={'Nota de referencia'}>{/* 13 dec F13: the same Nota icon as in the results. */actionIcon('notes',false)}<span>{'Nota'}</span></button><button type="button" className={'viewer-action-tile'+(inFolders?' on':'')} onClick={e=>{kitHandoff(e.currentTarget);setKit(false);setFolders(fullHit)}} aria-label={inFolders?tr('Cartafol: organizar (xa está nun cartafol)','Carpeta: organizar (ya está en una carpeta)'):tr('Cartafol: organizar en cartafoles','Carpeta: organizar en carpetas')}>{actionIcon('folder',inFolders)/* 9 dec: the state is the filled folder too, not only the tile colour */}<span>{tr('Cartafol','Carpeta')}</span></button>
- <button className="viewer-action-tile" aria-label="Recortar fragmento" disabled={!canInk} onClick={()=>{setKit(false);startCrop()}}>{actionIcon('crop')}<span>Recortar</span></button>
- <button className="viewer-action-tile" onClick={copySource}>{actionIcon('content_copy')}<span>Copiar referencia</span></button>
- <button className="viewer-action-tile" onClick={e=>{kitHandoff(e.currentTarget);setKit(false);setText(true)}}>{actionIcon('text_snippet')}<span>{tr('Ler texto','Leer texto')}</span></button>
- <button className="viewer-action-tile" disabled={busy||!canInk} aria-label={tr('Descargar páxina','Descargar página')} onClick={()=>{setKit(false);if(pdfOnly)void runDownload('PDF');else setDownload(true)}}>{actionIcon('download')}<span>Descargar</span></button>
- <button type="button" className="viewer-action-tile" onClick={()=>{setKit(false);if(!navigator.share){void copyText(appLink());return}void navigator.share({title:`${hit.title}, ${pageName({...fullHit,label:pdfOnly?fullHit.label:printedOf(hit.position)??printedLabel(hit.label)})}`,text:reference(sourceHit),url:appLink()}).catch(error=>{if(error?.name==='AbortError')return;void Promise.resolve().then(()=>navigator.clipboard.writeText(`${reference(sourceHit)}\n${appLink()}`)).then(()=>notify(tr('Non se puido compartir. Ligazón e referencia copiadas.','No se pudo compartir. Enlace y referencia copiados.'))).catch(()=>notify(tr('Non se puido compartir. Podes copiar a referencia desde a nota.','No se pudo compartir. Puedes copiar la referencia desde la nota.')))})}} aria-label={tr('Compartir páxina','Compartir página')} aria-description={typeof navigator.share!=='function'?tr('Copia a ligazón','Copia el enlace'):undefined}>{actionIcon('share')}<span>{'Compartir'}</span></button>
- <button className="viewer-action-tile" disabled={!canInk} onClick={()=>{setKit(false);if(pdfOnly)setFit(n=>n+1);else zoomTo(1)}}>{actionIcon('crop_free',false)}<span>{tr('Axustar','Ajustar')}</span></button>
- {hasInk?<button type="button" className={'viewer-action-tile'+(marksHidden?'':' on')} aria-pressed={!marksHidden} onClick={()=>{setKit(false);setMarksHidden(v=>!v)}} aria-label={tr('Amosar os meus subliñados','Mostrar mis subrayados')}>{actionIcon('visibility',!marksHidden)}<span>{marksHidden?tr('Subliñados ocultos','Subrayados ocultos'):tr('Subliñados á vista','Subrayados a la vista')}</span></button>:null}
- </div>
- {!canInk&&<p role="status">{tr('As ferramentas de imaxe precisan que cargue a páxina.','Las herramientas de imagen necesitan que cargue la página.')}</p>}
- </div>}</BottomSheet>}
+ {kit&&<ViewerEstoxoSheet kitName={kitName} penName={penName} hit={hit} fullHit={fullHit} sourceHit={sourceHit} pdfOnly={pdfOnly} canInk={canInk} hasInk={hasInk} marksHidden={marksHidden} savedNote={savedNote} inFolders={inFolders} busy={busy} actionIcon={actionIcon} printedOf={printedOf} kitHandoff={kitHandoff} highlight={highlight} copySource={copySource} copyText={copyText} notify={notify} startCrop={startCrop} runDownload={runDownload} onClose={()=>setKit(false)} onOpenNote={()=>setNote(true)} onOpenFolders={()=>setFolders(fullHit)} onOpenText={()=>setText(true)} onOpenDownload={()=>setDownload(true)} onFit={()=>{if(pdfOnly)setFit(n=>n+1);else zoomTo(1)}} onToggleMarksHidden={()=>setMarksHidden(v=>!v)}/>}
  {manual&&<BottomSheet label="Copiar" onClose={()=>setManual('')}>{close=><div className="research-quote"><label>{tr('Selecciona o texto para copialo','Selecciona el texto para copiarlo')}<textarea readOnly rows={6} value={manual} onFocus={e=>e.target.select()}/></label><button className="text-button" onClick={close}>{tr('Pechar','Cerrar')}</button></div>}</BottomSheet>}
- {actions&&<BottomSheet label={tr('Lectura e fonte','Lectura y fuente')} onClose={()=>setActions(false)}>{close=><div className="viewer-actions">
- <div className="estoxo-head"><h2 className="viewer-actions-title">{tr('Lectura e fonte','Lectura y fuente')}</h2><button type="button" className="icon-button" aria-label={tr('Pechar','Cerrar')} onClick={close}>{actionIcon('close')}</button></div><Status error={saveError}/>
- {!pdfOnly&&<div className="viewer-quick-zoom" role="group" aria-label={tr('Ampliación','Ampliación')}><button className="icon-button" onClick={()=>zoomFromMenu(zoom/1.3)} disabled={zoom<=1} aria-label={tr('Afastar','Alejar')}>{actionIcon('zoom_out')}</button><button className="text-button" onClick={()=>zoomFromMenu(1)}>{tr('Axustar','Ajustar')}</button><button className="icon-button" onClick={()=>zoomFromMenu(zoom*1.3)} disabled={zoom>=8} aria-label={tr('Achegar','Acercar')}>{actionIcon('zoom_in')}</button><span>{Math.round(zoom*100)} %</span></div>}
- {pdfOnly&&<a className="viewer-action-tile" href={pdfUrl(pages[0]?.imageId||hit.imageId||undefined,hit.path)+(hit.pdfPage&&hit.pdfPage>1?`#page=${hit.pdfPage}`:'')} target="_blank" rel="noopener noreferrer" aria-label={tr('Abrir o PDF en Galiciana','Abrir el PDF en Galiciana')}>{actionIcon('open_in_new')}<span>{tr('Abrir PDF orixinal','Abrir PDF original')}</span></a>}
- {(fullscreenSupported()||document.fullscreenElement)&&<button className="destination" onClick={()=>{setActions(false);void(document.fullscreenElement?exitFullscreen():enterFullscreen())}}><span className="viewer-action-icon">{actionIcon(document.fullscreenElement?'fullscreen_exit':'fullscreen')}</span><span><strong>{document.fullscreenElement?tr('Saír de pantalla completa','Salir de pantalla completa'):'Pantalla completa'}</strong></span></button>}
- {adminKey()&&!pdfOnly&&<button className="destination" onClick={startMarking}><span className="viewer-action-icon">{actionIcon('crop_free',false)}</span><span><strong>{tr('Sinalar para Recomendacións','Señalar para Recomendaciones')}</strong><small>{tr('Marca zonas e comentarios. Só no modo admin.','Marca zonas y comentarios. Solo en modo admin.')}</small></span></button>}{count>0&&<label className="destination viewer-switch-row"><span className="viewer-action-icon">{actionIcon('visibility')}</span><span><strong>{tr('Amosar coincidencias','Mostrar coincidencias')}</strong><small>{tr('Apágao para ler o orixinal limpo; a busca segue aí','Apágalo para leer el original limpio; la búsqueda sigue ahí')}</small></span><input type="checkbox" role="switch" className="m3-switch" checked={marks} onChange={e=>setMarks(e.target.checked)}/></label>}{recoHere&&!!reco?.zones[zoneIndex]?.text&&<button className="destination" onClick={()=>{setGuideOpen(!guideOpen);setActions(false)}}><span className="viewer-action-icon">{actionIcon('notes')}</span><span><strong>{guideOpen?tr('Ocultar comentario','Ocultar comentario'):tr('Mostrar comentario','Mostrar comentario')}</strong></span></button>}<button className="destination" onClick={()=>setInfo(!info)} aria-expanded={info}><span className="viewer-action-icon">{actionIcon('info')}</span><span><strong>{tr('Datos da publicación','Datos de la publicación')}</strong><small>{info?'Ocultar información':tr('Título, páxina e fonte','Título, página y fuente')}</small></span></button><div className={'viewer-bibliography-wrap'+(info?' open':'')}><div><div className="viewer-bibliography"><p>{hit.title||tr('Título non dispoñible','Título no disponible')}</p><p>{tr('Numeración segundo Galiciana','Numeración según Galiciana')}: {pageName(sourceHit)}{(()=>{const label=pages.find((p:any)=>p.position===hit.position)?.label;return label&&!printedLabel(label)&&!/^P[áa][gx]\.?\s*\d+$/.test(label.trim())?` · ${label.trim().replace(/^\[(.*)\]$/,'$1')}`:''})()}</p><p>{tr('Fonte: Galiciana · Biblioteca Dixital de Galicia','Fuente: Galiciana · Biblioteca Dixital de Galicia')}</p><button className="text-button" onClick={copySource}>Copiar referencia</button></div></div></div>{!pdfOnly&&<a className="destination" href={original(fullHit)} target="_blank" rel="noopener noreferrer"><span className="viewer-action-icon">{actionIcon('open_in_new')}</span><span><strong>{tr('Abrir orixinal en Galiciana','Abrir original en Galiciana')}</strong><small>{tr('Ábrese no navegador','Se abre en el navegador')}</small></span></a>}{/* 20 dec: the gestures left Axustes and live here, where the page is read; the loupe goes first, the one a reader would not guess. */}{!pdfOnly&&<><button className="destination viewer-help-toggle" onClick={()=>setHelp(!help)} aria-expanded={help} aria-controls="viewer-help"><span className="viewer-action-icon">{actionIcon('help_outline',false)}</span><span><strong>{tr('Axuda','Ayuda')}</strong><small>{fineMouse?tr('Achegar e pasar de páxina','Acercar y pasar de página'):tr('Lupa de lectura, achegar e pasar de páxina','Lupa de lectura, acercar y pasar de página')}</small></span></button><div className={'viewer-bibliography-wrap'+(help?' open':'')} id="viewer-help"><div><dl className="viewer-help">{!fineMouse&&<><dt>{'Lupa de lectura'}</dt><dd>{tr('Mantén o dedo quedo sobre a páxina: unha lupa amplía o que tes debaixo e vai co dedo. Ao levantalo, desaparece.','Mantén el dedo quieto sobre la página: una lupa amplía lo que tienes debajo y sigue al dedo. Al levantarlo, desaparece.')}</dd></>}<dt>{tr('Achegar','Acercar')}</dt><dd>{fineMouse?tr('Ctrl e a roda do rato, ou as teclas + e −.','Ctrl y la rueda del ratón, o las teclas + y −.'):tr('Belisca ou toca dúas veces a páxina.','Pellizca o toca dos veces la página.')}</dd><dt>{tr('Pasar de páxina','Pasar de página')}</dt><dd>{fineMouse?tr('Frechas ← e →, co zoom no mínimo.','Flechas ← y →, con el zoom al mínimo.'):tr('Desliza o dedo cara aos lados, co zoom no mínimo.','Desliza el dedo hacia los lados, con el zoom al mínimo.')}</dd></dl></div></div></>}{!pdfOnly&&<details className="viewer-browser-controls folds"><summary>{tr('Outros controis de lectura','Otros controles de lectura')}<MaterialIcon name="expand_more"/></summary><div className="fold"><div><button className="text-button" onClick={()=>{setActions(false);onQuiet(true)}}>{tr('Lectura sen controis','Lectura sin controles')}</button><label>{tr('Ir á páxina','Ir a página')}<select value={hit.position} onChange={e=>{change(+e.target.value);setActions(false)}}>{pages.length?pages.map((p:any)=><option key={p.position} value={p.position}>{p.position} / {pages.length}</option>):<option>{hit.position}</option>}</select></label></div></div></details>}</div>}</BottomSheet>}
+ {actions&&<ViewerActionsSheet hit={hit} fullHit={fullHit} sourceHit={sourceHit} pages={pages} pdfOnly={pdfOnly} saveError={saveError} zoom={zoom} count={count} marks={marks} recoHere={recoHere} reco={reco} zoneIndex={zoneIndex} guideOpen={guideOpen} info={info} help={help} fineMouse={fineMouse} actionIcon={actionIcon} zoomFromMenu={zoomFromMenu} startMarking={startMarking} copySource={copySource} change={change} onQuiet={onQuiet} onToggleMarks={setMarks} onToggleGuide={()=>setGuideOpen(!guideOpen)} onToggleInfo={()=>setInfo(!info)} onToggleHelp={()=>setHelp(!help)} onClose={()=>setActions(false)}/>}
  {askRemove!==null&&<AlertDialog title={tr('Quitar a páxina e a súa nota?','¿Quitar la página y su nota?')} text={tr('A nota é parte da páxina: bórrase con ela.','La nota es parte de la página: se borra con ella.')} confirm={tr('Quitar as dúas','Quitar las dos')} danger onConfirm={()=>{const removed=askRemove;setAskRemove(null);void store.removeSaved([hitKey(removed)],true).then(()=>notify(tr('Páxina e nota quitadas','Página y nota quitadas'),{undo:true,page:removed})).catch(e=>setError(errorText(e)))}} onCancel={()=>setAskRemove(null)}/>}{note&&<NoteEditor hit={fullHit} onClose={()=>setNote(false)} onSaved={h=>{setNote(false);/* 14 dec: the Nota done first still leads to the cartafoles in one tap, as the vieira does. */notify(h.note?tr('Nota gardada','Nota guardada'):'Nota eliminada',{organize:true,page:h,note:true})}}/>}{folders&&<FolderSheet hit={folders} onClose={()=>setFolders(null)} onConfirmed={async f=>{await store.restoreSaved([folders]);actionsHintDone();notify(savedIn(f),{show:f.length===1?f[0]:undefined})}}/>}
- {text&&<BottomSheet label={tr(`Texto da páxina ${pageNumber(hit)}`,`Texto de la página ${pageNumber(hit)}`)} onClose={()=>setText(false)} tall>{close=><div className="viewer-text-sheet"><div className="viewer-text-head"><div><h2>{tr(`Texto da páxina ${pageNumber(hit)}`,`Texto de la página ${pageNumber(hit)}`)}</h2><p>{hit.title||'Documento'}</p></div><button type="button" className="icon-button" aria-label={tr('Pechar texto','Cerrar texto')} onClick={close}><MaterialIcon name="close"/></button></div>{!!textNow?.text&&<div className="viewer-text-copy"><button type="button" className="text-button" onClick={()=>void copyPageText()}><MaterialIcon name="content_copy" size={18}/>{'Copiar texto'}</button><span className="small muted" role="status">{copyState==='done'?'Texto copiado':copyState==='failed'?tr('Non se puido copiar. Podes seleccionar o texto.','No se pudo copiar. Puedes seleccionar el texto.'):' '}</span></div>}<hr/>{!textNow?<><div className="m3-linear-progress"/><p className="viewer-text-status">{tr('Cargando o texto…','Cargando texto…')}</p></>:textNow.failed?<><p className="viewer-text-status" role="alert">{tr('Non se puido cargar o texto desta páxina.','No se pudo cargar el texto de esta página.')+' '+tryAgain()}</p><button type="button" className="m3-text-button" onClick={()=>setOcrRetry(n=>n+1)}>Reintentar</button></>:<>{!!textNow.text&&!pdfOnly&&<p className="small muted ocr-note">{tr('Texto recoñecido automaticamente: pode ter erros. Compara co orixinal antes de citalo.','Texto reconocido automáticamente: puede tener errores. Compáralo con el original antes de citarlo.')}</p>}<p className="ocr-text" lang={textNow.text?'':undefined}>{textNow.text||(pdfOnly?tr('Esta páxina do PDF non contén texto seleccionable.','Esta página del PDF no contiene texto seleccionable.'):tr('Esta páxina non ten texto recoñecido dispoñible.','Esta página no tiene texto reconocido disponible.'))}</p></>}</div>}</BottomSheet>}
+ {text&&<ViewerTextSheet hit={hit} pdfOnly={pdfOnly} textNow={textNow} copyState={copyState} onCopy={copyPageText} onRetry={()=>setOcrRetry(n=>n+1)} onClose={()=>setText(false)}/>}
  {download&&<AlertDialog title={tr(`Descargar a páxina ${hit.position}`,`Descargar página ${hit.position}`)} text={tr('Elixe JPEG ou PDF para esta páxina. O PDF inclúe o texto OCR dispoñible para buscar ou copiar; a súa selección non segue a posición das palabras na imaxe.','Elige JPEG o PDF para esta página. El PDF incluye el texto OCR disponible para buscar o copiar; su selección no sigue la posición de las palabras en la imagen.')} confirm="PDF" onConfirm={()=>{setDownload(false);void runDownload('PDF')}} onCancel={()=>setDownload(false)} extra={<button type="button" className="m3-text-button" disabled={!imageId} onClick={()=>{setDownload(false);void runDownload('JPEG')}}>JPEG</button>}/>}
  {goTo&&<AlertDialog title={tr('Ir á páxina','Ir a la página')} confirm="Ir" confirmDisabled={!goValid} onConfirm={()=>{if(goValid){setGoTo(false);void turnTo(wanted)}}} onCancel={()=>setGoTo(false)}><label className={'m3-outlined-field'+(goText&&!goValid?' error':'')}><span>{anyPrinted?tr('Número de páxina','Número de página'):tr(`Número de páxina (1–${pages.length})`,`Número de página (1–${pages.length})`)}</span><input inputMode="numeric" enterKeyHint="go" autoComplete="off" value={goText} onChange={e=>setGoText(e.target.value.replace(/\D/g,'').slice(0,5))} onKeyDown={e=>{if(e.key==='Enter'&&goValid){setGoTo(false);void turnTo(wanted)}}}/></label>{anyPrinted&&<p className="m3-field-help" aria-live="polite">{goValid?tr(`Imaxe ${wanted} de ${pages.length}`,`Imagen ${wanted} de ${pages.length}`):tr(`Páxina impresa ou imaxe, de 1 a ${pages.length}`,`Página impresa o imagen, de 1 a ${pages.length}`)}</p>}</AlertDialog>}
  {clip&&<Suspense fallback={null}><Clipping blob={clip.blob} from={clip.from} name={fragmentName(fullHit)} cite={fragmentCite} onClose={()=>setClip(null)} onSaved={t=>notify(t)}/></Suspense>}{cropping&&crop&&CropFrame&&<CropFrame imageRef={cropImage} top={framePad} norm={crop} busy={busy} barRef={cropBarRef} cite={fragmentCite} onChange={setCrop} onCancel={()=>{setCropping(false);setCrop(null)}} onDownload={(caption,link)=>void runFragment(caption,link)} onPinch={pdfOnly?undefined:onCropPinch} onZoomAt={pdfOnly?undefined:onCropZoomAt} onWheelZoom={pdfOnly?undefined:onCropWheel}/>}{message&&<Snackbar key={snackId} message={message} long={undo} action={undo?tr('Desfacer','Deshacer'):show?'Ver':offer?'Organizar':retryDownload||retryCrop?'Reintentar':undefined} indefinite={busy} onAction={()=>{const target=snackTarget.current;if(undo&&target){void store.restoreSaved([target]).catch(e=>setError(errorText(e)))}else if(show)onShowFolder?.(show);else if(offer&&target)setFolders(target);else if(retryDownload)void runDownload(retryDownload,target??fullHit);else if(retryCrop)void runFragment()}} onDismiss={()=>{snackTarget.current=null;setMessage('');setUndo(false);setOffer(false);setRetryDownload(undefined);setRetryCrop(false)}} bottom={cropping?Math.max(0,innerHeight-(cropBarRef.current?.getBoundingClientRect().top??innerHeight)-4):quiet?0:Math.max(0,innerHeight-((pdfOnly?document.querySelector('.pdf-reader-controls'):bottomRef.current)?.getBoundingClientRect().top??innerHeight)-4)}/>}
  </div>
-}
-const pdfUrl=(imageId:string|undefined,path:string)=>imageId?`${BASE}/es/catalogo_imagenes/imagen_id.do?idImagen=${imageId}`:`${BASE}/es/catalogo_imagenes/grupo.do?path=${path}`;
-
-function Miniature({raster,width,className}:{raster:HTMLCanvasElement;width?:number;className?:string}){
- const ref=useRef<HTMLCanvasElement>(null);
- useLayoutEffect(()=>{ref.current?.getContext('2d')?.drawImage(raster,0,0)},[raster]);
- return <canvas aria-hidden="true" ref={ref} width={raster.width} height={raster.height} style={{width}} className={className}/>;
 }

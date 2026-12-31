@@ -20,28 +20,31 @@ export const recoKey=(r:Pick<Reco,'path'|'position'>)=>hitKey(r);
 
 const unit=(v:unknown)=>typeof v==='number'&&Number.isFinite(v)?Math.min(1,Math.max(0,v)):0;
 const str=(v:unknown,max:number)=>typeof v==='string'?v.slice(0,max):'';
-export function cleanZone(z:any):Zone|null{
+export function cleanZone(z:unknown):Zone|null{
  if(!z||typeof z!=='object')return null;
- const x=unit(z.x),y=unit(z.y),w=Math.min(unit(z.w),1-x),h=Math.min(unit(z.h),1-y);
+ const obj=z as Record<string,unknown>;
+ const x=unit(obj.x),y=unit(obj.y),w=Math.min(unit(obj.w),1-x),h=Math.min(unit(obj.h),1-y);
  if(w<.01||h<.005)return null;
  // The point stays inside its zone: the line always ends on what is pointed at.
- const ax=Math.min(x+w,Math.max(x,typeof z.ax==='number'?unit(z.ax):x+w/2)),ay=Math.min(y+h,Math.max(y,typeof z.ay==='number'?unit(z.ay):y+h/2));
- return {x,y,w,h,ax,ay,text:str(z.text,MAX_COMMENT).trim()};
+ const ax=Math.min(x+w,Math.max(x,typeof obj.ax==='number'?unit(obj.ax):x+w/2)),ay=Math.min(y+h,Math.max(y,typeof obj.ay==='number'?unit(obj.ay):y+h/2));
+ return {x,y,w,h,ax,ay,text:str(obj.text,MAX_COMMENT).trim()};
 }
 /** The same rules as the gateway (Code.gs, limpiarRecomendaciones_). */
 export function cleanRecos(list:unknown):Reco[]{
  if(!Array.isArray(list))return [];
  const out:Reco[]=[],seen=new Set<string>();
- for(const r of list as any[]){
+ for(const raw of list){
   if(out.length>=MAX_RECOS)break;
-  if(!r||typeof r!=='object'||!/^\d{1,12}$/.test(String(r.path??'')))continue;
+  if(!raw||typeof raw!=='object')continue;
+  const r=raw as Record<string,unknown>;
+  if(!/^\d{1,12}$/.test(String(r.path??'')))continue;
   const position=Math.trunc(Number(r.position));if(!(position>=1&&position<=100000))continue;
   const item:Reco={path:String(r.path),position,title:str(r.title,300).trim()||'Documento',note:str(r.note,4000).trim(),zones:[]};
   if(seen.has(recoKey(item)))continue;seen.add(recoKey(item));
   if(/^\d{1,12}$/.test(String(r.imageId??'')))item.imageId=String(r.imageId);
   const parent=str(r.parentTitle,300).trim();if(parent)item.parentTitle=parent;
   if(r.whole===true)item.whole=true;
-  if(!item.whole&&Array.isArray(r.zones))item.zones=r.zones.map(cleanZone).filter((z:Zone|null):z is Zone=>!!z).slice(0,MAX_ZONES);
+  if(!item.whole&&Array.isArray(r.zones))item.zones=r.zones.map(cleanZone).filter((z):z is Zone=>!!z).slice(0,MAX_ZONES);
   if(typeof r.crop==='string'&&r.crop.length<=MAX_CROP&&/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(r.crop))item.crop=r.crop;
   out.push(item);
  }
@@ -55,7 +58,7 @@ export const recoHit=(r:Reco):Hit=>({title:r.title,parentTitle:r.parentTitle,pat
 // On a first visit the page brings the list read when it was published (gdpRecsSnapshot), so the
 // cards do not wait for the gateway either; whichever of the two is newer is shown.
 const CACHE='gdp-recomendacions';
-const asPublished=(v:any):Published|null=>v&&typeof v==='object'&&Array.isArray(v.items)?{items:cleanRecos(v.items),publicado:Number(v.publicado)||0}:null;
+const asPublished=(v:unknown):Published|null=>{if(!v||typeof v!=='object')return null;const obj=v as Record<string,unknown>;return Array.isArray(obj.items)?{items:cleanRecos(obj.items),publicado:Number(obj.publicado)||0}:null};
 export function cachedRecos():Published|null{
  let kept:Published|null=null;
  try{kept=asPublished(JSON.parse(localStorage.getItem(CACHE)||'null'))}catch{/* the page's copy, if any */}
