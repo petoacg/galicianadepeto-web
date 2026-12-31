@@ -2,7 +2,7 @@
 
 **Este es el único sitio donde se apuntan la versión publicada, sus SHA y el respaldo.** Los demás documentos enlazan aquí. Lo más reciente, arriba.
 
-- PWA publicada: **0.7.82** (31 dic 2026). Compilación `5e0ec7d`. Respaldo: `respaldo/0.7.81-08752cd` (0.7.81). Extraídas `ViewerSheets.tsx` (15,4 KB) y `viewerHelpers.ts` (2,3 KB) desde `Viewer.tsx` (`108,7 KB → 94,6 KB`), tipado `WorkInfo`/`WorkPage` en `works.ts` y eliminados los `any` de `Viewer.tsx`, `works.ts`, `recoData.ts`, `Search.tsx`, `Archive.tsx`, `App.tsx`, `downloads.ts` y `storage.ts`. Unitarias 130/130 y 131/131 en Playwright (visor + `publicada.spec.mjs`) en Chrome de Mac; verificada `gdpAppVersion="0.7.82"` en GitHub Pages. Sin probar en un teléfono físico.
+- PWA publicada: **0.7.83** (31 dic 2026). Compilación `5b6917b`. Respaldo: `respaldo/0.7.82-5e0ec7d` (0.7.82). Agrupadas las herramientas del Estoxo en dos grupos semánticos («Na páxina» y «Texto e saída») y compactado el margen superior de `.result-status-row` en Resultados. Unitarias 130/130 y 71/71 en Playwright (`mesa-claridade`, `organizar`, `zonas-toque`, `saltos`, `resultados-desfacer` y `publicada.spec.mjs`) en Chrome de Mac; verificada `gdpAppVersion="0.7.83"` en GitHub Pages. Sin probar en un teléfono físico.
 - Servidor: Google Cloud Run, servicio `gdpeto-api` (`europe-southwest1`), código en [`gateway/`](../gateway/). La pasarela anterior de Apps Script está retirada.
 - Sin encargos abiertos anteriores al 19 dic 2026: lo pendiente de informes más antiguos es histórico.
 
@@ -12,6 +12,7 @@ El respaldo de una versión es el SHA de su compilación. Para volver a ella: [r
 
 | Versión | Compilación | Qué cambió |
 |---|---|---|
+| 0.7.83 | `5b6917b` | Estoxo agrupado en «Na páxina» y «Texto e saída» y cabecera de Resultados ligeramente compactada (`f2b949b`) |
 | 0.7.82 | `5e0ec7d` | Extraídas las hojas (`ViewerSheets.tsx`) y utilidades (`viewerHelpers.ts`) de `Viewer.tsx`, tipado `WorkInfo`/`WorkPage` en `works.ts` y eliminados `any` en 8 módulos (`ba6f143`) |
 | 0.7.81 | `08752cd` | Compilación web consolidada con Rollup/Vite (`experimentalMinChunkSize: 3000`): de 61 a 26 ficheros JS, 0 micro-chunks `<1 KB`, 1 único JS de arranque para Inicio y `sw.js` reducido de 53 a 26 entradas de precaché (`3036632`) |
 | 0.7.80 | `01511f2` | Capturas del manifiesto `2-resultados.jpg` y `3-visor.jpg` regeneradas a 800×1776 sobre la app actual (texto «cargadas», `<mark>` con aire y Mesa de traballo en el visor) (`cc3fc08`) |
