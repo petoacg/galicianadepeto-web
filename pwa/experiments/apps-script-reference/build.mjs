@@ -1,4 +1,5 @@
 import { build, transform } from 'esbuild';
+import { build as viteBuild } from 'vite';
 import { createHash } from 'node:crypto';
 import { gzipSync } from 'node:zlib';
 import { mkdir, readFile, readdir, writeFile, copyFile, rm } from 'node:fs/promises';
@@ -109,16 +110,47 @@ if (endpoint) {
   await rm(new URL('fonts/',site),{recursive:true,force:true});
   const appVersion = (await readFile(new URL('src/version.ts',project),'utf8')).match(/APP_VERSION = '([^']+)'/)?.[1];
   if (!appVersion) throw Error('No se pudo leer la versión de src/version.ts.');
-  const split = await build({
-    absWorkingDir: fileURLToPath(project), entryPoints: {app:'src/main.tsx'}, outdir: 'out', write: false,
-    bundle: true, minify: true, splitting: true, format: 'esm', target: 'es2022', charset: 'utf8',
-    entryNames: '[name]-[hash]', chunkNames: 'c-[hash]', metafile: true,
-    define: { 'process.env.NODE_ENV': '"production"' }, jsx: 'automatic', external: ['/fonts/*'],
+  const viteResult = await viteBuild({
+    root: fileURLToPath(project),
+    configFile: false,
+    logLevel: 'silent',
+    esbuild: { jsx: 'automatic' },
+    define: { 'process.env.NODE_ENV': '"production"' },
     // The number lives in index.html (gdpAppVersion), not inside a chunk: a chunk's name changes with
     // its content and with that of every chunk it imports, so a version bump used to rename them all.
-    plugins: [{name:'version-in-page', setup(b){b.onResolve({filter:/(^|\/)version$/},args=>args.importer.includes('/src/')?{path:'version',namespace:'gdp-version'}:undefined);
-      b.onLoad({filter:/.*/,namespace:'gdp-version'},()=>({contents:"export const APP_VERSION=globalThis.gdpAppVersion||'';",loader:'js'}))}}],
+    plugins: [{
+      name: 'version-in-page',
+      resolveId(id, importer) {
+        if (importer && importer.includes('/src/') && /(^|\/)version(\.ts)?$/.test(id)) return '\0gdp-version';
+      },
+      load(id) {
+        if (id === '\0gdp-version') return "export const APP_VERSION=globalThis.gdpAppVersion||'';";
+      },
+    }],
+    build: {
+      write: false,
+      target: 'es2022',
+      minify: 'esbuild',
+      cssCodeSplit: false,
+      modulePreload: false,
+      assetsInlineLimit: 0,
+      rollupOptions: {
+        input: { app: fileURLToPath(new URL('src/main.tsx', project)) },
+        external: [/^\/fonts\//],
+        output: {
+          format: 'es',
+          entryFileNames: '[name]-[hash].js',
+          chunkFileNames: 'c-[hash].js',
+          assetFileNames: '[name]-[hash][extname]',
+          experimentalMinChunkSize: 3000,
+        },
+      },
+    },
   });
+  const viteOutput = Array.isArray(viteResult) ? viteResult[0].output : viteResult.output;
+  const jsChunks = viteOutput.filter(item => item.type === 'chunk');
+  const cssAssets = viteOutput.filter(item => item.type === 'asset' && item.fileName.endsWith('.css'));
+  const chunkByName = new Map(jsChunks.map(c => [c.fileName, c]));
   await mkdir(new URL('assets/',site),{recursive:true});
   await mkdir(new URL('fonts/',site),{recursive:true});
   const files = [];
@@ -209,32 +241,30 @@ if (endpoint) {
     return published;
   };
   const pdfFontName = await publishFont('NotoSans-Regular.ttf');
-  for (const file of split.outputFiles) {
-    const name = file.path.split('/').pop();
-    let text = file.text;
-    if (name.endsWith('.css')) {
-      const named = new Map([['NotoSans-Regular.ttf', pdfFontName]]);
-      for (const [, f] of text.matchAll(/url\(["']?\/fonts\/([\w.-]+)["']?\)/g)) if (!named.has(f)) {
-        named.set(f, await publishFont(f));
-        if (!lazyFonts.includes(f)) startupFonts.push(named.get(f));
-      }
-      text = text.replace(/url\(["']?\/fonts\/([\w.-]+)["']?\)/g, (_, f) => 'url(../fonts/' + named.get(f) + ')');
-      // The name is the fingerprint of what is written, fonts included.
-      entryCss = 'app-' + createHash('sha256').update(text).digest('hex').slice(0,8).toUpperCase() + '.css';
-      await writeFile(new URL('assets/' + entryCss, site), text);
-      files.push('./assets/' + entryCss);
-      continue;
+  for (const asset of cssAssets) {
+    let text = typeof asset.source === 'string' ? asset.source : Buffer.from(asset.source).toString('utf8');
+    const named = new Map([['NotoSans-Regular.ttf', pdfFontName]]);
+    for (const [, f] of text.matchAll(/url\(["']?\/fonts\/([\w.-]+)["']?\)/g)) if (!named.has(f)) {
+      named.set(f, await publishFont(f));
+      if (!lazyFonts.includes(f)) startupFonts.push(named.get(f));
     }
-    if (!name.endsWith('.js')) continue;
-    text = text.replaceAll('"/sw.js"','"./sw.js"');
+    text = text.replace(/url\(["']?\/fonts\/([\w.-]+)["']?\)/g, (_, f) => 'url(../fonts/' + named.get(f) + ')');
+    // The name is the fingerprint of what is written, fonts included.
+    entryCss = 'app-' + createHash('sha256').update(text).digest('hex').slice(0,8).toUpperCase() + '.css';
+    await writeFile(new URL('assets/' + entryCss, site), text);
+    files.push('./assets/' + entryCss);
+  }
+  for (const chunk of jsChunks) {
+    const name = chunk.fileName;
+    let text = chunk.code.replaceAll('"/sw.js"','"./sw.js"');
     // Un registro en la raíz del dominio dejaría la web sin sw.js (y sin modo sin conexión) sin dar ningún error.
     if (text.includes('"/sw.js"')) throw Error(name + ': el service worker debe registrarse con ./sw.js, no con /sw.js.');
-    if (name.startsWith('app-')) { entryJs = name; if (!/serviceWorker\.register\("\.\/sw\.js"/.test(text)) throw Error(name + ': falta serviceWorker.register("./sw.js").'); }
+    if (chunk.isEntry) { entryJs = name; if (!/serviceWorker\.register\("\.\/sw\.js"/.test(text)) throw Error(name + ': falta serviceWorker.register("./sw.js").'); }
     await writeFile(new URL('assets/' + name, site), text);
     files.push('./assets/' + name);
   }
-  const entryOut = Object.entries(split.metafile.outputs).find(([path]) => path.endsWith('/' + entryJs))?.[1];
-  const startupChunks = (entryOut?.imports ?? []).filter(i => i.kind === 'import-statement').map(i => i.path.split('/').pop());
+  const entryChunk = chunkByName.get(entryJs);
+  const startupChunks = (entryChunk?.imports ?? []).filter(i => i.endsWith('.js'));
   const textFont = startupFonts.find(f => f.startsWith('Roboto-Android'));
   const iconFont = startupFonts.find(f => f.startsWith('MaterialSymbols-AndroidUI'));
   const filledFont = startupFonts.find(f => f.startsWith('MaterialSymbols-AndroidFilled'));
@@ -321,22 +351,26 @@ if (endpoint) {
   }
   // What the entry imports directly is needed to open; what it asks for with import() is not.
   const shared = new Set();
-  const follow = name => { for (const {path, kind} of split.metafile.outputs['out/' + name].imports) {
-    const file = path.split('/').pop();
-    if (kind === 'import-statement' && file.endsWith('.js') && !shared.has('./assets/' + file)) { shared.add('./assets/' + file); follow(file); }
+  const follow = name => { for (const file of chunkByName.get(name)?.imports ?? []) {
+    if (file.endsWith('.js') && !shared.has('./assets/' + file)) { shared.add('./assets/' + file); follow(file); }
   } };
   follow(entryJs);
   // The screens the entry asks for once idle are kept with it when sw.js installs: offline, and after
   // an update, they open from the cache like the rest of what is essential.
   const later = new Set();
-  for (const {path, kind} of split.metafile.outputs['out/' + entryJs].imports) {
-    const file = path.split('/').pop();
-    // The browser installation guide is only useful when explicitly opened.
-    if (split.metafile.outputs['out/' + file]?.entryPoint === 'src/InstallGate.tsx') continue;
-    if (split.metafile.outputs['out/' + file]?.entryPoint === 'src/KeyboardHelp.tsx') continue;
-    if (kind === 'dynamic-import' && file.endsWith('.js')) { const one = new Set(); const walk = f => { if (one.has(f)) return; one.add(f);
-      for (const i of split.metafile.outputs['out/' + f].imports) if (i.kind === 'import-statement' && i.path.endsWith('.js')) walk(i.path.split('/').pop()); }; walk(file);
-      for (const f of one) if (!shared.has('./assets/' + f)) later.add('./assets/' + f); }
+  const skipFromStartup = chunk => !chunk
+    || /\/src\/(InstallGate|KeyboardHelp|PdfReader|recoCrop|errorReport)\./.test(chunk.facadeModuleId || '')
+    || chunk.moduleIds.some(id => /node_modules\/(pdf-lib|@pdf-lib|pdfjs-dist)\//.test(id));
+  for (const file of entryChunk?.dynamicImports ?? []) {
+    if (!file.endsWith('.js') || skipFromStartup(chunkByName.get(file))) continue;
+    const one = new Set();
+    const walk = f => {
+      if (one.has(f) || f === entryJs) return;
+      one.add(f);
+      for (const i of chunkByName.get(f)?.imports ?? []) if (i.endsWith('.js')) walk(i);
+    };
+    walk(file);
+    for (const f of one) if (!shared.has('./assets/' + f)) later.add('./assets/' + f);
   }
   const startup = ['./','./index.html','./manifest.webmanifest','./icon-any-192.png','./icon-any-512.png','./icon-192.png','./icon-512.png','./icon.svg','./apple-touch-icon.png','./assets/'+entryJs,...shared,...later,'./assets/'+entryCss,'./assets/'+transportName,...startupFonts.map(f=>'./fonts/'+f)];
   // The version covers every published byte, so a change in any of them reaches the phones.
