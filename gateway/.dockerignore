@@ -6,3 +6,4 @@ node_modules
 .git
 README.md
 reco-data.json
+*.test.mjs

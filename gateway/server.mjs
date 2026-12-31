@@ -29,6 +29,11 @@ const ALLOWED_ORIGINS = new Set(
 const MAX_CACHE_BYTES = Math.max(8, Number(process.env.MAX_CACHE_MB || 96)) * 1024 * 1024;
 const JPEG_MAX_PASARELA = Math.max(256_000, Number(process.env.JPEG_MAX_PASARELA || 2_800_000));
 const RATE_LIMIT_PER_MIN = Math.max(30, Number(process.env.RATE_LIMIT_PER_MIN || 600));
+const TRUST_PROXY_HOPS = Math.max(1, Math.min(8, Math.trunc(Number(process.env.TRUST_PROXY_HOPS || 1)) || 1));
+const RATE_BUCKETS_MAX = 5_000;
+const BINARY_CACHE_MAX_BYTES = 4 * 1024 * 1024;
+const PDF_CACHE_MAX_BYTES = 2 * 1024 * 1024;
+const TEXT_MAX_BYTES = 16 * 1024 * 1024;
 
 const RECO_FILE = process.env.RECO_FILE || '/tmp/gdpeto-recomendaciones.json';
 const GCS_BUCKET = (process.env.GCS_BUCKET || '').trim();
@@ -165,6 +170,7 @@ const dataCache = new BoundedCache(MAX_CACHE_BYTES);
 const searchSessions = new BoundedSessions(MAX_SESIONES, SESION_MS);
 const listSessions = new BoundedSessions(MAX_SESIONES, SESION_MS);
 const inFlightSearches = new Map();
+const inFlightBinary = new Map();
 const fallosPorDia = new Map();
 
 // Control de fuerza bruta para publicarRecomendaciones
@@ -174,11 +180,26 @@ let adminBloqueoHasta = 0;
 // Límite de peticiones por IP: cada una tiene un cupo de RATE_LIMIT_PER_MIN que se repone poco a poco, así que quien
 // lo agota sólo espera unos instantes y no a que acabe el minuto. Devuelve 0 si puede pasar o los segundos de espera.
 const rateBuckets = new Map();
+function pruneRateBuckets(now) {
+  // Un cupo sin actividad durante al menos un minuto ya está lleno al 100 % y no conserva estado.
+  for (const [k, b] of rateBuckets) {
+    if (now - b.at >= 60_000) rateBuckets.delete(k);
+  }
+  while (rateBuckets.size >= RATE_BUCKETS_MAX) {
+    const oldest = rateBuckets.keys().next().value;
+    if (oldest === undefined) break;
+    rateBuckets.delete(oldest);
+  }
+}
 function rateWait(ip, now = Date.now()) {
   const perMs = RATE_LIMIT_PER_MIN / 60_000;
   let bucket = rateBuckets.get(ip);
-  if (!bucket) {
-    if (rateBuckets.size > 5_000) rateBuckets.clear();
+  if (bucket) {
+    // Refrescar orden LRU para no expulsar IPs activas al acotar el mapa.
+    rateBuckets.delete(ip);
+    rateBuckets.set(ip, bucket);
+  } else {
+    if (rateBuckets.size >= RATE_BUCKETS_MAX) pruneRateBuckets(now);
     bucket = { left: RATE_LIMIT_PER_MIN, at: now };
     rateBuckets.set(ip, bucket);
   }
@@ -186,6 +207,54 @@ function rateWait(ip, now = Date.now()) {
   bucket.at = now;
   if (bucket.left >= 1) { bucket.left -= 1; return 0; }
   return Math.max(1, Math.ceil((1 - bucket.left) / perMs / 1000));
+}
+
+class BodyTooLargeError extends Error {
+  constructor() {
+    super('Archivo demasiado grande para la pasarela.');
+    this.code = 'TOO_LARGE';
+  }
+}
+
+async function readResponseBuffer(response, maxBytes) {
+  const declared = Number(response.headers?.get?.('content-length') || 0);
+  if (declared > maxBytes) {
+    try { await response.body?.cancel?.(); } catch {}
+    throw new BodyTooLargeError();
+  }
+  if (!response.body || typeof response.body[Symbol.asyncIterator] !== 'function') {
+    const buffer = Buffer.from(await response.arrayBuffer());
+    if (buffer.length > maxBytes) throw new BodyTooLargeError();
+    return buffer;
+  }
+  const chunks = [];
+  let total = 0;
+  const reader = response.body.getReader();
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > maxBytes) {
+        try { await reader.cancel(); } catch {}
+        throw new BodyTooLargeError();
+      }
+      chunks.push(Buffer.from(value.buffer, value.byteOffset, value.byteLength));
+    }
+  } finally {
+    try { reader.releaseLock(); } catch {}
+  }
+  return Buffer.concat(chunks, total);
+}
+
+function etagMatches(ifNoneMatch, etag) {
+  if (typeof ifNoneMatch !== 'string' || !ifNoneMatch.trim() || !etag) return false;
+  const norm = v => v.trim().replace(/^W\//i, '');
+  const target = norm(etag);
+  return ifNoneMatch.split(',').some(part => {
+    const item = part.trim();
+    return item === '*' || norm(item) === target;
+  });
 }
 
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
@@ -275,7 +344,7 @@ async function buscarOcr(incluirHtml, campos) {
     },
     45_000,
   );
-  const buffer = Buffer.from(await respuesta.arrayBuffer());
+  const buffer = await readResponseBuffer(respuesta, TEXT_MAX_BYTES);
   const html = buffer.toString('utf8');
   const datos = {
     estado: respuesta.status,
@@ -324,7 +393,7 @@ async function pedirPagina(ruta, cookie) {
     { headers: cookie ? { Cookie: cookie } : {} },
     45_000,
   );
-  const html = await respuesta.text();
+  const html = (await readResponseBuffer(respuesta, TEXT_MAX_BYTES)).toString('utf8');
   return {
     estado: respuesta.status,
     milisegundos: Date.now() - inicio,
@@ -552,12 +621,19 @@ async function recursoDelVisor(recurso, parametros) {
   };
   const respuesta = await fetchGaliciana(`${GALICIANA_HOST}/es/${rutas[recurso]}`, {}, 40_000);
   if (respuesta.status !== 200) return { error: `Galiciana respondió HTTP ${respuesta.status}` };
-  const buffer = Buffer.from(await respuesta.arrayBuffer());
+  let buffer;
+  try {
+    buffer = await readResponseBuffer(respuesta, recurso === 'jpeg' ? JPEG_MAX_PASARELA : TEXT_MAX_BYTES);
+  } catch (error) {
+    if (error && error.code === 'TOO_LARGE') {
+      return recurso === 'jpeg'
+        ? { error: 'Imagen demasiado grande para la pasarela.', grande: true }
+        : { error: 'Recurso demasiado grande para la pasarela.' };
+    }
+    throw error;
+  }
   if (recurso === 'jpeg' && (buffer[0] !== 255 || buffer[1] !== 216)) {
     return { error: 'Galiciana no devolvió el JPEG esperado.' };
-  }
-  if (recurso === 'jpeg' && buffer.length > JPEG_MAX_PASARELA) {
-    return { error: 'Imagen demasiado grande para la pasarela.', grande: true };
   }
   if (recurso === 'jpeg') return { ruta: rutas[recurso], buffer };
   const inicio = buffer.subarray(0, 4000).toString('utf8');
@@ -751,11 +827,17 @@ async function imagenReferencia(url) {
   }
   const respuesta = await conReintento(() => fetchGaliciana(url, {}, 40_000));
   if (respuesta.status !== 200) throw new Error('Galiciana no devolvió la imagen.');
-  const buffer = Buffer.from(await respuesta.arrayBuffer());
+  let buffer;
+  try {
+    buffer = await readResponseBuffer(respuesta, 16 * 1024 * 1024);
+  } catch (error) {
+    if (error && error.code === 'TOO_LARGE') throw new Error('Formato o tamaño de imagen no admitido.');
+    throw error;
+  }
   const isJpeg = buffer[0] === 0xff && buffer[1] === 0xd8;
   const isPng = buffer[0] === 0x89 && buffer[1] === 0x50 && buffer[2] === 0x4e && buffer[3] === 0x47;
   const mime = isJpeg ? 'image/jpeg' : isPng ? 'image/png' : '';
-  if (!mime || buffer.length > 16 * 1024 * 1024) {
+  if (!mime) {
     throw new Error('Formato o tamaño de imagen no admitido.');
   }
   return { mime, base64: buffer.toString('base64') };
@@ -768,9 +850,15 @@ async function pdfReferencia(id) {
   const url = `${GALICIANA_HOST}/es/catalogo_imagenes/imagen_id.do?idImagen=${id}`;
   const respuesta = await conReintento(() => fetchGaliciana(url, {}, 60_000));
   if (respuesta.status !== 200) throw new Error('Galiciana no devolvió el PDF.');
-  const buffer = Buffer.from(await respuesta.arrayBuffer());
+  let buffer;
+  try {
+    buffer = await readResponseBuffer(respuesta, 24 * 1024 * 1024);
+  } catch (error) {
+    if (error && error.code === 'TOO_LARGE') throw new Error('Formato o tamaño de PDF no admitido.');
+    throw error;
+  }
   const isPdf = buffer.subarray(0, 5).toString('ascii') === '%PDF-';
-  if (!isPdf || buffer.length > 24 * 1024 * 1024) {
+  if (!isPdf) {
     throw new Error('Formato o tamaño de PDF no admitido.');
   }
   return { base64: buffer.toString('base64') };
@@ -1026,25 +1114,23 @@ async function sendJson(req, res, status, payload) {
   res.end(body);
 }
 
-async function sendBinaryFromGaliciana(req, res, targetUrl, kind, maxBytes, timeoutMs) {
+async function fetchBinaryFromGaliciana(targetUrl, kind, maxBytes, timeoutMs) {
   const respuesta = await conReintento(() => fetchGaliciana(targetUrl, {}, timeoutMs));
   if (respuesta.status !== 200) {
-    await sendJson(req, res, respuesta.status === 404 ? 404 : 502, {
-      ok: false,
+    try { await respuesta.body?.cancel?.(); } catch {}
+    return {
+      status: respuesta.status === 404 ? 404 : 502,
       error: kind === 'pdf' ? 'Galiciana no devolvió el PDF.' : 'Galiciana no devolvió la imagen.',
-    });
-    return;
+    };
   }
-  const declaredLength = Number(respuesta.headers.get('content-length') || 0);
-  if (declaredLength > maxBytes) {
-    try { await respuesta.body?.cancel(); } catch {}
-    await sendJson(req, res, 413, { ok: false, error: 'Archivo demasiado grande para la pasarela.' });
-    return;
-  }
-  const buffer = Buffer.from(await respuesta.arrayBuffer());
-  if (buffer.length > maxBytes) {
-    await sendJson(req, res, 413, { ok: false, error: 'Archivo demasiado grande para la pasarela.' });
-    return;
+  let buffer;
+  try {
+    buffer = await readResponseBuffer(respuesta, maxBytes);
+  } catch (error) {
+    if (error && error.code === 'TOO_LARGE') {
+      return { status: 413, error: 'Archivo demasiado grande para la pasarela.' };
+    }
+    throw error;
   }
   let mime = '';
   if (kind === 'pdf') {
@@ -1056,31 +1142,87 @@ async function sendBinaryFromGaliciana(req, res, targetUrl, kind, maxBytes, time
     else if (isPng && kind === 'media') mime = 'image/png';
   }
   if (!mime) {
-    await sendJson(req, res, 502, {
-      ok: false,
+    return {
+      status: 502,
       error: kind === 'pdf' ? 'Formato o tamaño de PDF no admitido.' : 'Formato o tamaño de imagen no admitido.',
-    });
-    return;
+    };
   }
   const etag = '"' + crypto.createHash('sha256').update(buffer).digest('base64url').slice(0, 22) + '"';
+  return { status: 200, buffer, mime, etag };
+}
+
+function sendBinaryHeaders(req, extra) {
+  // Las rutas binarias llevan Cache-Control: public; Vary: Origin siempre para que ninguna caché compartida mezcle respuestas con y sin CORS.
   const cors = corsHeaders(req);
-  if (req.headers['if-none-match'] === etag) {
-    res.writeHead(304, {
-      ...cors,
-      'Cache-Control': 'public, max-age=86400',
-      ETag: etag,
-    });
+  return {
+    ...cors,
+    Vary: 'Origin',
+    'Cache-Control': 'public, max-age=86400',
+    ...extra,
+  };
+}
+
+async function sendBinaryFromGaliciana(req, res, targetUrl, kind, maxBytes, timeoutMs) {
+  const binKey = sha256Key(`gdp-bin-1:${kind}:`, targetUrl);
+  const etagKey = sha256Key(`gdp-etag-1:${kind}:`, targetUrl);
+  const ifNoneMatch = req.headers['if-none-match'];
+
+  const cached = dataCache.get(binKey);
+  if (cached) {
+    if (etagMatches(ifNoneMatch, cached.etag)) {
+      res.writeHead(304, sendBinaryHeaders(req, { ETag: cached.etag }));
+      res.end();
+      return;
+    }
+    res.writeHead(200, sendBinaryHeaders(req, {
+      'Content-Type': cached.mime,
+      'Content-Length': cached.buffer.length,
+      ETag: cached.etag,
+    }));
+    res.end(cached.buffer);
+    return;
+  }
+
+  const cachedEtag = dataCache.get(etagKey);
+  if (cachedEtag && etagMatches(ifNoneMatch, cachedEtag)) {
+    res.writeHead(304, sendBinaryHeaders(req, { ETag: cachedEtag }));
     res.end();
     return;
   }
-  res.writeHead(200, {
-    ...cors,
-    'Content-Type': mime,
-    'Content-Length': buffer.length,
-    'Cache-Control': 'public, max-age=86400',
-    ETag: etag,
-  });
-  res.end(buffer);
+
+  let pending = inFlightBinary.get(binKey);
+  if (!pending) {
+    pending = fetchBinaryFromGaliciana(targetUrl, kind, maxBytes, timeoutMs)
+      .then(result => {
+        if (result.status === 200) {
+          dataCache.set(etagKey, result.etag, CACHE_MS, 128);
+          const cacheLimit = kind === 'pdf' ? PDF_CACHE_MAX_BYTES : BINARY_CACHE_MAX_BYTES;
+          if (result.buffer.length <= cacheLimit) {
+            dataCache.set(binKey, result, CACHE_MS, result.buffer.length + 128);
+          }
+        }
+        return result;
+      })
+      .finally(() => inFlightBinary.delete(binKey));
+    inFlightBinary.set(binKey, pending);
+  }
+
+  const result = await pending;
+  if (result.status !== 200) {
+    await sendJson(req, res, result.status, { ok: false, error: result.error });
+    return;
+  }
+  if (etagMatches(ifNoneMatch, result.etag)) {
+    res.writeHead(304, sendBinaryHeaders(req, { ETag: result.etag }));
+    res.end();
+    return;
+  }
+  res.writeHead(200, sendBinaryHeaders(req, {
+    'Content-Type': result.mime,
+    'Content-Length': result.buffer.length,
+    ETag: result.etag,
+  }));
+  res.end(result.buffer);
 }
 
 // Audio de las colecciones. Galiciana sirve los MP3 enteros y sin «Range», y sin eso el reproductor no puede avanzar ni
@@ -1116,8 +1258,14 @@ async function audioDeGaliciana(id) {
         try { await respuesta.body?.cancel(); } catch {}
         break;
       }
-      const buffer = Buffer.from(await respuesta.arrayBuffer());
-      if (buffer.length <= AUDIO_MAX_BYTES && esMp3(buffer)) {
+      let buffer;
+      try {
+        buffer = await readResponseBuffer(respuesta, AUDIO_MAX_BYTES);
+      } catch (error) {
+        if (error && error.code === 'TOO_LARGE') break;
+        throw error;
+      }
+      if (esMp3(buffer)) {
         dataCache.set(clave, buffer, CACHE_MS, buffer.length + 128);
         return buffer;
       }
@@ -1135,6 +1283,7 @@ async function sendAudio(req, res, id) {
   const rango = rangoPedido(req.headers.range, buffer.length);
   const cabeceras = {
     ...corsHeaders(req),
+    Vary: 'Origin',
     'Content-Type': 'audio/mpeg',
     'Accept-Ranges': 'bytes',
     'Cache-Control': 'public, max-age=86400',
@@ -1171,10 +1320,14 @@ function readBody(req, limitBytes) {
   });
 }
 
-function clientIp(req) {
-  const fwd = req.headers['x-forwarded-for'];
-  if (typeof fwd === 'string' && fwd.trim()) return fwd.split(',')[0].trim();
-  return req.socket.remoteAddress || 'unknown';
+function clientIp(req, proxyHops = TRUST_PROXY_HOPS) {
+  const fwd = req.headers?.['x-forwarded-for'];
+  if (typeof fwd === 'string' && fwd.trim()) {
+    // En Cloud Run, Google Frontend añade la IP real al final de X-Forwarded-For; leer el principio permite falsificarla.
+    const parts = fwd.split(',').map(s => s.trim()).filter(Boolean);
+    if (parts.length) return parts[Math.max(0, parts.length - proxyHops)];
+  }
+  return req.socket?.remoteAddress || 'unknown';
 }
 
 const EXEC_LANDING_HTML = `<!doctype html>
@@ -1326,14 +1479,29 @@ const server = http.createServer(async (req, res) => {
   await sendJson(req, res, 404, { ok: false, error: 'Ruta no encontrada.' });
 });
 
+server.headersTimeout = 15_000;
+server.requestTimeout = 90_000;
+server.keepAliveTimeout = 65_000;
+
 // Exportar solo para pruebas locales opcionales sin arrancar el socket
 if (process.argv[1] && process.argv[1].endsWith('server.mjs')) {
   server.listen(PORT, HOST, () => {
     console.log(`gdpeto-api escuchando en http://${HOST}:${PORT}`);
   });
+  let closing = false;
+  const shutdown = signal => {
+    if (closing) return;
+    closing = true;
+    console.log(`gdpeto-api recibiu ${signal}, pechando conexións…`);
+    server.close(() => process.exit(0));
+    setTimeout(() => process.exit(0), 8_000).unref();
+  };
+  process.on('SIGTERM', () => shutdown('SIGTERM'));
+  process.on('SIGINT', () => shutdown('SIGINT'));
 }
 
 export {
+  server,
   rutaSiguiente,
   rutaOrdenada,
   anchoJpeg,
@@ -1343,8 +1511,12 @@ export {
   IMAGEN_URL_RE,
   BoundedCache,
   rateWait,
+  clientIp,
+  etagMatches,
+  readResponseBuffer,
   rangoPedido,
   esMp3,
   fichaUnica,
   RATE_LIMIT_PER_MIN,
+  RATE_BUCKETS_MAX,
 };
