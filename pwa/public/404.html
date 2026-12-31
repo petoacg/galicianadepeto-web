@@ -8,16 +8,19 @@
 <meta name="theme-color" content="#212425">
 <title>Páxina non atopada · Galiciana de Peto</title>
 <link rel="icon" href="https://petoacg.github.io/galicianadepeto-web/icon.svg">
+<script>try{var t=localStorage.getItem('ui_theme');if(t!=='system')document.documentElement.dataset.theme=t==='light'?'light':'dark';if(t==='light'||t==='system'&&matchMedia('(prefers-color-scheme: light)').matches){document.querySelector('meta[name=theme-color]').content='#FCFCF9'}}catch(e){}</script>
 <style>
-:root{color-scheme:dark light;--bg:#212425;--ink:#F0F0EB;--muted:#C2C8C9;--btn:#7EC8E3;--on-btn:#12384F}
-@media (prefers-color-scheme:light){:root{--bg:#FCFCF9;--ink:#212425;--muted:#4A5052;--btn:#12384F;--on-btn:#FCFCF9}}
+:root{color-scheme:dark;--bg:#17191A;--ink:#F0F0EB;--muted:#BEC2C1;--btn:#8DCAE6;--on-btn:#212425}
+@media (prefers-color-scheme:light){:root:not([data-theme=dark]){color-scheme:light;--bg:#F3F3EF;--ink:#202323;--muted:#505658;--btn:#225F7C;--on-btn:#FFFFFF}}
+:root[data-theme=light]{color-scheme:light;--bg:#F3F3EF;--ink:#202323;--muted:#505658;--btn:#225F7C;--on-btn:#FFFFFF}
 *{box-sizing:border-box}
-body{margin:0;min-height:100dvh;display:grid;place-items:center;padding:24px max(20px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left));background:var(--bg);color:var(--ink);font:400 1rem/1.5 system-ui,-apple-system,Roboto,Arial,sans-serif}
+body{margin:0;min-height:100dvh;display:grid;place-items:center;padding:24px max(20px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left));background:var(--bg);color:var(--ink);font:400 1rem/1.5 Roboto,system-ui,-apple-system,Arial,sans-serif}
 main{width:min(100%,440px)}
+.mark{display:block;width:48px;height:48px;margin:0 0 20px}
 h1{margin:0 0 12px;font-size:2rem;line-height:1.25;font-weight:650;letter-spacing:-.02em}
-p{margin:0 0 24px;color:var(--muted)}
-a{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:11px 20px;border-radius:12px;background:var(--btn);color:var(--on-btn);font-weight:600;text-decoration:none}
-a:focus-visible{outline:2px solid var(--ink);outline-offset:4px}
+p{margin:0 0 24px;color:var(--muted);text-wrap:pretty}
+a{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 24px;border-radius:24px;background:var(--btn);color:var(--on-btn);font-weight:500;text-decoration:none}
+a:focus-visible{outline:2px solid var(--btn);outline-offset:4px}
 [lang=es]{display:none}
 html.es [lang=gl]{display:none}html.es [lang=es]{display:revert}
 </style>
@@ -25,6 +28,7 @@ html.es [lang=gl]{display:none}html.es [lang=es]{display:revert}
 </head>
 <body>
 <main>
+<svg class="mark" viewBox="0 0 28 28" aria-hidden="true"><path d="M2.2 12.9 C2.2 6.1 7.4 1.6 14 1.6 S25.8 6.1 25.8 12.9 L20.2 21.8 Q14 27.4 7.8 21.8 Z" fill="#7ec8e3" stroke="#12384f" stroke-width=".9" stroke-linejoin="round"/><g stroke="#12384f" stroke-width=".8" stroke-linecap="round"><path d="M14 21.8 L14 3.4"/><path d="M14 21.8 L9 4.3"/><path d="M14 21.8 L19 4.3"/><path d="M14 21.8 L5 7.1"/><path d="M14 21.8 L23 7.1"/><path d="M14 21.8 L3 11.4"/><path d="M14 21.8 L25 11.4"/></g></svg>
 <h1 lang="gl">Non atopamos esta páxina</h1>
 <h1 lang="es">No encontramos esta página</h1>
 <p lang="gl">O enderezo non existe ou cambiou. Podes seguir buscando na hemeroteca desde o inicio.</p>

@@ -8,7 +8,7 @@
 .kbd-row dd { margin: 0; font-size: var(--sp-14, .875rem); color: var(--ink); text-align: right; }
 .kbd-row kbd {
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 12px;
+  font-size: var(--sp-12, .75rem);
   padding: 2px 7px;
   border-radius: 6px;
   border: 1px solid var(--outline);

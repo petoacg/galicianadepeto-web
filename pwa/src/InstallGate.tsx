@@ -88,7 +88,7 @@ export default function InstallGate({onContinue}:{onContinue:()=>void}){
  }
  const g=guide(p),canPrompt=!!installPrompt(),unsupported=!g.steps.length&&!canPrompt;
  const primary=installed?null:canPrompt||!requested&&(p==='android-chrome'||p==='desktop-chromium')&&!waited?{label:tr('Instalar a app','Instalar la app'),busy:!canPrompt&&!waited}:unsupported?null:{label:tr('Como instalala','Cómo instalarla'),busy:false};
- return <div className="install-gate" role="main" aria-labelledby="install-gate-title">
+ return <main className="install-gate" aria-labelledby="install-gate-title">
   {/* The language comes first, so everyone can follow the steps that follow. */}
   <div className="install-gate-language" role="group" aria-label={tr('Idioma','Idioma')}>
    {([['gl','Galego'],['es','Español']] as const).map(([code,label])=><button key={code} type="button" aria-pressed={lang()===code} className={'select-chip'+(lang()===code?' selected':'')} onClick={()=>chooseLang(code)}>{lang()===code&&<MaterialIcon name="check" size={18}/>}{label}</button>)}
@@ -115,5 +115,5 @@ export default function InstallGate({onContinue}:{onContinue:()=>void}){
    {g.note&&g.steps.length>0&&<p className="install-guide-note">{g.note}</p>}
    <button type="button" className="m3-filled-button" onClick={close}>Entendido</button>
   </div>}</BottomSheet>}
- </div>;
+ </main>;
 }
