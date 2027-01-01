@@ -44,6 +44,7 @@ export interface EstoxoSheetProps {
  onOpenFolders:()=>void;
  onOpenText:()=>void;
  onOpenDownload:()=>void;
+ onOpenStory:()=>void;
  onFit:()=>void;
  onToggleMarksHidden:()=>void;
 }
@@ -67,6 +68,7 @@ export function ViewerEstoxoSheet(p:EstoxoSheetProps){
    <button className="viewer-action-tile" onClick={p.copySource}>{actionIcon('content_copy')}<span>Copiar referencia</span></button>
    <button className="viewer-action-tile" disabled={p.busy||!p.canInk} aria-label={tr('Descargar páxina','Descargar página')} onClick={()=>{p.onClose();if(p.pdfOnly)void p.runDownload('PDF');else p.onOpenDownload()}}>{actionIcon('download')}<span>Descargar</span></button>
    <button type="button" className="viewer-action-tile" onClick={()=>{p.onClose();if(!navigator.share){void p.copyText(appLink());return}void navigator.share({title:`${p.hit.title}, ${pageName({...p.fullHit,label:p.pdfOnly?p.fullHit.label:p.printedOf(p.hit.position)??printedLabel(p.hit.label)})}`,text:reference(p.sourceHit),url:appLink()}).catch(error=>{if(error?.name==='AbortError')return;void Promise.resolve().then(()=>navigator.clipboard.writeText(`${reference(p.sourceHit)}\n${appLink()}`)).then(()=>p.notify(tr('Non se puido compartir. Ligazón e referencia copiadas.','No se pudo compartir. Enlace y referencia copiados.'))).catch(()=>p.notify(tr('Non se puido compartir. Podes copiar a referencia desde a nota.','No se pudo compartir. Puedes copiar la referencia desde la nota.')))})}} aria-label={tr('Compartir páxina','Compartir página')} aria-description={typeof navigator.share!=='function'?tr('Copia a ligazón','Copia el enlace'):undefined}>{actionIcon('share')}<span>{'Compartir'}</span></button>
+   <button type="button" className="viewer-action-tile" disabled={p.busy||!p.canInk} onClick={()=>{p.onClose();p.onOpenStory()}} aria-label={tr('Compartir como historia (9:16)','Compartir como historia (9:16)')}><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M9.5 6.5h5M9.5 17.5h5"/></svg><span>{tr('Historia','Historia')}</span></button>
   </div>
   {!p.canInk&&<p role="status">{tr('As ferramentas de imaxe precisan que cargue a páxina.','Las herramientas de imagen necesitan que cargue la página.')}</p>}
  </div>}</BottomSheet>;
