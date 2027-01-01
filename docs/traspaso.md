@@ -2,7 +2,7 @@
 
 **Este es el único sitio donde se apuntan la versión publicada, sus SHA y el respaldo.** Los demás documentos enlazan aquí. Lo más reciente, arriba.
 
-- PWA publicada: **0.7.83** (31 dic 2026). Compilación `5b6917b`. Respaldo: `respaldo/0.7.82-5e0ec7d` (0.7.82). Agrupadas las herramientas del Estoxo en dos grupos semánticos («Na páxina» y «Texto e saída») y compactado el margen superior de `.result-status-row` en Resultados. Unitarias 130/130 y 71/71 en Playwright (`mesa-claridade`, `organizar`, `zonas-toque`, `saltos`, `resultados-desfacer` y `publicada.spec.mjs`) en Chrome de Mac; verificada `gdpAppVersion="0.7.83"` en GitHub Pages. Sin probar en un teléfono físico.
+- PWA publicada: **0.7.84** (2 xan 2027). Compilación `069d623`. Respaldo: `respaldo/0.7.83-5b6917b` (0.7.83). Añadido formato **Historia 9:16** (`1080×1920`, tema actual de la app, zonas seguras de Instagram, atribución Galiciana y copia de enlace al compartir) tanto desde **Estoxo › Historia** (página entera) como con selector **Recorte / Historia 9:16** en la vista previa de **Recortar**, además de incluir `pwa/src/hoxe-mes.json` en `publicar.yml` para el cambio de mes. Unitarias 132/132 y Playwright 99/99 (`publicada`, `capas`, `organizar`, `mesa-claridade`) en Chrome de Mac; verificada `gdpAppVersion="0.7.84"` en GitHub Pages. Sin probar en un teléfono físico.
 - Servidor: Google Cloud Run, servicio `gdpeto-api` (`europe-southwest1`), código en [`gateway/`](../gateway/). La pasarela anterior de Apps Script está retirada.
 - Sin encargos abiertos anteriores al 19 dic 2026: lo pendiente de informes más antiguos es histórico.
 
@@ -12,6 +12,7 @@ El respaldo de una versión es el SHA de su compilación. Para volver a ella: [r
 
 | Versión | Compilación | Qué cambió |
 |---|---|---|
+| 0.7.84 | `069d623` | Formato **Historia 9:16** (`1080×1920`, tema actual de la app) para compartir páginas enteras desde el Estoxo y fragmentos desde Recortar (`98aaad8`), y arreglo de cambio de mes en `publicar.yml` (`660465e`) |
 | 0.7.83 | `5b6917b` | Estoxo agrupado en «Na páxina» y «Texto e saída» y cabecera de Resultados ligeramente compactada (`f2b949b`) |
 | 0.7.82 | `5e0ec7d` | Extraídas las hojas (`ViewerSheets.tsx`) y utilidades (`viewerHelpers.ts`) de `Viewer.tsx`, tipado `WorkInfo`/`WorkPage` en `works.ts` y eliminados `any` en 8 módulos (`ba6f143`) |
 | 0.7.81 | `08752cd` | Compilación web consolidada con Rollup/Vite (`experimentalMinChunkSize: 3000`): de 61 a 26 ficheros JS, 0 micro-chunks `<1 KB`, 1 único JS de arranque para Inicio y `sw.js` reducido de 53 a 26 entradas de precaché (`3036632`) |
