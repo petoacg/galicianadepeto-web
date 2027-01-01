@@ -78,7 +78,8 @@ export function Clipping({blob,storyBlob,makeStory,initialMode='clip',name,story
 
  const share=async()=>{
   try{
-   await navigator.share({files:[file],title:cite,text:cite});
+   // Instagram Stories on Android filters out mixed image+text shares; send only the JPEG file in story mode.
+   await navigator.share(mode==='story'?{files:[file]}:{files:[file],title:cite,text:cite});
    if(mode==='story'&&shareUrl){
     void navigator.clipboard?.writeText(shareUrl).then(()=>onSaved(tr('Ligazón copiada por se queres engadila na historia','Enlace copiado por si quieres añadirlo en la historia'))).catch(()=>{});
    }
