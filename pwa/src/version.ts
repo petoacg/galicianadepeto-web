@@ -1,2 +1,2 @@
 /** The number Axustes shows. Publicar raises the patch on every source push. */
-export const APP_VERSION = '0.7.83';
+export const APP_VERSION = '0.7.84';
