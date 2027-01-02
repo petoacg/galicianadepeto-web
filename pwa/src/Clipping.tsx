@@ -76,21 +76,28 @@ export function Clipping({blob,storyBlob,makeStory,initialMode='clip',name,story
   }finally{setBuildingStory(false)}
  };
 
+ const copyStoryLink=()=>{
+  if(mode==='story'&&shareUrl){
+   // Copy while the document still has focus (before opening the OS share sheet / Instagram).
+   void navigator.clipboard?.writeText(shareUrl).catch(()=>{});
+  }
+ };
+
  const share=async()=>{
+  copyStoryLink();
   try{
    // Instagram Stories on Android filters out mixed image+text shares; send only the JPEG file in story mode.
    await navigator.share(mode==='story'?{files:[file]}:{files:[file],title:cite,text:cite});
-   if(mode==='story'&&shareUrl){
-    void navigator.clipboard?.writeText(shareUrl).then(()=>onSaved(tr('Ligazón copiada por se queres engadila na historia','Enlace copiado por si quieres añadirlo en la historia'))).catch(()=>{});
-   }
+   if(mode==='story'&&shareUrl)onSaved(tr('Ligazón copiada para o sticker de Instagram','Enlace copiado para el sticker de Instagram'));
    close.current();
   }catch(e){
    if((e as DOMException)?.name!=='AbortError')download();
   }
  };
  const download=()=>{
+  copyStoryLink();
   const a=document.createElement('a');a.href=url;a.download=activeName;document.body.append(a);a.click();a.remove();
-  onSaved(mode==='story'?tr('Imaxe para historia gardada nas descargas','Imagen para historia guardada en las descargas'):tr('Recorte gardado nas descargas do navegador','Recorte guardado en las descargas del navegador'));
+  onSaved(mode==='story'?tr('Historia gardada e ligazón copiada','Historia guardada y enlace copiado'):tr('Recorte gardado nas descargas do navegador','Recorte guardado en las descargas del navegador'));
   close.current();
  };
  const showToggle=initialMode==='clip'&&!!makeStory;

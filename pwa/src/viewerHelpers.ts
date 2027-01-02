@@ -9,6 +9,14 @@ import {cachedWork,workForSearch} from './works';
 /** The address of this page in the app itself: whoever receives it opens GdPeto on the same page. */
 export function appLink(){const route=new URLSearchParams(location.hash.slice(1));route.delete('quiet');return location.origin+location.pathname+'#'+route}
 
+/** Short, pure URL for Instagram's Link sticker (no title/query noise, always accepted as a link). */
+export function storyLink(hit:Pick<Hit,'path'|'position'|'imageId'|'pdfPage'>){
+ const p=new URLSearchParams({screen:'viewer',path:hit.path,page:String(hit.position)});
+ if(hit.pdfPage)p.set('pdfPage',String(hit.pdfPage));
+ if(hit.imageId)p.set('imageId',hit.imageId);
+ return location.origin+location.pathname+'#'+p;
+}
+
 /** Audit 9 dec: the screen reader hears where the hit is, not only «1 de 4»: thirds of the page, as a reader would point. */
 export function whereOnPage(b?:{left:number;top:number;width:number;height:number},size?:[number,number]){
  if(!b||!size||!size[0]||!size[1])return '';
