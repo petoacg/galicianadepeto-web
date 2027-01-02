@@ -2,7 +2,7 @@
 
 **Este es el único sitio donde se apuntan la versión publicada, sus SHA y el respaldo.** Los demás documentos enlazan aquí. Lo más reciente, arriba.
 
-- PWA publicada: **0.7.85** (2 xan 2027). Compilación `40e379b`. Respaldo: `respaldo/0.7.84-069d623` (0.7.84). En modo **Historia 9:16**, `navigator.share` envía solo `{ files: [file] }` (sin `text`/`title`) para que Android muestre **Instagram › Historias** directamente en la hoja de compartir. Unitarias 132/132; verificada `gdpAppVersion="0.7.85"` en GitHub Pages. Sin probar en un teléfono físico.
+- PWA publicada: **0.7.86** (2 xan 2027). Compilación `5fc73e7`. Respaldo: `respaldo/0.7.85-40e379b` (0.7.85). En modo **Historia 9:16**, se copia una URL corta y limpia (`storyLink`, solo `screen`, `path`, `page`, `pdfPage`/`imageId`) justo antes de abrir la hoja de compartir (mientras la app conserva el foco) y también al descargar, lista para pegar en el sticker de Enlace de Instagram. Unitarias 132/132; verificada `gdpAppVersion="0.7.86"` en GitHub Pages. Sin probar en un teléfono físico.
 - Servidor: Google Cloud Run, servicio `gdpeto-api` (`europe-southwest1`), código en [`gateway/`](../gateway/). La pasarela anterior de Apps Script está retirada.
 - Sin encargos abiertos anteriores al 19 dic 2026: lo pendiente de informes más antiguos es histórico.
 
@@ -12,6 +12,7 @@ El respaldo de una versión es el SHA de su compilación. Para volver a ella: [r
 
 | Versión | Compilación | Qué cambió |
 |---|---|---|
+| 0.7.86 | `5fc73e7` | Al compartir o descargar en modo Historia se copia una URL corta y limpia (`storyLink`) antes de abrir la hoja de compartir, lista para el sticker de Enlace de Instagram (`0fd941b`) |
 | 0.7.85 | `40e379b` | Al compartir en modo Historia se envía solo el archivo JPEG (`{ files }`) sin texto añadido para que aparezca Instagram Historias en Android (`d0bdbc1`) |
 | 0.7.84 | `069d623` | Formato **Historia 9:16** (`1080×1920`, tema actual de la app) para compartir páginas enteras desde el Estoxo y fragmentos desde Recortar (`98aaad8`), y arreglo de cambio de mes en `publicar.yml` (`660465e`) |
 | 0.7.83 | `5b6917b` | Estoxo agrupado en «Na páxina» y «Texto e saída» y cabecera de Resultados ligeramente compactada (`f2b949b`) |
