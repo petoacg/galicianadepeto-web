@@ -62,3 +62,8 @@ El respaldo de una versión es el SHA de su compilación. Para volver a ella: [r
 - Reproductor de son (también con la pantalla bloqueada), vídeo y vuelo de la portada a la ficha (0.7.64).
 - Escalas de la 0.7.58.
 - Barra inferior durante una búsqueda con el teclado abierto.
+
+## Deuda técnica menor (sin urgencia)
+
+- **Anotaciones `any` restantes (~30 en `pwa/src/`):** tras tipar `Viewer.tsx`, `works.ts`, `recoData.ts`, `Search.tsx`, `Archive.tsx`, `App.tsx`, `downloads.ts` y `storage.ts` en la `0.7.82`, los `any` pendientes se concentran en `Catalogue.tsx` (17, respuestas dinámicas de colecciones/fichas), `preferences.ts` (7) y `backup.ts` (6, compatibilidad con campos futuros/desconocidos de copias Android). Sin impacto en ejecución; sustituibles por `unknown` + tipos explícitos en una limpieza dedicada.
+- **Tamaño de `Viewer.tsx` (~94 KB):** tras extraer `ViewerSheets.tsx` y `viewerHelpers.ts`, conviene evitar añadir nuevas hojas o utilidades dentro de `Viewer.tsx` para mantener acotada la física de gestos y zoom.
